@@ -46,13 +46,12 @@ func (g *Game) noteSaving(p *Player, saved int, what string) {
 	g.log(p.ID, savingLine(g.state.Legacy, p, saved, what))
 }
 
-// noteLetterSaving does the same for a letter from the Ministry, of which the others hear nothing.
+// noteLetterSaving tells somebody what it took off a letter from the Ministry. It stays out of what the table has saved, which would tell
+// the others that the letter asked for money, and how much.
 func (g *Game) noteLetterSaving(p *Player, saved int, what string) {
-	if saved == 0 {
-		return
+	if saved != 0 {
+		g.logPrivately(p, savingLine(g.state.Legacy, p, saved, what), "")
 	}
-	g.state.Legacy.Saved += saved
-	g.logPrivately(p, savingLine(g.state.Legacy, p, saved, what), "")
 }
 
 func savingLine(l *Legacy, p *Player, saved int, what string) string {

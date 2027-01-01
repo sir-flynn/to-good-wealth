@@ -87,8 +87,9 @@ func (g *Game) inOneLine(p *Player, a Action, name string) {
 	if before == 0 {
 		return
 	}
+	last.private, last.others = false, "" // without the tax
 	last.Text = fmt.Sprintf("%s has traded in %s this turn: %d shares bought and %d sold.", p.Name, name, l.bought, l.sold)
-	g.state.Log = slices.DeleteFunc(g.state.Log, func(e LogEntry) bool { return e.Seq == before })
+	g.state.Log = slices.DeleteFunc(g.state.Log, func(e LogEntry) bool { return e.Seq == before && e.Part == 0 })
 }
 
 func (p *Player) sharesIn(companyID string) int {

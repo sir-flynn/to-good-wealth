@@ -310,7 +310,6 @@ func (g *Game) settleVAT(p *Player, chosen, does int) {
 		card.Stamp = stampLate
 		t.late = &LateVAT{Left: latePaydays}
 		g.missVAT(p)
-		g.tell(Happening{Kind: saysTaxLate, PlayerID: p.ID})
 	case card.VAT == askDue:
 		t.split, t.owed, t.foundIn = true, 0, 0
 		if g.chance(splitFound) {
@@ -351,8 +350,7 @@ func (g *Game) registerVAT(p *Player) int {
 	p.till.registered, p.till.small, p.till.late, p.till.split = true, 0, nil, false
 	p.pay(back, "VAT claimed back")
 	p.refresh()
-	g.logLetter(p, fmt.Sprintf("%s registered for VAT.", p.Name), "")
-	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID})
+	g.logPrivately(p, fmt.Sprintf("%s registered for VAT.", p.Name), "")
 	return back
 }
 
@@ -405,8 +403,7 @@ func (g *Game) collectVAT(p *Player, owed, percent int, words moment) {
 	p.refresh()
 	g.vatNews(p, words, marks{"", vatFigures(owed, penalty)}, "{owed}", pounds(owed), "{penalty}", pounds(penalty))
 	g.payLateVAT(p, owed+penalty)
-	g.logLetter(p, fmt.Sprintf("The Ministry of Brown Envelopes registered %s for VAT, and asked for %s.", p.Name, pounds(owed+penalty)), "")
-	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID, Amount: owed + penalty})
+	g.logPrivately(p, fmt.Sprintf("The Ministry of Brown Envelopes registered %s for VAT, and asked for %s.", p.Name, pounds(owed+penalty)), "")
 }
 
 func vatFigures(owed, penalty int) *Figures {
@@ -454,8 +451,7 @@ func (g *Game) registerLate(p *Player, how int) error {
 	}
 	g.vatNews(p, words, marks{stamp, vatFigures(l.Owed, l.Penalty)}, "{owed}", pounds(l.Owed), "{penalty}", pounds(l.Penalty), "{monthly}", pounds(monthly))
 	p.refresh()
-	g.logLetter(p, fmt.Sprintf("%s registered for VAT, a little late.", p.Name), "")
-	g.tell(Happening{Kind: saysVATRegistered, PlayerID: p.ID, Amount: owed})
+	g.logPrivately(p, fmt.Sprintf("%s registered for VAT, a little late.", p.Name), "")
 	return nil
 }
 

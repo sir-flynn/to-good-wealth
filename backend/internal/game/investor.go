@@ -181,7 +181,7 @@ func (g *Game) endListing(i int) {
 			p.dropStake(l.ID)
 			g.tell(Happening{Kind: saysSharesEnded, PlayerID: p.ID, HoldingID: held, Amount: price * stake.Kept, Result: kind})
 			if price > 0 {
-				g.log(p.ID, fmt.Sprintf("%s held on to %s and received %s%s.", p.Name, l.Name, pounds(price*stake.Kept), lessTax(tax)))
+				g.logSale(p, fmt.Sprintf("%s held on to %s and received %s", p.Name, l.Name, pounds(price*stake.Kept)), tax)
 			} else {
 				g.log(p.ID, fmt.Sprintf("%s held on to %s and lost %s.", p.Name, l.Name, pounds(stake.Paid)))
 			}
@@ -262,5 +262,5 @@ func (g *Game) sellStake(p *Player, i, qty int) {
 		p.dropStake(l.ID)
 	}
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s sold %d shares in %s for %s%s.", p.Name, qty, l.Name, pounds(paid), lessTax(tax)))
+	g.logSale(p, fmt.Sprintf("%s sold %d shares in %s for %s", p.Name, qty, l.Name, pounds(paid)), tax)
 }

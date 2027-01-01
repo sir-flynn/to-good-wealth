@@ -114,7 +114,12 @@ func (g *Game) settleRepair(p *Player, chosen, does int) {
 	}
 	h.putRight()
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s had %s put right, for %s.", p.Name, h.Name, pounds(out.Paid)))
+	right := fmt.Sprintf("%s had %s put right, for %s.", p.Name, h.Name, pounds(out.Paid))
+	if card.sealed() {
+		g.logPrivately(p, right, "")
+		return
+	}
+	g.log(p.ID, right)
 	g.tellOf(p, *h, Happening{Kind: saysMended, Space: h.Space})
 }
 
@@ -128,6 +133,11 @@ func (g *Game) runDown(p *Player, h *Holding) {
 	h.spoil(less, less*paydaysOfWorth)
 	h.RunDown = true
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s has let %s run down. It pays %s less each payday until it is put right.", p.Name, h.Name, pounds(less)))
+	gone := fmt.Sprintf("%s has let %s run down. It pays %s less each payday until it is put right.", p.Name, h.Name, pounds(less))
+	if g.state.Card.sealed() { // the others see what it looks like, and no more
+		g.logPrivately(p, gone, "")
+		return
+	}
+	g.log(p.ID, gone)
 	g.tellOf(p, *h, Happening{Kind: saysRunDown, Space: h.Space})
 }

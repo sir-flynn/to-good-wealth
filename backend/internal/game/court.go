@@ -161,6 +161,7 @@ func (g *Game) hear(s *Suit) {
 			notes = fmt.Sprintf(" The name of %s's house brought it down, which it does once.", to.Name)
 			if to.Cover {
 				notes = fmt.Sprintf(" The cover that %s had paid up brought it down, and has now been used.", to.Name)
+				out.cover = notes
 			}
 			g.takeCover(to)
 		}

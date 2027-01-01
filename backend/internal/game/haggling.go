@@ -186,6 +186,6 @@ func (g *Game) walkAway(p *Player) {
 		news += " " + g.dealt.truly()
 	}
 	if news != "" {
-		g.log(p.ID, fmt.Sprintf("%s %s %s.%s", p.Name, did, card.Title, news))
+		g.logPrivately(p, fmt.Sprintf("%s %s %s.%s", p.Name, did, card.Title, news), "")
 	}
 }

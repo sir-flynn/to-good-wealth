@@ -146,9 +146,9 @@ func (g *Game) offerCover(p *Player) {
 	}
 }
 
-func (g *Game) policyFrom(q *Quote) Policy {
+func (g *Game) policyFrom(p *Player, q *Quote) Policy {
 	return Policy{
-		ID: fmt.Sprintf("policy-%d", g.nextID()), Plan: q.Plan, Name: q.Name, Print: q.Print,
+		ID: g.ownID(p, "policy"), Plan: q.Plan, Name: q.Name, Print: q.Print,
 		Premium: q.Premium, Excess: q.Excess, Limit: q.Limit, Months: coverMonths, Left: coverMonths,
 	}
 }
@@ -163,10 +163,10 @@ func (g *Game) insure(p *Player) error {
 	case p.Finances.Cashflow < q.Premium:
 		return refuse("that premium would leave you losing money every month")
 	}
-	p.Insurance.Policies = append(p.Insurance.Policies, g.policyFrom(q))
+	p.Insurance.Policies = append(p.Insurance.Policies, g.policyFrom(p, q))
 	p.Insurance.Quote = nil
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s took out %s for %s a month.", p.Name, q.Name, pounds(q.Premium)))
+	g.logPrivately(p, fmt.Sprintf("%s took out %s for %s a month.", p.Name, q.Name, pounds(q.Premium)), "")
 	return nil
 }
 
@@ -191,14 +191,14 @@ func (g *Game) settle(p *Player, policyID string) error {
 	c.Paid += due
 	c.Left = 0
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s paid %s to finish the premiums on %s.", p.Name, pounds(due), c.Name))
+	g.logPrivately(p, fmt.Sprintf("%s paid %s to finish the premiums on %s.", p.Name, pounds(due), c.Name), "")
 	return nil
 }
 
 // passOnQuote follows a quote the player rolled away from as if they had taken it, so they can hear how that turned out.
 func (g *Game) passOnQuote(p *Player) {
 	if q := p.Insurance.Quote; q != nil {
-		g.declined[p.ID] = append(g.declined[p.ID], g.policyFrom(q))
+		g.declined[p.ID] = append(g.declined[p.ID], g.policyFrom(p, q))
 		p.Insurance.Quote = nil
 	}
 }
@@ -266,7 +266,7 @@ func (g *Game) remember(p *Player, c Policy, taken bool) {
 		*past = slices.Delete(*past, 0, extra)
 	}
 	if taken {
-		g.log(p.ID, fmt.Sprintf("%s's cover from %s has ended: %s in premiums, %s in claims.", p.Name, c.Name, pounds(c.Paid), pounds(c.Claimed)))
+		g.logPrivately(p, fmt.Sprintf("%s's cover from %s has ended: %s in premiums, %s in claims.", p.Name, c.Name, pounds(c.Paid), pounds(c.Claimed)), "")
 	}
 }
 
@@ -284,7 +284,7 @@ func (g *Game) claim(p *Player, cause string, loss int) int {
 			if i == 0 {
 				total += paid
 				p.payToward(paid, "Claim on "+c.Name, moneyCover)
-				g.log(p.ID, fmt.Sprintf("%s paid %s %s.", c.Name, p.Name, pounds(paid)))
+				g.logPrivately(p, fmt.Sprintf("%s paid %s %s.", c.Name, p.Name, pounds(paid)), "")
 			}
 		}
 	}

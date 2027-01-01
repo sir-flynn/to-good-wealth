@@ -85,14 +85,15 @@ func (g *Game) monthHidden(p *Player) {
 			body = c.Named
 		}
 		change := g.changeName(p, -h.LaterPoints)
-		g.outerNews(p, moment{Title: c.Found.Title, Body: body + offTheirName(change)}, marks{"", h.figures()}, h.pairs()...)
-		found, name := fmt.Sprintf("The Ministry of Brown Envelopes found what %s had not told it.", p.Name), fmt.Sprintf(" Reputation %+d.", change)
+		found := fmt.Sprintf("The Ministry of Brown Envelopes found what %s had not told it. Reputation %+d.", p.Name, change)
 		if h.Named {
-			g.tell(Happening{Kind: saysTaxNamed, PlayerID: p.ID, Amount: h.Tax})
-			g.log(p.ID, found+name)
+			g.tell(Happening{Kind: saysTaxNamed, PlayerID: p.ID})
+			g.log(p.ID, found)
 		} else {
-			g.logLetter(p, found, name)
+			g.tellOfLetter(p, change)
+			g.logPrivately(p, found, "")
 		}
+		g.outerNews(p, moment{Title: c.Found.Title, Body: body + offTheirName(change)}, marks{"", h.figures()}, h.pairs()...)
 	case g.chance(percent):
 		g.askHidden(p)
 	}
@@ -146,12 +147,13 @@ func (g *Game) tellMinistry(p *Player) error {
 	}
 	h, c := g.reckon(p), content().advice
 	p.Taxes.secrets, p.Taxes.asking = nil, false
-	body, said := c.Told.Body, ""
+	body, change := c.Told.Body, 0
 	if h.Asking {
-		change := g.changeName(p, -h.Points)
-		body, said = c.ToldLate+offTheirName(change), fmt.Sprintf(" Reputation %+d.", change)
+		change = g.changeName(p, -h.Points)
+		body = c.ToldLate + offTheirName(change)
 	}
-	g.logLetter(p, fmt.Sprintf("%s wrote to the Ministry of Brown Envelopes, before it had to come and see.", p.Name), said)
+	g.tellOfLetter(p, change) // the one that answers theirs
+	g.logPrivately(p, fmt.Sprintf("%s wrote to the Ministry of Brown Envelopes, before it had to come and see.%s", p.Name, inReputation(change)), "")
 	g.payMinistry(p, h.Total)
 	g.outerNews(p, moment{Title: c.Told.Title, Body: body}, marks{"", h.figures()}, h.pairs()...)
 	return nil

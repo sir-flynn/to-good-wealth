@@ -241,10 +241,10 @@ func (g *Game) callOn(p *Player) bool {
 	g.office.caller = g.office.visits % len(c.Callers)
 	g.office.visits++
 	caller := c.Callers[g.office.caller]
-	// Its id says whose turn it is instead of taking a number of its own.
-	s.Card = &Card{ID: fmt.Sprintf("caller-%d-%d", g.lastID, s.TurnNo), Kind: kindCaller, Title: caller.Title, Body: caller.Body, Publicity: &Publicity{
-		Answers: []string{c.Yes, c.No}, Costs: []int{cost, 0},
-	}}
+	s.Card = &Card{ID: fmt.Sprintf("card-%d", g.nextID()), // like any other, since the others see it
+		Kind: kindCaller, Title: caller.Title, Body: caller.Body, Publicity: &Publicity{
+			Answers: []string{c.Yes, c.No}, Costs: []int{cost, 0},
+		}}
 	s.Phase, s.Waiting = phaseCard, []string{p.ID}
 	p.seeBuyer(s.Card)
 	return true
@@ -256,11 +256,12 @@ func (g *Game) answerCaller(p *Player, option int) {
 	caller := c.Callers[g.office.caller]
 	out := &Outcome{Chosen: option, Reputation: p.repute(), Text: caller.Turned, Notes: []string{}, Lesson: c.Lesson}
 	card.Taken, card.Publicity.Outcome = true, out
+	visited := p.Name + " had a visitor." // whichever it was
 	if option != callerYes {
 		if option < 0 {
 			out.Text = c.Silence
 		}
-		g.log(p.ID, fmt.Sprintf("%s had a visitor, and showed him to the door.", p.Name))
+		g.logPrivately(p, fmt.Sprintf("%s had a visitor, and showed him to the door.", p.Name), visited)
 		return
 	}
 	out.Text, out.Paid, out.Notes = caller.Bought, card.Publicity.Costs[callerYes], []string{c.Barred}
@@ -270,7 +271,7 @@ func (g *Game) answerCaller(p *Player, option int) {
 	if g.office.rng.IntN(100) < callerTells {
 		p.Fame.due = append(p.Fame.due, owed{callerCosts, card.Title, c.Later})
 	}
-	g.log(p.ID, fmt.Sprintf("%s had a visitor, and gave him %s for a small committee.", p.Name, pounds(out.Paid)))
+	g.logPrivately(p, fmt.Sprintf("%s had a visitor, and gave him %s for a small committee.", p.Name, pounds(out.Paid)), visited)
 }
 
 // botHonour has a bot accept, nearly always. Nobody guesses from a name which title suits it, so that is drawn.

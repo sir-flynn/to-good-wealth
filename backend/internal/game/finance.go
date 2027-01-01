@@ -85,7 +85,7 @@ func (g *Game) borrow(p *Player, amount, owed int) error {
 	}
 	p.habits.asked = true
 	p.deeds.risks++
-	g.log(p.ID, fmt.Sprintf("%s borrowed %s.", p.Name, lentBy(bank, dear)))
+	g.logPrivately(p, fmt.Sprintf("%s borrowed %s.", p.Name, lentBy(bank, dear)), "")
 	return nil
 }
 
@@ -119,7 +119,7 @@ func (g *Game) repay(p *Player, loanID string, amount int) error {
 	}
 	p.settleBank()
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s paid %s off: %s.", p.Name, pounds(amount), name))
+	g.logPrivately(p, fmt.Sprintf("%s paid %s off: %s.", p.Name, pounds(amount), name), "")
 	return nil
 }
 
@@ -137,7 +137,7 @@ func (g *Game) charge(p *Player, cost int, why string) {
 		if throw := g.throwBy(p); throw != nil {
 			throw.Borrowed += loan
 		}
-		g.log(p.ID, fmt.Sprintf("%s had to borrow %s.", p.Name, pounds(loan)))
+		g.logPrivately(p, fmt.Sprintf("%s had to borrow %s.", p.Name, pounds(loan)), "")
 	}
 	p.pay(-cost, why)
 	g.freshStartIfSunk(p)

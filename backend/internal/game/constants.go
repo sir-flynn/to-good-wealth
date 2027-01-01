@@ -45,6 +45,7 @@ const (
 	kindLast        = "last"    // what becomes of what a player built
 	kindBacking     = "backing" // which quarter everybody's last money stands behind
 	kindCaller      = "caller"  // somebody who says that an honour can be bought
+	kindSealed      = "sealed"  // what the others get of a card that is between its player and whoever it came from
 
 	sizeSmall = "small"
 	sizeBig   = "big"

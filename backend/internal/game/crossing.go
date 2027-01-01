@@ -155,7 +155,7 @@ func (g *Game) settleLoans(p *Player, first int) {
 	}
 	p.Loans = []Loan{}
 	if p.Carried.Cleared > 0 {
-		g.log(p.ID, fmt.Sprintf("%s paid off %s of loans out of their first payday in The Good Life.", p.Name, pounds(p.Carried.Cleared)))
+		g.logPrivately(p, fmt.Sprintf("%s paid off %s of loans out of their first payday in The Good Life.", p.Name, pounds(p.Carried.Cleared)), "")
 	}
 }
 

@@ -128,19 +128,17 @@ func (g *Game) openLetter(p *Player, l taxLetter) {
 		return
 	}
 	p.pay(amount, l.Title)
-	g.logLetter(p, fmt.Sprintf("The Ministry of Brown Envelopes sent %s %s.", p.Name, pounds(amount)), "")
+	g.logPrivately(p, fmt.Sprintf("The Ministry of Brown Envelopes sent %s %s.", p.Name, pounds(amount)), "")
 	g.show(p, Card{Kind: kindTax, From: fromMinistry, Title: l.Title, Body: strings.ReplaceAll(l.Owed, "{cash}", pounds(amount)), Gain: amount})
-	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterRefund, Amount: amount})
 }
 
 // taxDemand is a letter that has to be paid, like any other bill.
 func (g *Game) taxDemand(p *Player, title, body string, cost int) {
 	due, saved := g.billCost(cost)
-	g.logLetter(p, fmt.Sprintf("%s paid the Ministry of Brown Envelopes %s.", p.Name, pounds(due)), "")
+	g.logPrivately(p, fmt.Sprintf("%s paid the Ministry of Brown Envelopes %s.", p.Name, pounds(due)), "")
 	g.noteLetterSaving(p, saved, "bill")
 	g.charge(p, due, title)
 	g.show(p, Card{Kind: kindTax, From: fromMinistry, Stamp: stampPaid, Title: title, Body: body, Cost: due, Saved: saved})
-	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal, Amount: due})
 }
 
 func (g *Game) settleReceipts(p *Player, chosen, does int) {
@@ -162,7 +160,6 @@ func (g *Game) showDoubtful(p *Player, title, body string, answers []string, cos
 		Kind: kindTax, From: fromMinistry, Title: title, Body: body, Tax: &Mending{Answers: answers, Costs: []int{cost, 0}},
 		Approach: &Approach{Fee: content().approach.False.Check, Clues: []Clue{}},
 	})
-	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterAsks})
 }
 
 // doubtful is whether the card is a letter that can still be checked.
@@ -222,7 +219,6 @@ func (t approachTruth) checks() []checkContent {
 // endingOf is how the story of a stranger's offer ends.
 func (g *Game) endingOf(p *Player, truth approachTruth) ending {
 	if truth.false {
-		g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterFalse})
 		end := content().approach.False.Ending
 		return ending{Kind: truth.kind, Title: end.Title, Body: end.Body}
 	}

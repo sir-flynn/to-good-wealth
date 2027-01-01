@@ -69,7 +69,7 @@ func TestInsuranceAfterTheGift(t *testing.T) {
 	p := current(g)
 	home := content().plan("the-full-house")
 	before := g.price(p, home)
-	p.Insurance.Policies = append(p.Insurance.Policies, g.policyFrom(before))
+	p.Insurance.Policies = append(p.Insurance.Policies, g.policyFrom(p, before))
 	given(t, g)
 	equal(t, "cover already bought", p.Insurance.Policies[0].Limit, before.Limit)
 	equal(t, "worst loss on a new quote", g.price(p, home).Loss, before.Loss-before.Loss/2)

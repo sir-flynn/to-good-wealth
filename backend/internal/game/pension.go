@@ -64,9 +64,9 @@ func (g *Game) setPension(p *Player, rate int) error {
 	p.Pension.Rate = rate
 	p.refresh()
 	if rate == 0 {
-		g.log(p.ID, fmt.Sprintf("%s stopped paying into a pension.", p.Name))
+		g.logPrivately(p, fmt.Sprintf("%s stopped paying into a pension.", p.Name), "")
 	} else {
-		g.log(p.ID, fmt.Sprintf("%s now puts %d%% of salary into a pension.", p.Name, rate))
+		g.logPrivately(p, fmt.Sprintf("%s now puts %d%% of salary into a pension.", p.Name, rate), "")
 	}
 	return nil
 }
@@ -118,7 +118,7 @@ func (g *Game) endPension(p *Player) {
 	p.Pension.Rate = 0
 	g.pensionHindsight(p)
 	if pays := p.Pension.Pot * pensionScale; pays > 0 {
-		g.log(p.ID, fmt.Sprintf("%s's pension now pays %s every payday.", p.Name, pounds(pays)))
+		g.logPrivately(p, fmt.Sprintf("%s's pension now pays %s every payday.", p.Name, pounds(pays)), "")
 	}
 }
 

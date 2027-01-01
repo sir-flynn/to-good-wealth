@@ -44,17 +44,18 @@ func (g *Game) priceSuit(s *Suit) {
 		s.Costs = min(s.Harm/feeShare, room)
 		room -= s.Costs
 	}
-	s.Lose = award(to, s.Harm, s.Fee, room)
+	s.Lose, s.bare = award(to, s.Harm, s.Fee, room), awarded(s.Harm, s.Fee, room)
 }
 
 // award is what whoever was sued pays if they lose in court, the other side's fee included. Cover that is paid up halves it.
 func award(to *Player, harm, fee, room int) int {
-	sum := awardTimes*harm + fee
 	if to.covered() {
-		sum /= 2
+		return min((awardTimes*harm+fee)/2, max(0, room))
 	}
-	return min(sum, max(0, room))
+	return awarded(harm, fee, room)
 }
+
+func awarded(harm, fee, room int) int { return min(awardTimes*harm+fee, max(0, room)) }
 
 // priceCourt keeps every price in court true, since paydays grow and cover is used up.
 func (g *Game) priceCourt() {

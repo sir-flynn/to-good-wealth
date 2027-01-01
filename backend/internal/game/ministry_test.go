@@ -456,10 +456,7 @@ func TestTheFalseLetterGivesItselfAwayOnlyByItsClues(t *testing.T) {
 	equal(t, "cash once it has gone", p.Cash, 4_900)
 	equal(t, "ending", g.state.Card.Approach.Reveal.Title, content().approach.False.Ending.Title)
 	equal(t, "every sign is named", len(g.state.Card.Approach.Reveal.Signs), len(content().approach.False.Signs))
-	last := g.state.Happenings[len(g.state.Happenings)-1]
-	if len(g.state.Happenings) != told+1 || last.Kind != saysTaxLetter || last.Result != letterFalse {
-		t.Errorf("told %+v", last)
-	}
+	equal(t, "and the board is told nothing of it", len(g.state.Happenings), told)
 	for range 200 {
 		if g.falseLetterDue(p) {
 			t.Fatal("it came twice")

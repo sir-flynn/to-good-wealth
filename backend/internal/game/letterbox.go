@@ -40,6 +40,7 @@ func (g *Game) file(p *Player, l Letter) *Letter {
 		b.letters = slices.Delete(b.letters, 0, over)
 		b.older += over
 	}
+	g.tellOfLetter(p, 0)
 	return &l
 }
 

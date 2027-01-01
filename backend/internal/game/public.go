@@ -1,19 +1,56 @@
 package game
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 )
 
 // What goes to everybody, and what goes to one player besides. The engine keeps everything in State, and nothing else in this package
 // reads what is made here.
 
-// Public is the state as the whole table gets it. What is named here takes the place of the same in State.
+// Public is the state as the whole table gets it. Like Seen it is a list of what is allowed, so whatever is added to State goes to nobody until it
+// is let in here. TestTheOthersGetOnlyWhatIsAllowedOfTheTable has every field of it, and of everything inside it.
 type Public struct {
-	*State
+	Code       string      `json:"code"`
+	HostID     string      `json:"hostId"`
+	Phase      string      `json:"phase"`
+	TurnID     string      `json:"turnId"`
+	TurnNo     int         `json:"turnNo"`
 	Players    []Seen      `json:"players"`
+	Dreams     []Dream     `json:"dreams"`
+	Inner      []Space     `json:"inner"`
+	Outer      []Space     `json:"outer"`
 	Card       *Card       `json:"card"`
+	Waiting    []string    `json:"waiting"`
+	LastRoll   *Roll       `json:"lastRoll"`
 	Log        []LogEntry  `json:"log"`
+	WinnerID   string      `json:"winnerId"`
+	Winner     *Winner     `json:"winner"`
+	Deadline   int64       `json:"deadline"`
+	Companies  []Listing   `json:"companies"`
+	Endings    []Ending    `json:"endings"`
+	Rates      *Rates      `json:"rates"`
+	Race       Race        `json:"race"`
+	Closing    *Closing    `json:"closing"`
+	Scores     []Score     `json:"scores"`
+	Legacy     *Legacy     `json:"legacy"`
+	World      *World      `json:"world"`
+	Quarters   []Quarter   `json:"quarters,omitempty"`
+	Landmarks  []Landmark  `json:"landmarks,omitempty"`
+	Row        *Row        `json:"row,omitempty"`
+	TownSeed   uint32      `json:"townSeed,omitempty"`
+	Streets    int         `json:"streets,omitempty"`
 	Happenings []Happening `json:"happenings"`
+	Suits      []Suit      `json:"suits"`
+	Tickers    []Ticker    `json:"tickers,omitempty"`
+	House      int         `json:"house,omitempty"`
+	Call       *Vote       `json:"call,omitempty"`
+	CallIn     int         `json:"callIn,omitempty"`
+	Result     *Result     `json:"result,omitempty"`
+	Encore     *Encore     `json:"encore,omitempty"`
+	Pause      *Pause      `json:"pause,omitempty"`
+	Passed     []Passed    `json:"passed,omitempty"`
 }
 
 // Seen is a player as the others get them. It is a list of what is allowed, so whatever is added to Player stays with its own player until
@@ -132,33 +169,39 @@ type SeenCar struct {
 type Private struct {
 	*Mine
 	Player *Player    `json:"player"`
-	Card   *Card      `json:"card,omitempty"` // the one on the table, if it is theirs and the others get less of it
-	Log    []LogEntry `json:"log,omitempty"`  // their own lines that the others read otherwise, or not at all
+	Card   *Card      `json:"card,omitempty"`  // the one on the table, if it is theirs
+	Roll   *Roll      `json:"roll,omitempty"`  // the latest, if it is theirs and the others get less of it
+	Log    []LogEntry `json:"log,omitempty"`   // their own lines that the others read otherwise, or not at all
+	Suits  []Suit     `json:"suits,omitempty"` // against them, where cover of theirs brings down what they stand to lose, or did
+	Ready  string     `json:"ready,omitempty"` // why the world event cost them half, which is about their insurance or their loans
 }
 
 // Public is for encoding at once: it shares what it holds with the live state, so the caller must hold its lock until that is done.
 func (g *Game) Public() Public {
-	s := Public{State: &g.state, Card: g.state.Card.seen(), Players: make([]Seen, 0, len(g.state.Players)), Log: []LogEntry{}, Happenings: []Happening{}}
-	for _, p := range g.state.Players {
-		s.Players = append(s.Players, p.seen())
+	s := &g.state
+	all := Public{
+		Code: s.Code, HostID: s.HostID, Phase: s.Phase, TurnID: s.TurnID, TurnNo: s.TurnNo, Players: make([]Seen, 0, len(s.Players)),
+		Dreams: s.Dreams, Inner: s.Inner, Outer: s.Outer, Card: s.Card.seen(), Waiting: s.Waiting, LastRoll: s.LastRoll.seen(), Log: []LogEntry{},
+		WinnerID: s.WinnerID, Winner: s.Winner, Deadline: s.Deadline, Companies: s.Companies, Endings: s.Endings, Rates: s.Rates, Race: s.Race,
+		Closing: s.Closing, Scores: s.Scores, Legacy: s.Legacy, World: s.World.seen(), Quarters: s.Quarters, Landmarks: s.Landmarks, Row: s.Row,
+		TownSeed: s.TownSeed, Streets: s.Streets, Happenings: make([]Happening, 0, len(s.Happenings)), Suits: make([]Suit, 0, len(s.Suits)),
+		Tickers: s.Tickers, House: s.House, Call: s.Call, CallIn: s.CallIn, Result: s.Result, Encore: s.Encore, Pause: s.Pause, Passed: s.Passed,
 	}
-	for _, e := range g.state.Log {
-		if e.private {
-			if e.Text = e.others; e.Text == "" {
-				continue
-			}
-			if last := len(s.Log) - 1; last >= 0 && s.Log[last].PlayerID == e.PlayerID && strings.HasPrefix(e.Text, s.Log[last].Text) {
-				s.Log = s.Log[:last] // the same letter, which may have more than one line of its own
-			}
-		}
-		s.Log = append(s.Log, e)
+	for _, p := range s.Players {
+		all.Players = append(all.Players, p.seen())
 	}
-	for _, h := range g.state.Happenings {
-		if seen, ok := h.seen(); ok {
-			s.Happenings = append(s.Happenings, seen)
+	for _, e := range s.Log {
+		if seen, ok := e.seen(); ok {
+			all.Log = append(all.Log, seen)
 		}
 	}
-	return s
+	for _, h := range s.Happenings {
+		all.Happenings = append(all.Happenings, h.seen())
+	}
+	for _, x := range s.Suits {
+		all.Suits = append(all.Suits, x.seen())
+	}
+	return all
 }
 
 // Private is for one player, or nil if they are not in the game. Like Public, it is for encoding at once.
@@ -167,13 +210,29 @@ func (g *Game) Private(playerID string) *Private {
 	if p == nil {
 		return nil
 	}
+	s := &g.state
 	own := &Private{Mine: g.Mine(playerID), Player: p}
-	if c := g.state.Card; p.ID == g.state.TurnID && c.keepsBack() {
-		own.Card = c
+	if s.Card != nil && s.Card.Kind != kindBacking && p.ID == s.TurnID {
+		own.Card = s.Card
 	}
-	for _, e := range g.state.Log {
+	if r := s.LastRoll; r != nil && r.PlayerID == p.ID && (r.Borrowed != 0 || r.FreshStart != nil) {
+		own.Roll = r
+	}
+	for _, e := range s.Log {
 		if e.private && e.PlayerID == p.ID {
 			own.Log = append(own.Log, e)
+		}
+	}
+	for _, x := range s.Suits {
+		if x.ToID == p.ID && x.covered() {
+			own.Suits = append(own.Suits, x)
+		}
+	}
+	if s.World != nil {
+		for _, l := range s.World.Lines {
+			if l.PlayerID == p.ID {
+				own.Ready = l.Ready
+			}
 		}
 	}
 	return own
@@ -227,53 +286,250 @@ func (m *Missed) begun() bool {
 	return m != nil && (m.Turns > 0 || len(m.Offers) > 0 || len(m.Settled) > 0 || m.Tax > 0 || m.VAT)
 }
 
-// keepsBack is whether the card says something about its player that the others do not get.
-func (c *Card) keepsBack() bool {
-	return c != nil && (c.From != "" || c.Trade != nil || c.Sale != nil || c.Days != 0)
+// sealed is whether a card stays between its player and whoever it came from: a letter with the seal of the Ministry, whoever it is really from,
+// a question about VAT, and a man with an honour for sale. The others get such a card as kindSealed, and that is all the page goes by.
+func (c *Card) sealed() bool {
+	return c != nil && (c.From != "" || c.VAT != "" || c.Kind == kindCaller)
 }
 
-// seen is the card as the others get it. Of a letter with the Ministry's seal they learn only that one came, whoever it is really from. Of any
-// other, they do not learn how its player stands with the Ministry.
+// seen is the card as the others get it, which is a list of what is allowed, kind by kind: whose it is they know, and here is what it is, the one
+// figure it is about, and what came of it. What it says, what could be answered and at what price, and how its player stands stay with its player.
 func (c *Card) seen() *Card {
-	if !c.keepsBack() {
-		return c
+	if c == nil {
+		return nil
 	}
-	if c.From != "" {
-		return &Card{ID: c.ID, Kind: kindTax, From: c.From}
+	if c.sealed() {
+		return &Card{ID: c.ID, Kind: kindSealed, From: c.From}
 	}
-	out := *c
-	out.Sale, out.Days = nil, 0
-	if c.Trade != nil {
-		out.Trade = &Trade{HoldingID: c.Trade.HoldingID, Turnover: c.Trade.Turnover, Customers: c.Trade.Customers}
-	}
-	return &out
-}
-
-// seen is a happening as the page gets it, if it does. What somebody and the Ministry have between them stays there, but for the letter itself.
-func (h Happening) seen() (Happening, bool) {
-	switch h.Kind {
-	case saysTaxLate, saysTaxPaid, saysVATRegistered:
-		return h, false
-	case saysTaxLetter:
-		if h.Result == letterFalse {
-			return h, false // the letter itself has been told
+	s := &Card{ID: c.ID, Kind: c.Kind, Title: c.Title, Taken: c.Taken}
+	switch c.Kind {
+	case kindProperty, kindBusiness:
+		s.Class, s.Price, s.Cost = c.Class, c.Price, c.Cost
+		if h := c.Haggle; h != nil {
+			s.Haggle = &Haggle{Asked: h.Asked, Offered: h.Offered, Answer: h.Answer}
 		}
-		h.Result, h.Amount = "", 0
-	case saysTaxNamed, saysCameHome:
-		h.Amount = 0
+	case kindShares: // whoever holds some may sell
+		s.Body, s.Class, s.Price, s.Low, s.High, s.Cashflow = c.Body, c.Class, c.Price, c.Low, c.High, c.Cashflow
+	case kindMarket:
+		s.Class = c.Class
+		if c.HoldingID == "" { // or the buyer came to one player alone
+			s.Body, s.Mult = c.Body, c.Mult
+		}
+	case kindSplurge, kindVisit, kindVenture, kindResidency:
+		s.Place, s.Cost, s.OwnerID = c.Place, c.Cost, c.OwnerID
+	case kindCompany:
+		s.Class, s.Effect, s.Cost = c.Class, c.Effect, c.Cost
+	case kindBill, kindBaby, kindRedundancy:
+		s.Cost, s.Saved = c.Cost, c.Saved
+	case kindPayday:
+		s.Cashflow = c.Cashflow
+	case kindGiving:
+		s.Cost = c.Cost
+	case kindApproach:
+		s.Cost, s.Approach = c.Cost, &Approach{Clues: []Clue{}}
+		if c.Approach != nil && c.Approach.Reveal != nil { // that it is settled, and not what it was
+			s.Approach.Reveal = &Reveal{Signs: []Sign{}}
+		}
+	case kindMeeting:
+		s.Title = "" // which has their name
+	case kindPublicity, kindLetter, kindProblem:
+		s.Publicity = c.Publicity.seen()
+	case kindCraze:
+		s.Craze = c.Craze.seen()
+	case kindRow:
+		s.Row = c.Row.seen()
+	case kindCasino:
+		if t := c.Casino; t != nil {
+			s.Casino, s.Taken = &CasinoCard{Bets: []CasinoBet{}, Stakes: []int{}, Last: t.Last}, t.Lesson != ""
+		}
+	case kindHobby:
+		if h := c.Hobby; h != nil {
+			s.Hobby = &HobbyCard{ID: h.ID, Mending: *h.Mending.seen()}
+		}
+	case kindRepair:
+		s.Repair = c.Repair.seen()
+	case kindCar:
+		s.Car = c.Car.seen()
+	case kindFavour:
+		s.Favour = c.Favour.seen()
+	case kindTax:
+		s.Tax = c.Tax.seen()
+	case kindBacking: // which everybody is asked
+		s.Body = c.Body
+	case kindDream, kindLast:
+	default:
+		return &Card{ID: c.ID, Kind: kindSealed}
 	}
-	return h, true
+	return s
 }
 
-// logLetter records something between a player and the Ministry. They read the text, and everybody else that a letter came. Whatever it did to
-// their name is said to all, since the name is there for all to see.
-func (g *Game) logLetter(p *Player, text, name string) {
-	g.logPrivately(p, text+name, "A letter from the Ministry of Brown Envelopes came for "+p.Name+"."+name)
+// chosen is the answers to a card with nothing in them but the one that was given.
+func chosen(answers []string, option int) []string {
+	said := make([]string, len(answers))
+	if option >= 0 {
+		said[option] = answers[option]
+	}
+	return said
 }
 
-// logPrivately has a line read otherwise for the others or, if that is empty, not at all.
+func (m *Mending) seen() *Mending {
+	if m == nil { // news of it, with nothing to answer
+		return nil
+	}
+	s := &Mending{Answers: []string{}, Costs: []int{}}
+	if o := m.Outcome; o != nil {
+		s.Answers, s.Outcome = chosen(m.Answers, o.Chosen), &MendingOutcome{Chosen: o.Chosen, Paid: o.Paid}
+	}
+	return s
+}
+
+func (b *Publicity) seen() *Publicity {
+	if b == nil {
+		return nil
+	}
+	s := &Publicity{Answers: []string{}}
+	if p := b.Problem; p != nil {
+		s.Problem = &Problem{Group: p.Group, Why: p.Why}
+	}
+	if o := b.Outcome; o != nil {
+		s.Answers, s.Outcome = chosen(b.Answers, o.Chosen), &Outcome{Chosen: o.Chosen, Change: o.Change, Notes: []string{}}
+	}
+	return s
+}
+
+func (c *CrazeCard) seen() *CrazeCard {
+	if c == nil {
+		return nil
+	}
+	s := &CrazeCard{Ladder: []CrazeRung{}, Answers: []CrazeAnswer{}}
+	if o := c.Outcome; o != nil {
+		s.Outcome = &CrazeOutcome{Chosen: o.Chosen, Minutes: o.Minutes, Doubled: o.Doubled, Spoiled: o.Spoiled}
+	}
+	return s
+}
+
+func (r *RowCard) seen() *RowCard {
+	if r == nil {
+		return nil
+	}
+	s := &RowCard{RowID: r.RowID, Step: r.Step, Answers: []RowAnswer{}}
+	if o := r.Outcome; o != nil {
+		s.Outcome, s.Answers = &RowOutcome{Chosen: o.Chosen}, make([]RowAnswer, len(r.Answers))
+		if o.Chosen >= 0 {
+			s.Answers[o.Chosen].Label = r.Answers[o.Chosen].Label
+		}
+	}
+	return s
+}
+
+// seen leaves out what a cost along the way had its player borrow and, of a fresh start, everything but what was sold, what they begin again with
+// and as what. Their cash and their job are there for all to see.
+func (r *Roll) seen() *Roll {
+	if r == nil {
+		return nil
+	}
+	s := &Roll{Seq: r.Seq, PlayerID: r.PlayerID, Dice: r.Dice, Ring: r.Ring, From: r.From, To: r.To}
+	if f := r.FreshStart; f != nil {
+		s.FreshStart = &FreshStart{Sold: f.Sold, Cash: f.Cash, Job: f.Job}
+	}
+	return s
+}
+
+// seen leaves out why it cost somebody half. Everybody sees what it cost.
+func (w *World) seen() *World {
+	if w == nil {
+		return nil
+	}
+	s := &World{ID: w.ID, Title: w.Title, Body: w.Body, Phase: w.Phase, Left: w.Left, DreamOff: w.DreamOff, Lines: make([]WorldLine, 0, len(w.Lines))}
+	for _, l := range w.Lines {
+		s.Lines = append(s.Lines, WorldLine{PlayerID: l.PlayerID, Cost: l.Cost, Why: l.Why})
+	}
+	return s
+}
+
+func (s Suit) covered() bool { return s.bare != s.Lose || s.Outcome != nil && s.Outcome.cover != "" }
+
+// seen has what losing would cost before any cover, and says nothing of the cover.
+func (s Suit) seen() Suit {
+	s.Lose = s.bare
+	if s.Outcome != nil && s.Outcome.cover != "" {
+		out := *s.Outcome
+		out.Line = strings.Replace(out.Line, out.cover, "", 1)
+		s.Outcome = &out
+	}
+	return s
+}
+
+func (h Happening) seen() Happening {
+	return Happening{
+		Seq: h.Seq, Kind: h.Kind, PlayerID: h.PlayerID, OtherID: h.OtherID, HoldingID: h.HoldingID, Plot: h.Plot, Class: h.Class, Space: h.Space,
+		PlaceID: h.PlaceID, Amount: h.Amount, Level: h.Level, Result: h.Result, Ref: h.Ref, Shot: h.Shot,
+	}
+}
+
+// seen is a line as the others read it, if they do.
+func (e LogEntry) seen() (LogEntry, bool) {
+	if e.private {
+		e.Text = e.others
+	}
+	return LogEntry{Seq: e.Seq, PlayerID: e.PlayerID, Text: e.Text}, e.Part == 0
+}
+
+// logPrivately has a line read otherwise for the others or, if that is empty, not at all. Such a line takes no number, since a gap would tell them
+// of it, and so would one in the lines of another player.
 func (g *Game) logPrivately(p *Player, text, others string) {
-	g.log(p.ID, text)
-	last := &g.state.Log[len(g.state.Log)-1]
-	last.private, last.others = true, others
+	if others != "" {
+		g.record(LogEntry{Seq: g.nextID(), PlayerID: p.ID, Text: text, private: true, others: others})
+		return
+	}
+	own := LogEntry{PlayerID: p.ID, Text: text, Part: 1, private: true}
+	for _, e := range slices.Backward(g.state.Log) {
+		own.Seq = e.Seq
+		if e.Part == 0 {
+			break
+		}
+		if e.PlayerID == p.ID {
+			own.Part++
+		}
+	}
+	g.record(own)
+}
+
+// logSale records what somebody has sold, in a sentence without its full stop. The tax on it is their own affair.
+func (g *Game) logSale(p *Player, sold string, tax int) {
+	if tax == 0 {
+		g.log(p.ID, sold+".")
+		return
+	}
+	g.logPrivately(p, sold+", and paid "+pounds(tax)+" of it in tax.", sold+".")
+}
+
+// tellOfLetter has everybody hear that the Ministry has written to somebody, in the same words whatever it wrote, and false or not. It is for a
+// letter as it comes: nothing that is done about one is told, or that would tell one from another. Two in one move are one to the others. What it
+// did to their name is said as well, since that is there for all to see.
+func (g *Game) tellOfLetter(p *Player, change int) {
+	line, told := g.told.letters[p.ID]
+	if told && change == 0 {
+		return
+	}
+	line.change += change
+	words := "A letter from the Ministry of Brown Envelopes came for " + p.Name + "." + inReputation(line.change)
+	if i := slices.IndexFunc(g.state.Log, func(e LogEntry) bool { return e.Seq == line.seq && e.Part == 0 }); told && i >= 0 {
+		g.state.Log[i].Text = words
+	} else {
+		g.log(p.ID, words)
+		line.seq = g.lastID
+		g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID})
+	}
+	if g.told.letters == nil {
+		g.told.letters = map[string]sealedLine{}
+	}
+	g.told.letters[p.ID] = line
+}
+
+func inReputation(change int) string {
+	if change == 0 {
+		return ""
+	}
+	return fmt.Sprintf(" Reputation %+d.", change)
 }

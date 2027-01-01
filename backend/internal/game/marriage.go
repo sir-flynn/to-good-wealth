@@ -100,7 +100,7 @@ func (g *Game) startSeeing(p *Player, card *Card) {
 	x.Since = g.state.TurnNo
 	p.Partner = &x
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s is seeing %s, %s.", p.Name, x.Name, withArticle(x.Job)))
+	g.logPrivately(p, fmt.Sprintf("%s is seeing %s, %s.", p.Name, x.Name, withArticle(x.Job)), p.Name+" is seeing somebody.")
 }
 
 // monthTogether lets a player find out a little more about whoever they are seeing, at each payday.
@@ -170,7 +170,7 @@ func (g *Game) part(p *Player) error {
 	if err := g.mayDecideOnPartner(p); err != nil {
 		return err
 	}
-	g.log(p.ID, fmt.Sprintf("%s and %s have parted, kindly.", p.Name, p.Partner.Name))
+	g.logPrivately(p, fmt.Sprintf("%s and %s have parted, kindly.", p.Name, p.Partner.Name), p.Name+" and somebody have parted, kindly.")
 	p.Partner = nil
 	p.refresh()
 	return nil

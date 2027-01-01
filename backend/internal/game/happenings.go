@@ -45,11 +45,8 @@ const (
 	saysLastLap       = "last-lap"       // Result is why it was called, Amount the rounds left; by nobody unless somebody reached the flag
 	saysLastRound     = "last-round"     //
 	saysLastDay       = "last-day"       // the game is over
-	saysTaxLetter     = "tax-letter"     // Result is real, refund, asks for one that nobody has vouched for or, once it has been found out, false; Amount for the first two
-	saysTaxLate       = "tax-late"       //
-	saysTaxPaid       = "tax-paid"       // Amount
-	saysVATRegistered = "vat-registered" // Amount is what it cost to have left it late, if they did
-	saysTaxNamed      = "tax-named"      // a large sum was hidden, and everybody may read whose; Amount is the tax
+	saysTaxLetter     = "tax-letter"     // that one has come, and nothing else about it
+	saysTaxNamed      = "tax-named"      // a large sum was hidden, and everybody may read whose
 	saysMovedAbroad   = "moved-abroad"   //
 	saysRowOpened     = "row-opened"     // Ref is the row, for all of these
 	saysRowSigned     = "row-signed"     //
@@ -64,7 +61,7 @@ const (
 	saysMovedOut      = "moved-out"      //
 	saysHonoured      = "honoured"       // Result is sir, dame or nothing for somebody who uses no title. The same for the next
 	saysHonourLost    = "honour-lost"    //
-	saysCameHome      = "came-home"      // or is counted as living here after all; Amount is the tax they owe for it
+	saysCameHome      = "came-home"      // or is counted as living here after all
 )
 
 const (
@@ -91,9 +88,14 @@ type telling struct {
 	last   int // it survives a rematch, so that no page takes something new for something it has shown
 	all    bool
 	freely bool
+
+	letters map[string]sealedLine // the line that said so in this move, by whose letter it was
 }
 
-func (t *telling) newMove() { t.all, t.freely = false, false }
+// sealedLine is what the log has said to all about a letter.
+type sealedLine struct{ seq, change int }
+
+func (t *telling) newMove() { t.all, t.freely, t.letters = false, false, nil }
 
 // shot lets one move have the camera for everybody once, and once more if it is free. Whatever else happens in it does without.
 func (t *telling) shot(want int) int {

@@ -1,7 +1,6 @@
 package game
 
 import (
-	"fmt"
 	"iter"
 	"slices"
 )
@@ -43,7 +42,7 @@ func (p *Player) refreshDear() {
 func (g *Game) noteDear(p *Player, amount int) {
 	d := p.Dear
 	if d.Now == nil {
-		d.Now = &DearLoan{ID: fmt.Sprintf("dear-%d", g.nextID()), Turn: g.state.TurnNo, Bought: []string{}}
+		d.Now = &DearLoan{ID: g.ownID(p, "dear"), Turn: g.state.TurnNo, Bought: []string{}}
 	}
 	d.Now.Lent += amount
 	g.shareWithBank(p)

@@ -119,7 +119,6 @@ func (g *Game) firstLetter(p *Player) {
 	p.Ministry = &Ministry{Free: content().taxFacts.Allowance.Value, Rate: taxRate(content().profession(p.Profession)), DueIn: returnEvery}
 	g.taxNews(p, content().tax.First, marks{})
 	p.post.last = g.turnsTaken()
-	g.tell(Happening{Kind: saysTaxLetter, PlayerID: p.ID, Result: letterReal})
 }
 
 // startAgain wipes the file on a fresh start. What was set aside went with everything else.
@@ -213,8 +212,7 @@ func (g *Game) fallDue(p *Player) {
 }
 
 func (g *Game) logTax(p *Player, paid int) {
-	g.logLetter(p, fmt.Sprintf("%s sent a tax return, and %s with it.", p.Name, pounds(paid)), "")
-	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: paid})
+	g.logPrivately(p, fmt.Sprintf("%s sent a tax return, and %s with it.", p.Name, pounds(paid)), "")
 }
 
 // setAside turns the switch on or off. What is in the pot already stays there for the tax.
@@ -263,8 +261,7 @@ func (p *Player) spread(more int) int {
 // payOverTime uses what was set aside, and turns the rest into a loan from the Ministry at a payment fixed today.
 func (g *Game) payOverTime(p *Player, tax int) {
 	owed := g.payOff(p, tax)
-	g.logLetter(p, fmt.Sprintf("%s sent a tax return, and asked for time to pay %s.", p.Name, pounds(owed)), "")
-	g.tell(Happening{Kind: saysTaxPaid, PlayerID: p.ID, Amount: tax})
+	g.logPrivately(p, fmt.Sprintf("%s sent a tax return, and asked for time to pay %s.", p.Name, pounds(owed)), "")
 }
 
 // payOff uses the pot and puts the rest with whatever they are paying off already. It returns what that comes to.

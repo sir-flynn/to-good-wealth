@@ -123,6 +123,9 @@ func (g *Game) apply(playerID string, a Action) error {
 	case "part":
 		return g.part(p)
 	case "answer":
+		if card := g.state.Card; a.Card != "" && (card == nil || card.ID != a.Card) { // pressed as another took its place
+			return refuse("that was the answer to another card")
+		}
 		return g.answerAsked(p, a.Option, a.Ref)
 	case "setAside":
 		return g.setAside(p, a.Option)

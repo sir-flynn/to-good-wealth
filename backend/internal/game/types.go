@@ -334,6 +334,8 @@ type Player struct {
 	mine  Mine     // for their eyes only
 	quiet []string // the cards they got away with in public, for now or for good
 
+	numbered int // things of theirs that nobody else is told of. See ownID
+
 	tight      tight    // a hard month, which is told to nobody else
 	hobbiesMet []string // that they have been asked along to
 
@@ -597,9 +599,11 @@ type Suit struct {
 	Settle  int          `json:"settle"` // what each answer costs
 	Sorry   int          `json:"sorry"`
 	Costs   int          `json:"costs"`
-	Lose    int          `json:"lose"`  // what losing would cost whoever was sued besides those costs, after any cover
+	Lose    int          `json:"lose"`  // what losing would cost whoever was sued besides those costs. Only they are told what cover takes off it
 	Phase   string       `json:"phase"` // served, fighting or over
 	Outcome *SuitOutcome `json:"outcome,omitempty"`
+
+	bare int // Lose, before any cover
 }
 
 type SuitOutcome struct {
@@ -609,6 +613,8 @@ type SuitOutcome struct {
 	Facts   []SuitFact   `json:"facts"`
 	Changes []NameChange `json:"changes"`
 	Line    string       `json:"line"`
+
+	cover string // what Line says of the cover of whoever was sued, which is for them alone
 }
 
 type SuitFact struct {
@@ -1170,7 +1176,7 @@ type Legacy struct {
 	Colour string `json:"colour"`
 	Turn   int    `json:"turn"`
 	Worth  int    `json:"worth"` // what it could have been sold for
-	Saved  int    `json:"saved"` // so far, for everybody together
+	Saved  int    `json:"saved"` // so far, for everybody together. What it took off a letter from the Ministry is for its reader alone, and is not in here
 }
 
 // Residency is a long stay in a hotel: on offer on a card, under way, or over. The bill comes every payday, whatever the month leads to.
@@ -1600,6 +1606,7 @@ type LogEntry struct {
 	Seq      int    `json:"seq"`
 	PlayerID string `json:"playerId,omitempty"`
 	Text     string `json:"text"`
+	Part     int    `json:"part,omitempty"` // of a line that the others do not get at all, and so take no number for: which of those that follow Seq it is
 
 	private bool   // for its player alone
 	others  string // what everybody else reads in its place, if anything
@@ -1770,6 +1777,7 @@ type Action struct {
 	Price     int    `json:"price"` // of a share, as the player saw it when they traded
 	Held      int    `json:"held"`  // shares they had in that company then
 	Option    int    `json:"option"`
-	Ref       string `json:"ref"` // grounds, a case, a gift, a place, an ornament, a row or a landmark
+	Card      string `json:"card"` // that an "answer" is for, or nothing from a page of before there was one
+	Ref       string `json:"ref"`  // grounds, a case, a gift, a place, an ornament, a row or a landmark
 	ToID      string `json:"toId"`
 }

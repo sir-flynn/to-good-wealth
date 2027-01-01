@@ -67,7 +67,7 @@ func (g *Game) overrun(p *Player, h *Holding) {
 	if paidUp := p.Cover; g.takeCover(p) {
 		more = tens(more / 2)
 		if paidUp {
-			g.log(p.ID, fmt.Sprintf("%s's paid-up cover halved what came next.", p.Name))
+			g.logPrivately(p, fmt.Sprintf("%s's paid-up cover halved what came next.", p.Name), "")
 		}
 	}
 	if more > p.Cash {

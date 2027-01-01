@@ -160,8 +160,8 @@ func (g *Game) reviewCredit(p *Player) {
 	p.habits = habits{held: h.held}
 	p.refresh()
 	if after := bandOf(c.Score); after != before {
-		g.log(p.ID, fmt.Sprintf("%s now has a credit score of %d, which is %s. The bank charges them %s a month for each %s.",
-			p.Name, c.Score, after.name, pounds(bankPayment(p, loanStep, p.Rate)), pounds(loanStep)))
+		g.logPrivately(p, fmt.Sprintf("%s now has a credit score of %d, which is %s. The bank charges them %s a month for each %s.",
+			p.Name, c.Score, after.name, pounds(bankPayment(p, loanStep, p.Rate)), pounds(loanStep)), "")
 	}
 }
 

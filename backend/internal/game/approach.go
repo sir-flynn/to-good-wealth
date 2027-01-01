@@ -146,7 +146,7 @@ func (g *Game) check(p *Player) error {
 		p.pay(-card.Approach.Fee, "Survey, "+card.Title)
 		f := g.survey()
 		card.Approach.Check = &f
-		g.log(p.ID, fmt.Sprintf("%s paid %s for a survey: %s.", p.Name, pounds(card.Approach.Fee), card.Title))
+		g.logPrivately(p, fmt.Sprintf("%s paid %s for a survey: %s.", p.Name, pounds(card.Approach.Fee), card.Title), "")
 		return nil
 	}
 	p.pay(-card.Approach.Fee, "Checking "+card.Title)
@@ -155,10 +155,10 @@ func (g *Game) check(p *Player) error {
 	p.deeds.checks++
 	p.deeds.vetted++
 	if card.doubtful() {
-		g.logLetter(p, fmt.Sprintf("%s paid %s to have a letter checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title), "")
+		g.logPrivately(p, fmt.Sprintf("%s paid %s to have a letter checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title), "")
 		return nil
 	}
-	g.log(p.ID, fmt.Sprintf("%s paid %s to have an offer checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title))
+	g.logPrivately(p, fmt.Sprintf("%s paid %s to have an offer checked: %s.", p.Name, pounds(card.Approach.Fee), card.Title), "")
 	return nil
 }
 
@@ -172,7 +172,7 @@ func (g *Game) lookInto(truth approachTruth) (Finding, approachTruth) {
 	return Finding{Clean: c.Clean, Title: c.Title, Body: c.Body}, truth
 }
 
-// unmask ends the wondering: it pays out if the player said yes, and tells everyone what the offer really was.
+// unmask ends the wondering: it pays out if the player said yes, and tells them what the offer really was.
 func (g *Game) unmask(p *Player, accepted bool) {
 	card, truth := g.state.Card, g.truth
 	e := g.endingOf(p, truth)
@@ -186,13 +186,15 @@ func (g *Game) unmask(p *Player, accepted bool) {
 		if accepted {
 			did = "paid " + pounds(card.Cost) + " to answer a letter"
 		}
-		g.logLetter(p, fmt.Sprintf("%s %s: %s. It was false.", p.Name, did, card.Title), "")
+		g.logPrivately(p, fmt.Sprintf("%s %s: %s. It was false.", p.Name, did, card.Title), "")
 		return
 	}
 	if !accepted {
-		g.log(p.ID, fmt.Sprintf("%s turned down an offer: %s. %s.", p.Name, card.Title, was))
+		turned := fmt.Sprintf("%s turned down an offer: %s.", p.Name, card.Title)
+		g.logPrivately(p, turned+" "+was+".", turned)
 		return
 	}
 	p.pay(truth.back, "Back from "+card.Title)
-	g.log(p.ID, fmt.Sprintf("%s put %s into %s and got %s back. %s.", p.Name, pounds(card.Cost), card.Title, pounds(truth.back), was))
+	in := fmt.Sprintf("%s put %s into %s", p.Name, pounds(card.Cost), card.Title)
+	g.logPrivately(p, fmt.Sprintf("%s and got %s back. %s.", in, pounds(truth.back), was), in+".")
 }

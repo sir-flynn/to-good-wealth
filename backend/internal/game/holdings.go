@@ -148,14 +148,6 @@ func (h *Holding) quantity(asked int) (int, error) {
 	return asked, nil
 }
 
-// lessTax says in the log what the Ministry had of a sale.
-func lessTax(tax int) string {
-	if tax == 0 {
-		return ""
-	}
-	return ", and paid " + pounds(tax) + " of it in tax"
-}
-
 // partWith lets go of some or all of a holding, for what it has fetched. How it went is for the board.
 func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
 	was, id, name := *h, h.ID, h.Name
@@ -174,7 +166,7 @@ func (g *Game) partWith(p *Player, h *Holding, qty, paid int, how string) {
 		p.replant(was)
 	}
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s sold %s for %s%s.", p.Name, name, pounds(paid), lessTax(tax)))
+	g.logSale(p, fmt.Sprintf("%s sold %s for %s", p.Name, name, pounds(paid)), tax)
 	if was.Kind != kindShares {
 		g.tellOf(p, was, Happening{Kind: saysSold, Space: was.Space, Amount: paid, Result: how})
 	}

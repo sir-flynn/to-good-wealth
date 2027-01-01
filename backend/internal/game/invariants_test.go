@@ -14,8 +14,14 @@ import (
 func checkInvariants(t *testing.T, g *Game) {
 	t.Helper()
 	s := g.state
-	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || s.Scores == nil || s.Happenings == nil || s.Suits == nil || len(s.Log) > maxLogEntries {
+	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || s.Scores == nil || s.Happenings == nil || s.Suits == nil || len(g.Public().Log) > maxLogEntries {
 		t.Fatal("state has a nil or overlong list")
+	}
+	for _, p := range s.Players {
+		own := slices.DeleteFunc(slices.Clone(g.Private(p.ID).Log), func(e LogEntry) bool { return e.Part == 0 })
+		if len(own) > maxLogEntries {
+			t.Fatalf("%s has %d lines that nobody else gets", p.Name, len(own))
+		}
 	}
 	colours := map[string]bool{}
 	checkRates(t, g)

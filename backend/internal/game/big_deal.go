@@ -1,7 +1,6 @@
 package game
 
 import (
-	"fmt"
 	"slices"
 )
 
@@ -91,7 +90,8 @@ func (g *Game) turnOut(p *Player, h *Holding, card *Card) {
 	if found := card.Approach.Check; found != nil && found.Clean {
 		missed = " The survey had missed it."
 	}
-	g.log(p.ID, fmt.Sprintf("%s found a snag in what they bought. %s%s", p.Name, card.Snag, missed))
+	found := p.Name + " found a snag in what they bought."
+	g.logPrivately(p, found+" "+card.Snag+missed, found)
 	g.tellOf(p, *h, Happening{Kind: saysDealSnag})
 }
 

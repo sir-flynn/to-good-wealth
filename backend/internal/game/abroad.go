@@ -194,7 +194,7 @@ func (g *Game) endAbroad(p *Player, due int, w moment) {
 	if due > 0 {
 		g.payMinistry(p, due)
 	}
-	g.tell(Happening{Kind: saysCameHome, PlayerID: p.ID, Amount: due})
+	g.tell(Happening{Kind: saysCameHome, PlayerID: p.ID})
 }
 
 // monthAbroad is another payday there. Gains made in the first few are owed by anybody who comes home before those are up.

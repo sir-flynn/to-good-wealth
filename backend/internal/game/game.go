@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"slices"
 )
@@ -99,6 +100,12 @@ func (g *Game) nextID() int {
 	return g.lastID
 }
 
+// ownID numbers something that only its player is told of. It takes none of the numbers that everybody sees, which would be a gap in them.
+func (g *Game) ownID(p *Player, what string) string {
+	p.numbered++
+	return fmt.Sprintf("%s-%d-%d", what, g.lastID, p.numbered)
+}
+
 func (g *Game) player(id string) *Player {
 	if i := g.indexOf(id); i >= 0 {
 		return g.state.Players[i]
@@ -116,8 +123,22 @@ func (g *Game) inPlay() bool {
 
 // log records a full sentence, name included, so entries still read well after a player leaves.
 func (g *Game) log(playerID, text string) {
-	g.state.Log = append(g.state.Log, LogEntry{Seq: g.nextID(), PlayerID: playerID, Text: text})
-	if extra := len(g.state.Log) - maxLogEntries; extra > 0 {
-		g.state.Log = slices.Delete(g.state.Log, 0, extra)
+	g.record(LogEntry{Seq: g.nextID(), PlayerID: playerID, Text: text})
+}
+
+// record keeps the latest lines that everybody gets, and as many again for each player of those that only they do. Neither pushes out the
+// other, or the others could count what they are not told.
+func (g *Game) record(e LogEntry) {
+	g.state.Log = append(g.state.Log, e)
+	kept, list := map[string]int{}, g.state.Log
+	for i := len(list) - 1; i >= 0; i-- {
+		whose := ""
+		if list[i].Part > 0 {
+			whose = list[i].PlayerID
+		}
+		if kept[whose]++; kept[whose] > maxLogEntries {
+			list = slices.Delete(list, i, i+1)
+		}
 	}
+	g.state.Log = list
 }

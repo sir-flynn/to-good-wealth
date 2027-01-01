@@ -225,7 +225,7 @@ func (g *Game) fix(p *Player) error {
 	p.Fixed, p.Rate = true, r.Fix
 	p.deeds.fixes++
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s fixed their rate at %s.", p.Name, percent(r.Fix)))
+	g.logPrivately(p, fmt.Sprintf("%s fixed their rate at %s.", p.Name, percent(r.Fix)), "")
 	return nil
 }
 

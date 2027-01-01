@@ -146,7 +146,7 @@ func (g *Game) advance(p *Player, card *Card) {
 			h.Base = max(1, h.counted()-sold)
 		}
 		p.stamp(Stamp{Name: stampBell})
-		g.log(p.ID, fmt.Sprintf("%s rang the bell: %s is on the stock market and raised %s%s.", p.Name, h.Name, pounds(card.Gain), lessTax(tax)))
+		g.logSale(p, fmt.Sprintf("%s rang the bell: %s is on the stock market and raised %s", p.Name, h.Name, pounds(card.Gain)), tax)
 		g.tellOf(p, *h, Happening{Kind: saysFloated, Amount: card.Gain})
 		return
 	}

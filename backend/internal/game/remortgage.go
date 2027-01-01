@@ -138,7 +138,7 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 	p.habits.asked = true
 	p.deeds.risks++
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, theirs, pounds(q.Cash), pounds(q.Fee)))
+	g.logPrivately(p, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, theirs, pounds(q.Cash), pounds(q.Fee)), "")
 	return nil
 }
 
