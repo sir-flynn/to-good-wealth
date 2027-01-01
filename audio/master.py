@@ -4,10 +4,11 @@ import json,os,re,subprocess,sys
 from concurrent.futures import ThreadPoolExecutor
 D=os.path.dirname(os.path.abspath(__file__))
 LEVEL={'music':-18,'ambience':-28,'sfx':-20}
-QUIET={'ui-hover':-30,'ui-tick':-26,'ui-type':-28,'car-step':-25,'car-step-timber':-25,'timer-tick':-25,'money-count':-25,'camera-move':-25}
-FADE={'honour-letter':.4,'honour-draw':.6}  # seconds, for what would otherwise end while it still sounds
-LEAD={'honour-touch-1':.185}  # seconds of rustling taken off before the touch itself, which has to fall with the sword on the board
-SOFTLY={'honour-touch':.01,'honour-draw':.02,'honour-letter':.01,'honour-applause':.05}  # seconds to come in, for what begins in the middle of a noise
+QUIET={'ui-hover':-30,'ui-tick':-26,'ui-type':-28,'car-step':-25,'car-step-timber':-25,'timer-tick':-25,'money-count':-25,'camera-move':-25,'honour-touch-2':-21}  # the last is one sword with the first touch, which is no louder to the ear
+FADE={'honour-letter':.6,'honour-draw':.6,'honour-applause':1.2}  # seconds, for what would otherwise end while it still sounds
+CURVE={'honour-letter':'hsin','honour-applause':'hsin'}  # a fade that also slows down at its end, for a noise that is loud until then
+LEAD={'honour-touch-1':.185,'honour-touch-2':.415}  # seconds of rustling taken off before the touch itself, which has to fall with the sword on the board
+SOFTLY={'honour-touch':.01,'honour-draw':.02,'honour-letter':.01,'honour-applause':.35}  # seconds to come in, for what begins in the middle of a noise
 def run(*a): return subprocess.run(a,capture_output=True,text=True)
 def dur(p): return float(run('ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p).stdout or 0)
 def lufs(p):
@@ -24,8 +25,8 @@ def one(a):
     start=f',atrim=start={LEAD[f]},asetpts=PTS-STARTPTS' if f in LEAD else ''
     if m['id'] in SOFTLY: start+=f',afade=t=in:d={SOFTLY[m["id"]]}'
     run('ffmpeg','-y','-v','error','-i',f'{D}/raw/{f}.mp3','-af',trim+start,'-ar','44100',tmp)
-    L=dur(tmp); tgt=QUIET.get(m['id'],LEVEL[ty]); g=tgt-lufs(tmp)[0]
-    d=FADE.get(m['id'],.05 if ty=='sfx' else .4); fade='' if ty=='ambience' else f',afade=t=out:st={max(0,L-d):.3f}:d={d}'
+    L=dur(tmp); tgt=QUIET.get(f,QUIET.get(m['id'],LEVEL[ty])); g=tgt-lufs(tmp)[0]
+    d=FADE.get(m['id'],.05 if ty=='sfx' else .4); fade='' if ty=='ambience' else f',afade=t=out:st={max(0,L-d):.3f}:d={d}:curve={CURVE.get(m["id"],"tri")}'
     for _ in range(4):
         af=f'volume={g:.2f}dB,alimiter=limit=0.8:attack=1:release=60:level=disabled{fade}'
         run('ffmpeg','-y','-v','error','-i',tmp,'-af',af,'-ar','44100','-c:a','libmp3lame','-b:a','96k' if ty=='ambience' else '128k','-map_metadata','-1','-map','0:a',out)

@@ -1271,7 +1271,7 @@
   "type": "sfx",
   "name": "Letter in confidence",
   "files": [
-   "sfx/honour-letter.mp3?v=1dee30e9"
+   "sfx/honour-letter.mp3?v=23545a69"
   ]
  },
  "honour-draw": {
@@ -1286,14 +1286,14 @@
   "name": "Sword on a shoulder",
   "files": [
    "sfx/honour-touch-1.mp3?v=6b78d7ec",
-   "sfx/honour-touch-2.mp3?v=602cd96c"
+   "sfx/honour-touch-2.mp3?v=b517a06f"
   ]
  },
  "honour-applause": {
   "type": "sfx",
   "name": "Applause in a hall",
   "files": [
-   "sfx/honour-applause.mp3?v=d780779e"
+   "sfx/honour-applause.mp3?v=bf7c194c"
   ]
  },
  "splash": {
