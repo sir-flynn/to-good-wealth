@@ -22,7 +22,7 @@ export function useFocusBack(gone: boolean) {
   away.current = gone
   useEffect(() => {
     // a sheet gives its place back by itself, and a hand needs none
-    const come = ({ target }: FocusEvent) => { if (target instanceof HTMLElement && !target.closest('dialog, aside')) last.current = target }
+    const come = ({ target }: FocusEvent) => { if (target instanceof HTMLElement && (target.hasAttribute(WAY_IN) || !target.closest('dialog, aside'))) last.current = target }
     const press = () => { if (!away.current) last.current = null } // a press on the picture of a flight says nothing of the table
     document.addEventListener('focusin', come)
     document.addEventListener('pointerdown', press)

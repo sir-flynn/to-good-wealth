@@ -22,6 +22,8 @@ it('offers a close look at every dream, and the real place only where that has b
   Object.assign(start, { destinations: [{ id: 'lake-cabin', name: 'The cabin', where: '', told: '', credits: [], extracts: [] }] })
   expect(chosen()).toContain('See the real place')
   expect(alone()).toContain('See the real place')
+  const way = (page: string) => page.match(/data-way-in="(\w+)"/)?.[1]
+  expect(way(alone())).not.toBe(way(chosen())) // the keyboard comes home to the one that is in reach
 })
 
 it('says whose model it is and how to get back', () => {
