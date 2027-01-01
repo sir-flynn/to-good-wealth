@@ -81,3 +81,25 @@
 .card[data-card='dealt'] > div {
   scroll-padding-bottom: 170px;
 }
+
+/* A paper lies on the table itself, and what else there is to say stands above or below it. */
+.card:has([data-paper]) {
+  gap: 10px;
+  padding: 0;
+  background: none;
+}
+
+.card:has([data-paper])::before {
+  display: none;
+}
+
+.card:has([data-paper]) > :has(> [data-paper]) {
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.card [data-paper] {
+  flex: 0 1 auto;
+}

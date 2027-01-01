@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { GameState, Mine, Player } from '../../../src/net/protocol'
 import { useGame } from '../../../src/net/store'
 import { useBoard } from '../../../src/scene/store'
@@ -7,6 +7,11 @@ import { setTips } from '../../../src/ui/guide/tips'
 import { Hud } from '../../../src/ui/Hud'
 import { card, stamps } from '../../../src/ui/logic/testState'
 import { casino, suit } from '../../../src/ui/logic/testLife'
+import { Answers } from '../../../src/ui/table/Answers'
+import { Emblem } from '../../../src/ui/table/emblems/Emblem'
+import { Figures } from '../../../src/ui/table/Figures'
+import { FORMS } from '../../../src/ui/table/forms'
+import { PaperCard } from '../../../src/ui/table/PaperCard'
 import type { Drawn } from '../moment'
 import { cafe, evening, goodLife } from '../people'
 
@@ -45,11 +50,29 @@ const hidden = { things: ['A loft'], tax: 4000, interest: 200, penalty: 800, tot
 const world = { id: 'cards' as const, title: 'Nobody can pay', body: 'Nobody can pay for anything. The tills are shut.', phase: 'on' as const, left: 2, dreamOff: 0, lines: [] }
 const row = { id: 'row-1', story: 'permits' as const, here: 'Quorrow', other: 'Perrimund', phase: 'papers' as const, title: 'Quiet locks', body: '', left: 2, lines: [] }
 
+/** As the game will deal one once its form is there: the same card, filled from `FORMS`, which has nothing but the old stage yet. */
+function OnPaper() {
+  const [old] = useState(() => {
+    const was = { ...FORMS }
+    FORMS.property = ({ card: { title, body } }) => (
+      <PaperCard
+        form="deal" title={title} emblem={<Emblem name="toast" />} words={body}
+        figures={<Figures first={{ value: '£22,000', what: 'to pay now' }} second={{ value: '-£250', what: 'every month' }} />}
+        answers={<Answers busy={false} answers={[{ label: 'Make an offer', onPress: () => {} }, { label: 'Leave it', onPress: () => {} }]} />}
+      />
+    )
+    return was
+  })
+  useEffect(() => () => { Object.assign(FORMS, old) }, [old])
+  return <InGame />
+}
+
 /** The whole game as it lies over the board. */
 export const moments: Drawn[] = [
   moment('turn', goodLife({ cashMoves: [{ change: -30_000, why: 'Student loan repaid' }] })),
   moment('turn in The Grind', evening({ cashMoves: [{ change: 2457, why: 'Payday' }] })),
   moment('deal', evening({}, { phase: 'card', card: offer })),
+  { name: 'a deal on paper', state: evening({}, { phase: 'card', card: offer }), show: () => <OnPaper /> },
   moment('choose', evening({}, { phase: 'choose' })),
   moment('press', goodLife({}, { phase: 'card', card: asked })),
   moment('others', theirs('roll')),

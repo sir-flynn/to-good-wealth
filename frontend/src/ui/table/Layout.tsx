@@ -70,9 +70,9 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const ceremony = useCeremony(({ playerId }) => makesRoom(state, me.id, playerId))
   const late = useLate(state.deadline)
   const call = useContext(CallContext)?.key
-  const [height, setHeight] = useState<Height>({ stands: 0, whole: 0 })
+  const [height, setHeight] = useState<Height>({ stands: 0, whole: 0, least: 0 })
   const [news, setNews] = useState(0)
-  const onHeight = useCallback(({ stands, whole }: Height) => setHeight((was) => (was.stands === stands && was.whole === whole ? was : { stands, whole })), [])
+  const onHeight = useCallback((next: Height) => setHeight((was) => (was.stands === next.stands && was.whole === next.whole && was.least === next.least ? was : next)), [])
 
   // Putting a card away lasts only for the moment, so nothing that waits is hidden for longer than that.
   const moment = `${state.turnNo}-${state.phase}-${state.card?.id ?? ''}-${state.pause?.on ?? ''}-${call ?? ''}-${late}`
@@ -99,7 +99,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const need = dealt && upright && height.whole ? height.whole : undefined
   const where: Moment = {
     ring: me.ring, seats: state.players.length, playing: state.players.findIndex(({ id }) => id === told.turnId),
-    dealt: dealt && !hides, touched: aboutIn(move, state, me), story, need, least: need, folded: hides, strip,
+    dealt: dealt && !hides, touched: aboutIn(move, state, me), story, need, least: need && height.least, folded: hides, strip,
   }
   const slips = slipsFor(told, me, mine)
   const plain = plainNews(told, me, unread)

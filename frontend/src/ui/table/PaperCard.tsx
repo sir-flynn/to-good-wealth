@@ -20,28 +20,28 @@ interface Props {
   answers?: ReactNode
 }
 
-/** A card or a paper on the table, always in this order: emblem, title, words, figures, answers. */
+/** A card or a paper on the table, always in this order: emblem, title, words, figures, answers. A form or a stage that gives one back by itself lies on the table without dusk round it: `MoveCard` sees to that. */
 export function PaperCard({ form, title, whose, emblem, words, figures, answers }: Props) {
   const id = useId()
   const { places } = usePlaces()
   const tall = form === 'deal' ? places.emblem : 96
   const shows = emblem && form !== 'letter' && places.emblem > 0
   const place = places.at.card
-  const last = answers && <div className={styles.answers} data-on={form === 'letter' ? 'dusk' : undefined}>{answers}</div>
+  const last = answers && <div className={styles.answers} data-part data-on={form === 'letter' ? 'dusk' : undefined}>{answers}</div>
   return (
     <>
-      <article className={`${styles.card} ${styles[form]}`} data-on="paper" style={form === 'deal' && place ? { height: place[3] - place[1] } : undefined} aria-labelledby={id}>
+      <article className={`${styles.card} ${styles[form]}`} data-on="paper" data-paper={form === 'deal' && emblem ? 'deal' : ''} style={form === 'deal' && place ? { height: place[3] - place[1] } : undefined} aria-labelledby={id}>
         <div className={styles.told}>
           {shows && <div className={styles.emblem} style={{ height: tall }} aria-hidden="true">{emblem}</div>}
-          <header className={styles.header}>
+          <header className={styles.header} data-part>
             {whose}
             <h1 id={id} tabIndex={-1} className={styles.title}>{title}</h1>
           </header>
-          {words && <div className={styles.words}>{words}</div>}
+          {words && <div className={styles.words} data-part>{words}</div>}
         </div>
         {(figures || (last && form !== 'letter')) && (
           <div className={styles.asked}>
-            {figures && <div className={styles.figures}>{figures}</div>}
+            {figures && <div className={styles.figures} data-part>{figures}</div>}
             {form !== 'letter' && last}
           </div>
         )}
