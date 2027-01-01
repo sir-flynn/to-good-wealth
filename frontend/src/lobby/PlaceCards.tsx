@@ -5,10 +5,11 @@ import type { GameState, Player } from '../net/protocol'
 import { useGame } from '../net/store'
 import { Icon } from '../ui/common/Icon'
 import { PieceSheet } from './PieceRow'
+import { Plus } from './Plus'
 import styles from './PlaceCards.module.css'
 import { SeatCard } from './SeatCard'
 import { seatWords } from './seatWords'
-import { MOST_PLAYERS, seatOf } from './starting'
+import { FEWEST_PLAYERS, MOST_PLAYERS, seatOf } from './starting'
 
 const LONG = 11 // letters, past which a name takes two lines
 
@@ -55,15 +56,16 @@ export function PlaceCards({ state, me, hosting }: Props) {
             {hosting && i === 0 ? (
               <button
                 type="button"
-                className={`${styles.card} ${styles.free}`}
+                className={`${styles.card} ${styles.add}`}
+                data-next={players.length < FEWEST_PLAYERS || undefined}
                 aria-label="Add a bot in a free seat"
                 onClick={() => {
                   audio.play('ui-click')
                   send({ type: 'addBot' })
                 }}
               >
-                <span className={styles.name}>Free seat</span>
-                <span className={styles.add}>Add a bot</span>
+                <span className={styles.name}><Plus />Add a bot</span>
+                <span className={styles.words}>Free seat</span>
               </button>
             ) : <p className={`${styles.card} ${styles.free}`}><span className={styles.name}>Free seat</span></p>}
           </li>

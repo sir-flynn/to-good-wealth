@@ -5,7 +5,7 @@ export const NAMES = {
   yourName: 'Your name',
   create: 'Create a game',
   joinGame: /^Join game/,
-  addBot: 'Add a bot',
+  addBot: /^Add a bot in a free seat/, // its place at the table, as the way on says “Add a bot” too while nobody else is there
   start: 'Start the game',
   pickOne: 'Pick one for me',
   dreamTab: 'Your dream',

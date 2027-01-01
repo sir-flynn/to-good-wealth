@@ -74,10 +74,35 @@ button.card:hover {
   color: #cdb9d0;
 }
 
+/* A button, and while nobody else is there the brightest thing along the top. */
 .add {
-  margin-top: 1px;
-  color: var(--plaster);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 10px 6px 0 10px;
+  border: 2px solid var(--plaster);
+  border-top: 0;
+}
+
+.add .name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.add .words {
+  padding-left: 24px;
+}
+
+.add[data-next] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--dusk);
+}
+
+.add[data-next] .words {
+  color: var(--ink-quiet);
+}
+
+button.add[data-next]:hover {
+  border-color: var(--slip);
+  background: var(--slip);
 }

@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import dreams from '../../../../backend/internal/game/content/dreams.json'
+import type { PastGame } from '../../../src/choosing/keptGames'
 import type { Dream, GameState, Player } from '../../../src/net/protocol'
 import { useGame, useMe } from '../../../src/net/store'
 import { Alone } from '../../../src/lobby/dreams/Alone'
 import { FirstPage } from '../../../src/lobby/FirstPage'
 import { LobbyTable } from '../../../src/lobby/LobbyTable'
-import edge from '../../../src/lobby/Welcome.module.css'
+import small from '../../../src/lobby/Welcome.module.css'
 import tools from '../../../src/settings/CornerTools.module.css'
 import { SettingsSheet } from '../../../src/settings/SettingsSheet'
 import { useWide } from '../../../src/settings/useWide'
@@ -56,11 +57,12 @@ const long = lobby(
 )
 
 /** The first page reads how it was come by from the address, and what is going on from the store. */
-function arrive(patch: Partial<ReturnType<typeof useGame.getState>> = {}, search = '') {
+function arrive(patch: Partial<ReturnType<typeof useGame.getState>> = {}, search = '', games: PastGame[] = []) {
   history.replaceState(null, '', `${location.pathname}${search}`)
   localStorage.setItem('tgw-name', 'Maximilian')
+  localStorage.setItem('tgw-past-games', JSON.stringify(games))
   useGame.setState({ status: 'idle', state: null, error: null, bed: null, ...patch })
-  return <FirstPage corner={<Corner />} credits={<button type="button" className={edge.link}>Map credits</button>} />
+  return <FirstPage corner={<Corner />} credits={<button type="button" className={small.link}>Map credits</button>} />
 }
 
 /** Presses its way to something that only a press opens. */
@@ -79,12 +81,15 @@ export const moments: Drawn[] = [
   { name: 'f first page', state: six, show: () => arrive() },
   { name: 'f invitation', state: six, show: () => arrive({}, '?room=K7QXM') },
   { name: 'f first page with trouble', state: six, show: () => arrive({ error: 'There is no game with that code, or everybody has left it. Ask for the link again, or start one of your own.' }, '?room=K7QXM') },
+  { name: 'f first page of somebody who has played', state: six, show: () => arrive({}, '', [{ id: 'one', date: '2026-12-30', length: 'short', place: 1, judged: 12, score: 71, kinds: [] }]) },
   { name: 'f connecting', state: six, show: () => arrive({ status: 'connecting' }) },
   { name: 'f good night', state: six, show: () => arrive({ bed: 'K7QXM' }) },
   { name: 'f lobby', state: six, show: () => <Lobby /> },
   { name: 'f lobby of a guest', state: guest, show: () => <Lobby /> },
   { name: 'f lobby with the longest words', state: long, show: () => <Lobby /> },
   { name: 'f lobby alone', state: lobby([me]), show: () => <Lobby /> },
+  { name: 'f lobby with one bot', state: lobby([me, rest[1]]), show: () => <Lobby /> },
+  { name: 'f lobby of a guest who waits', state: { ...long, hostId: 'rafe', players: long.players.map((one) => (one.id === 'me' ? { ...one, ready: true } : one)) }, show: () => <Lobby /> },
   { name: 'f your choices', state: long, at: PHONES, show: pressed('Your choices') },
   { name: 'f the table of a guest', state: guest, at: PHONES, show: pressed('The table') },
   { name: 'f a place card', pressed: true, state: long, at: LAPTOPS, show: pressed('WilhelminaFeatherst1', 'Remove') },

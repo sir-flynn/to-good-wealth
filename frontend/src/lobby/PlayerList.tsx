@@ -2,10 +2,10 @@ import { useRef } from 'react'
 import { audio } from '../audio'
 import type { GameState, Player } from '../net/protocol'
 import { useGame } from '../net/store'
-import { Button } from '../ui/common/Button'
 import styles from './PlayerList.module.css'
 import { PlayerRow } from './PlayerRow'
-import { MOST_PLAYERS, seatOf } from './starting'
+import { Plus } from './Plus'
+import { FEWEST_PLAYERS, MOST_PLAYERS, seatOf } from './starting'
 
 interface Props { state: GameState; me: Player; hosting: boolean }
 
@@ -14,6 +14,7 @@ export function PlayerList({ state, me, hosting }: Props) {
   const send = useGame((game) => game.send)
   const title = useRef<HTMLHeadingElement>(null)
   const free = MOST_PLAYERS - state.players.length
+  const room = free === 0 ? 'The table is full.' : `Room for ${free} more.`
 
   return (
     <section className={styles.players} aria-labelledby="players-title">
@@ -34,10 +35,22 @@ export function PlayerList({ state, me, hosting }: Props) {
           />
         ))}
       </ul>
-      <div className={styles.more}>
-        <p className={styles.room}>{free === 0 ? 'The table is full.' : `Room for ${free} more.`}</p>
-        {hosting && free > 0 && <Button onClick={() => send({ type: 'addBot' })}>Add a bot</Button>}
-      </div>
+      {hosting && free > 0 ? (
+        <button
+          type="button"
+          className={styles.add}
+          data-next={state.players.length < FEWEST_PLAYERS || undefined}
+          aria-label={`Add a bot in a free seat. ${room}`}
+          onClick={() => {
+            audio.play('ui-click')
+            send({ type: 'addBot' })
+          }}
+        >
+          <Plus />
+          <span>Add a bot</span>
+          <span className={styles.room}>{room}</span>
+        </button>
+      ) : <p className={styles.room}>{room}</p>}
     </section>
   )
 }
