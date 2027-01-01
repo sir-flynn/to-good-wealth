@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Epilogue, GameState, Result, Score } from '../../net/protocol'
 import { beforeSecrets, bySeat, finalePages } from '../logic/finale'
-import { sourcesAmong } from '../logic/points'
 import { mount } from '../logic/testMount'
 import { player, state } from '../logic/testState'
 import { CarryOn } from './CarryOn'
+import { partsOf } from './counting'
 import { Finale } from './Finale'
 import { FinaleContent } from './FinaleContent'
 import { FinalStandings } from './FinalStandings'
@@ -60,7 +60,7 @@ describe('the pages of the end', () => {
   })
   it('show the count in the order of the seats, with only the parts that anybody has', () => {
     expect(bySeat(scores, [me, bea]).map(({ playerId }) => playerId)).toEqual(['me', 'bea'])
-    expect(sourcesAmong(scores).map(({ name }) => name)).toEqual(['Freedom', 'Dream', 'Business and property', 'Name'])
+    expect(partsOf(scores).map(({ name }) => name)).toEqual(['Freedom', 'Dream', 'Business and property', 'Name'])
   })
   it('keep a secret out of the count, and then show what it cost and who that puts in front', () => {
     const secret = { kind: 'news' as const, playerId: 'bea', text: 'It came out.', change: -30, points: -25, order: ['me', 'bea'] }

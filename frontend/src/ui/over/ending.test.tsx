@@ -43,9 +43,10 @@ describe('the place cards', () => {
     expect(page).toContain('Bea, 5 points')
     expect(page).not.toContain('in The Grind')
   })
-  it('leave an outline once they stand on the podium', () => {
+  it('leave an outline once they stand on the podium, which still opens whose it is', () => {
     const page = renderToStaticMarkup(<WinScreen state={over()} myId="me" />)
-    expect(page).not.toContain('Look at their dream and money')
+    expect(page).toMatch(/_outline_[^>]*aria-label="Bea, 5 points, on the podium\. Look at their dream and money"/)
+    expect(page).not.toMatch(/_seat_/) // no second card of theirs
     expect(words(<WinScreen state={over()} myId="me" />)).toMatch(/You 25 points.*Bea 5 points/)
   })
 })

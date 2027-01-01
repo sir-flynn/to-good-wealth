@@ -50,16 +50,23 @@ export function Flag({ state, me, open }: { state: GameState; me: Player; open: 
   )
 }
 
-/** What is not of the game itself: the post, help, sound and settings, or one button for all of them where there is less room. Without `open`, as while the points are counted, there is nothing to go to. */
-export function Corner({ open }: { open?: OpenPanel }) {
+/** The settings by themselves, or with what has no button of its own. */
+type Sheet = 'settings' | 'all'
+
+export interface CornerProps {
+  /** Without it, as while the points are counted, there is nothing to go to. */
+  open?: OpenPanel
+  /** For whoever keeps the sheet of it, as it has to outlast what this stands on. */
+  onSheet?: (sheet: Sheet) => void
+}
+
+/** What is not of the game itself: the post, help, sound and settings, or one button for all of them where there is less room. */
+export function Corner({ open, onSheet }: CornerProps) {
   const { places: { at }, width } = usePlaces()
-  const [shown, setShown] = useState<'settings' | 'all' | null>(null)
+  const { sheet, show } = useCornerSheet(open)
   if (!at.tools) return null
   const wide = at.tools[2] - at.tools[0] > 2 * THUMB
-  const go = (panel: PanelName) => () => {
-    setShown(null)
-    open?.(panel)
-  }
+  const setShown = onSheet ?? show
   return (
     <>
       <div className={styles.tools} style={{ top: at.tools[1], right: width - at.tools[2] }} data-place="tools">
@@ -72,7 +79,22 @@ export function Corner({ open }: { open?: OpenPanel }) {
           </>
         ) : <button type="button" className={styles.all} aria-label="Settings, sound and help" aria-haspopup="dialog" onClick={() => setShown('all')}><SettingsIcon /></button>}
       </div>
-      {shown && <SettingsDialog inGame ways={shown === 'all' && open && <><Button onClick={go('letters')}>{POST}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={() => setShown(null)} />}
+      {sheet}
     </>
   )
+}
+
+/** What the corner opens, and how to open it. */
+export function useCornerSheet(open?: OpenPanel, onClosed?: () => void) {
+  const [shown, show] = useState<Sheet | null>(null)
+  const go = (panel: PanelName) => () => {
+    show(null)
+    open?.(panel)
+  }
+  const close = () => {
+    show(null)
+    onClosed?.()
+  }
+  const sheet = shown && <SettingsDialog inGame ways={shown === 'all' && open && <><Button onClick={go('letters')}>{POST}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={close} />
+  return { sheet, show }
 }
