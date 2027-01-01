@@ -1,0 +1,76 @@
+.flag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--words);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.flag svg {
+  flex: none;
+  color: var(--lamplight);
+}
+
+.number {
+  font: 400 16px/20px var(--krona);
+}
+
+.words {
+  font: 700 14px/16px var(--albert);
+  text-align: left;
+}
+
+:global([data-form='upright']) .flag {
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 12px; /* clear of the last place card, over whose edge a thumb may still press it */
+}
+
+:global([data-form='upright']) .number {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.tools {
+  position: absolute;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+/* What stands in the corner lies on the sky, and is as large as a thumb and no larger. */
+.tools > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--words);
+  cursor: pointer;
+}
+
+.tools > button:hover {
+  background: var(--press);
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+}
+
+.brand {
+  position: absolute;
+  top: 11px;
+  left: 28px;
+  width: 54px;
+}

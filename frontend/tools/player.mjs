@@ -1,7 +1,7 @@
 // Somebody at the table, for the tools that play a game in a real browser: smoke.mjs and botGame.mjs.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { NAMES } from './names.mjs'
+import { NAMES, ON_TABLE } from './names.mjs'
 
 export const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
 export const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
@@ -15,6 +15,7 @@ export async function sitDown(browser, name, viewport, { settings, ...more } = {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', hasTouch: viewport.width < 768, ...more })
   const choices = JSON.stringify({ state: { quality: 'low', muted: true, ...settings }, version: 0 })
   await context.addInitScript((chosen) => localStorage.setItem('tgw-settings', chosen), choices)
+  if (ON_TABLE) await context.addInitScript(() => localStorage.setItem('tgw-frame', 'table'))
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
   const person = { name, page, state: null, id: null, problems: [], maps: [], towns: [] }

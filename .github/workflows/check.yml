@@ -269,6 +269,12 @@ jobs:
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
       - run: xvfb-run -a npm run smoke:bots
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }} # a fault in the journey above must not hide one here
+      - run: xvfb-run -a npm run smoke:bots # the new frame, behind its switch, at the sizes that have it
+        if: ${{ !cancelled() && matrix.browser == 'chromium' && steps.installed.outcome == 'success' }}
+        env:
+          SMOKE_FRAME: table
+          SMOKE_SCREENS: laptop
+          SMOKE_PICTURES: ${{ github.workspace }}/pictures/frame
       - run: xvfb-run -a npm run smoke:phones
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

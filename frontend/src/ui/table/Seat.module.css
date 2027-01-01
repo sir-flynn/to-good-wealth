@@ -54,11 +54,22 @@
   line-height: 15px;
 }
 
+.seat .packed {
+  letter-spacing: -0.02em;
+  word-break: break-all;
+}
+
 .small .long {
   display: -webkit-box;
   margin-top: -5px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; /* the standings have all of it */
+}
+
+/* Beside the first line of a name, so that the second has the whole width. */
+.medal {
+  float: right;
+  color: var(--lamplight);
 }
 
 .second {

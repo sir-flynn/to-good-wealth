@@ -1,5 +1,5 @@
 // Plays one person against a bot, from the first page to the podium, on a laptop and on a phone held both ways: npm run smoke:bots
-// SMOKE_BROWSER picks the browser, SMOKE_SCREENS some of the screens, SMOKE_PICTURES a folder for pictures of what was seen, and SMOKE_FULL=1
+// SMOKE_BROWSER picks the browser, SMOKE_SCREENS some of the screens, SMOKE_FRAME=table the new frame, SMOKE_PICTURES a folder for pictures of what was seen, and SMOKE_FULL=1
 // plays every round of a short game, in place of one that starts at the way out of The Grind. SMOKE_STARTS=200 plays no game, and only sees the
 // sound start that many times on each screen, SMOKE_ABREAST of them side by side.
 import assert from 'node:assert/strict'

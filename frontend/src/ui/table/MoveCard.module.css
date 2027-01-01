@@ -1,0 +1,60 @@
+.dealt,
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dealt {
+  flex: 0 1 auto;
+  margin-top: auto; /* on its side its place is higher than most cards */
+}
+
+/* Its room is over the board, which can be turned wherever the card does not reach. */
+.aside {
+  justify-content: center;
+  pointer-events: none;
+}
+
+.aside[data-foot] {
+  justify-content: flex-end;
+}
+
+.card {
+  --panel-padding: 30px 24px 22px;
+
+  flex: 0 1 auto;
+  pointer-events: auto;
+}
+
+.card[data-card='small'] {
+  --panel-padding: 26px 18px 16px;
+  --overhang: 20px;
+  --panel-gap: 10px;
+}
+
+.card[data-tight] {
+  --roofline: 6px;
+  --panel-padding: 18px 16px 12px;
+  --panel-gap: 10px;
+  --overhang: 12px;
+}
+
+.cash {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.cash b {
+  color: var(--words);
+  font: 400 16px/20px var(--krona);
+}
+
+/* The answers stay in view over the end of what scrolls, so a control that the keyboard comes to has to stop above them. */
+.card[data-card='dealt'] > div {
+  scroll-padding-bottom: 170px;
+}

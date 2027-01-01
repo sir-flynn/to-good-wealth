@@ -10,3 +10,8 @@
 .hud button {
   pointer-events: auto;
 }
+
+/* Trouble is told under the place cards, which the one who plays hangs down from. */
+.table > [role='alert'] {
+  top: calc(98px + var(--safe-top));
+}

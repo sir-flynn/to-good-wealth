@@ -254,6 +254,15 @@
   height: 52px;
 }
 
+:global([data-form='laptop'] [data-lies='low']) :is(.dream, .book, .plate) {
+  align-items: center;
+}
+
+/* Only its cover shows, and none of its pages. */
+:global([data-form='laptop'] [data-lies='low']) .book {
+  background: linear-gradient(90deg, var(--mauve) var(--spine), var(--dusk) var(--spine));
+}
+
 :global([data-lies='low']) .keys svg {
   display: none;
 }

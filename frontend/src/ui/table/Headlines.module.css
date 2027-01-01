@@ -1,0 +1,8 @@
+.lines {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.lines[hidden] {
+  display: none;
+}

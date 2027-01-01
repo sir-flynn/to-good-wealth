@@ -91,3 +91,13 @@ export const NAMES = {
   // Of everybody
   close: 'Close',
 }
+
+/** The same in the new frame, for the tools that are asked to play in it: SMOKE_FRAME=table. */
+export const ON_TABLE = process.env.SMOKE_FRAME === 'table'
+if (ON_TABLE) Object.assign(NAMES, {
+  money: /^Bank book/,
+  moneyOrCash: /^Bank book/,
+  shares: /^Shares/,
+  showMove: /^Show the (card|pause)$/,
+  everything: 'What has happened',
+})
