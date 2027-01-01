@@ -44,14 +44,19 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
 
 
-def places(root, excluded):
+def bare(text):
+    """Letters and digits alone, without accents or capitals, which is how the maps' baker compares names too."""
+    return "".join(each for each in unicodedata.normalize("NFKD", text).casefold() if each.isalnum())
+
+
+def places(root, excluded, private=()):
     seen = set()
     for folder in root.iter(f"{{{NS['k']}}}Folder"):
         category = CATEGORIES.get(folder.findtext("k:name", "", NS).strip())
         for mark in folder.findall("k:Placemark", NS) if category else []:
             raw = mark.findtext("k:name", "", NS).strip()
             name = re.sub(r", (A|a) Belmond Hotel.*$", "", RENAMED.get(raw, raw))
-            if raw in excluded or slug(name) in seen:
+            if raw in excluded or slug(name) in seen or any(secret in bare(text) for secret in private for text in (raw, name)):
                 continue
             seen.add(slug(name))
             lng, lat = mark.findtext(".//k:coordinates", "", NS).strip().split(",")[:2]
@@ -78,7 +83,9 @@ def names_in(lines):
         name, lat, lng = re.fullmatch(r"(.*?)(?:,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?))?", line).groups()
         if re.search(r"\d\.\d|°|\d,\d+\D+\d+,\d+\D*$", name) or (lat and (not name.strip() or abs(float(lat)) > 90 or abs(float(lng)) > 180)):
             sys.exit(f"Line {n} of the private list has a position that cannot be read. Write a name, a latitude and a longitude, with commas between")
-        names.add(name.strip())
+        if not bare(name):
+            sys.exit(f"Line {n} of the private list has no name")
+        names.add(bare(name))
     return names
 
 
@@ -88,5 +95,5 @@ if __name__ == "__main__":
     parser.add_argument("--exclude", type=argparse.FileType(encoding="utf-8-sig"))  # Windows puts a mark before the first name
     args = parser.parse_args()
     private = names_in(args.exclude) if args.exclude else set()
-    json.dump(list(places(ET.parse(args.map).getroot(), EXCLUDED | private)), sys.stdout, ensure_ascii=False, indent=1)
+    json.dump(list(places(ET.parse(args.map).getroot(), EXCLUDED, private)), sys.stdout, ensure_ascii=False, indent=1)
     print()

@@ -28,6 +28,11 @@ it.skipIf(without)('leaves out each name on the private list, with or without wh
   for (const end of ['\n', '\r\n']) for (const start of ['', '\ufeff']) expect(left(names, start + lines.join(end))).toEqual(['The Inn', 'mill-house'])
 })
 
+it.skipIf(without)('finds a part of a name, however it is written', () => {
+  expect(left(['Old Mossgrove', 'Château Quillfeather', 'The Inn'], 'mossgrove\nchateau-quillfeather\n')).toEqual(['The Inn'])
+  expect(left(['The Inn'], '...\n')).toContain('Line 1 of the private list has no name')
+})
+
 it.skipIf(without)('stops at a position that it cannot read, as the name would be looked for with it, and says only which line', () => {
   for (const wrong of ['1.5 -2.5', '1.5, -2.5 W', '1.5, -2.5, 9', '1,5; -2,5', '1.5', '91.5, 2.5', '1.5.5, 2.5']) {
     const said = left(['Dunroamin'], `The Inn\n\nDunroamin, ${wrong}\n`)
