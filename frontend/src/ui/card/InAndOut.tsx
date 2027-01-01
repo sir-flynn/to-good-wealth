@@ -18,7 +18,10 @@ function Side({ name, period, parts }: { name: string; period: string; parts: Mo
   return (
     <div role="group" aria-labelledby={id}>
       <p id={id}>{name}<span> each {period}</span></p>
-      <dl>{parts.map((part) => <div key={part.name}><dt>{part.name}</dt><dd>{money(part.amount)}</dd></div>)}</dl>
+      <dl>{parts.map((part) => <Row key={part.name} {...part} />)}</dl>
     </div>
   )
 }
+
+/** One sum by its name. */
+export const Row = ({ name, amount }: MonthPart) => <div className={styles.row}><dt>{name}</dt><dd>{money(amount)}</dd></div>

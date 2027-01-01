@@ -37,7 +37,7 @@ export function DealMore({ card, state, me, terms: { worth } }: Props) {
         <LiftNote card={card} />
         {deal && card.seller && <p>Sellers let on how much they need a sale.<Explain about="the seller telling you">{READING}</Explain></p>}
         {open && card.kind === 'business' && !card.sayso && <p>Start-ups sometimes close. One that has grown does not.</p>}
-        {open && deal && me.ring === 'inner' && <p>Your passive income covers {coverage(me)}% of your expenses. Whatever this leaves you each month counts towards that, and whatever it costs you counts against it.</p>}
+        {open && deal && me.ring === 'inner' && <p>Your passive income covers {coverage(me)}% of your expenses. Whatever this leaves or costs you each month changes that.</p>}
         {gap && <p>You are {money(gap.short)} short of the full price.{gap.inReach && ` Borrow ${money(gap.borrow)} for it, and that costs ${money(shareLoan(me, gap.borrow).monthly)} a month.`}</p>}
       </div>
     </details>

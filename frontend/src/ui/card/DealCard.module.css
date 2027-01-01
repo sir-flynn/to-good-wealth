@@ -25,7 +25,7 @@
   font-size: 16px;
 }
 
-/* Where height is short the sums say it, and the bars give their room to answers that need two lines. */
+/* Where height is short, the answers may need two lines. */
 @media (max-height: 740px) {
   :global([data-form='laptop'] [data-paper]):has(.figures[data-tight]) :global(h1) {
     font-size: 21px;
@@ -34,32 +34,10 @@
   .figures.figures[data-tight] {
     gap: 10px;
   }
-
-  .figures[data-tight] dl dd + dd {
-    display: none;
-  }
-
-  .figures[data-tight] dl {
-    gap: 2px;
-  }
 }
 
 .tip:empty {
   display: none;
-}
-
-/* A short bar would stand beside its words where the card is wide. */
-.figures dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.figures dd + dd {
-  grid-column: 1 / -1;
-}
-
-.figures dd + dd span {
-  line-height: 20px;
 }
 
 .left {
@@ -87,19 +65,6 @@
     gap: 8px;
   }
 
-  :global([data-form='side']) .figures dl {
-    gap: 6px;
-    font-size: 14px;
-  }
-
-  :global([data-form='side']) .figures dl dd + dd {
-    height: 12px;
-  }
-
-  :global([data-form='side']) .figures dl dd + dd:has(span) {
-    height: 24px;
-  }
-
   :global([data-form='side']) .left[data-short] {
     display: none; /* the bank book is beside it */
   }
@@ -124,14 +89,6 @@
   .figures > p > span > b {
     font-size: 30px;
   }
-
-  .figures dl {
-    gap: 2px;
-  }
-
-  .figures dl dd + dd {
-    display: none;
-  }
 }
 
 /* With what comes in and goes out below it, a price by itself has its words beside it, and not on a line of their own. */
@@ -139,7 +96,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 14px;
+  column-gap: clamp(8px, 2.6vw, 14px);
 }
 
 :global([data-form='laptop']) .figures[data-month] {
@@ -147,22 +104,8 @@
 }
 
 @media (max-width: 374px) {
-  :global([data-form='upright']) .figures[data-month] > p > span:only-child {
-    column-gap: 10px;
-  }
-
   :global([data-form='upright']) .figures[data-month] > p > span:only-child > b {
     font-size: 22px;
-  }
-}
-
-@media (max-width: 739px) {
-  :global([data-form='side']) .figures[data-month] > p > span:only-child {
-    column-gap: 8px;
-  }
-
-  :global([data-form='side']) .figures[data-month] > p > span:only-child > b {
-    font-size: 18px;
   }
 }
 
@@ -185,17 +128,6 @@
   line-height: 22px;
 }
 
-.price > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.price dd {
-  margin: 0;
-  font-weight: 700;
-}
-
 :global([data-form='side']) .price {
   font-size: 14px;
   line-height: 19px;
@@ -206,18 +138,11 @@
     gap: 8px;
   }
 
-  .price > .lent {
-    display: none; /* "More about it" has it */
-  }
 }
 
 /* The same where the answers or a warning need the room. */
 .figures.figures[data-month][data-tight] {
   gap: 8px;
-}
-
-.figures[data-tight] > .price > .lent {
-  display: none;
 }
 
 :global([data-form='laptop']) .figures[data-month][data-tight] > p > span > b {
@@ -227,9 +152,5 @@
 @media (max-height: 640px) {
   .figures.figures[data-month][data-tight] {
     gap: 5px;
-  }
-
-  :global([data-form='laptop']) .figures[data-month][data-tight] > p > span > b {
-    font-size: 24px;
   }
 }

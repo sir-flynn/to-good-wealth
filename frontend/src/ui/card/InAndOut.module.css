@@ -27,14 +27,14 @@
   contain: inline-size;
 }
 
-.month dl > div {
+.row {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 8px;
 }
 
-.month dd {
+.row dd {
   margin: 0;
   font-weight: 700;
 }
@@ -77,9 +77,6 @@
     clip-path: inset(50%);
   }
 
-  .month.month dl > div {
-    gap: 0 4px;
-  }
 }
 
 @media (max-height: 640px) {

@@ -32,7 +32,7 @@ export type Scene = Beat[]
 
 const TEMPTED = 'timeshareLeft'
 const haggled = (show: MomentName): Beat[] => [
-  { show, shot: 'deal', table: 'move', words: 'A cheaper bad deal is still a bad deal.', ms: 3000 },
+  { show, shot: 'deal', table: 'move', words: 'Cheaper, and just as much goes out each month.', ms: 3000 },
   { show: TEMPTED, shot: 'deal', table: 'things', words: 'You leave it. Very wise.', ms: 2000 },
 ]
 

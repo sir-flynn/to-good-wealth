@@ -4,7 +4,7 @@ import { Explain } from '../common/Explain'
 import text from '../common/text.module.css'
 import { lost } from '../logic/haggling'
 
-const TAX = 'The Ministry taxes what property and businesses leave you, after their costs. Each time a return is due, the first £1,000 is free, and it takes 20% of the rest, or 40% in the best paid jobs. It comes by letter, and not out of your payday.'
+const TAX = 'The Ministry asks for it later, by letter: 20% of what property and businesses leave you, or 40% in the best paid jobs.'
 
 /** What else there is to take off before the sum for a deal is right: tax, which comes later and on every one, and VAT that somebody has yet to own up to. */
 export function NotAllYours({ card, me: { ring, vat } }: { card: Card; me: Player }) {

@@ -24,7 +24,6 @@ import { periodOf } from '../logic/words'
 import { choosesQuarter, QuarterChoice } from '../quarters/QuarterChoice'
 import { WhereItStands } from '../quarters/WhereItStands'
 import { Alike } from '../table/Alike'
-import { Bars } from '../table/Bars'
 import { Emblem } from '../table/emblems/Emblem'
 import { emblemOf } from '../table/emblems/names'
 import { type Figure, Figures } from '../table/Figures'
@@ -36,7 +35,7 @@ import { PastTheLine } from '../vat/TradeFacts'
 import styles from './DealCard.module.css'
 import { DealMore } from './DealMore'
 import { HardshipNote } from './HardshipNote'
-import { InAndOut } from './InAndOut'
+import { InAndOut, Row } from './InAndOut'
 import { NotAllYours } from './NotAllYours'
 import { type Terms, termsOf } from './terms'
 import { WhoseDream } from './WhoseDream'
@@ -69,7 +68,8 @@ export function DealCard(props: Props) {
   const gap = moves.accept === 'offer' && !card.offers?.length ? shortfall(terms.cost, me, state) : null
   const apart = gap && (form === 'side' || height <= 640) ? gap : null // the terms of a loan stand with the words, where the answers have no room for them
   const tight = turned === 'places' || (moves.accept !== null && Boolean(card.approach) && !card.approach?.check) || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))
-  const priceAbove = isDeal(card) && !card.snag && (tight ? form === 'side' || height < 700 : form === 'upright' && height < 600)
+  const low = form === 'side' || height < 700
+  const priceAbove = isDeal(card) && (tight ? low : form === 'upright' && height < 600)
   return (
     <PaperCard
       key="deal" form="deal" {...look}
@@ -77,7 +77,7 @@ export function DealCard(props: Props) {
         {apart && <p><GapNote gap={apart} me={me} price={terms.cost} monthly={monthlyGain(card, me)} deal={isDeal(card)} /></p>}
         <DealWords {...props} moves={moves} terms={terms} price={priceAbove && !lost(card)} />
       </>}
-      figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={tight} priceAbove={priceAbove} />}
+      figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={tight} price={priceAbove ? null : low || tight ? 'brief' : 'full'} />}
       answers={(turned === 'places' || moves.finish) && <Alike>{
         turned === 'places' ? <Places {...lower} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('places')} />
           : moves.finish && <DealAnswers {...lower} told={apart !== null} moves={moves} onTurn={() => toggle('offers')} onPlace={() => toggle('places')} opener={opener} />
@@ -113,20 +113,20 @@ function DealWords({ card, state, me, moves, terms, price }: Props & { moves: Ca
 function figuresOf(card: Card, me: Player, { cost, monthly }: Terms): Figure[] {
   const every = { value: `${monthly > 0 ? '+' : ''}${money(monthly)}`, what: `every ${periodOf(me)}` }
   const now = card.effect === 'float' ? { value: money(card.sale?.net ?? card.gain ?? 0), what: 'for you, in cash' } : { value: money(cost), what: card.taken ? 'paid' : 'to pay now' }
-  return [...(cost > 0 || card.effect === 'float' || isDeal(card) ? [now] : []), ...(card.taken || !monthOf(card, me) ? (monthly !== 0 || isDeal(card) ? [every] : []) : [])]
+  return [...(cost > 0 || card.effect === 'float' || isDeal(card) ? [now] : []), ...((card.taken || !monthOf(card, me)) && (monthly !== 0 || isDeal(card)) ? [every] : [])]
 }
 
 /** What it costs in all, and what would be a fair price, for a card whose month is in parts. */
-const PriceLines = ({ terms: { price, mortgage, worth } }: { terms: Terms }) => (
+const PriceLines = ({ terms: { price, mortgage, worth }, full }: { terms: Terms; full?: boolean }) => (
   <dl className={styles.price}>
-    <div><dt>Full price</dt><dd>{money(price)}</dd></div>
-    {mortgage > 0 && <div className={styles.lent}><dt>Mortgage in that</dt><dd>{money(mortgage)}</dd></div>}
-    <div><dt>Similar ones sell for</dt><dd>{money(worth)}</dd></div>
+    <Row name="Full price" amount={price} />
+    {full && mortgage > 0 && <Row name="Mortgage in that" amount={mortgage} />}
+    <Row name="Similar ones sell for" amount={worth} />
   </dl>
 )
 
-function DealFigures({ card, me, terms, deciding, tight: brief, priceAbove }: { card: Card; me: Player; terms: Terms; deciding: boolean; /** The answers need some of its room. */ tight: boolean; /** What it costs in all stands with the words, where there is no room here. */ priceAbove: boolean }) {
-  const { cost, price, mortgage, worth } = terms
+function DealFigures({ card, me, terms, deciding, tight: brief, price }: { card: Card; me: Player; terms: Terms; deciding: boolean; /** The answers need some of its room. */ tight: boolean; /** What it costs in all stands with the words where there is no room here, and the mortgage is left to "More about it" where there is little. */ price: 'full' | 'brief' | null }) {
+  const { cost } = terms
   const [first, second] = figuresOf(card, me, terms)
   const month = card.snag ? null : monthOf(card, me) // one with a snag never was what the seller said
   const tight = deciding && (isDeal(card) ? dealNote : tightNote)(cost, me, monthlyGain(card, me))
@@ -136,14 +136,7 @@ function DealFigures({ card, me, terms, deciding, tight: brief, priceAbove }: { 
       {first && <Figures first={first} second={second} />}
       {(tight || short) && <p className={styles.left} data-short={short || undefined}>{tight || `You have ${money(me.cash)}.`}</p>}
       {month && <InAndOut month={month} period={periodOf(me)} />}
-      {isDeal(card) && (month ? (
-        !priceAbove && <PriceLines terms={terms} />
-      ) : (
-        <Bars bars={[
-          { label: 'Full price', value: money(price), amount: price, lent: mortgage > 0 ? { amount: mortgage, words: `${money(mortgage)} mortgage` } : undefined },
-          { label: 'Similar ones sell for', value: money(worth), amount: worth },
-        ]} />
-      ))}
+      {isDeal(card) && price && <PriceLines terms={terms} full={price === 'full'} />}
     </div>
   )
 }
