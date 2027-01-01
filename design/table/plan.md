@@ -1,5 +1,5 @@
 # Building "Things on the table"
-For the project's own code. The form is in the drawings (`B-*.dc.html`), which stay on the branch `life/tasks` in `design/table/drawings`, since the guard of the maps takes the lines of the board in them for the outlines of places. Every state, slip, card, movement and word for a screen reader is in `rules.md`, called "rules" here; this says how to get there. **`frontend/src/ui/table/places.ts`** says where everything stands at any size, and `owners.mjs` who changes which file. Paths are under `frontend/` unless they say otherwise, and `ui/` means `src/ui/`. [K] knighthood-letter, [L] last-touches, [R] review-mend. Read against `life/whole` at `4838e218`, and mended by wave 0 against the code it found. **Section 12 says what is different from what stands here.**
+For the project's own code. The form is in the drawings (`B-*.dc.html`), which stay on the branch `life/tasks` in `design/table/drawings`, since the guard of the maps takes the lines of the board in them for the outlines of places. Every state, slip, card, movement and word for a screen reader is in `rules.md`, called "rules" here; this says how to get there. **`frontend/src/ui/table/places.ts`** says where everything stands at any size, and `owners.mjs` who changes which file. Paths are under `frontend/` unless they say otherwise, and `ui/` means `src/ui/`. [K] knighthood-letter, [L] last-touches, [R] review-mend. Read against `life/whole` at `4838e218`, and mended by wave 0 against the code it found. **Sections 12 to 15 say what is different from what stands here, and only they tell of what is there now: many names before them have gone.**
 
 ## 1. How it stands today, and what follows
 - `ui/Hud.tsx` picks one of three layouts (`ui/layouts/*`). Each puts the same parts in other places: `ActionPanel` (the move), `MoneyButton`/`MoneyPanel`, `RaceLine`, `PlayersStrip` or `TurnButton`, and `OpenedPanel` for what is opened. The parts read the state and the pure functions in `ui/logic`. **`ui/logic` stays; its words and sums are right and tested.** What changes is what stands round them.
@@ -217,3 +217,12 @@ With fewer people: 0, A, H, I, J, K, M, then B, E, L, C, D, N, F, G. After A the
 - **Nothing is left of the old frame.** The film has a `Table`, `Thing`s, `MoveCard` and `Throw` like a game. `ui/layouts`, `ActionPanel`, `RollStage`, `InReel` and all that only they drew have gone. `ActionPanel.module.css` stays, as `MoveCard` and `MoveParts` use it.
 - **A thing and a headline without `onOpen` are only to be seen**, and are no buttons.
 - **Tests that want the whole of a move** draw `TheMove` from `ui/turn/testMove.tsx`: the move, the dice, and the whole words of every slip.
+
+## 15. What clearing out found and changed
+- **Gone:** `covered` and `lines` in the store, `insetsForClose`, `useCrowded`, `useLongRead`, `useMoreBelow`, `atPost`, `HeadlineProgress`, `DreamButton` and the words of `DreamReady`, which is only read out now. `cover` is all that the camera is told.
+- **That there is more below** is said by the styles alone, for anything that scrolls: `common/more.module.css`.
+- **Whether the small card is a wide one** is said by `logic/slips/full.ts`, from the slips that are worked out anyway, and whether a card needs the whole width by `needsWidth` in `logic/craze.ts`.
+- **In The Good Life the bank book says nothing of the dream or of a reputation any more.** Both are behind their own things. In The Grind it goes on saying how far it is to leaving (`ToLeave`).
+- **The sheets of the wide world and of what the public works do** are a download of their own, with a line in `budget.mjs`.
+- **The film has the movement of a game**, and a stamp that no card shows comes down on the passport.
+

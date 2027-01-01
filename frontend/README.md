@@ -13,7 +13,7 @@ npm run smoke:bots # plays one person against a bot to the podium, on a laptop a
 npm run smoke:phones # plays two people on phones and four bots from the first page to the rematch, by touch alone, and measures every button for a thumb
 SMOKE_BROWSER=webkit npm run smoke    # any of them in WebKit, the engine of Safari, or in firefox; "npx playwright install firefox webkit" once
 npm run stage      # draws a small scene in Chromium, on the screen and in the target the world is drawn into, and fails if they differ by a dot
-npm run table      # draws every moment of the new interface at every size, without a server or a board, and measures it; -- --keys goes through each with the keyboard
+npm run table      # draws every moment on the table at every size, without a server or a board, and measures it; -- --keys goes through each with the keyboard
 npm run table -- --motion    # only what moves on the table, a picture at a time: see src/ui/table/moving. With TABLE_PICTURES it keeps the frames
 npm run games      # plays five games in a row and fails if the page keeps a listener of each; -- --who says whose
 npm run resize     # changes the size of the board and the number of its dots on every level, and fails if anybody could see it empty
@@ -28,7 +28,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | Folder | What it holds |
 | --- | --- |
 | `src/net` | The socket, seats and reconnecting, and the store everything reads. `protocol.ts` mirrors the server's `types.go`. |
-| `src/lobby` | The welcome panel and the lobby. |
+| `src/lobby` | The first page and the lobby. |
 | `src/reel` | The introduction at `/about`, played on the real board with the real cards. See below. |
 | `src/choosing` | The past games, with how well somebody chose in each, that their own browser keeps. |
 | `src/privacy` | The page at `/privacy`. Change its words whenever what the game keeps, in the browser or on the server, changes. |
@@ -224,7 +224,7 @@ if none could ever be drawn. A window held upright shows none of them from the s
 that is asked for, `askNear`, or the first building the player comes to own. After that:
 
 - `residents.ts` says who has a town and in which of the six places (`TOWN_PLACES` in `layout.ts`): everybody's own is in the one seen best. `clearest.ts` works that out from how
-  much of each island the panels, the house and the dreams leave clear, once for a game, so no town moves when the window changes. `state.streets` says how many were dealt.
+  much of each island the table, the house and the dreams leave clear, once for a game, so no town moves when the window changes. `state.streets` says how many were dealt.
   Somebody who leaves keeps their town, but only in pages that were open then, for the server forgets them.
 - `seed.ts` has the only thing that knows where the seed comes from: `state.townSeed`, or what was dealt onto the board for a server that sends none.
 - `Keeper.ts` has the towns drawn one at a time, my own first, by `worker.ts`, through `studio.ts`. `draw/redraw.ts` keeps every piece with a key of all
@@ -266,7 +266,7 @@ What no bot met with, `secrets.test.ts` makes up; `go test ./internal/game -run 
   `Escort.ts` sends it off and home, and `hands.ts` listens to fingers and keys. `escort.test.ts` holds it all to a whole game, which `go test ./internal/game -run TownGame -update` in `backend` writes again.
 
 `node tools/towns/arrive.mjs <list.json> <folder>` takes pictures of a building on its way up or down on a stand of its own, and `node tools/towns/live.mjs <folder>`
-in the real page, with the camera and the panels. Their first lines say how.
+in the real page, with the camera and the table. Their first lines say how.
 
 ## Graphics levels
 
@@ -304,6 +304,17 @@ a field.
 A seat's token lives in `sessionStorage`, so a reload returns to the game and a second tab is a second player. It is also kept
 in `localStorage` for a tab that was closed and reopened; tabs ask each other which seats are in use before taking one.
 Invite links look like `/play/K7QMR`; older ones, `/?room=K7QMR`, still work.
+
+## The table
+
+A game is played on a table, in `src/ui/table`. `design/table/rules.md` says what lies on it when, and `places.ts` alone where, at any size.
+
+- **`Layout.tsx`** lays it: the move, this player's things, the place cards and the corner. `turn/useMove.ts` says what a turn is at, and `stages` has what is drawn for it.
+- **A card** is a form in `forms`, chosen by `ui/logic/formOf.ts`, and fills a `PaperCard`, which gives way by itself on a phone. All cards are one download (`stages/cards.tsx`).
+- **A thing** has a face in `faces`, and what is new about it is in `ui/logic/slips/homes.ts`: which thing, in how few words, and for how long. Pressed, it opens a sheet (`OpenedPanel.tsx`).
+- **What only one player may know** comes in `mine`. Whoever draws something that others see is given a `PublicPlayer`, and `private.test.tsx` looks for what has slipped through.
+- **What moves** is in `moving`, a download of its own that nothing waits for. `settings/calm.ts` tells the styles when nothing may.
+- **The camera** keeps clear of what `Cover` puts in `useBoard.cover`.
 
 ## The reel
 
