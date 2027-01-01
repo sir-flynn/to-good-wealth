@@ -11,6 +11,7 @@
 //                             those of this machine, and it also fails when the picture stands still or the page does not answer for too long
 //   --browser msedge          with --card, a browser installed on this machine (msedge or chrome) instead of the one Playwright fetches
 //   --slow 50                 also names every call to the graphics card that took this many milliseconds or more, and who made it
+//   --names                   says which shaders were made, in this order
 //   --most 250                with --card, how many milliseconds the picture may stand still; the page always has to answer within 100
 // Without --card everything is drawn on the processor, whose times say nothing, and a card is imitated that takes --shader 150 milliseconds for each.
 import { resolve } from 'node:path'
@@ -32,7 +33,7 @@ const { values: wanted } = parseArgs({
   allowNegative: true,
   options: {
     levels: { type: 'string', default: 'low,high,low,medium' }, game: { type: 'boolean', default: true }, back: { type: 'boolean', default: true }, stuck: { type: 'string', default: '0' }, page: { type: 'string' }, size: { type: 'string', default: '480x300' },
-    card: { type: 'string' }, browser: { type: 'string' }, slow: { type: 'string', default: '0' }, most: { type: 'string', default: '250' }, shader: { type: 'string', default: '150' },
+    card: { type: 'string' }, browser: { type: 'string' }, slow: { type: 'string', default: '0' }, names: { type: 'boolean' }, most: { type: 'string', default: '250' }, shader: { type: 'string', default: '150' },
   },
 })
 const levels = wanted.levels.split(',')
@@ -60,9 +61,10 @@ async function watch(page, what, act, done, goesOn = false) {
   const sofar = await page.evaluate(() => window.making.now.drawn)
   await sleep(SETTLED)
   await until(() => page.evaluate((before) => window.making.now.drawn > before, sofar), `a picture once this was done: ${what}`, STOPPED)
-  const { shaders, early, dropped, shapes, shapeBytes, pictures, drawn, beside, stillMs, pageMs, slow } = await page.evaluate(() => window.making.read())
+  const { shaders, made, early, dropped, shapes, shapeBytes, pictures, drawn, beside, stillMs, pageMs, slow } = await page.evaluate(() => window.making.read())
   console.log(`${what}: ready after ${(took / 1000).toFixed(1)} s, with ${drawn} pictures drawn meanwhile, ${beside} of them while shaders were made. ${shaders} shaders, ${shapes} shapes of ${(shapeBytes / 1e6).toFixed(1)} MB, ${pictures} pictures handed over`)
   console.log(`  the picture stood still for ${Math.round(stillMs)} ms at most, where ${Math.round(usual)} ms is usual, and the page did not answer for ${Math.round(pageMs)} ms`)
+  if (wanted.names) for (const each of made) console.log(`    made: ${each}`)
   for (const each of slow) console.log(`    ${each}`)
   if (tells) for (const each of new Set(early)) problems.push(`${what}: a shader was used before it was ready: ${each}`)
   if (tells) for (const each of new Set(dropped)) problems.push(`${what}: a shader was deleted before it was ready: ${each}`)

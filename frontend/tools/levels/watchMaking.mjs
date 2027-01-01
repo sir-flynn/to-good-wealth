@@ -8,7 +8,7 @@ export function watchMaking({ shaderMs, slowMs, stuck }) {
   const card = WebGL2RenderingContext.prototype
   const READY = 0x91b1
   Error.stackTraceLimit = 30
-  const none = () => ({ shaders: 0, early: [], dropped: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, beside: 0, stillMs: 0, pageMs: 0, slow: [] })
+  const none = () => ({ shaders: 0, made: [], early: [], dropped: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, beside: 0, stillMs: 0, pageMs: 0, slow: [] })
   const seen = window.making = {
     now: none(), since: 0,
     start() { seen.now = none(); drawnAt = seen.since = performance.now() },
@@ -67,6 +67,7 @@ export function watchMaking({ shaderMs, slowMs, stuck }) {
   })
   before('linkProgram', (_, program) => {
     seen.now.shaders++
+    seen.now.made.push(names.get(program))
     waiting.add(program)
   })
   const ask = card.getProgramParameter
