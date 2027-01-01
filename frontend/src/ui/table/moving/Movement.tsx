@@ -32,7 +32,7 @@ export interface Shown {
 }
 
 type Copy = ReturnType<typeof copyOf>
-interface Was { /** Its face, as a slip makes the rest of it higher. */ box: DOMRect; /** All of it, with its slip. */ whole: Copy; slip: Copy | null; words: string; figure: string }
+interface Was { /** Its face, as a slip makes the rest of it higher. */ box: DOMRect; /** All of it, with its slip. */ whole: Copy; slip: Copy | null; words: string; figure: Old | null }
 interface Before { things: Map<string, Was>; seats: Map<string, string>; card: Copy | null; line: Copy | null; dice: Copy[] }
 
 const DOWN = 90
@@ -60,13 +60,22 @@ function putBack({ copy, box }: Copy, place: DOMRect) {
   return copy
 }
 
-/** A figure says what it did until the slip that explains it has come. */
-function holdBack(figure: HTMLElement, was: string, delay: number) {
-  const words = figure.firstChild
-  const now = words?.nodeValue
-  if (!words || now === was) return
-  words.nodeValue = was
-  play(figure, [{ opacity: 1 }, { opacity: 1 }], TIMES.slip, { delay, after: () => { if (words.nodeValue === was) words.nodeValue = now! } }) // it may have changed again
+interface Old { copy: HTMLElement; left: number; top: number }
+
+/** A figure as it stands, to lie in its place on the same thing. */
+function oldOf(figure: HTMLElement): Old {
+  const { copy } = copyOf(figure)
+  delete copy.dataset.figure
+  return { copy, left: figure.offsetLeft, top: figure.offsetTop }
+}
+
+/** A figure seems to say what it did until the slip that explains it has come: the old one lies over it. Its own words are never touched, as they are not ours. */
+export function holdBack(figure: HTMLElement, { copy, left, top }: Old, delay: number) {
+  if (figure.textContent === copy.textContent) return
+  Object.assign(copy.style, { position: 'absolute', left: `${left}px`, top: `${top}px` })
+  putLast(copy, figure.parentElement!)
+  send(copy, [{ opacity: 1 }, { opacity: 1 }], TIMES.slip, delay)
+  play(figure, [{ opacity: 0 }, { opacity: 0 }], TIMES.slip, { delay })
 }
 
 /**
@@ -111,7 +120,7 @@ export class Movement extends Component<Shown> {
       const slip = place.querySelector<HTMLElement>(SLIP)
       const figure = place.querySelector<HTMLElement>('[data-figure]')
       const box = faceOf(place)
-      things.set(place.dataset.thing!, { box, whole: copyOf(place.firstElementChild as HTMLElement), slip: slip && copyOf(slip), words: slip?.textContent ?? '', figure: figure?.textContent ?? '' })
+      things.set(place.dataset.thing!, { box, whole: copyOf(place.firstElementChild as HTMLElement), slip: slip && copyOf(slip), words: slip?.textContent ?? '', figure: figure && oldOf(figure) })
     }
     const all = (what: string) => [...this.table.querySelectorAll<HTMLElement>(what)]
     const out = shown.card !== card && shown.card ? this.card() : null
