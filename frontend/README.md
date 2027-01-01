@@ -69,8 +69,9 @@ npx playwright install chromium    # once
 node tools/dreamPictures/shoot.mjs equestrian-estate    # or no id, for all of them
 ```
 
-Aqualot has two more sculptures. `aqualotAtSea.ts` is the yacht at anchor beyond the board, which is what every view of that dream shows, and
-`aqualotBerth.ts` is what stands on its plot. `aqualot.ts` is only for the lobby picture.
+Aqualot has three more sculptures. `aqualotAtSea.ts` is the yacht at anchor beyond the board, for whoever looks closely, `aqualotAfar.ts` is the same yacht as she is
+seen from the board, with nothing so small that it would flicker, and `aqualotBerth.ts` is what stands on its plot. `aqualot.ts` is only for the lobby picture. Her lines are in
+`src/world/places/built/aqualot/lines.ts`, which the yacht at the real place is built from too, so a curve that changes there changes both.
 
 An open fire is drawn live beside its sculpture (`src/models/fire`). Name its line in `fireLines.ts` and give the sculpture a trough for it. Its
 flames are held to be the brightest thing near them, so after a change to exposure or glow look at them again and redraw the lobby picture.

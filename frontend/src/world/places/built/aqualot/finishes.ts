@@ -53,7 +53,7 @@ const rooms = ({ uLit, uSky }: Shared) => finish('rooms', new MeshStandardMateri
   fragment: {
     '#include <common>': `#include <common>\nuniform float uLit;uniform vec3 uSky;varying vec2 vM;varying vec3 vP,vE,vF;${NOISE}vec3 gRoom;float gBar;`,
     '#include <color_fragment>': `{vec3 n=normalize(vF),d=normalize(vP-vE),t=normalize(vec3(-n.z,0.,n.x));vec3 r=vec3(dot(d,t),d.y,max(.02,-dot(d,n)));
-      float H=vColor.g*4.,W=5.2,D=4.6;float id=floor(vM.x/W);vec3 o=vec3(vM.x-id*W,clamp(vM.y,0.,H),0.);float own=h21(vec2(id,3.7)),lit=vColor.r*mix(.55,1.,own)*step(.12+.5*(1.-vColor.r),h21(vec2(id,9.1))+.25*vColor.r);
+      float H=(vColor.g+vColor.b)*4.,W=5.2,D=4.6;float id=floor(vM.x/W);vec3 o=vec3(vM.x-id*W,clamp(vM.y,0.,H),0.);float own=h21(vec2(id,3.7)),lit=vColor.r*mix(.55,1.,own)*step(.12+.5*(1.-vColor.r),h21(vec2(id,9.1))+.25*vColor.r);
       vec3 far=vec3((r.x>0.?W-o.x:-o.x)/(abs(r.x)<1e-4?1e-4:r.x),(r.y>0.?H-o.y:-o.y)/(abs(r.y)<1e-4?1e-4:r.y),D/r.z);float m=min(far.x,min(far.y,far.z));vec3 p=o+r*m;
       vec3 c;float glow=exp(-distance(p,vec3(W*.5,H*.95,D*.55))*.36);
       if(m==far.z){c=mix(vec3(.62,.42,.25),vec3(.78,.7,.58),step(.45,own));c*=.8+.25*step(.5,fract(p.x*1.3));vec2 a=abs(p.xy-vec2(W*(.35+.3*own),H*.55));if(a.x<.75&&a.y<.42)c=mix(vec3(.16,.26,.33),vec3(.5,.24,.14),h21(vec2(id,5.)));}

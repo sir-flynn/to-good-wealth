@@ -3,7 +3,8 @@ import { Faces, type Spot } from '../../kit/building/Faces'
 import { smooth } from '../../kit/noise'
 import { figure } from '../../kit/people/figure'
 import type { Work } from '../kind'
-import { COLOURS as C, FOURTH, MAIN, MIDSHIPS, rich, THIRD, UPPER } from './measures'
+import { FOURTH, MAIN, THIRD, TOP, UPPER } from './lines'
+import { COLOURS as C, MIDSHIPS, rich } from './ship'
 import { clockwise, shell } from './skin'
 
 // What makes a deck one to live on: loungers, sofas, a table laid for twelve, somebody at breakfast, and her tender.
@@ -89,8 +90,8 @@ function furniture({ k }: Work) {
   // the fourth: somewhere to lie and look at the mountains
   for (const side of [-1, 1]) sofa(k, [47 - MIDSHIPS, side * 2.3], 2.8, FOURTH, 0)
   table(k, [49 - MIDSHIPS, 0], 1, 1, FOURTH, 0.38)
-  // broad cushions forward, where nobody from the quay can look
-  for (const v of [-1.2, 1.2]) pad(k, round([27.5, v * 1.1], 3, 2.2, 0, 0.3), 13.4, 13.85, C.linen)
+  // broad cushions on the sun deck, where nobody from the quay can look
+  for (const v of [-1.4, 1.4]) pad(k, round([-5.2, v * 1.1], 3, 2.2, 0, 0.3), TOP - 0.02, TOP + 0.43, C.linen)
 }
 
 /** Her tender, 14 metres by 4, as the board has her: white, a dark house, teak, and a bow that leans back. She lies at the platform with her stern to it. */
@@ -135,7 +136,7 @@ function company({ to, people, whole }: Work) {
   if (!whole) return
   const floors: readonly (readonly [u: number, y: number])[] = [[-40, 1.45], [-21, MAIN], [-13.4, UPPER], [-8, THIRD], [20, FOURTH]]
   const floor = (u: number) => floors.find(([to_]) => u < to_)?.[1] ?? 13.42
-  people([{ u: -23.4, v: -4.9, n: 2, pose: 'glass' }, { u: -17.9, v: 0.6, n: 2, pose: 'glass' }, { u: 38.2, v: 1.5, n: 1, turn: 0.5 }, { u: 39.1, v: 0.9, n: 1, turn: 0.9 }, { u: -12.9, v: 3.4, n: 2, pose: 'glass' }], floor)
+  people([{ u: -23.4, v: -4.9, n: 2, pose: 'glass' }, { u: -17.9, v: 0.6, n: 2, pose: 'glass' }, { u: 47.6, v: 1.5, n: 1, turn: 0.5 }, { u: 48.4, v: 0.9, n: 1, turn: 0.9 }, { u: -14.6, v: 5.1, n: 2, pose: 'glass' }], floor)
   const crew = figure('stand')
   for (const [part, finish, colour] of [['coats', 'cloth', '#e6e3da'], ['legs', 'cloth', '#1d2740'], ['heads', 'skin', '#b98563']] as const) {
     to.crowd(to.shape(`stand ${part}`, () => crew[part]), [{ at: [-51.6, 1.45, 4.6], turn: 0.5, colour: new Color(colour) }], { name: part, frame: 'building', finish, casts: true, receives: true, spare: 'detail' })

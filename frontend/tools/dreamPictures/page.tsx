@@ -8,7 +8,9 @@ import { Fire } from '../../src/models/fire/Fire'
 import { Sculpted } from '../../src/models/Sculpture'
 import type { DreamId } from '../../src/net/protocol'
 import { nextTask } from '../../src/scene/compile'
+import { fetchFinish } from '../../src/scene/effects/finishing'
 import { Painter } from '../../src/scene/stage/Painter'
+import { qualityOf } from '../../src/settings/quality'
 import { useSettings } from '../../src/settings/store'
 import { frame } from './frame'
 
@@ -24,7 +26,7 @@ const FRAME_SECONDS = 1.5
 declare global { interface Window { picture: (dreamId: DreamId) => Promise<string> } }
 
 extend(THREE as never)
-useSettings.setState({ sky: 'dusk', weather: false, reducedMotion: true, drawnQuality: 'high' })
+useSettings.setState({ sky: 'dusk', weather: false, reducedMotion: true, drawnQuality: 'high', shownQuality: 'high' })
 
 const canvas = document.body.appendChild(document.createElement('canvas'))
 const root = createRoot(canvas)
@@ -58,6 +60,7 @@ function encode(picture: HTMLCanvasElement): string {
 
 window.picture = async (dreamId) => {
   await ready
+  await fetchFinish(qualityOf('high')) // the painter takes it as there
   const geometry = modelGeometry(dreamId, 'high', await loadDream(dreamId))
   let store!: ReturnType<typeof root.render>
   await new Promise<void>((drawn) => { store = root.render(<Stage dreamId={dreamId} geometry={geometry} drawn={drawn} />) })
