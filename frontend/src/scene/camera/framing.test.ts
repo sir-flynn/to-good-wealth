@@ -9,7 +9,7 @@ import { buildModel } from '../../models/sculpt/model'
 import { AQUALOT, DREAM_PLOTS, GLOBE, HOUSE_POSITION, HOUSE_SCALE, type Plot, PLOT_SCALE, standingOn, tileOf } from '../layout'
 import { AT_SEA } from '../seats'
 import { ringCount } from '../spaces'
-import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
+import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, HOUSE_VIEW, houseReach, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
 import { insetsFor, insetsForBay, insetsForClose, insetsForTown, type Screen, tooThinForLabels } from './insets'
 import { placesFor } from '../../ui/table/places'
 
@@ -320,4 +320,20 @@ it('adds nothing for lines or a sheet that folds to edges which a table has said
   expect(insetsForBay(clear, 'game', 'portrait', 100)).toBe(clear)
   expect(insetsForTown(clear, 'portrait', true)).toBe(clear)
   expect(insetsForTown(clear, 'portrait', false)).toEqual(clear)
+})
+
+it('lets a hand come close to every side of the house, but never into it', () => {
+  // the terrace and the walls on it: a palm may well stand between
+  const { min, max } = new Box3(new Vector3(-6.6, -1, -5), new Vector3(6.6, 3, 0.01))
+  const centre = new Vector3(...HOUSE_VIEW.centre).sub(new Vector3(...HOUSE_POSITION)).divideScalar(HOUSE_SCALE)
+  for (let turn = 0; turn < 360; turn += 5) for (const elevation of [12, 30, 60, 83]) {
+    const from = viewDirection({ azimuth: (turn * Math.PI) / 180, elevation: (elevation * Math.PI) / 180 })
+    const eye = centre.clone().addScaledVector(from, houseReach(from) / HOUSE_SCALE)
+    const clear = eye.x < min.x || eye.x > max.x || eye.y > max.y || eye.z < min.z || eye.z > max.z
+    expect(clear, `${turn} ${elevation}`).toBe(true)
+  }
+  // from the water it is much nearer than any other look at the board, and nearer than the sides allow
+  const ahead = houseReach(viewDirection({ azimuth: 0, elevation: 0.21 }))
+  expect(ahead).toBeLessThan(2)
+  expect(houseReach(viewDirection({ azimuth: Math.PI / 2, elevation: 0.21 }))).toBeGreaterThan(5)
 })

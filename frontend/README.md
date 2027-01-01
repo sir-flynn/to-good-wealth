@@ -37,6 +37,25 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 | `src/audio`, `src/settings` | Sound, and what a player can adjust. |
 | `tools` | The smoke tests, the check of the target the world is drawn into, the limits on download size, the world's maps, the measuring of speed, and the painters behind the board's textures and the lobby's dream pictures. |
 
+## The house
+
+The house beside the board is in two parts. `src/models/house` makes the building with the board: outline, roofs, terrace, pool and planting. Everything in it and on its terraces is in
+`src/models/house/rooms`, which is made in the worker of the dreams and comes a moment later, in three makings: `plain` on Low, `soft` on Medium, `fine` above. `design/reports/house-design.md` says what each room is for.
+
+- Furniture is made in metres round its own feet (`pieces/`) with the tools of a `Setting`, and put down in a room by `ground.ts`, `upstairs.ts` and `outdoors.ts`. What goes into `close()` is fetched only when somebody comes close.
+- `bake.ts` works out the light at every point: what reaches it from the lamps of its room, from the fire and from the sky through the glass. Say where a lamp hangs with `lamp()`. Whatever is made with `box()` keeps light away; for anything else call `shade()`.
+- The day is worked out there too: what the sky sends through the glass (`glazed`, `eaves`), what the floors throw back up, and the noon sun through the skylights in the roof. `daylight.ts` says how far the day is up; from dusk on it is 0 and the pictures of the evening do not change by a dot. `sunlit.ts` is the same for the building and its pool.
+- `roomsMaterial.ts` is the material of every model with that light in it. `lampTimes.ts` says when each room is lit and when it goes dark, the same for every player.
+- `useRooms.ts` has them made and frees them. Only those of the current level are kept. Above Low the frames of the glass come with them too, and the building has none of its own.
+- `rooms.test.ts` holds the rooms to limits of their own.
+
+Look at it from every side, and into each room, by day, at dusk and late at night. The views are named in `tools/house/views.ts`:
+
+```sh
+node tools/house/shoot.mjs living kitchen --levels low,high --hours day,early,dusk,late --size 1366x768    # into .house
+node tools/house/weigh.mjs <built page> [another]    # what it costs in a real game
+```
+
 ## Dreams
 
 Each of the 31 dreams is one sculpture on its own plinth: `equestrian-estate` is `buildEquestrianEstate` in

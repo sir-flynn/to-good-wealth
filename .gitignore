@@ -5,6 +5,7 @@ node_modules
 dist/
 build/
 *.tsbuildinfo
+frontend/undefined/
 .next/
 backend/bin/
 *.exe
@@ -59,3 +60,6 @@ private-places.txt
 world-*.tar
 *.laz
 *.las
+
+# Pictures of the house drawn to be looked at
+.house/

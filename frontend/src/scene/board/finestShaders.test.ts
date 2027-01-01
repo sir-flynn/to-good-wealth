@@ -1,5 +1,7 @@
 import { type Material, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three'
 import { expect, it } from 'vitest'
+import { createRoomsMaterial } from '../../models/house/rooms/roomsMaterial'
+import { sunlit } from '../../models/house/sunlit'
 import { glassFor } from '../../models/materials/glass'
 import { createSolidMaterial } from '../../models/materials/solid'
 import { makeFinest } from '../../pieces/kit/finest'
@@ -15,6 +17,9 @@ function changed(material: Material) {
   return shader
 }
 
+const house = createSolidMaterial('high', 'finest', 1).material
+sunlit(house)
+
 // Each word stands for one of the changes; a new release of three.js that renames a part of its shader would lose it without a sound.
 it.each<[string, Material, string[], string[]]>([
   ['paving', closeUp(new MeshStandardMaterial(), { depth: 1 }), ['vSlab = slab'], ['varying vec4 vSlab', 'closeUp.z', 'relieved(-vViewPosition', 'uniform sampler2D bumpMap', 'sunShine']],
@@ -22,7 +27,9 @@ it.each<[string, Material, string[], string[]]>([
   ['inlay', inlaid(new MeshStandardMaterial(), new Texture()), [], ['texture2D(veins', 'float proud', 'inlayRise.x', 'sunShine']],
   ['bronze', bronzeFor('finest'), ['vTurned = position'], ['varying vec3 vTurned', 'scratch']],
   ['model', createSolidMaterial('high', 'finest', 1).material, ['vLocal = position'], ['vec4 rising', 'vec3 lift', 'worn * .25', 'lift - out3', 'behind * thin']],
-  ['glass', glassFor('finest'), ['vPane = position'], ['varying vec3 vPane', 'bend.x', 'seen * mirrored']],
+  ['rooms', createRoomsMaterial({ detail: 'high', surface: 'finest' }, true).material, ['vLocal = position', 'surface.z / 50.', 'uRooms[from]'], ['* vRoom.x', 'vLamplight.rgb * uGain', 'glinting()', 'float used', '#if 0', 'uByDay * .75', 'float sunny', 'float pale']],
+  ['house', house, ['vLocal = position'], ['openSky(vLocal', 'throughWater(vLocal', 'float sunny', 'float pale']],
+  ['glass', glassFor('finest'), ['vPane = position'], ['varying vec3 vPane', 'bend.x', 'seen * mirrored', '.8 * uByDay', 'uniform float uByDay']],
   ['paint', makeFinest('#c2554f').paint, ['vPiece = position'], ['float speck', 'lean *', 'clearcoatSpecularDirect /=']],
 ])('still finds every place in the shader for the finest %s', (_, material, vertex, fragment) => {
   const shader = changed(material)
@@ -32,4 +39,5 @@ it.each<[string, Material, string[], string[]]>([
 
 it('leaves the models of the other levels as they were', () => {
   expect(changed(createSolidMaterial('high', 'fine', 1).material).fragmentShader).not.toContain('rising')
+  expect(changed(glassFor('fine', 'walls')).fragmentShader).toContain('.62 - .2 * uByDay')
 })
