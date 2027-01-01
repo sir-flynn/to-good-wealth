@@ -5,6 +5,7 @@ import { useGame } from '../net/store'
 import { privacyLink } from '../privacy/address'
 import { entered, useReelOpen } from '../reel/door'
 import { Logo } from '../ui/Logo'
+import { HowToPlay } from '../ui/help/HowToPlay'
 import { useLayout } from '../ui/useLayout'
 import { CodeField } from './CodeField'
 import { Connecting } from './Connecting'
@@ -34,6 +35,7 @@ export function FirstPage({ corner, credits }: Props) {
   const [entering] = useState(() => useReelOpen.getState().entering)
   useEffect(entered, [])
   const [code, setCode] = useState(invited)
+  const [reading, setReading] = useState(false)
   const joining = isWholeCode(code)
   const invitation = isWholeCode(invited) && !error // once it fails, the code can be corrected below
 
@@ -83,7 +85,7 @@ export function FirstPage({ corner, credits }: Props) {
                 )}
                 <div className={styles.learn}>
                   <Introduction />
-                  <Rules />
+                  <Rules onOpen={() => setReading(true)} />
                 </div>
               </div>
             </>
@@ -97,6 +99,7 @@ export function FirstPage({ corner, credits }: Props) {
         {credits}
       </footer>
       <div className={styles.corner}>{corner}</div>
+      {reading && <HowToPlay onClose={() => setReading(false)} />}
     </div>
   )
 }

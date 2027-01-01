@@ -144,12 +144,6 @@
   background: var(--band);
 }
 
-.learn > :hover {
-  color: var(--note);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 /* The small print hangs on the lower edge as the settings hang on the upper one, on a ground of its own, as the sky and the water change. */
 .small {
   position: fixed;

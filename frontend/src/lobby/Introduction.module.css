@@ -3,7 +3,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
   min-height: 48px;
   padding: 8px 0;
   border: 0;
@@ -19,20 +18,11 @@
   flex: none;
 }
 
-/* Its button reaches over the booklet. */
-.rules {
-  position: relative;
-  color: var(--dusk);
+.way:hover {
+  color: var(--note);
 }
 
-.rules > svg {
-  position: absolute;
-  top: calc(50% - 12px);
-  left: 0;
-  pointer-events: none;
-}
-
-.rules > .way {
-  height: 100%;
-  padding-left: 34px;
+.way:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

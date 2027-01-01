@@ -18,6 +18,7 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { launch } from './browsers.mjs'
+import { NAMES } from './names.mjs'
 import { watchMaking } from './levels/watchMaking.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 
@@ -101,7 +102,7 @@ try {
   if (wanted.game) {
     const press = (name) => page.evaluate((words) => [...document.querySelectorAll('button')].find((button) => button.textContent.includes(words)).click(), name) // the window may be too small to show it
     await page.getByLabel('Your name').fill('Ada')
-    await watch(page, 'into the lobby', () => press('Create a game'), () => page.getByRole('button', { name: 'Add a bot' }).waitFor())
+    await watch(page, 'into the lobby', () => press('Create a game'), () => page.getByRole('button', { name: NAMES.addBot }).waitFor())
     await press('Add a bot')
     await sleep(6000) // the dreams and the pictures of the pieces
     await watch(page, 'a game begins', () => press('Start the game'), async () => {

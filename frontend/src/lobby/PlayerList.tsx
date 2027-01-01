@@ -6,12 +6,14 @@ import styles from './PlayerList.module.css'
 import { PlayerRow } from './PlayerRow'
 import { Plus } from './Plus'
 import { FEWEST_PLAYERS, MOST_PLAYERS, seatOf } from './starting'
+import { useAddBot } from './useAddBot'
 
 interface Props { state: GameState; me: Player; hosting: boolean }
 
 /** Who is at the table, on a phone, where a place card has no room to open. */
 export function PlayerList({ state, me, hosting }: Props) {
   const send = useGame((game) => game.send)
+  const addBot = useAddBot(state.players.length)
   const title = useRef<HTMLHeadingElement>(null)
   const free = MOST_PLAYERS - state.players.length
   const room = free === 0 ? 'The table is full.' : `Room for ${free} more.`
@@ -43,7 +45,7 @@ export function PlayerList({ state, me, hosting }: Props) {
           aria-label={`Add a bot in a free seat. ${room}`}
           onClick={() => {
             audio.play('ui-click')
-            send({ type: 'addBot' })
+            addBot()
           }}
         >
           <Plus />

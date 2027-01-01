@@ -75,6 +75,36 @@ it('keeps the keyboard on the one button, and does nothing more with the second 
   expect(sent).toEqual([{ type: 'addBot' }, { type: 'start' }])
 })
 
+it('asks for one bot at a time at the free seat too', () => {
+  for (const show of [(players: Player[]) => <PlaceCards state={lobby(...players)} me={me} hosting />, (players: Player[]) => <PlayerList state={lobby(...players)} me={me} hosting />]) {
+    sent = []
+    open.render(show([me]))
+    const seat = () => open.button(/^Add a bot in a free seat/)!
+    seat().press()
+    seat().press()
+    expect(sent).toHaveLength(1)
+    open.render(show([me, bot]))
+    seat().press()
+    expect(sent).toHaveLength(2)
+  }
+})
+
+it('takes the keyboard from the link to the way on once somebody has come by it', () => {
+  bar(me, me)
+  const copy = open.button('Copy invite link')!
+  copy.focus()
+  ;(copy.props.onFocus as () => void)()
+  bar(me, me, bea)
+  expect(open.page.activeElement.textContent).toBe('Start the game')
+})
+
+it('takes a key that is held down for one press', () => {
+  bar(me, me)
+  const row = main()!.parentElement!.props as { onKeyDownCapture: (event: object) => void }
+  const stopped = (repeat: boolean) => { const preventDefault = vi.fn(); row.onKeyDownCapture({ key: 'Enter', repeat, preventDefault }); return preventDefault.mock.calls.length }
+  expect([stopped(false), stopped(true)]).toEqual([0, 1])
+})
+
 it('lets only the host add one, and tells a guest who they are waiting for', () => {
   const host = { ...bea, id: 'me', name: 'Ada' }
   const guest = { ...me, id: 'guest', ready: true }

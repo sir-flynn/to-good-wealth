@@ -10,6 +10,7 @@ import styles from './PlaceCards.module.css'
 import { SeatCard } from './SeatCard'
 import { seatWords } from './seatWords'
 import { FEWEST_PLAYERS, MOST_PLAYERS, seatOf } from './starting'
+import { useAddBot } from './useAddBot'
 
 const LONG = 11 // letters, past which a name takes two lines
 
@@ -22,6 +23,7 @@ export function PlaceCards({ state, me, hosting }: Props) {
   const [changing, setChanging] = useState(false)
   const list = useRef<HTMLUListElement>(null)
   const { players, hostId } = state
+  const addBot = useAddBot(players.length)
   const open = players.find(({ id }) => id === opened)
   const at = open ? players.indexOf(open) : 0
   const free = Math.max(0, MOST_PLAYERS - players.length)
@@ -61,7 +63,7 @@ export function PlaceCards({ state, me, hosting }: Props) {
                 aria-label="Add a bot in a free seat"
                 onClick={() => {
                   audio.play('ui-click')
-                  send({ type: 'addBot' })
+                  addBot()
                 }}
               >
                 <span className={styles.name}><Plus />Add a bot</span>

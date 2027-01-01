@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type MouseEvent, useRef } from 'react'
+import { type KeyboardEvent, type MouseEvent, useLayoutEffect, useRef } from 'react'
 import { inviteLink } from '../net/invite'
 import type { GameState, Player } from '../net/protocol'
 import { useGame } from '../net/store'
@@ -7,6 +7,7 @@ import text from '../ui/common/text.module.css'
 import { useLayout } from '../ui/useLayout'
 import styles from './StartBar.module.css'
 import { guestAdvice, startAdvice } from './starting'
+import { useAddBot } from './useAddBot'
 import { useCopyInvite } from './useCopyInvite'
 import { sendHeldChoices } from './useDraft'
 
@@ -21,8 +22,17 @@ function HostBar({ state }: { state: GameState }) {
   const send = useGame((game) => game.send)
   const { may, words, alone, without } = startAdvice(state)
   const { copied, copy } = useCopyInvite(state.code)
+  const addBot = useAddBot(state.players.length)
   const added = useRef(-Infinity)
+  const main = useRef<HTMLButtonElement>(null)
+  const onCopy = useRef(false)
   const roomy = useLayout() === 'laptop' // or a long name takes three lines, and the words above have it
+
+  // somebody has come by the link, and the button that copied it goes, with the keyboard on it
+  useLayoutEffect(() => {
+    if (!alone && onCopy.current) main.current?.focus()
+    onCopy.current = false
+  }, [alone])
 
   /** A double press adds one bot, and does not start the game either, which comes to the same place. */
   const pressOnce = (event: MouseEvent) => { if (performance.now() - added.current < ONE_PRESS_MS) event.stopPropagation() }
@@ -34,7 +44,7 @@ function HostBar({ state }: { state: GameState }) {
         {alone && copied === false ? <>Your browser blocked copying. Select this link instead: <span className={styles.link}>{inviteLink(state.code)}</span></> : words}
       </p>
       <div className={styles.buttons} onClickCapture={pressOnce} onKeyDownCapture={holdOnce}>
-        {alone && <button type="button" className="button" onClick={copy}><span aria-live="polite">{copied ? 'Copied' : 'Copy invite link'}</span></button>}
+        {alone && <button type="button" className="button" onFocus={() => { onCopy.current = true }} onBlur={() => { onCopy.current = false }} onClick={copy}><span aria-live="polite">{copied ? 'Copied' : 'Copy invite link'}</span></button>}
         {without && (
           <Button
             cue="ui-confirm"
@@ -48,6 +58,7 @@ function HostBar({ state }: { state: GameState }) {
         )}
         {/* one button for both, so that the keyboard stays on it */}
         <Button
+          ref={main}
           primary={may || alone}
           cue={alone ? 'ui-click' : 'ui-confirm'}
           className={styles.main}
@@ -56,7 +67,7 @@ function HostBar({ state }: { state: GameState }) {
           onClick={() => {
             if (alone) {
               added.current = performance.now()
-              send({ type: 'addBot' })
+              addBot()
               return
             }
             sendHeldChoices()
