@@ -153,7 +153,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 		r.you.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.you.refresh()
-	sendOut(r.rival, 2_500_000)
+	sendOut(r.rival, 2_400_000)
 	r.becomeKnown(r.rival)
 	for _, pos := range []int{11, 31} {
 		space := &r.state.Outer[pos]
@@ -165,7 +165,7 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	}
 	r.rival.refresh()
 	r.rival.Pos = 7
-	r.later(23, dream.Price-r.you.OuterIncome+1_960_000) // with enough kept back for a real choice when the first problem comes
+	r.later(23, dream.Price-r.you.OuterIncome+2_050_000) // with enough kept back for a real choice when the first problem comes
 	r.state.TurnNo += 80
 
 	m.note(t, "nearly", r.Game)

@@ -10,83 +10,83 @@
   {"kind": "shares", "class": "WBLY", "title": "Wobbly Shelf Company", "body": "The wobble is now a design feature and the waiting list is long.", "price": 45, "low": 8, "high": 45},
   {"kind": "shares", "class": "THRP", "title": "Thruppenny Energy", "body": "Dull, dependable and pays every month. Nobody mentions it at parties.", "price": 25, "cashflow": 1, "low": 25, "high": 50},
   {"kind": "shares", "class": "THRP", "title": "Thruppenny Energy", "body": "A cold snap has made dull rather fashionable.", "price": 50, "cashflow": 1, "low": 25, "high": 50},
-  {"kind": "property", "class": "garage", "title": "Lock-up garage", "body": "One careful owner and one unexplained canoe.", "price": 14000, "down": 1500, "cashflow": 110, "others": [
+  {"kind": "property", "class": "garage", "title": "Lock-up garage", "body": "One careful owner and one unexplained canoe.", "price": 14000, "down": 1500, "cashflow": 140, "others": [
     {"title": "Single garage", "body": "Dry, let and exactly one car wide. The tenant breathes in."},
     {"title": "Garage behind the chemist", "body": "The tenant keeps a small car in it, and a large opinion of the car."}
   ]},
-  {"kind": "property", "class": "garage", "title": "Pair of garages", "body": "Behind the shops. The doors stick, the rent does not.", "price": 26000, "down": 2600, "cashflow": 210, "others": [
+  {"kind": "property", "class": "garage", "title": "Pair of garages", "body": "Behind the shops. The doors stick, the rent does not.", "price": 26000, "down": 2600, "cashflow": 250, "others": [
     {"title": "Two garages side by side", "body": "Let to two neighbours. One lends the other a ladder, and keeps a list."},
     {"title": "Double garage by the park", "body": "Two doors, two tenants and one very good broom, which they share."}
   ]},
-  {"kind": "property", "class": "garage", "title": "Row of garages", "body": "Six doors, five tenants, and a band called something regrettable.", "price": 48000, "down": 4800, "cashflow": 400, "others": [
+  {"kind": "property", "class": "garage", "title": "Row of garages", "body": "Six doors, five tenants, and a band called something regrettable.", "price": 48000, "down": 4800, "cashflow": 460, "others": [
     {"title": "Six garages in a row", "body": "Five are let. The sixth is where the other five keep their good intentions."},
     {"title": "Garages round a yard", "body": "Six doors, five tenants and a cat who is let in by all of them."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Studio flat", "body": "You can cook breakfast without leaving bed. The agent calls this efficient.", "price": 62000, "down": 3500, "cashflow": 220, "others": [
+  {"kind": "property", "class": "flat", "title": "Studio flat", "body": "You can cook breakfast without leaving bed. The agent calls this efficient.", "price": 62000, "down": 3500, "cashflow": 300, "others": [
     {"title": "Compact studio", "body": "One room, four uses. The tenant moves a cushion, and it is the dining room."},
     {"title": "Studio with a fold-down bed", "body": "The bed folds into the wall. The tenant has only once folded it too soon."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat above a chippy", "body": "The tenant says you stop noticing. The tenant's cat disagrees.", "price": 70000, "down": 3800, "cashflow": 260, "others": [
+  {"kind": "property", "class": "flat", "title": "Flat above a chippy", "body": "The tenant says you stop noticing. The tenant's cat disagrees.", "price": 70000, "down": 3800, "cashflow": 360, "others": [
     {"title": "Flat above a curry house", "body": "The tenant says you stop noticing. Visitors arrive hungry, and stay for hours."},
     {"title": "Flat over a fishmonger", "body": "The tenant has stopped noticing. The tenant's cat has never been so happy."}
   ]},
-  {"kind": "property", "class": "flat", "title": "One-bed flat", "worry": true, "body": "The seller moves on Friday and would like you to stop asking questions.", "price": 78000, "down": 4500, "cashflow": 330, "others": [
+  {"kind": "property", "class": "flat", "title": "One-bed flat", "worry": true, "body": "The seller moves on Friday and would like you to stop asking questions.", "price": 78000, "down": 4500, "cashflow": 430, "others": [
     {"title": "Flat by the station", "body": "The seller's train leaves on Friday. They would like to be on it, and not to talk about the flat."},
     {"title": "Flat with a balcony", "body": "Room for one chair and a fern. The seller goes on Saturday, and would like fewer questions."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat with potential", "worry": true, "body": "Potential means there is a bath in the kitchen. It barely pays, but it may sell well.", "price": 85000, "down": 2000, "cashflow": 30, "others": [
+  {"kind": "property", "class": "flat", "title": "Flat with potential", "worry": true, "body": "Potential means there is a bath in the kitchen. It barely pays, but it may sell well.", "price": 85000, "down": 2000, "cashflow": 40, "others": [
     {"title": "Flat in need of love", "body": "There are four layers of wallpaper and one tap. It barely pays, but it may sell well."},
     {"title": "Flat with original features", "body": "The original features include the oven. It barely pays, but it may sell well."}
   ]},
-  {"kind": "property", "class": "terrace", "title": "Two-up two-down", "body": "Solid walls, sensible street, astonishing carpet.", "price": 95000, "down": 5000, "cashflow": 350, "others": [
+  {"kind": "property", "class": "terrace", "title": "Two-up two-down", "body": "Solid walls, sensible street, astonishing carpet.", "price": 95000, "down": 5000, "cashflow": 480, "others": [
     {"title": "Brick terrace", "body": "Four rooms, thick walls and a doorbell that plays the whole tune."},
     {"title": "Mid-terrace house", "body": "It is kept warm by the houses on both sides, who have never once mentioned it."}
   ]},
-  {"kind": "property", "class": "terrace", "title": "End terrace", "body": "Slightly more wall than the others, and a neighbour who tells you so.", "price": 105000, "down": 5500, "cashflow": 390, "others": [
+  {"kind": "property", "class": "terrace", "title": "End terrace", "body": "Slightly more wall than the others, and a neighbour who tells you so.", "price": 105000, "down": 5500, "cashflow": 530, "others": [
     {"title": "Corner terrace", "body": "One side more than the others have, and a hedge that the tenant treats as a hobby."},
     {"title": "Last house in the terrace", "body": "The street stops here, and so does the milkman, for a chat."}
   ]},
-  {"kind": "property", "class": "holiday let", "title": "Static caravan", "body": "Sea view if you lean. People pay good money to lean.", "price": 32000, "down": 3000, "cashflow": 240, "others": [
+  {"kind": "property", "class": "holiday let", "title": "Static caravan", "body": "Sea view if you lean. People pay good money to lean.", "price": 32000, "down": 3000, "cashflow": 290, "others": [
     {"title": "Caravan by the dunes", "body": "The same families book it every year, and bring back the same sand."},
     {"title": "Caravan with a sea glimpse", "body": "The sea is on the left, between two other caravans. Guests take turns."}
   ]},
-  {"kind": "property", "class": "holiday let", "title": "Shepherd's hut", "worry": true, "body": "No shepherd, no signal, booked until October.", "price": 38000, "down": 4000, "cashflow": 330, "others": [
+  {"kind": "property", "class": "holiday let", "title": "Shepherd's hut", "worry": true, "body": "No shepherd, no signal, booked until October.", "price": 38000, "down": 4000, "cashflow": 390, "others": [
     {"title": "Hut on wheels", "body": "It has wheels and nowhere to be. Booked until the clocks go back."},
     {"title": "Hut in a meadow", "body": "A stove, a bed and eleven interested sheep. Booked until October."}
   ]},
-  {"kind": "business", "class": "vending round", "title": "Three vending machines", "body": "They work nights so you do not have to.", "price": 6000, "down": 2000, "cashflow": 170, "others": [
+  {"kind": "business", "class": "vending round", "title": "Three vending machines", "body": "They work nights so you do not have to.", "price": 6000, "down": 2000, "cashflow": 210, "others": [
     {"title": "Trio of snack machines", "body": "Three machines, all of them in gyms. Nobody there has ever mentioned it."},
     {"title": "Three machines at a bus depot", "body": "The drivers like crisps, and the crisps are always on time."}
   ]},
-  {"kind": "business", "class": "vending round", "title": "Vending round", "body": "Ten machines and a key ring that ruins your pockets.", "price": 14000, "down": 4500, "cashflow": 410, "others": [
+  {"kind": "business", "class": "vending round", "title": "Vending round", "body": "Ten machines and a key ring that ruins your pockets.", "price": 14000, "down": 4500, "cashflow": 460, "others": [
     {"title": "Ten snack machines", "body": "Ten stops a week and a pocket full of coins. You will jingle."},
     {"title": "Crisps and chocolate round", "body": "Ten machines in ten offices. Takings go up sharply at ten to four."}
   ]},
-  {"kind": "business", "class": "online shop", "title": "Dog bandana shop", "body": "Online only. The models work for biscuits.", "price": 5000, "down": 2500, "cashflow": 230, "others": [
+  {"kind": "business", "class": "online shop", "title": "Dog bandana shop", "body": "Online only. The models work for biscuits.", "price": 5000, "down": 2500, "cashflow": 320, "others": [
     {"title": "Bow ties for dogs", "body": "Online only. The customers cannot say what they think, and look very smart not saying it."},
     {"title": "Raincoats for dogs", "body": "Online only. Every buyer sends a photograph, and every photograph is blurred."}
   ]},
-  {"kind": "business", "class": "online shop", "title": "Spreadsheet templates", "body": "Someone has to enjoy this. They already made them, you just sell them.", "price": 3000, "down": 1200, "cashflow": 120, "others": [
+  {"kind": "business", "class": "online shop", "title": "Spreadsheet templates", "body": "Someone has to enjoy this. They already made them, you just sell them.", "price": 3000, "down": 1200, "cashflow": 140, "others": [
     {"title": "Invoice templates", "body": "Somebody has already drawn all the little boxes. Other businesses pay to fill them in."},
     {"title": "Office planner templates", "body": "Made once, and sold every day to small firms who will be organised from Monday."}
   ]},
-  {"kind": "business", "class": "online shop", "title": "Small pyjamas", "body": "Children's pyjamas, posted overnight. Every customer is asleep before they can complain.", "price": 4500, "down": 2000, "cashflow": 190, "others": [
+  {"kind": "business", "class": "online shop", "title": "Small pyjamas", "body": "Children's pyjamas, posted overnight. Every customer is asleep before they can complain.", "price": 4500, "down": 2000, "cashflow": 250, "others": [
     {"title": "Children's dungarees", "body": "Sent by post. They are outgrown by Easter, and then somebody orders the next size."},
     {"title": "Children's jumpers", "body": "Posted the same day. No customer has ever kept one clean, or been asked to."}
   ]},
-  {"kind": "business", "class": "food truck", "title": "Toastie trailer", "body": "Cheese, bread, a queue. There is not much more to know.", "price": 12000, "down": 4000, "cashflow": 380, "others": [
+  {"kind": "business", "class": "food truck", "title": "Toastie trailer", "body": "Cheese, bread, a queue. There is not much more to know.", "price": 12000, "down": 4000, "cashflow": 420, "others": [
     {"title": "Pancake trailer", "body": "Batter, a hot plate, a queue. The first one always goes wrong, and you get to eat it."},
     {"title": "Hot sandwich trailer", "body": "It smells of frying onions, which is all the advertising it has ever done."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Off-plan flat", "body": "Beautifully drawn. There is a tree in the picture that is not in the car park.", "price": 110000, "worth": 90000, "down": 6000, "cashflow": -90, "others": [
+  {"kind": "property", "class": "flat", "title": "Off-plan flat", "body": "Beautifully drawn. There is a tree in the picture that is not in the car park.", "price": 110000, "worth": 70000, "down": 6000, "cashflow": -330, "others": [
     {"title": "Flat in a brochure", "body": "The brochure shows a fountain. On the site there is a puddle, and a man who says to give it time."},
     {"title": "Flat still to be built", "body": "The model in the office has a lake with a swan. The field outside has a digger, and no driver."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat with a service charge", "body": "The lift, the lobby and the lawyer are all extra. They are always extra.", "price": 74000, "worth": 58000, "down": 4000, "cashflow": -60, "others": [
+  {"kind": "property", "class": "flat", "title": "Flat with a service charge", "body": "The lift, the lobby and the lawyer are all extra. They are always extra.", "price": 74000, "worth": 48000, "down": 4000, "cashflow": -230, "others": [
     {"title": "Flat with a concierge", "body": "The concierge is charming. He is also on the bill, with his hat, his desk and his assistant."},
     {"title": "Flat with shared gardens", "body": "You share the gardens, the gardener and the gardener's new mower. The bill grows faster than the lawn."}
   ]},
-  {"kind": "property", "class": "garage", "title": "Garage in a prime location", "body": "Prime is doing a lot of work in that sentence. So is the roof.", "price": 30000, "worth": 17000, "down": 3500, "cashflow": 20, "others": [
+  {"kind": "property", "class": "garage", "title": "Garage in a prime location", "body": "Prime is doing a lot of work in that sentence. So is the roof.", "price": 30000, "worth": 15000, "down": 3500, "cashflow": 20, "others": [
     {"title": "Garage with great access", "body": "There is access from the front, from the back and, since the storm, from above."},
     {"title": "Sought-after garage", "body": "Sought after by the agent, mostly, and by the rain, which gets in without a key."}
   ]},
@@ -94,15 +94,15 @@
     {"title": "Share of a villa", "body": "Yours for two weeks every January, for ever. The contract has a page on joining, and none on leaving."},
     {"title": "Holiday club fortnight", "body": "Two weeks every November, for life. You get a free pen to sign with, and nothing on how to stop."}
   ]},
-  {"kind": "property", "class": "terrace", "title": "Bargain at auction", "body": "Sold as seen, by someone who had not seen it. The back wall is a matter of opinion.", "price": 68000, "worth": 52000, "down": 5500, "cashflow": -120, "others": [
+  {"kind": "property", "class": "terrace", "title": "Bargain at auction", "body": "Sold as seen, by someone who had not seen it. The back wall is a matter of opinion.", "price": 68000, "worth": 44000, "down": 5500, "cashflow": -340, "others": [
     {"title": "Lot 43 at auction", "body": "The catalogue shows the front, twice. You ask to see the back, and are offered a hard hat."},
     {"title": "Terrace sold unseen", "body": "No viewings, for reasons of safety. You can see the wallpaper from the street, which is unusual."}
   ]},
-  {"kind": "business", "class": "online shop", "title": "Six-figure course reseller", "body": "You buy the course, then sell the course. Nobody has yet found the person at the end.", "price": 5000, "worth": 1000, "down": 3500, "cashflow": -50, "others": [
+  {"kind": "business", "class": "online shop", "title": "Six-figure course reseller", "body": "You buy the course, then sell the course. Nobody has yet found the person at the end.", "price": 5000, "worth": 1000, "down": 3500, "cashflow": -190, "others": [
     {"title": "Course on selling courses", "body": "Lesson one is how to sell lesson one. Nobody has asked what is in lesson two."},
     {"title": "Ready-made success website", "body": "It sells a guide to owning a website that sells the guide. The only happy customer is the seller."}
   ]},
-  {"kind": "business", "class": "food truck", "title": "Soup van", "body": "Bought in June from a man who was smiling far too much.", "price": 15000, "worth": 8000, "down": 5000, "cashflow": 40, "others": [
+  {"kind": "business", "class": "food truck", "title": "Soup van", "body": "Bought in June from a man who was smiling far too much.", "price": 15000, "worth": 7000, "down": 5000, "cashflow": -230, "others": [
     {"title": "Ice cream van", "body": "Bought in November, with a full freezer. The man who sold it waved until you were out of sight."},
     {"title": "Hot chestnut cart", "body": "Bought in May from a man in shorts. He threw in the scarf, and seemed glad to see it go."}
   ]},
@@ -111,59 +111,59 @@
   {"kind": "shares", "class": "THTM", "title": "Thistle & Thumb", "body": "A television gardener wore them for a whole series. The nettles have lost interest.", "price": 40, "low": 6, "high": 40},
   {"kind": "shares", "class": "GRVL", "title": "Gravel & Nephew", "body": "It sells gravel, and pays its owners every month. The nephew is sixty-one and has no plans.", "price": 28, "cashflow": 1, "low": 28, "high": 54},
   {"kind": "shares", "class": "GRVL", "title": "Gravel & Nephew", "body": "Long drives are in fashion. The nephew has bought a second pencil.", "price": 54, "cashflow": 1, "low": 28, "high": 54},
-  {"kind": "property", "class": "garage", "title": "Garage with a workbench", "body": "The tenant mends clocks in it. He is never late, and never quite early.", "price": 16000, "down": 1700, "cashflow": 125, "others": [
+  {"kind": "property", "class": "garage", "title": "Garage with a workbench", "body": "The tenant mends clocks in it. He is never late, and never quite early.", "price": 16000, "down": 1700, "cashflow": 160, "others": [
     {"title": "Garage with a skylight", "body": "The tenant paints in it. She does the same cloud most weeks, and pays on the first."},
     {"title": "Garage with a tandem in it", "body": "The tenant pays on time, and is always looking for somebody to go on the back."}
   ]},
-  {"kind": "property", "class": "garage", "title": "Four garages and a tap", "body": "Four tenants, no gaps, and a tap that they take turns to talk about.", "price": 36000, "down": 3600, "cashflow": 305, "others": [
+  {"kind": "property", "class": "garage", "title": "Four garages and a tap", "body": "Four tenants, no gaps, and a tap that they take turns to talk about.", "price": 36000, "down": 3600, "cashflow": 350, "others": [
     {"title": "Four garages and a bench", "body": "Four tenants, no gaps, and a bench where nothing gets mended on Sundays."},
     {"title": "Four garages by the allotments", "body": "Let to four gardeners. The rent is on time, and comes with marrows."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Basement flat", "body": "Dry, warm and let to somebody who knows the whole street by its shoes.", "price": 66000, "down": 3600, "cashflow": 240, "others": [
+  {"kind": "property", "class": "flat", "title": "Basement flat", "body": "Dry, warm and let to somebody who knows the whole street by its shoes.", "price": 66000, "down": 3600, "cashflow": 330, "others": [
     {"title": "Garden-level flat", "body": "Dry, snug and let to somebody who can name every dog that passes, from the ankles."},
     {"title": "Lower-ground flat", "body": "Dry, cool in summer and let to a man who waves at feet. Some wave back."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Top-floor flat", "body": "Sixty-one stairs, a fine view and a tenant with excellent legs.", "price": 80000, "down": 4600, "cashflow": 335, "others": [
+  {"kind": "property", "class": "flat", "title": "Top-floor flat", "body": "Sixty-one stairs, a fine view and a tenant with excellent legs.", "price": 80000, "down": 4600, "cashflow": 440, "others": [
     {"title": "Attic flat", "body": "Sloping ceilings, a long view and a tenant who is exactly the right height."},
     {"title": "Flat at the top of the stairs", "body": "No lift, no noise overhead, and a tenant who never forgets anything twice."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat over a dance school", "worry": true, "body": "Tap is on Tuesdays. The rent is low because of Tuesdays, but it may sell well to somebody who likes the tune.", "price": 82000, "down": 2100, "cashflow": 40, "others": [
+  {"kind": "property", "class": "flat", "title": "Flat over a dance school", "worry": true, "body": "Tap is on Tuesdays. The rent is low because of Tuesdays, but it may sell well to somebody who likes the tune.", "price": 82000, "down": 2100, "cashflow": 55, "others": [
     {"title": "Flat over a music shop", "body": "Trumpets are on Saturdays. The rent is low because of Saturdays, but it may sell well to somebody who likes brass."},
     {"title": "Flat beside a bell tower", "body": "Practice is on Thursdays. The rent is low because of Thursdays, but it may sell well to somebody who likes bells."}
   ]},
-  {"kind": "property", "class": "terrace", "title": "Terrace with a cellar", "body": "The cellar is dry and full of jam. The tenant would like it known that it is her jam.", "price": 100000, "down": 5300, "cashflow": 370, "others": [
+  {"kind": "property", "class": "terrace", "title": "Terrace with a cellar", "body": "The cellar is dry and full of jam. The tenant would like it known that it is her jam.", "price": 100000, "down": 5300, "cashflow": 510, "others": [
     {"title": "Terrace with a porch", "body": "The porch holds nine pairs of wellingtons. The tenant lives alone, and will not be drawn."},
     {"title": "Terrace with an apple tree", "body": "The tenant pays the rent on the first of the month, and leaves a crumble with it."}
   ]},
-  {"kind": "property", "class": "holiday let", "title": "Cabin in the woods", "body": "One stove, two owls and a waiting list for the autumn.", "price": 35000, "down": 3500, "cashflow": 285, "others": [
+  {"kind": "property", "class": "holiday let", "title": "Cabin in the woods", "body": "One stove, two owls and a waiting list for the autumn.", "price": 35000, "down": 3500, "cashflow": 340, "others": [
     {"title": "Cabin by a stream", "body": "One stove, one kettle and a stream that does the talking. Every weekend in autumn has gone."},
     {"title": "Log cabin", "body": "The logs are real, and so is the woodpecker. Guests book again to see if it has finished."}
   ]},
-  {"kind": "business", "class": "vending round", "title": "Hot drinks round", "body": "Six machines in six waiting rooms. Everybody there has time for a tea.", "price": 9500, "down": 3200, "cashflow": 285, "others": [
+  {"kind": "business", "class": "vending round", "title": "Hot drinks round", "body": "Six machines in six waiting rooms. Everybody there has time for a tea.", "price": 9500, "down": 3200, "cashflow": 340, "others": [
     {"title": "Tea machine round", "body": "Six machines in six council offices. Everybody there has been told that it will not be long."},
     {"title": "Six coffee machines", "body": "One in each of six libraries. They are the loudest things in there, and the best loved."}
   ]},
-  {"kind": "business", "class": "online shop", "title": "Knitting pattern shop", "body": "Drawn once, sold for ever. The best seller is a jumper for a teapot.", "price": 4200, "down": 1900, "cashflow": 175, "others": [
+  {"kind": "business", "class": "online shop", "title": "Knitting pattern shop", "body": "Drawn once, sold for ever. The best seller is a jumper for a teapot.", "price": 4200, "down": 1900, "cashflow": 240, "others": [
     {"title": "Crochet pattern shop", "body": "Drawn once, sold for ever. Most customers are on their ninth blanket, and have one bed."},
     {"title": "Paper aeroplane plans", "body": "Twelve designs, sold as downloads. The people who buy them say it is for the children."}
   ]},
-  {"kind": "business", "class": "food truck", "title": "Jacket potato van", "body": "Outside the same office for nine winters. They wave when it turns in.", "price": 12500, "down": 4200, "cashflow": 395, "others": [
+  {"kind": "business", "class": "food truck", "title": "Jacket potato van", "body": "Outside the same office for nine winters. They wave when it turns in.", "price": 12500, "down": 4200, "cashflow": 450, "others": [
     {"title": "Chilli van", "body": "At the same market for nine winters. The regulars bring their own bowls."},
     {"title": "Pie van", "body": "Outside the same football ground for nine winters. The team goes up and down. The pies stay where they are."}
   ]},
-  {"kind": "property", "class": "flat", "title": "Flat with a loft room", "body": "The loft room is lovely. The stairs to it are described as coming soon.", "price": 82000, "worth": 64000, "down": 4500, "cashflow": -70, "others": [
+  {"kind": "property", "class": "flat", "title": "Flat with a loft room", "body": "The loft room is lovely. The stairs to it are described as coming soon.", "price": 82000, "worth": 54000, "down": 4500, "cashflow": -250, "others": [
     {"title": "Flat with a second bedroom", "body": "The second bedroom is lovely. You reach it through the flat next door, who have yet to be told."},
     {"title": "Flat with a roof terrace", "body": "The terrace is lovely. You get there by ladder, and the council has written twice about the ladder."}
   ]},
-  {"kind": "property", "class": "garage", "title": "Extra-long garage", "body": "It is long because the back wall has wandered off. The rent has gone with it.", "price": 28000, "worth": 16000, "down": 3200, "cashflow": 15, "others": [
+  {"kind": "property", "class": "garage", "title": "Extra-long garage", "body": "It is long because the back wall has wandered off. The rent has gone with it.", "price": 28000, "worth": 14000, "down": 3200, "cashflow": 15, "others": [
     {"title": "Airy garage", "body": "It is airy because one side has gone to lean on a tree. The tenant has gone as well."},
     {"title": "Garage with a view", "body": "You can see right across the valley, through the end wall. The tenant took one look, and left."}
   ]},
-  {"kind": "property", "class": "holiday let", "title": "Beach hut, inland", "body": "An easy stroll to the sea, if you set out early and take lunch.", "price": 18000, "worth": 6000, "down": 4500, "cashflow": -60, "others": [
+  {"kind": "property", "class": "holiday let", "title": "Beach hut, inland", "body": "An easy stroll to the sea, if you set out early and take lunch.", "price": 18000, "worth": 6000, "down": 4500, "cashflow": -240, "others": [
     {"title": "Ski hut, lowlands", "body": "Handy for the slopes, once you have crossed two borders to reach them."},
     {"title": "Lakeside cabin, no lake", "body": "The lake comes and goes, says the seller. It last came in 2009."}
   ]},
-  {"kind": "business", "class": "vending round", "title": "Exclusive vending territory", "body": "You get a map. The machines are extra, and so is the part of the map with people in it.", "price": 8000, "worth": 3000, "down": 3800, "cashflow": -40, "others": [
+  {"kind": "business", "class": "vending round", "title": "Exclusive vending territory", "body": "You get a map. The machines are extra, and so is the part of the map with people in it.", "price": 8000, "worth": 3000, "down": 3800, "cashflow": -190, "others": [
     {"title": "Vending licence", "body": "You get a badge and a handbook. Machines are in the handbook, on the page of things to buy."},
     {"title": "Vending starter pack", "body": "It has a cap, a certificate and a list of the best places. Somebody else's machines are in all of them."}
   ]}

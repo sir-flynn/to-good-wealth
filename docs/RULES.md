@@ -25,10 +25,13 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
 - Roll 1 die (while `boostTurns > 0`, may choose 1 or 2; each such turn uses one up).
 - **Payday**: each time you pass or land, receive monthly cashflow (income - expenses), which may be negative.
 - **Opportunity**: choose `small` or `big`, draw a deal: property, business or shares.
+  A small deal asks £1,200 to £6,000 up front, and the middle one of those worth having pays nearly 10% of that a month, which is £340. A big one asks £16,500 to £92,500 and pays nearly 6%, which is £2,080. So small is for when money is
+  short, and big for when it would otherwise lie idle. The page shows your cash and what the bank would lend beside the two. Somebody who reads every card well and opens the big pack once those come to £20,000 wins more often than one who
+  always opens the same. `go test -tags balance ./internal/game -run 'WhatThePacksAreWorth|HowOftenAPackIsOpened' -v -timeout 90m` measures it.
   Property/business: pay `down`, the rest is a mortgage held inside the asset; adds `cashflow` a month. Shares: buy any
   quantity at `price`; some pay a dividend per share. When a shares card is out, ANY holder of that symbol may sell at that price.
   About a third of the properties and businesses are bad deals: they lose money, barely pay, or cost more than their `worth`, which is what similar ones sell for and is
-  shown on the card. Bots turn those down.
+  shown on the card. Every one of them is worth at least 30% less than its price and less than its mortgage, so selling it at that leaves nothing, and most cost up to 7% of their deposit each month. Bots turn those down. `go test -tags balance ./internal/game -run 'WhatJudgingIsWorth|WhatEachDealComesTo|WhatOneDealIsWorth' -v -timeout 90m` measures what it is worth to read the card.
 - **Haggling**: every property and business has a seller, with a clue to their mood on the card: eager, ordinary or firm. The clue is right 75%
   of the time, and otherwise points to one of the other two. Before buying, a player may make one `haggle` offer from the card: 5%, 10% or 15% under,
   or, where similar ones sell for more than 15% less than the price, 10% under or their `worth`. The least a seller will take is 10-16% under
@@ -87,12 +90,12 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   A scam takes the lot. A genuine offer pays what it named (130-170%, or 150-230% where it is called certain), but 12% fall short and return 40-70%.
   Clients are not told which it is until the player has decided. Saying yes to everything loses about a quarter of each stake on average,
   and reading the clues and checking the mixed ones gains about an eighth.
-- **Pension**: on your own turn (roll or card phase) `pension` sets the share of salary to put away each payday, 0, 2, 5 or 8%, until
+- **Pension**: on your own turn (roll or card phase) `pension` sets the share of salary to put away each payday, 0, 2, 5 or 10%, until
   it is changed. The employer adds three times what you do, up to 2% of salary. It is not an expense, so it does not count against
   leaving The Grind, but it comes off what is left over each month, which also lowers what the bank will lend.
   Each payday, whether or not you are saving, counts as a year: the pot grows 6-22% three years in four, falls 4-20% otherwise, and
   then takes the contributions. A month that cannot carry the contribution skips it, so a pension never causes a loan or a fresh
-  start. Paying in what the employer matches from the first payday that can carry it is nearly always right: without the running start a bot wins 0.7 of a turn in 94 sooner than with nothing, and 2.1 sooner than with the most, and waiting for a better moment gains nothing. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
+  start. Paying in what the employer matches from the first payday that can carry it is nearly always right: without the running start a bot wins 1 turn in 94 sooner than with nothing, and 2.3 sooner than with the most, and waiting for a better moment gains nothing. Redundancy gives the pot a year with nothing paid in. A fresh start leaves the pot alone and sets the share to 0. A pot
   holds at most £25,000. On leaving The Grind nothing is paid out. Instead each pound pays £5 on every payday in The Good Life, for the rest of
   the game (`paid`). The state then splits the pot into own money, employer's money and growth, and gives what each payday would have been
   had the player started at the first payday, or five paydays later.
@@ -794,7 +797,7 @@ A total is never below nought.
 - Totals are compared with the flag once, as each turn ends. A comeback completed on that turn counts.
 
 **The last lap** (`closing`) is called when somebody reaches the flag (`why` is `flag`), when everybody agrees to it (`called`) or when the flag has walked all the way (`late`). The round is finished, and then everybody
-has one more turn. **With two players**, where somebody reached the flag, the other one has that last round alone, with two turns in it, one after the other. Whoever got there first sits it out (`closing.aloneId` is who does not), and is only asked what becomes of what they own. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
+has one more turn. **With two players**, where somebody reached the flag, the other one has that last round alone, with two turns in it, one after the other. As it begins they get what a payday leaves them, in cash and on top of any payday they pass; where a payday would cost them something, they get nothing and pay nothing. Whoever got there first sits it out (`closing.aloneId` is who does not), and is only asked what becomes of what they own. Nothing calls it off, even if the points of whoever reached the flag then fall. `left` counts the rounds, with this one: 2 and then 1.
 - From then on no lawsuit starts, no weekend is sent, nobody offers advice about tax and nobody lends: `borrow` and `remortgage` are refused. A cost that has to be met is still lent for.
 - **The last round**: whatever is bought counts. Each thing can go up one level at most, over both turns for whoever has two, and builders can be found for several things at once, so that property is no worse to have than businesses.
 - **Calling time**: `callTime` asks the table, before a roll on your own turn and once every 5 rounds at most (`callIn`). Every person who is not away answers with `vote`, 0 for yes and 1 for no, whoever has the turn

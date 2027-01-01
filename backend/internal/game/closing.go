@@ -33,7 +33,7 @@ func (g *Game) startClosing(why, firstID string) {
 	case closingFlag:
 		then := "everybody has one more turn"
 		if other := g.player(s.Closing.AloneID); other != nil {
-			then = other.Name + " has the last round alone, with two turns"
+			then = other.Name + " has the last round alone, with an extra payday and two turns"
 		}
 		g.log(firstID, fmt.Sprintf("%s has reached the flag. This round is finished, and then %s.", g.player(firstID).Name, then))
 	case closingLate:
@@ -45,7 +45,7 @@ func (g *Game) startClosing(why, firstID string) {
 func (g *Game) lastLap() bool { return g.state.Closing != nil && g.state.Closing.Left <= 1 }
 
 // hasRoundAlone reports whether it is the last round of a table of two and this player is the one who did not reach the flag. They have it to
-// themselves, with two turns in it, or whoever got there first would nearly always win.
+// themselves, with an extra payday and two turns in it, or whoever got there first would nearly always win.
 func (g *Game) hasRoundAlone(p *Player) bool {
 	c := g.state.Closing
 	return c != nil && c.Left == 1 && c.AloneID == p.ID
@@ -88,7 +88,12 @@ func (g *Game) closeRound() bool {
 	if g.lastLap() {
 		g.tell(Happening{Kind: saysLastRound})
 		if alone := g.player(c.AloneID); alone != nil {
-			g.log(alone.ID, fmt.Sprintf("This is the last round, and %s has it alone, with two turns.", alone.Name))
+			with := "two turns"
+			if extra := alone.Finances.Cashflow; extra > 0 { // a bad one would be no help to them
+				alone.pay(extra, "An extra payday for the last round")
+				with += " and an extra payday of " + pounds(extra)
+			}
+			g.log(alone.ID, fmt.Sprintf("This is the last round, and %s has it alone, with %s.", alone.Name, with))
 		} else {
 			g.log("", "This is the last round. Everybody has one more turn.")
 		}

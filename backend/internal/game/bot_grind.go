@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	botBigDealCash = 11_000
+	botBigDealCash = 13_000
 	// botReserve is the cash a bot keeps back, as a share of a month's expenses.
 	botReservePercent = 40
 	// A deal must return this share of its deposit each month, or be cheap leverage on a big asset.

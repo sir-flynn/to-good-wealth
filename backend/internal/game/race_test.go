@@ -62,8 +62,8 @@ const (
 var heldInEveryRace = []string{"F3 never ended", "F4 the flag walks", callersWin, "F16 first place level before the tie rules"}
 
 // callersWinMore is the most, in percent, that whoever reaches the flag may win of a short race without the running start. It misses its target
-// of 80 with three players or more, at 82 to 83, and may get little worse. With two players and no running start a race of any length is close to
-// that target, and over 20,000 games a normal one is just past it, at 80.6.
+// of 80 with three players or more, at 82 to 83, and may get little worse. With two players and no running start a normal race is
+// close to that target too: 79.3 over 20,000 games.
 const callersWinMore = 85.5
 
 // TestEveryOtherRace plays the lengths and sizes that TestANormalRace leaves out, with the running start and without it.
