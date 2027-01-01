@@ -31,13 +31,13 @@ export const tide = ({ uLit, uTime }: Shared) => finish('lagoon of the open sea'
       void net(inout vec2 s,inout vec2 v,vec2 q,float wide,float c,float n,float high,vec2 drift){vec4 t=texture2D(uRipples,mat2(c,n,-n,c)*q/wide+drift*uTime,1.4);vec2 a=(t.xy*2.-1.)*${STEEPEST.toFixed(1)},r=max(t.zw*${(STEEPEST ** 2).toFixed(2)}-a*a,0.);s+=vec2(c*a.x+n*a.y,c*a.y-n*a.x)*high;v+=r*high*high;}
       float band(float y,float a,float b,float w){return smoothstep(a-w,a+w,y)*smoothstep(b+w,b-w,y);}
       float keel(float u){float t=clamp((u+9.)/65.,0.,1.);return 7.*(1.-t*t)*(.88+.12*smoothstep(-56.,-22.,u));}
-      vec4 side(float u,float y,float w,float v){float x=u+56.,s=1.6+5.2*smoothstep(5.,26.,x)+3.4*smoothstep(22.,62.,x);
-        float top=max(s,mix(s,13.4,smoothstep(34.-v,38.+v,x)));top=max(top,16.7*band(x,42.,81.,1.+v));top=max(top,20.*band(x,51.,73.,1.+v));
-        float in_=smoothstep(w,-w,y-top)*smoothstep(-1.-v,3.+v,x)*smoothstep(v,-v-1.,x-112.+y*.9);
+      vec4 side(float u,float y,float w,float v){float x=u+56.,s=1.6+5.6*smoothstep(1.,23.,x)+2.8*smoothstep(19.,62.,x)-3.*smoothstep(91.,104.,x);
+        float top=max(s,mix(s,13.4,smoothstep(34.-v,38.+v,x)));top=max(top,16.7*band(x,40.,86.,1.+v));top=max(top,20.*band(x,46.,79.,1.+v));
+        float in_=smoothstep(w,-w,y-top)*smoothstep(-1.-v,3.+v,x)*smoothstep(v,-v-1.,x-107.-y*.4);
         vec3 c=mix(vec3(.6,.63,.66),vec3(.35,.27,.29),uLit)*mix(.25,1.,smoothstep(.5-w,.6+w,y));
-        float glass=max(band(y,9.85,12.7,w)*smoothstep(42.-v,46.+v,x),max(band(y,13.5,16.1,w)*smoothstep(46.-v,50.+v,x),band(y,16.8,19.4,w)*smoothstep(55.-v,59.+v,x)));glass=max(glass,band(y,6.4,9.3,w)*smoothstep(38.-v,42.+v,x)*smoothstep(s-.4-w,s+.4+w,y));
+        float glass=max(band(y,min(9.8,s),12.5,w)*smoothstep(42.-v,46.+v,x),max(band(y,13.5,16.1,w)*smoothstep(46.-v,50.+v,x),band(y,16.8,19.4,w)*smoothstep(55.-v,59.+v,x)));glass=max(glass,band(y,6.4,9.3,w)*smoothstep(38.-v,42.+v,x)*smoothstep(s-.4-w,s+.4+w,y));
         c=mix(c,mix(vec3(.05,.065,.08),mix(vec3(.08,.06,.06),vec3(1.05,.66,.36),max(smoothstep(61.+v,55.-v,x),smoothstep(90.-v,96.+v,x))),uLit),glass);
-        c+=vec3(.5,.28,.11)*uLit*band(y,3.3,4.2,w)*band(x,33.,88.,1.+v)*.55;return vec4(c,in_);}`,
+        c+=vec3(.5,.28,.11)*uLit*band(y,5.5,7.6,w)*band(x,42.,85.,1.+v);return vec4(c,in_);}`,
     '#include <color_fragment>': `{vec2 q=vG.xz,s=vec2(0.),v=vec2(.00012);
       gGust=texture2D(uRipples,q/610.+uTime*.0006).x;float high=.55+.9*gGust;
       net(s,v,q,67.,.97,.24,.036*high,vec2(.011,.007));net(s,v,q,23.,.5,.866,.045*high,vec2(-.02,.027));net(s,v,q,6.1,.8,-.6,.05*high,vec2(.05,-.07));
