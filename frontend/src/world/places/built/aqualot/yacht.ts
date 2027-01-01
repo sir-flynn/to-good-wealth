@@ -2,7 +2,7 @@ import { Color } from 'three'
 import type { Point, Spot } from '../../kit/building/Faces'
 import type { Work } from '../kind'
 import { BROW, COVER, FALLS, half, type Half, LENGTH, MAIN, PAD, PLATFORM, QUARTER, raked, RISE, sheer, STAIR, THIRD, TOP, UPPER, waveEdge, WAVES, WINDOW } from './lines'
-import { COLOURS as C, deck, MIDSHIPS, rich } from './measures'
+import { COLOURS as C, deck, MIDSHIPS, rich } from './ship'
 import { clockwise, grown, shell, under } from './skin'
 
 /** How finely her curves are drawn: stations along the hull, and points along half a deck. */
@@ -308,11 +308,15 @@ function bow(work: Work) {
     const at = (x: number, r: number) => {
       const low = sheer(x) - 0.04
       const y = low + (head - low) * r / rows
-      return { spot: side(x, y, way, -0.14), faces: outward(x, y, way), metres: [x + (way + 1) * 50, y - floor] as Spot }
+      // the rooms stand upright behind it, however far it leans out
+      const [u, , v] = outward(x, 9, way)
+      const long = Math.hypot(u, v)
+      const spot = side(x, y, way, -0.14)
+      return { spot, faces: [u / long, 0, v / long] as Point, metres: [spot[0] + MIDSHIPS + (way + 1) * 50, y - floor] as Spot }
     }
     const [a, b, c, d] = [at(xs[i], j), at(xs[i + 1], j), at(xs[i + 1], j + 1), at(xs[i], j + 1)]
     const four = way > 0 ? [a, b, c, d] : [b, a, d, c]
-    k.quad('rooms', four[0].spot, four[1].spot, four[2].spot, four[3].spot, lights(1, head - floor), four.map(({ metres }) => metres), four.map(({ faces }) => faces))
+    k.quad('rooms', four[0].spot, four[1].spot, four[2].spot, four[3].spot, lights(0.9, head - floor), four.map(({ metres }) => metres), four.map(({ faces }) => faces))
   }
   // the white brow over it, a sill under it, and the broad white bar of her stem
   strake(work, 'hull', C.hull, xs, () => head, () => BROW + 0.3, 1, 0.02)

@@ -4,7 +4,7 @@ import { smooth } from '../../kit/noise'
 import { figure } from '../../kit/people/figure'
 import type { Work } from '../kind'
 import { FOURTH, MAIN, THIRD, TOP, UPPER } from './lines'
-import { COLOURS as C, MIDSHIPS, rich } from './measures'
+import { COLOURS as C, MIDSHIPS, rich } from './ship'
 import { clockwise, shell } from './skin'
 
 // What makes a deck one to live on: loungers, sofas, a table laid for twelve, somebody at breakfast, and her tender.

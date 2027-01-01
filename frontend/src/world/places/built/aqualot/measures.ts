@@ -1,25 +1,14 @@
 import type { Spot } from '../../kit/building/Faces'
-import { LENGTH, outline } from './lines'
 
 // Aqualot in metres. She is our own yacht, built on the same lines as the one on the board, which are in lines.ts: x runs from her stern at nought to her bow at 112, y up from the
 // water, z to starboard. Here u is x less 56 and v is z, so the place's middle is amidships. Her bow points to 330 degrees, which `turn` does.
 
+// What only the yacht needs is in ship.ts, as the page fetches all that is here before it knows of her.
+
 export const TURN = 120
-export const MIDSHIPS = LENGTH / 2
 /** The floor of the sea is laid level round her, so that heights above it are the same on every land. Cameras and lamps are given from it. */
 export const SEABED = -4
 export const over = (y: number) => y - SEABED
-
-export const COLOURS = { hull: '#e9e6df', house: '#ebe7dc', shade: '#cfcabf', teak: '#ad9070', boot: '#26303a', rim: '#d9d2c4', linen: '#ded5c3', pool: '#58b7c4', steel: '#c9ccce', strip: '#fff0d8', dark: '#1c2227' }
-
-/** The outline of a deck in u and v, all the way round. */
-export function deck(...how: Parameters<typeof outline>): Spot[] {
-  const own = outline(...how)
-  return [...own.map(([x, w]): Spot => [x - MIDSHIPS, -w]), ...own.toReversed().map(([x, w]): Spot => [x - MIDSHIPS, w])]
-}
-
-/** Whether there is room for her rails, her furniture and the finest of her curves: everywhere but at Low. */
-export const rich = ({ detail }: { detail: { shadows: false | number; garden: string } }) => detail.garden === 'whole' || detail.shadows !== false
 
 const RAD = Math.PI / 180
 /** A spot by its bearing from her and its distance, in u and v. */
