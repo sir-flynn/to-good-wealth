@@ -38,8 +38,10 @@ it('says who still has a turn in the last round', () => {
 
 it('says who has the last round alone with two players, and counts the two turns in it', () => {
   const alone = (left: number, turnId: string, aloneId: string, patch: Partial<GameState> = {}) => state([bea, me], { turnId, closing: { left, total: 2, why: 'flag', firstId: aloneId === 'me' ? 'bea' : 'me', aloneId }, ...patch })
-  expect(stageNews(alone(2, 'bea', 'me'), me)).toBe('The last lap. After this round you have the last one alone, with two turns. It is too late to start a lawsuit.')
-  expect(stageNews(alone(2, 'me', 'bea'), me)).toContain('After this round Bea has the last one alone, with two turns.')
+  expect(stageNews(alone(2, 'bea', 'me'), me)).toBe('The last lap. After this round you have the last one alone, with two turns and an extra payday. It is too late to start a lawsuit.')
+  expect(stageNews(alone(2, 'me', 'bea'), me)).toContain('After this round Bea has the last one alone, with two turns and an extra payday.')
+  const short = { ...me, finances: { ...me.finances, cashflow: -50 } }
+  expect(stageNews(alone(2, 'bea', 'me', { players: [bea, short] }), short)).toContain('alone, with two turns. It is') // which would bring them nothing
   expect(lastTurn(alone(1, 'me', 'me'), me)).toBe('Last round. You have it alone, with two turns.')
   expect(lastTurn(alone(1, 'me', 'me', { race: race({ second: true }) }), me)).toBe('Last round. This is your last turn.')
   expect(lastTurn(alone(1, 'bea', 'bea'), me)).toBe('Last round. Bea has it alone, as you reached the flag.')

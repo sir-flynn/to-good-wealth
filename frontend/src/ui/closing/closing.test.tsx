@@ -64,7 +64,7 @@ describe('calling time', () => {
     for (const part of ['Bea reached the flag', 'The last lap begins. They have 15 points.', 'then you have the last one alone, with two turns']) expect(reached).toContain(part)
     expect(panel(table({ race: race(), closing: { ...flag, firstId: 'me', aloneId: 'bea' }, scores }))).toContain('then Bea has the last one alone, with two turns')
     const satOut = panel(table({ race: race(), closing: { ...flag, left: 1, firstId: 'me', aloneId: 'bea' }, scores }))
-    for (const part of ['Now Bea has the last one alone, with two turns.', 'You have had your last turn. Whatever you paid for on it still counts.']) expect(satOut).toContain(part)
+    for (const part of ['Now Bea has the last one alone, with two turns and an extra payday.', 'You have had your last turn. Whatever you paid for on it still counts.']) expect(satOut).toContain(part)
     expect(panel(table({ race: race(), closing: { ...flag, aloneId: undefined }, scores }))).toContain('then everybody has one more turn')
     expect(panel(table({ race: race(), closing: { ...flag, why: 'late', firstId: undefined }, scores }))).toContain('It has been a long evening.')
   })
