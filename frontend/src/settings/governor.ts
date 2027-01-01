@@ -101,7 +101,7 @@ export class Governor {
       this.failures.delete(trial.from)
       return this.change(trial.from)
     }
-    if (trial) this.onLearn(trial.from, false)
+    if (trial && trial.average <= VERY_SLOW_MS) this.onLearn(trial.from, false)
     if (this.current === TOP && this.below > 0) return this.judgeTop(average)
     if (average > SLOW_MS && average < this.heldAt * WORSE) return null
     this.slow = average > SLOW_MS ? this.slow + 1 : 0
@@ -128,6 +128,7 @@ export class Governor {
     if (this.current === LEVELS[0]) return null
     this.fail(this.current)
     this.trial = { from: this.current, average }
+    if (average > VERY_SLOW_MS) this.onLearn(this.current, false) // whoever leaves the page now should not go through it again
     return this.change(stepLevel(this.current, -1))
   }
 

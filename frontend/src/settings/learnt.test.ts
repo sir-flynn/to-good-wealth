@@ -79,6 +79,13 @@ describe('the governor with what was learnt', () => {
     expect(begin(learnt)).toBe('medium')
   })
 
+  it('remembers a level that is hopeless even if the page is left straight after', () => {
+    const governor = new Governor('medium', 'high')
+    const learn = (governor.onLearn = vi.fn())
+    while (!governor.frame(90));
+    expect(learn.mock.calls).toEqual([['medium', false]])
+  })
+
   it('leaves a level at once when the card alone takes far too long for it, but not for a little', () => {
     const governor = new Governor('medium', 'high')
     const learn = (governor.onLearn = vi.fn())
