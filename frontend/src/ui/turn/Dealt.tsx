@@ -1,7 +1,8 @@
-import { type ComponentProps, type CSSProperties, type ReactNode, useId, useMemo } from 'react'
+import { type ComponentProps, type CSSProperties, type ReactNode, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import { IconButton } from '../common/IconButton'
 import { LOST } from '../common/Notices'
 import { useDialog } from '../common/useDialog'
+import { motion } from '../table/motion'
 import { PaperCard, type PaperForm } from '../table/PaperCard'
 import { type Box, placesFor } from '../table/places'
 import { overWindow, PlacesContext } from '../table/usePlaces'
@@ -20,7 +21,11 @@ export function Dealt(props: DealtCard & { onClose: () => void }) {
 }
 
 /** One that came by itself. It lies there as any card does: all that is round it stays in reach, and it takes the keyboard from nobody, which is no dialog to whoever hears it. */
-export const Lying = (props: DealtCard & { onClose: () => void }) => <Card {...props} dialog={{ open: true, role: 'group' }} close={props.onClose} />
+export function Lying(props: DealtCard & { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => motion.opens?.(ref.current!), [])
+  return <Card {...props} dialog={{ ref, open: true, role: 'group' }} close={props.onClose} />
+}
 
 interface CardProps extends DealtCard { dialog: ComponentProps<'dialog'>; close: () => void; lost?: boolean }
 

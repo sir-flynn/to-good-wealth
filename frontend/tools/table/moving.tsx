@@ -1,6 +1,7 @@
 import type { GameState, Roll } from '../../src/net/protocol'
 import { card, holding, stamps } from '../../src/ui/logic/testState'
 import { Hud } from '../../src/ui/Hud'
+import { arrived } from './moments/h'
 import { cafe, evening, goodLife } from './people'
 
 /** Something that moves: the game before and after it, or what is pressed. tools/table/motions.mjs looks at them. */
@@ -11,6 +12,8 @@ export interface Motion {
   to?: GameState[]
   /** Pressed to begin it, by its name or words. After `to`, if there is that too. */
   press?: string[]
+  /** Where there is such a thing at all. */
+  only?: 'laptop' | 'upright'
   /** How long it may take from beginning to end, by the rules. */
   most: number
 }
@@ -45,12 +48,15 @@ export const motions: Motion[] = [
   { name: 'the turn passes', from: theirs, to: [at(theirs, { turnId: 'rafe', waiting: ['rafe'], turnNo: 202 })], most: 440 },
   { name: 'somebody else has a card', from: theirs, to: [at(theirs, { phase: 'card', card: offer })], most: 320 },
   { name: 'out of The Grind', from: evening({ holdings: [shop] }), to: [goodLife()], most: 1600 },
+  { name: 'out of The Grind with the welcome', from: evening({ holdings: [shop] }), to: [arrived()], most: 1600 },
+  { name: 'the welcome is put away', from: evening({ holdings: [shop] }), to: [arrived()], press: ['Carry on'], most: 700, only: 'laptop' },
+  { name: 'their card after a yes', from: at(theirs, { phase: 'card', card: { ...offer, offers: undefined, taken: true } }), to: [at(theirs, { turnId: 'rafe', waiting: ['rafe'], turnNo: 202 })], most: 620 },
   { name: 'a dream is won', from: goodLife({ cash: 6_040_000, stamps: stamps(11) }), to: [won], most: 1000 },
   { name: 'the book opens', from: grind, press: ['Bank book'], most: 300 },
   { name: 'the book closes', from: grind, press: ['Bank book', 'Close the book'], most: 220 },
   { name: 'a place card opens', from: grind, press: ['Rafe'], most: 300 },
   { name: 'the passport opens', from: out, press: ['Passport'], most: 300 },
-  { name: 'a card is put away', from: deal, press: ['See the board'], most: 420 },
+  { name: 'a card is put away', from: deal, press: ['See the board'], most: 420, only: 'upright' },
 ]
 
 export const Game = () => <Hud />

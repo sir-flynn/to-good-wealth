@@ -130,7 +130,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
       moment={where}
       under={Moves && (
         <Moves
-          card={lies ? `${move.props.moment}-${move.moment}` : ''} into={where.touched} asKey={Boolean(on && /property|business/.test(state.card!.kind))} taken={Boolean(on && state.card!.taken)} away={put || makesWay}
+          card={lies ? `${move.props.moment}-${move.moment}` : ''} into={where.touched} asKey={Boolean(on && /property|business/.test(state.card!.kind))} taken={Boolean(on && state.card!.taken && state.turnId === me.id)} away={put || makesWay}
           turnId={told.turnId} ring={me.ring} won={hasDream(me)} roll={state.lastRoll?.seq ?? 0}
           lies={JSON.stringify([dealt, hides, strip, where.touched, plain, slips])}
         />

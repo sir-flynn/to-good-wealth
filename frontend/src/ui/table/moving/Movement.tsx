@@ -27,7 +27,7 @@ export interface Shown {
 
 type Copy = ReturnType<typeof copyOf>
 interface Was { /** Its face, as a slip makes the rest of it higher. */ box: DOMRect; /** All of it, with its slip. */ whole: Copy; slip: Copy | null; words: string; figure: string }
-interface Before { things: Map<string, Was>; seats: Map<string, string>; card: Copy | null; lying: boolean; line: Copy | null; dice: Copy[] }
+interface Before { things: Map<string, Was>; seats: Map<string, string>; card: Copy | null; line: Copy | null; dice: Copy[] }
 
 const DOWN = 90
 const SLIP = '[data-slip]'
@@ -82,10 +82,8 @@ export class Movement extends Component<Shown> {
 
   private get table() { return this.under.current!.parentElement! }
 
-  /** The card that is dealt or small, or one that lies there by itself. */
-  private card() {
-    return this.table.querySelector<HTMLElement>('[data-lying]') ?? this.table.querySelector<HTMLElement>('#current-move [data-card]')
-  }
+  /** The card that is dealt, or small. */
+  private card() { return this.table.querySelector<HTMLElement>('#current-move [data-card]') }
 
   private look(shown: Shown): Before {
     const { card, turnId, roll } = this.props
@@ -98,10 +96,9 @@ export class Movement extends Component<Shown> {
       things.set(place.dataset.thing!, { box, whole: copyOf(place.firstElementChild as HTMLElement), slip: slip && copyOf(slip), words: slip?.textContent ?? '', figure: figure?.textContent ?? '' })
     }
     const all = (what: string) => [...this.table.querySelectorAll<HTMLElement>(what)]
-    const lying = Boolean(this.table.querySelector('[data-lying]'))
-    const out = (shown.card !== card && shown.card) || lying ? this.card() : null
+    const out = shown.card !== card && shown.card ? this.card() : null
     return {
-      things, lying,
+      things,
       seats: new Map(all('[data-seat]').map((seat) => [seat.dataset.seat!, seat.querySelector(SLIP)?.textContent ?? ''])),
       card: out && copyOf(out),
       line: !calm && shown.turnId !== turnId ? all('[data-turn]').map(copyOf)[0] ?? null : null,
@@ -116,9 +113,8 @@ export class Movement extends Component<Shown> {
     if (!was || !this.under.current || document.hidden) return
     const now = this.props
     const wait = stillGiven()
-    const lies = this.table.querySelector('[data-lying]') !== null
-    const next = now.card !== shown.card && now.card ? this.card() : lies && !was.lying ? this.card() : null
-    const goes = was.card && (shown.card !== now.card || !lies) ? was.card : null
+    const next = now.card !== shown.card && now.card ? this.card() : null
+    const goes = was.card
     if (goes) this.goes(goes, shown, wait)
     const small = goes && !next ? this.card() : null
     if (small?.querySelector('[data-paper]')) play(small, [{ opacity: 0 }, { opacity: 1 }], TIMES.fade, { delay: isCalm() ? 0 : wait + AFTER_ANOTHER })
@@ -132,7 +128,8 @@ export class Movement extends Component<Shown> {
     if (key) play(key, [{ transform: 'none' }, { transform: 'translateY(-8px)' }], TIMES.slide, { delay: at + TIMES.dealt })
     if (next) this.paid(next, at + TIMES.dealt)
     const out = shown.ring === 'inner' && now.ring === 'outer'
-    const settled = out ? this.leaves(was, next ? at + TIMES.dealt : 0) : this.slides(was, at)
+    const welcome = this.table.querySelector('[data-lying]') // which has come by itself
+    const settled = out ? this.leaves(was, next || welcome ? at + TIMES.dealt : 0) : this.slides(was, at)
     this.slips(was, next ? at + TIMES.dealt : settled)
     if (now.won && !shown.won) {
       const picture = this.table.querySelector<HTMLElement>('[data-thing="dream"]')
@@ -180,7 +177,7 @@ export class Movement extends Component<Shown> {
     play(place, [{ transform: `translateY(${DOWN}px)`, opacity: 0 }, { opacity: 1, offset: 0.5 }, gone], ms, { delay })
   }
 
-  /** Out of The Grind: the keys go into the book, the picture to the front, and a plate is laid down. */
+  /** Out of The Grind: the keys go into the book, the picture to the front, and a plate is laid down. Returns when there is room for news. */
   private leaves(was: Before, delay: number): number {
     const [book, keys] = [was.things.get('book'), was.things.get('keys')]
     const laid = delay + TIMES.keysIn + TIMES.pause
@@ -192,7 +189,7 @@ export class Movement extends Component<Shown> {
       if (old) play(place, [{ transform: `translate(${old.box.left - box.left}px, ${old.box.top - box.top}px)` }, { transform: 'none' }], TIMES.toFront, { delay: laid, after: () => { place.style.zIndex = '' } })
       else this.rises(place, TIMES.laid, laid + TIMES.toFront + 20)
     }
-    return laid + TIMES.toFront + 20 + TIMES.laid
+    return laid + TIMES.dealt // news may come as the plate does, so that all of it is over in time
   }
 
   /** What has run its time sinks into its thing. What is new rises from behind it, one after another, and the figure changes as it stops. */

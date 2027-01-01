@@ -58,7 +58,7 @@ const bust = (name: string) => ({ id: name, name, kind: 'bust' as const, title: 
 const over = suit({ id: 'over', fromId: 'rafe', phase: 'over', outcome: { ...heard, changes: [{ playerId: 'rafe', change: 2 }, { playerId: 'me', change: -3 }] } })
 const busy = (): GameState => goodLife({ fame: papers, dreamLife: { news: 'The horses have won a rosette, and one of them has eaten it.' } as Player['dreamLife'], dreamTurn: 150 }, { suits: [over], endings: [bust('Second Sock')], world: sea })
 
-const arrived = (patch: Partial<Player> = {}) => goodLife({
+export const arrived = (patch: Partial<Player> = {}) => goodLife({
   escapedTurn: 200, outerIncome: 670_000, cash: 640_000, stamps: [], fame: undefined, credit: { ...credit, score: 640 },
   carried: { paid: 670_000, cleared: 30_000, loans: ['Student loan'] } as Player['carried'],
   holdings: [{ id: 'c', kind: 'business', class: 'cafe', name: 'Concept cafe', price: 9_000_000, mortgage: 0, cashflow: 286_000, qty: 1 }, { id: 's', kind: 'shares', class: 'CRMP', name: 'Crumpet Logic', price: 1200, mortgage: 0, cashflow: 324_000, qty: 230 }], ...patch,

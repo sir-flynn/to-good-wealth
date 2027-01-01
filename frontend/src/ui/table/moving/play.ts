@@ -48,7 +48,7 @@ export function copyOf(element: HTMLElement | SVGElement): { copy: HTMLElement; 
     copy.append(...drawn.childNodes)
   }
   for (const part of [copy, ...copy.querySelectorAll('[id]')]) part.removeAttribute('id')
-  copy.inert = true
+  copy.dataset.copy = '' // and not `inert`, which says that the whole table is out of reach. A key takes it away before it can lead there
   copy.setAttribute('aria-hidden', 'true')
   Object.assign(copy.style, { position: 'fixed', inset: 'auto', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', maxWidth: 'none', maxHeight: 'none', pointerEvents: 'none' })
   return {

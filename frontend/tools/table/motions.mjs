@@ -22,7 +22,7 @@ function hold() {
   }
 }
 
-const left = () => document.querySelectorAll('[data-under] > *, main > [inert], body > [inert], [data-thing] [inert]').length
+const left = () => document.querySelectorAll('[data-under] > *, main > div[style*=fixed], [data-copy]').length
 const wait = (page, ms = 30) => page.evaluate((time) => new Promise((done) => setTimeout(done, time)), ms)
 
 /** The first thing with these words that can be pressed, and that is where a hand would find it. */
@@ -38,13 +38,13 @@ async function press(page, words) {
   }, words)
 }
 
-async function lookAt(page, { name, to = [], press: presses = [], most }, { calm, width, pictures }) {
+async function lookAt(page, { name, to = [], press: presses = [], most, only }, { calm, width, pictures }) {
+  if (only && only !== (width > 1000 ? 'laptop' : width < 600 ? 'upright' : 'side')) return []
   const faults = []
   await page.evaluate((each) => window.begin(each), name)
   await wait(page, 350)
   const steps = [...to.map((state) => () => page.evaluate((next) => window.change(next), state)), ...presses.map((words) => () => press(page, words))]
-  for (const step of steps.slice(0, -1)) { await step(); await wait(page, 500) }
-  if (presses.at(-1) === 'See the board' && width !== 390) return []
+  for (const step of steps.slice(0, -1)) { await step(); await wait(page, 1700) }
   await steps.at(-1)()
   await wait(page)
   const { what, far, ends, count } = await page.evaluate(hold)
@@ -56,6 +56,7 @@ async function lookAt(page, { name, to = [], press: presses = [], most }, { calm
   const shots = []
   if (pictures && !calm) for (const time of FRAMES.filter((each) => each < ends + 60)) {
     await page.evaluate((now) => { for (const one of window.held) if (one.playState !== 'finished' && one.playState !== 'idle') { if (now >= one.effect.getComputedTiming().endTime) one.finish(); else one.currentTime = now } }, time)
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))) // or the picture is of the time before
     shots.push([time, (await page.screenshot()).toString('base64')])
   }
   await page.evaluate(() => { for (const one of window.held) if (one.playState === 'paused') one.play() })
@@ -113,7 +114,7 @@ async function crowded(page) {
       for (const state of [next, from, next, from, next, from, next]) {
         window.change({ ...state, log: [] })
         await new Promise((done) => setTimeout(done, 15))
-        counts.push(document.querySelectorAll('[data-under] > *, main > [inert]').length)
+        counts.push(document.querySelectorAll('[data-copy]').length)
       }
       delete document.hidden
       return counts
