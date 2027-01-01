@@ -34,3 +34,5 @@ A security review of the first wave found these. Each needs a Go test that fails
 - Whole games to the podium at 1366x768, 1920x1080, 390x844 and 844x390 with the real board, in Chromium; `smoke`, `smoke:phones`, `smoke:bots`; a game with a player that buys, haggles and borrows, as I did.
 - All tests, types, build, budget, guards, Go tests (`TestEveryOtherRace` is known to be red at 80.4% and 81.1%; no other may be). Check on the last commit with its `headSha`, all else green.
 - The report says what each piece lost or changed on the way in, the weights before and after, what was looked at and what was not, and what is left for O (the film), P (movement) and Q (clearing out).
+
+**K is in** (`claude/table-k` 761f0579, green). Take it straight after `table-mend-1`, as it changes what the page is told of other players (`Seen`, `src/net/own.ts`, `putTogether` in `tools/own.mjs`) and every other piece has to read by that. It already has a part of its own for papers, with a line in the budget: make one part of that and the other forms, or two if that is fetched better, each with its line. An adviser's offer stays in the open, as the rules have it.
