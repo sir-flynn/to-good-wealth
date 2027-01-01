@@ -68,7 +68,7 @@ export class Governor {
     this.failures.set(level, { count: (this.failures.get(level)?.count ?? 0) + 1, at: this.clock })
   }
 
-  /** Feed one frame, whether it was drawn at full resolution, and how long it may take; returns the new level when it is time to change. */
+  /** Feed one frame, whether it was drawn at full resolution, and how long it may take; returns the new level when it is time to change. Nothing is judged while it may take for ever. */
   frame(deltaMs: number, fullSize = true, slowMs = SLOW_MS): Level | null {
     if (deltaMs > STALL_MS && ++this.stalls >= STALLS_IN_A_ROW) {
       this.stalls = 0
@@ -79,6 +79,10 @@ export class Governor {
       return null
     }
     this.stalls = 0
+    if (slowMs === Infinity) {
+      this.pause() // what was a trial goes on with the pictures after this
+      return null
+    }
     this.clock += deltaMs
     if (this.clock < this.settledAt) return null
     this.spent += deltaMs
@@ -98,7 +102,8 @@ export class Governor {
   private judge(average: number, fullSize: boolean, slowMs: number): Level | null {
     const { trial } = this
     this.trial = null
-    if (trial && average > trial.average * HELPED && average <= VERY_SLOW_MS) {
+    const holds = slowMs > SLOW_MS && average <= slowMs // it was not in vain if this level does all that is asked of it
+    if (trial && !holds && average > trial.average * HELPED && average <= VERY_SLOW_MS) {
       this.heldAt = average
       this.failures.delete(trial.from)
       return this.change(trial.from)

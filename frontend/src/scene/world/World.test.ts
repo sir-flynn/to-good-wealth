@@ -397,6 +397,8 @@ it('makes places as plain as a phone has them, and as sharp, once the board is t
   useSettings.setState({ quality: 'auto' })
   screen.render({ screen: 'game' })
   await wait(0.1)
+  expect(await went()).toBe('medium') // what has been made already will do
+  await wait(121)
   expect(await went()).toBe('phone')
   useDots.setState({ kept: 1 })
   screen.render({ screen: 'game' })

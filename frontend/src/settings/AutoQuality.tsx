@@ -12,6 +12,10 @@ import { autoGuess, autoHighest, learn, setAutoLevel, timesAutoFailed, useSettin
 
 /** What a picture still takes, beside all of it, however few its dots are. */
 const FIXED = 0.2
+/** A card that has not said how long it took after so many pictures never will. */
+const GIVEN_UP_AFTER = 300
+/** A screen with fewer dots than this along a point of the page has next to none to give up, and is judged like any other. */
+const DENSE = 1.2
 
 /** How many dots there are for each point of the page, along a side, where nothing has been let go of. */
 const dense = (level: Level) => canvasRatio(qualityOf(level), innerWidth, innerHeight, devicePixelRatio)
@@ -27,6 +31,7 @@ function Measure() {
   const governor = useRef<Governor>(null)
   const atFullPace = useRef(() => {})
   const trial = useRef<CardTime>(null)
+  const asked = useRef(0)
 
   useEffect(() => {
     governor.current = new Governor(useSettings.getState().activeQuality, autoHighest, autoGuess, timesAutoFailed)
@@ -50,6 +55,7 @@ function Measure() {
       trial.current = new CardTime(gl.getContext() as WebGL2RenderingContext)
       if (trial.current.over) return
       cardTime.now?.stop()
+      asked.current = 0
       cardTime.now = trial.current
       atFullPace.current = keepMoving('trial of a level')
     }
@@ -66,16 +72,19 @@ function Measure() {
     const { activeQuality, shownQuality, renderScale } = useSettings.getState()
     const { kept, settling } = useDots.getState()
     const ratio = shownQuality === 'low' ? 1 : dense(shownQuality)
-    const card = trial.current?.read()
-    if (card) {
+    const card = trial.current?.read() ?? null
+    if (card !== null || (trial.current && ++asked.current > GIVEN_UP_AFTER)) {
       atFullPace.current()
+      trial.current?.stop()
       cardTime.now = trial.current = null
+    }
+    if (card !== null) {
       const fewest = ratio > 1 && shownQuality !== 'ultra' ? FIXED + (1 - FIXED) / (ratio * kept) ** 2 : 1 // of what it takes now, once every dot is gone that can go
       const next = activeQuality === shownQuality ? governor.current?.hear(card * fewest) : null
       if (next) return setAutoLevel(next)
     }
     if (!measured.ms) return // drawn slowly on purpose, which says nothing about the machine
-    const next = governor.current?.frame(measured.ms, renderScale * kept === 1, settling ? Infinity : ratio > 1 ? HOLDS_MS : undefined)
+    const next = governor.current?.frame(measured.ms, renderScale * kept === 1, settling ? Infinity : ratio >= DENSE ? HOLDS_MS : undefined)
     if (next) setAutoLevel(next)
   })
 

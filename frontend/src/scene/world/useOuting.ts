@@ -16,7 +16,7 @@ import { freeMaps, theWorld } from './theWorld'
 const KEPT_MS = 120_000
 
 interface Level { maps: Detail; place: DetailName; /** Where it has its dots from. */ dots: DetailName }
-interface Kept { id: string; level: DetailName; parts: GlobeParts; stop: AbortController; made: Promise<Outing>; outing: Outing | null }
+interface Kept { id: string; dots: DetailName; parts: GlobeParts; stop: AbortController; made: Promise<Outing>; outing: Outing | null }
 
 /** Makes places ready, one at a time, and keeps the last for a while. */
 class Outings {
@@ -27,8 +27,9 @@ class Outings {
 
   private world() { return theWorld(this.gl, this.now().maps) }
 
-  private fits({ id, level, parts }: Kept, wanted: string) {
-    return id === wanted && level === this.now().place && parts === boardGlobe.parts
+  /** One that was made before places became plainer will do for as long as it is there. */
+  private fits({ id, dots, parts }: Kept, wanted: string) {
+    return id === wanted && dots === this.now().dots && parts === boardGlobe.parts
   }
 
   /** The place, if it can be set off for in the very next picture: made for this level and this globe, and at hand. */
@@ -75,7 +76,7 @@ class Outings {
       judgeAgain()
       takeBack()
     })
-    const mine: Kept = { id, level, parts, stop, made, outing: null }
+    const mine: Kept = { id, dots, parts, stop, made, outing: null }
     this.kept = mine
     made.catch(() => { if (this.kept === mine) this.kept = null }) // whoever asks next tries again
     return made
@@ -113,7 +114,7 @@ function useLevel(): Level {
   const behind = useDots(s => s.kept < 1)
   const auto = useSettings(s => s.quality === 'auto')
   const plain = useRef(false)
-  plain.current = auto && (plain.current || behind) // and it stays so, or the same place would be made again and again
+  plain.current = auto && (plain.current || behind) // and it stays so, as nothing has changed but the work
   return { maps, dots: place, place: plain.current && place !== 'low' ? 'phone' : place }
 }
 

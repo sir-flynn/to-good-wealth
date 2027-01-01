@@ -101,7 +101,7 @@ export class Journey implements Act {
   /** The board has the picture to itself again. */
   get done() { return this.lost || (this.schedule.stage === 'over' && !this.blend) }
   /** Something other than water and flags is moving. */
-  get moving() { return this.schedule.stage === 'there' ? this.restless > 0 || this.blend !== null : !this.schedule.waiting }
+  get moving() { return this.turning ? true : this.schedule.stage === 'there' ? this.restless > 0 || this.blend !== null : !this.schedule.waiting }
   get share() { return this.schedule.share }
   private get aspect() { return this.gl.domElement.width / this.gl.domElement.height }
 
@@ -218,6 +218,7 @@ export class Journey implements Act {
     }
     if (this.hurried) {
       this.hurried = false
+      if (this.turning) this.setOff()
       this.endBlend()
       this.blend = { still: keepStill(gl), left: BLEND_S }
       this.schedule.arrive()
@@ -239,8 +240,7 @@ export class Journey implements Act {
 
   /** Is where it is going at once, by a short change of picture. */
   arrive() {
-    if (this.turning) this.setOff()
-    if (this.schedule.flying) this.hurried = true
+    if (this.turning || this.schedule.flying) this.hurried = true
   }
 
   private endBlend() {

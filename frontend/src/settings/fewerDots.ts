@@ -16,7 +16,8 @@ export function sidesFor(ratio: number): number[] {
  */
 export class FewerDots {
   private step = 0
-  private before = false
+  /** How many dots there should be along a point of the page. It outlasts any window, so that changing its size over and over costs no more dots. */
+  private wanted = Infinity
   private changedAt = -Infinity
 
   constructor(private sides: readonly number[]) {}
@@ -29,20 +30,17 @@ export class FewerDots {
   /** Another window or screen has more dots to begin with, or fewer. The picture goes on at about the same fineness. */
   fit(sides: readonly number[]) {
     if (sides.length === this.sides.length && sides.every((side, i) => side === this.sides[i])) return
-    const { side } = this
     this.sides = sides
-    const nearest = sides.findIndex(each => each <= side + 1e-6)
-    this.step = nearest < 0 ? sides.length - 1 : nearest
+    const off = (side: number) => Math.abs(Math.log(side / sides.at(-1)! / this.wanted))
+    this.step = this.wanted === Infinity ? 0 : sides.reduce((best, side, i) => (off(side) < off(sides[best]) ? i : best), 0)
   }
 
-  /** Hears whether the last pictures were too slow, and says whether the size has changed. Twice in a row counts: once may be anything. */
+  /** Hears whether the last pictures were too slow, and says whether the size has changed. */
   hear(slow: boolean, now: number): boolean {
-    const again = slow && this.before
-    this.before = slow
-    if (!again || !this.room || now - this.changedAt < APART_MS) return false
+    if (!slow || !this.room || now - this.changedAt < APART_MS) return false
     this.step++
     this.changedAt = now
-    this.before = false
+    this.wanted = this.side / this.sides.at(-1)!
     return true
   }
 }

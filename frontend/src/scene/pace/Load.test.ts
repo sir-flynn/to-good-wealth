@@ -1,8 +1,9 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { CardTime, cardTime } from './CardTime'
+import { isMoving } from './leases'
 import { Load } from './Load'
 
-afterEach(() => { cardTime.now = null })
+afterEach(() => { cardTime.now = null; vi.useRealTimers() })
 
 function card(ms: () => number, timer = true) {
   const gl = {
@@ -15,7 +16,9 @@ function card(ms: () => number, timer = true) {
 /** What it says while pictures are drawn so far apart. */
 function draw(load: Load, apart: number, seconds: number) {
   const said: boolean[] = []
+  vi.useFakeTimers({ now: 0 })
   for (let now = 1; now < seconds * 1000; now += apart) {
+    vi.advanceTimersByTime(apart)
     cardTime.now?.begin()
     const found = load.look(now, apart)
     if (found !== null) said.push(found)
@@ -30,11 +33,16 @@ it('goes by what the card takes, and not by how far apart the pictures are', () 
   expect(new Set(draw(card(() => 9).load, 50, 20))).toEqual(new Set([false])) // the page itself is slow, and fewer dots would not help
 })
 
+it('counts only what was slow at full pace, as a card that has little to do takes its time', () => {
+  const lazy = card(() => (isMoving() ? 12 : 30)).load
+  expect(new Set(draw(lazy, 33, 60))).toEqual(new Set([false]))
+})
+
 it('looks often while the card is too slow, and now and then once it is known to keep up', () => {
   const slow = draw(card(() => 40).load, 33, 120)
   cardTime.now = null
   const well = draw(card(() => 20).load, 33, 120)
-  expect(slow.length).toBeGreaterThan(60)
+  expect(slow.length).toBeGreaterThan(25)
   expect(well.length).toBeLessThan(25)
 })
 

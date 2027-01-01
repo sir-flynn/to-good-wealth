@@ -146,7 +146,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
   /** Lets go of dots where a place at rest is too much for the card. On the way there are few enough. */
   function keepUp(atRest: boolean, now: number) {
     if (!atRest) load.stop()
-    const slow = atRest ? load.look(now, rested ? now - drawnAt : 0) : null
+    const slow = atRest && dots.room ? load.look(now, rested ? now - drawnAt : 0) : null
     if (slow !== null && dots.hear(slow, now)) fit()
     rested = atRest
   }

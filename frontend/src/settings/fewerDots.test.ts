@@ -37,7 +37,18 @@ it('lets go of no more than it has to, slowly, and then stays as it is', () => {
   expect([hopeless.side * 1.5, hopeless.room]).toEqual([1, false])
 })
 
-it('takes a single slow moment for what it is', () => expect(run(new FewerDots(sidesFor(2)), at => (at % 7000 < 700 ? 90 : 20), 3600)).toEqual([]))
+it('gives up nothing more when a window is made larger and smaller again and again', () => {
+  const dots = new FewerDots(sidesFor(1.3))
+  dots.hear(true, 0)
+  const along = dots.side * 1.3
+  for (let i = 0; i < 200; i++) {
+    const ratio = 1.3 + 0.1 * Math.sin(i)
+    dots.fit(sidesFor(ratio))
+    expect(Math.abs(Math.log(dots.side * ratio / along))).toBeLessThan(0.08)
+  }
+  dots.fit(sidesFor(1.3))
+  expect(dots.side * 1.3).toBeCloseTo(along)
+})
 
 it('keeps the board and each place apart, and about the same fineness in another window', () => {
   const sides = sidesFor(1.5)
@@ -48,8 +59,9 @@ it('keeps the board and each place apart, and about the same fineness in another
   expect(dotsOf('a place high', sides).side).toBe(1)
   expect(dotsOf('board high', sidesFor(1.5))).toBe(board)
   expect(board.side).toBe(side)
-  expect(dotsOf('board high', sidesFor(2)).side).toBeCloseTo(side, 0.5)
+  expect(Math.abs(Math.log(dotsOf('board high', sidesFor(2)).side * 2 / (side * 1.5)))).toBeLessThan(0.06)
   expect(dotsOf('board high', sidesFor(1)).side).toBe(1)
+  expect(dotsOf('board high', sidesFor(1.5)).side).toBe(side) // and it has not forgotten after a plain screen
 })
 
 it('has Auto wait while dots are let go of, and keep a level that then holds thirty pictures a second', () => {
@@ -65,4 +77,18 @@ it('has Auto wait while dots are let go of, and keep a level that then holds thi
   expect(judge(33, HOLDS_MS)).toBe('medium')
   expect(judge(38, HOLDS_MS)).toBe('low')
   expect(judge(33)).toBe('low') // a level with no dots to spare is judged as ever
+})
+
+it('does not go back to a level that was too slow because the one below still has dots to let go of, or comes to just thirty a second', () => {
+  const governor = new Governor('high', 'high')
+  const feed = (ms: number, seconds: number, slowMs = HOLDS_MS) => {
+    for (let at = 0; at < seconds * 1000; at += ms) {
+      const next = governor.frame(ms, false, slowMs)
+      if (next) return next
+    }
+    return null
+  }
+  expect(feed(36.5, 20)).toBe('medium')
+  expect(feed(45, 20, Infinity)).toBeNull()
+  expect(feed(33.3, 600)).toBeNull()
 })

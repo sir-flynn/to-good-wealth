@@ -10,6 +10,9 @@ import { RenderScale } from './renderScale'
 import { useSettings } from './store'
 import { useCanvasRatio } from './useRatio'
 
+/** If nothing is heard of the card for so many pictures, Auto no longer waits for it. */
+const HEARD_WITHIN = 600
+
 // Outlives any one stay on Low, so coming back to it resumes at the scale that worked.
 const scale = new RenderScale()
 
@@ -30,6 +33,7 @@ function WatchBoard({ level }: { level: Level }) {
   const load = useMemo(() => new Load(gl.getContext() as WebGL2RenderingContext), [gl])
   const dots = useMemo(() => dotsOf(`board ${level}`, sidesFor(ratio)), [level, ratio])
   const slow = useRef<boolean | null>(null)
+  const silent = useRef(0)
 
   useEffect(() => {
     const tell = () => useDots.setState({ kept: dots.side, settling: dots.room && slow.current !== false })
@@ -45,11 +49,13 @@ function WatchBoard({ level }: { level: Level }) {
   useFrame(() => {
     if (!judging()) return load.stop()
     const now = performance.now()
+    if (!dots.room) return load.stop() // nothing would come of it, and looking twice costs work
     const found = load.look(now, measured.ms)
-    if (found === null) return
-    slow.current = found
-    dots.hear(found, now)
-    const [kept, settling] = [dots.side, dots.room && found]
+    if (found === null && ++silent.current !== HEARD_WITHIN) return
+    silent.current = 0
+    slow.current = found ?? false
+    if (found !== null) dots.hear(found, now)
+    const [kept, settling] = [dots.side, dots.room && slow.current]
     const before = useDots.getState()
     if (before.kept !== kept || before.settling !== settling) useDots.setState({ kept, settling })
   })
