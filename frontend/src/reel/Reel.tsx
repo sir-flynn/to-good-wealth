@@ -53,6 +53,7 @@ export function Reel() {
   const { scene, beat, count, landed, progress, pressing, over } = useStore(projector.store)
   const still = useSettings((s) => s.reducedMotion)
   const jumps = useBoard((s) => s.jumps)
+  const coming = useBoard((s) => s.picture === 'loading')
   const frame = useFrame()
   const form = tableForm(frame.inner.width, frame.inner.height)
   const [paused, setPaused] = useState(false)
@@ -105,7 +106,7 @@ export function Reel() {
         <Segments total={SCENES.length} scene={scene} progress={progress} />
         <Controls paused={paused} playing={!still} over={over} onPause={toggle} onBack={projector.back} onNext={projector.next} onClose={() => closeReel()} />
       </div>
-      {scene === 0 && !still && <p className={styles.hint} aria-hidden="true">{form === 'laptop' ? 'Click to skip ahead. Hold to pause.' : 'Tap to skip ahead. Hold to pause.'}</p>}
+      {scene === 0 && (coming || !still) && <p className={styles.hint} aria-hidden="true">{coming ? 'Setting the scene…' : `${form === 'laptop' ? 'Click' : 'Tap'} to skip ahead. Hold to pause.`}</p>}
     </section>
   )
 }

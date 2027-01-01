@@ -180,10 +180,15 @@
   width: 304px;
 }
 
-.reel:is([data-form='upright'], [data-form='side']) .headline {
+.reel[data-form='upright'] .headline {
   top: 76px;
   right: 0;
   width: 100%;
+}
+
+.reel[data-form='side'] .headline {
+  top: 76px;
+  right: 12px;
 }
 
 /* Just above the dice. */
@@ -319,7 +324,7 @@
 .reel[data-form='side'] .words {
   top: calc(13px + var(--safe-top));
   left: calc(12px + var(--safe-left));
-  max-width: calc(100% - 276px - var(--safe-left) - var(--safe-right));
+  max-width: calc(100% - 288px - var(--safe-left) - var(--safe-right));
   font-size: 18px;
 }
 
