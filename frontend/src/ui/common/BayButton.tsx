@@ -10,11 +10,12 @@ export function lookRound(out: boolean) {
   lookWide(!out)
 }
 
-/** Always in view: the whole bay with its dreams, and back to the board as it is played from there or from whatever they have gone to look at. It is a square with no words on it until it leads back. */
+/** In view wherever there is a picture to look round in: the whole bay with its dreams, and back to the board as it is played from there or from whatever they have gone to look at. It is a square with no words on it until it leads back. */
 export function BayButton() {
   const out = useBoard((board) => board.wide || board.looking)
+  const blind = useBoard((board) => board.picture === 'failed')
   const away = useAway(({ place }) => place !== null)
-  if (away) return null
+  if (away || blind) return null
   const words = out ? 'Back to the board' : 'See the whole bay'
   return (
     <button

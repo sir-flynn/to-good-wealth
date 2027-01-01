@@ -1,0 +1,11 @@
+.board {
+  position: fixed;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--table);
+  text-align: center;
+  pointer-events: none;
+}

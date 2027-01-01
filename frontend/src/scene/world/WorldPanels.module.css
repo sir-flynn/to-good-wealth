@@ -1,28 +1,30 @@
-/* For a keyboard, which cannot press the globe. It is seen only while it is chosen. */
-.door {
+/* For a keyboard, which cannot press the globe. It is seen only while it is chosen, and by everybody while the whole bay is in view. */
+button.door {
   position: fixed;
-  top: calc(12px + var(--safe-top));
-  left: 50%;
-  padding: 12px 20px;
-  border: 0;
-  background: var(--lamplight);
-  color: var(--dusk);
-  font-weight: 600;
-  translate: -50% 0;
+  z-index: 2; /* over what is offered in the same spot, while it is chosen */
+  background: var(--ground);
 }
 
-.door:not(:focus-visible) {
+button.door:not([style]) {
+  top: calc(100px + var(--safe-top));
+  left: calc(12px + var(--safe-left));
+}
+
+button.door:not(:focus-visible, [data-shown]) {
   width: 1px;
   height: 1px;
+  min-height: 0;
   padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
 }
 
 .places {
   display: grid;
-  gap: 16px;
-  margin: 20px 0 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 0 40px;
+  margin: 18px 0 24px;
 }
 
 .place {
@@ -30,8 +32,12 @@
   gap: 16px;
   align-items: start;
   justify-content: space-between;
-  padding: 16px 0 0;
+  padding: 16px 0 18px;
   border-top: 1px solid var(--line);
+}
+
+.place h3 {
+  font-size: 18px;
 }
 
 .place button {
@@ -41,27 +47,41 @@
 .about {
   display: grid;
   gap: 4px;
+  min-width: 0;
 }
 
 /* In the list, folded under each place. */
 .credits {
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.4;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 20px;
 }
 
-.credits a {
-  color: inherit;
+.credits summary {
+  width: fit-content;
+  padding-block: 12px;
+  cursor: pointer;
 }
 
+.sources {
+  margin-top: 12px;
+}
+
+.credits a,
+.sources a {
+  color: var(--note);
+}
+
+button.slowly {
+  margin-top: 16px;
+}
+
+/* The one strip along the edge of the window while the table is out of sight. */
 .away {
   position: fixed;
-  right: calc(24px + var(--safe-right));
-  bottom: calc(24px + var(--safe-bottom));
-  left: calc(24px + var(--safe-left));
-  display: grid;
-  gap: 8px;
-  justify-items: start;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
 }
 
@@ -76,228 +96,160 @@
   pointer-events: auto;
 }
 
-.bar,
-.notice {
-  background: var(--dusk);
-  pointer-events: auto;
-}
-
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
-  max-width: 100%;
-  padding: 12px 12px 12px 20px;
+  gap: 8px 12px;
+  min-height: 68px;
+  padding: 8px calc(32px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(32px + var(--safe-left));
+  background: var(--plaster);
+  pointer-events: auto;
 }
 
 .words {
   display: grid;
-  gap: 2px;
+  flex: 1 1 200px;
+  min-width: 0;
+  margin-right: 8px;
+  line-height: 21px;
 }
 
-.words span:not(:last-child) {
-  color: var(--soft);
+.words strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.globe {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+.words span {
+  color: var(--quiet);
 }
 
-.slowly {
-  margin-top: 16px;
+@media (max-width: 959px), (max-height: 559px) {
+  .bar {
+    min-height: 64px;
+    padding-right: calc(16px + var(--safe-right));
+    padding-left: calc(16px + var(--safe-left));
+  }
 }
 
-/* Over the board, and never over the move or the results. */
-/* Clear of the way to one's town, where there are towns. */
-.offer {
+/* What is offered stands over the board. In a game WorldPanels.tsx says where, clear of the table. */
+.offer,
+.notice {
   position: fixed;
-  bottom: calc(24px + var(--town-bar, 0px) + var(--safe-bottom));
-  left: 50%;
-  background: var(--dusk);
-  translate: -50% 0;
+  display: flex;
 }
 
-.offer[data-over] {
-  bottom: calc(24px + var(--safe-bottom));
+.offer {
   right: calc(24px + var(--safe-right));
-  left: auto;
-  translate: none;
+  bottom: calc(24px + var(--safe-bottom));
+}
+
+.offer[style] {
+  right: auto;
+  bottom: auto;
+}
+
+.offer button {
+  background: var(--ground);
+}
+
+.notice {
+  z-index: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  background: var(--ground);
+  font-weight: 500;
+  line-height: 20px;
 }
 
 @media (orientation: landscape) and (max-height: 559px) {
-  .offer:not([data-over]) {
-    bottom: calc(12px + var(--town-bar, 0px) + var(--safe-bottom));
-    left: calc(12px + var(--safe-left));
-    translate: none;
+  .notice {
+    padding-block: 4px;
+    font-size: 14px;
+    line-height: 17px;
   }
 }
 
-/* In a narrow window the turn and the money take the bottom, so it stands in the corner of the picture that they leave. */
-@media (orientation: landscape) and (max-width: 1279px) and (min-height: 560px) {
-  .offer:not([data-over]) {
-    top: calc(164px + var(--safe-top)); /* under the menu and the way to the whole bay */
-    bottom: auto;
-    left: calc(12px + var(--safe-left));
-    translate: none;
-  }
+.notice button {
+  flex: none;
 }
 
-@media (orientation: portrait) {
-  .offer,
-  .offer[data-over] {
-    top: calc(12px + var(--lines, 100px + var(--safe-top)) + var(--town-bar, 0px));
-    right: auto;
-    bottom: auto;
-    left: 50%;
-    width: max-content;
-    max-width: calc(100vw - 24px);
-    translate: -50% 0;
-  }
+/* In the lobby the bar of the close look lies along the bottom, and the panels fill the sides. */
+.notice[data-lobby],
+.notice:not([style]) {
+  z-index: 4;
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  width: max-content;
+  translate: -50% 0;
 }
 
+/* A postcard over the board, in the middle of what the table leaves clear of it. */
 .still {
   position: fixed;
   top: 120px;
   left: 32px;
   z-index: 1;
-  width: min(560px, 100vw - var(--covered) - 96px, (100dvh - 300px) * 1.78);
-  background: var(--dusk);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 8px 12px;
+  pointer-events: none;
   animation: appear 0.6s;
 }
 
-.still img {
+@media (prefers-reduced-motion: reduce) {
+  .still {
+    animation: none;
+  }
+}
+
+.postcard {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: 100%;
+  padding: 10px;
+  background: #fff;
+  pointer-events: auto;
+}
+
+.still img,
+.opened img {
   display: block;
   width: 100%;
   height: auto;
+  min-height: 0;
+  object-fit: cover;
 }
 
 .beside {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
-  padding: 12px 12px 12px 20px;
+  gap: 8px 12px;
+  padding-top: 10px;
+}
+
+.beside .words {
+  flex-basis: 260px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 19px;
+}
+
+.opened {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px 20px;
+  align-items: start;
 }
 
 @keyframes appear {
   from { opacity: 0; }
-}
-
-/* Beneath the menu and the way to the whole bay: along the bottom it would hide the log or, in a narrow window, the turn and the money. */
-.notice {
-  position: fixed;
-  top: calc(164px + var(--safe-top));
-  left: calc(24px + var(--safe-left));
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 12px 12px 20px;
-}
-
-/* On a phone it stands where an offer would, clear of the move. */
-@media (orientation: landscape) and (max-height: 559px) {
-  .notice {
-    top: auto;
-    bottom: calc(12px + var(--town-bar, 0px) + var(--safe-bottom));
-    left: calc(12px + var(--safe-left));
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    max-width: 236px;
-  }
-}
-
-@media (orientation: portrait) {
-  .notice {
-    top: calc(12px + var(--lines, 100px + var(--safe-top)) + var(--town-bar, 0px));
-    right: 12px;
-    bottom: auto;
-    left: 12px;
-    justify-content: space-between;
-  }
-}
-
-/* The way out stays in view, before the words. */
-@media (orientation: portrait), (max-height: 559px) {
-  .beside button {
-    order: -1;
-  }
-}
-
-/* On a phone it covers the board, and leaves the move within reach below it or beside it. */
-@media (orientation: landscape) and (max-height: 559px) {
-  .still {
-    top: var(--safe-top);
-    left: var(--safe-left);
-    width: max(220px, 100vw - var(--covered) - 28px - var(--safe-left));
-    max-height: 100dvh;
-    overflow-y: auto;
-  }
-
-  .still img {
-    height: 45dvh;
-    object-fit: cover;
-  }
-}
-
-@media (orientation: portrait) {
-  .still {
-    top: var(--safe-top);
-    left: 0;
-    width: 100vw;
-    max-height: max(200px, 100dvh - var(--covered) - 12px);
-    overflow-y: auto;
-  }
-
-  .still img {
-    height: 24dvh;
-    object-fit: cover;
-  }
-
-  .beside {
-    padding: 8px 12px;
-    font-size: 14px;
-    line-height: 1.35;
-  }
-}
-
-/* A phone on its side: one line, so that the place is seen above it. */
-@media (orientation: landscape) and (max-height: 559px) {
-  .bar {
-    flex-wrap: nowrap;
-    padding-block: 8px;
-  }
-
-  .bar button {
-    flex-shrink: 0;
-  }
-
-  .away {
-    bottom: calc(12px + var(--safe-bottom));
-  }
-}
-
-@media (max-width: 600px) {
-  .away {
-    right: calc(12px + var(--safe-right));
-    bottom: calc(12px + var(--safe-bottom));
-    left: calc(12px + var(--safe-left));
-  }
-}
-
-/* In the lobby the bar of the close look lies along the bottom, and the panels fill the sides. */
-.notice[data-lobby] {
-  z-index: 4;
-  top: calc(12px + var(--safe-top));
-  right: auto;
-  bottom: auto;
-  left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 24px - var(--safe-left) - var(--safe-right));
-  translate: -50% 0;
 }

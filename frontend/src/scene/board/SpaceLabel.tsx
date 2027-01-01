@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { money } from '../../net/money'
 import type { GameState, Space } from '../../net/protocol'
 import { useGame } from '../../net/store'
+import { BayLabels } from '../labels/BayLabels'
 import { Label } from '../labels/Label'
 import { tileOf } from '../layout'
 import { tap, useBoard } from '../store'
@@ -18,8 +19,10 @@ function detail(space: Space, state: GameState, myId: string | null): string | n
   return space.kind === 'venture' ? `Stake ${money(space.price)}` : `Visit ${money(space.price)}`
 }
 
-/** The name of the space under the pointer, or the last one tapped. */
-export function SpaceLabel() {
+/** What is where: the name of the space under the pointer, or the last one tapped, and those of the bay while it is in view. */
+export const SpaceLabel = () => <><Pointed /><BayLabels /></>
+
+function Pointed() {
   const spot = useBoard(s => s.hovered ?? s.tapped)
   const tapped = useBoard(s => s.tapped)
   const state = useGame(s => s.state)

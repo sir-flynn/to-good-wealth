@@ -1,83 +1,70 @@
+/* Beside the way to the whole bay: one button, with a reason before it when there is one. */
 .bar {
-  position: absolute;
-  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 12px 20px;
-  background: var(--dusk);
+  background: var(--ground);
+}
+
+/* The strip on the edge of the table, as `Strip` is. */
+.bar[data-there] {
+  background: var(--plaster);
 }
 
 .words {
   display: grid;
-  gap: 2px;
-  padding: 10px 20px;
+  padding: 6px 0 6px 14px;
+  line-height: 20px;
 }
 
-.words span {
-  color: var(--soft);
-  font-size: 14px;
+.words strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.words:has(span) {
-  flex: 1 1 260px;
+.how {
+  color: var(--quiet);
+  font-size: 15px;
 }
 
 .why {
-  color: var(--soft);
-  font-size: 14px;
+  max-width: 260px;
+  font-size: 15px;
 }
 
-/* What the bar takes up at rest, for anything else that is offered over the board to keep clear of. */
-:root:has(:global(#town-bar)) {
-  --town-bar: 60px;
-}
-
-/* Held upright, the button stands beside the last of the lines at the top, and only the reason under it takes any room below them. */
-@media (orientation: portrait) {
-  :root:has(:global(#town-bar)) {
-    --town-bar: 0px;
-  }
-
-  :root:has(:global(#town-bar) p) {
-    --town-bar: 72px;
-  }
-}
-
-/* Between the log and the column at the right, which is wider for a long read. */
-.laptop {
-  right: calc(var(--column, 320px) + 48px);
-  bottom: calc(32px + var(--safe-bottom));
-  left: 348px;
-  flex-wrap: wrap;
-  width: fit-content;
-  margin-inline: auto;
-}
-
-/* Clear of the column, however wide it is just now. */
-.landscape {
-  right: calc(var(--column, min(340px, 45vw)) + 12px);
-  bottom: calc(12px + var(--safe-bottom));
-  left: calc(12px + var(--safe-left));
-  flex-wrap: wrap;
-  width: fit-content;
-}
-
-.portrait {
-  top: max(calc(var(--lines, 156px) - 44px), calc(101px + var(--safe-top))); /* beside the last of the lines, the way to the whole bay, and never over the race */
-  right: 12px;
-  left: auto;
-  max-width: calc(100% - 24px);
-}
-
-/* Beside the way to the whole bay. */
-.portrait:not([data-there]) {
-  flex-direction: column-reverse;
-  align-items: stretch;
-  gap: 0;
-  max-width: 180px;
-}
-
-.landscape button,
-.portrait button {
+.bar button {
   flex: none;
+}
+
+/* An upright phone has one line for this and the two squares beside it, and may have no more of its board than that. */
+@media (orientation: portrait) and (max-width: 599px) {
+  .why {
+    max-width: calc(100vw - 268px);
+    padding-block: 0;
+    font-size: 14px;
+    line-height: 15px;
+  }
+}
+
+/* On its side it is the line over the two things at the left. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .why {
+    max-width: 104px;
+    padding-block: 0;
+    font-size: 14px;
+    line-height: 15px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 374px) {
+  .why {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bar button {
+    padding-inline: 8px;
+  }
 }

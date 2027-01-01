@@ -11,6 +11,9 @@ import { STILLS } from './stills'
 import { NOT_CONNECTED } from './words'
 import { Panels, WorldPanels } from './WorldPanels'
 
+vi.hoisted(() => {
+  globalThis.matchMedia = ((asked: string) => ({ matches: asked.includes('960px'), /* a laptop */ addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+})
 vi.mock('virtual:world-there', () => ({ default: { fine: false, light: false, trial: false } })) // the same with and without maps on this machine
 
 const hotel = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Scotland', told: 'Modelled from maps.', credits: [], extracts: [] }
@@ -102,6 +105,47 @@ it('has a button that hurries, for those without a keyboard', () => {
   expect(at('there')).toContain('Take your turn')
   expect(at('there')).toContain('Back to the board') // for those who would rather see the way
   turn.mine = false
+})
+
+it('has one solid button on the strip: the way home, or the turn when it has come', () => {
+  const solid = () => at('there').match(/button-primary[^>]*>[^<]*/g)?.map((button) => button.split('>')[1])
+  expect(solid()).toEqual(['Back to the board'])
+  turn.mine = true
+  expect(solid()).toEqual(['Take your turn'])
+  turn.mine = false
+  expect(at('home')).not.toContain('button-primary')
+})
+
+it('shows the way to the world to everybody while the whole bay is in view, in place of an offer', () => {
+  const board = useBoard.getInitialState()
+  const offer = { id: GLENEAGLES.id, name: GLENEAGLES.name, dream: true, again: false }
+  vi.stubGlobal('innerWidth', 1366)
+  vi.stubGlobal('innerHeight', 768)
+  Object.assign(board, { cover: { top: 92, right: 0, bottom: 234, left: 0 } })
+  try {
+    expect(render({ destinations: [GLENEAGLES], offer })).not.toContain('data-shown')
+    Object.assign(board, { wide: true })
+    expect(render({ destinations: [GLENEAGLES], offer })).toMatch(/data-shown[^>]*>Look round the world/)
+    expect(render({ destinations: [GLENEAGLES], offer })).not.toContain('See your dream')
+  } finally {
+    Object.assign(board, { wide: false, cover: null })
+    vi.unstubAllGlobals()
+  }
+})
+
+it('puts a picture over the board as a postcard, or opens it where the board has no room for one', () => {
+  const board = useBoard.getInitialState()
+  vi.stubGlobal('innerWidth', 390)
+  vi.stubGlobal('innerHeight', 664)
+  try {
+    Object.assign(board, { cover: { top: 56, right: 0, bottom: 200, left: 0 } })
+    expect(render({ way: 'still', still: STILLS[0] })).toMatch(/<aside[^>]*aria-label="A picture of/)
+    Object.assign(board, { cover: { top: 56, right: 0, bottom: 480, left: 0 } })
+    expect(render({ way: 'still', still: STILLS[0] })).toMatch(/<dialog[^]*Close the picture/)
+  } finally {
+    Object.assign(board, { cover: null })
+    vi.unstubAllGlobals()
+  }
 })
 
 it('credits every source of a place in the list, with a way to it and to its licence, and nowhere over the picture', () => {
