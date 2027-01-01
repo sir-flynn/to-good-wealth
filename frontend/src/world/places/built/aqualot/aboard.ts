@@ -136,7 +136,7 @@ function company({ to, people, whole }: Work) {
   if (!whole) return
   const floors: readonly (readonly [u: number, y: number])[] = [[-40, 1.45], [-21, MAIN], [-13.4, UPPER], [-8, THIRD], [20, FOURTH]]
   const floor = (u: number) => floors.find(([to_]) => u < to_)?.[1] ?? 13.42
-  people([{ u: -23.4, v: -4.9, n: 2, pose: 'glass' }, { u: -17.9, v: 0.6, n: 2, pose: 'glass' }, { u: 47.6, v: 1.5, n: 1, turn: 0.5 }, { u: 48.4, v: 0.9, n: 1, turn: 0.9 }, { u: -14.6, v: 4.2, n: 2, pose: 'glass' }], floor)
+  people([{ u: -23.4, v: -4.9, n: 2, pose: 'glass' }, { u: -17.9, v: 0.6, n: 2, pose: 'glass' }, { u: 47.6, v: 1.5, n: 1, turn: 0.5 }, { u: 48.4, v: 0.9, n: 1, turn: 0.9 }, { u: -14.6, v: 5.1, n: 2, pose: 'glass' }], floor)
   const crew = figure('stand')
   for (const [part, finish, colour] of [['coats', 'cloth', '#e6e3da'], ['legs', 'cloth', '#1d2740'], ['heads', 'skin', '#b98563']] as const) {
     to.crowd(to.shape(`stand ${part}`, () => crew[part]), [{ at: [-51.6, 1.45, 4.6], turn: 0.5, colour: new Color(colour) }], { name: part, frame: 'building', finish, casts: true, receives: true, spare: 'detail' })

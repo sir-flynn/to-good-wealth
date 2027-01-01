@@ -96,6 +96,6 @@ export function cap(s: Sculptor, line: readonly Half[], y: number | ((x: number)
 /** One flat pane with a brightness for its foot and its head, by its corners: anticlockwise from outside, from the foot. */
 export function pane(s: Sculptor, corners: readonly (readonly [x: number, y: number, z: number])[], finish: Finish, [low, high]: readonly [number, number] = [finish.glow, finish.glow]): void {
   const [a, b, c, d] = corners.map((each) => new Vector3(...each))
-  const normal = b.clone().sub(a).cross(d.clone().sub(a)).normalize()
+  const normal = c.clone().sub(a).cross(d.clone().sub(b)).normalize() // across its corners, as two of them may meet in a point
   s.quad(s.vertex(a, normal, finish, low), s.vertex(b, normal, finish, low), s.vertex(c, normal, finish, high), s.vertex(d, normal, finish, high))
 }

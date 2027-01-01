@@ -1,4 +1,4 @@
-import { ShaderLib } from 'three'
+import { ShaderLib, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { half, halfBeam, LENGTH, MAIN, PLATFORM, QUARTER, raked, RISE, sheer, waveEdge, WAVES, WINDOW } from '../../world/places/built/aqualot/lines'
 import { createSolidMaterial } from '../materials/solid'
@@ -56,6 +56,21 @@ describe('Aqualot on the board', () => {
       if (y < 0.5 || y > 9) continue // her long roofs reach out over her side
       const station = every(Math.max(0, x - 0.1), LENGTH, 0.25).find((at) => raked(at, y) >= x) ?? LENGTH
       expect(z, `${x.toFixed(1)}, ${y.toFixed(1)}`).toBeLessThan(half(station, y) + 0.35)
+    }
+  })
+  it.each(['high', 'low', 'far'] as const)('has a way to face at every point that is drawn, %s', (fine) => {
+    const parts = [new Sculptor(), new Sculptor()] as const
+    sculptYacht(...parts, fine)
+    for (const { index, attributes: { position, normal } } of parts.filter(({ isEmpty }) => !isEmpty).map((part) => part.build())) {
+      const lost: string[] = []
+      const [a, b, c] = Array.from({ length: 3 }, () => new Vector3())
+      for (let i = 0; i < index!.count; i += 3) {
+        const ids = [0, 1, 2].map((n) => index!.getX(i + n))
+        ;[a, b, c].forEach((each, n) => each.fromBufferAttribute(position, ids[n]))
+        if (b.sub(a).cross(c.sub(a)).length() < 1e-6) continue // drawn on no dot
+        for (const id of ids) if (Math.hypot(normal.getX(id), normal.getY(id), normal.getZ(id)) < 0.9) lost.push(`${position.getX(id)}, ${position.getY(id)}, ${position.getZ(id)}`)
+      }
+      expect(lost).toEqual([])
     }
   })
   it('is the same afar on every level, where she lies, and without an island', async () => {

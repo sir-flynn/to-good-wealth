@@ -31,8 +31,8 @@ void main() {
   fade *= 1. - smoothstep(98., 106., along);
   float q = away * 1.15 - uTime * .32 + wander(vec2(along, away + uTime * .1));
   float thin = fwidth(q);
-  float crest = pow(.5 + .5 * cos(q * 2.6), 6.) * smoothstep(1.1, .3, thin) * (.45 + .55 * sin(along * .21 + q * .4));
-  float edge = smoothstep(.75 + thin, 0., away) * (.55 + .2 * sin(along * .8 + uTime * .5));
+  float crest = pow(.5 + .5 * cos(q * 2.6), 6.) * (1. - smoothstep(.3, 1.1, thin)) * (.45 + .55 * sin(along * .21 + q * .4));
+  float edge = (1. - smoothstep(0., .75 + thin, away)) * (.55 + .2 * sin(along * .8 + uTime * .5));
   float stirred = max(0., crest) * fade * fade * .34 + edge * .3;
   float under = exp(-away * .55) * (.62 + .38 * cos(along * .698)) * lamps * .62 * fade;
   vec3 c = mix(horizon * .8 + .06, vec3(.34, .50, 1.), under / max(1e-3, under + stirred));
