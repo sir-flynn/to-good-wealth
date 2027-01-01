@@ -24,7 +24,7 @@ const SETTLED = 1500
 const { values: wanted } = parseArgs({
   allowNegative: true,
   options: {
-    levels: { type: 'string', default: 'low,medium,low,high' }, game: { type: 'boolean', default: true }, page: { type: 'string' }, size: { type: 'string', default: '640x400' },
+    levels: { type: 'string', default: 'low,medium,low,high' }, game: { type: 'boolean', default: true }, page: { type: 'string' }, size: { type: 'string', default: '480x300' },
     card: { type: 'string' }, most: { type: 'string', default: '250' }, shader: { type: 'string', default: '150' },
   },
 })
@@ -39,20 +39,22 @@ const problems = []
 let tells = true
 
 /** Does something and says what was made for it. */
-async function watch(page, what, act, done) {
+async function watch(page, what, act, done, goesOn = false) {
+  // how long this machine takes between two pictures when nothing else goes on, which may be seconds
   await page.evaluate(() => window.making.start())
   await sleep(SETTLED)
-  const usual = await page.evaluate(() => window.making.now.stillMs)
+  const usual = await until(() => page.evaluate(() => window.making.now.drawn >= 5 && window.making.now.stillMs), 'a few pictures', PATIENCE)
   await page.evaluate(() => window.making.start())
   const began = Date.now()
   await act()
   await done()
   const took = Date.now() - began
   await sleep(SETTLED)
-  const { shaders, early, shapes, shapeBytes, pictures, drawn, stillMs, pageMs } = await page.evaluate(() => window.making.now)
-  console.log(`${what}: ready after ${(took / 1000).toFixed(1)} s, with ${drawn} pictures drawn meanwhile. ${shaders} shaders, ${shapes} shapes of ${(shapeBytes / 1e6).toFixed(1)} MB, ${pictures} pictures handed over`)
-  console.log(`  the picture stood still for ${Math.round(stillMs)} ms at most, and the page did not answer for ${Math.round(pageMs)} ms`)
+  const { shaders, early, shapes, shapeBytes, pictures, drawn, beside, stillMs, pageMs } = await page.evaluate(() => window.making.now)
+  console.log(`${what}: ready after ${(took / 1000).toFixed(1)} s, with ${drawn} pictures drawn meanwhile, ${beside} of them while shaders were made. ${shaders} shaders, ${shapes} shapes of ${(shapeBytes / 1e6).toFixed(1)} MB, ${pictures} pictures handed over`)
+  console.log(`  the picture stood still for ${Math.round(stillMs)} ms at most, where ${Math.round(usual)} ms is usual, and the page did not answer for ${Math.round(pageMs)} ms`)
   if (tells) for (const each of new Set(early)) problems.push(`${what}: a shader was used before it was ready: ${each}`)
+  if (goesOn && shaders * shaderMs > usual * 3 && !beside) problems.push(`${what}: the old picture was not drawn while the shaders of the next were made`)
   // as long as it takes to make a third of the shaders, and never less than a slow processor may need for a few pictures
   const most = wanted.card ? Number(wanted.most) : Math.max(2000, (shaders * shaderMs) / 3, usual * 4)
   if (stillMs > most) problems.push(`${what}: the picture stood still for ${Math.round(stillMs)} ms`)
@@ -101,7 +103,7 @@ try {
     await watch(page, `to ${level}`, async () => {
       await choice.evaluate((input) => input.click())
       await page.keyboard.press('Escape')
-    }, () => until(() => page.evaluate((shown) => document.querySelector('[data-level]')?.dataset.level === shown, level), `${level} to be shown`, PATIENCE))
+    }, () => until(() => page.evaluate((shown) => document.querySelector('[data-level]')?.dataset.level === shown, level), `${level} to be shown`, PATIENCE), true)
   }
   for (const problem of problems) console.error(problem)
   if (problems.length) process.exitCode = 1

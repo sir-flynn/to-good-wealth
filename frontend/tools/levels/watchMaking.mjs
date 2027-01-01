@@ -7,7 +7,7 @@ export function watchMaking(shaderMs) {
   const card = WebGL2RenderingContext.prototype
   const READY = 0x91b1
   Error.stackTraceLimit = 30
-  const none = () => ({ shaders: 0, early: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, stillMs: 0, pageMs: 0 })
+  const none = () => ({ shaders: 0, early: [], shapes: 0, shapeBytes: 0, pictures: 0, drawn: 0, beside: 0, stillMs: 0, pageMs: 0 })
   const seen = window.making = { now: none(), since: 0, start() { seen.now = none(); drawnAt = seen.since = performance.now() } }
   let drawnAt = performance.now()
 
@@ -40,7 +40,7 @@ export function watchMaking(shaderMs) {
   /** What each shader calls itself, for whoever has to find it. */
   const sources = new WeakMap()
   const names = new WeakMap()
-  const waiting = new WeakSet()
+  const waiting = new Set()
   const drawnTo = new WeakMap()
   const before = (name, note) => {
     const real = card[name]
@@ -89,6 +89,7 @@ export function watchMaking(shaderMs) {
     const now = performance.now()
     seen.now.stillMs = Math.max(seen.now.stillMs, now - drawnAt)
     seen.now.drawn++
+    if (waiting.size) seen.now.beside++ // while the card was still making a shader
     drawnAt = now
   }
   for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) before(name, drew)
