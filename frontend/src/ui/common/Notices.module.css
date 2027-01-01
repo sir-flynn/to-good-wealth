@@ -64,8 +64,12 @@
   translate: none;
 }
 
-/* Under the ways to look, which open beside that corner. */
+/* As far as the ways to look, and under them while they are open. */
 :global([data-form='upright']) ~ .notices {
+  max-width: min(420px, 100vw - 64px);
+}
+
+:global([data-form='upright']):has(:global([data-open])) ~ .notices {
   top: calc(100px + var(--safe-top));
 }
 

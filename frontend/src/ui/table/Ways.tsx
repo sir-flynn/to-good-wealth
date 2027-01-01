@@ -103,7 +103,7 @@ export function Ways({ players, dreams, myId, news, onFold }: Props) {
         {covered ? 'Board' : out ? 'Back' : 'Look'}
         {town?.news && !out && !covered && <Mark />}
       </button>
-      {open && <div className={styles.row} style={{ top, width: town ? 184 : 92, right: beside ? width - box[0] : upright ? width - box[2] : 12 }}>{others}{!elsewhere && reason}</div>}
+      {open && <div data-open className={styles.row} style={{ top, width: town ? 184 : 92, right: beside ? width - box[0] : upright ? width - box[2] : 12 }}>{others}{!elsewhere && reason}</div>}
       {!open && town && (town.waits || town.news) && <p role="status" className={text.hidden}>{town.why ?? town.words}</p>}
     </nav>
   )
