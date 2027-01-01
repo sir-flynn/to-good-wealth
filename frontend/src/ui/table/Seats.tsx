@@ -29,7 +29,7 @@ export function Seats({ state, me, slips, onOpen }: Props) {
     const own = player.id === me.id
     const status = playerStatus(player, state, me.id)
     return {
-      player: publicPlayer(player), seat, points: score?.total, me: own, playing: player.id === state.turnId,
+      player: publicPlayer(player), seat, points: score?.total, flag: state.race?.flag, me: own, playing: player.id === state.turnId,
       standing: own && me.ring === 'outer' && score ? `${shared ? 'level ' : ''}${place}` : undefined,
       away: AWAY.test(status) ? status.replace(/,.*/, '') : undefined, slip: shown.find(({ playerId }) => playerId === player.id),
     }

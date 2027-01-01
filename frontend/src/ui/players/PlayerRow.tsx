@@ -10,7 +10,7 @@ import { HonourMark } from '../honours/HonourMark'
 import { CourseBar } from '../race/CourseBar'
 import type { PublicPlayer } from '../table/public'
 import styles from './PlayerRow.module.css'
-import { busyWords, coversWords, dreamOfThem, nameWords, nextWords, placeWords, runsWords, toGoWords } from './them'
+import { busyWords, coversWords, dreamOfThem, nameWords, nextWords, placeWords, runsWords, sumsWords, toGoWords } from './them'
 
 interface Props { them: PublicPlayer; state: GameState; me: boolean; open: boolean; onToggle: () => void; /** What can be done from here. */ children?: ReactNode }
 
@@ -31,6 +31,7 @@ export function PlayerRow({ them, state, me, open, onToggle, children }: Props) 
           <span className={styles.medal}>{inside ? coversWords(them, me) : plural(them.stamps.length, 'stamp')}<HonourMark player={them} size={18} /></span>
           {!inside && <span className={styles.place}>{placeWords(state, them.id).replace(/ of \d+$/, '')}</span>}
         </span>
+        {inside && <span className={styles.line}>Passive income {sumsWords(them)} expenses</span>}
         {busy && <span className={styles.busy}>{busy}</span>}
         {score && <CourseBar state={state} player={them} />}
         <span className={styles.arrow}><Icon name={open ? 'up' : 'down'} size={22} weight={9} /></span>

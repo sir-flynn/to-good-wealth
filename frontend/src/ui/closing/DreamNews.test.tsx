@@ -86,7 +86,7 @@ it('keeps the points of everybody, the flag and the time left in view all game',
   const seats = (now: GameState) => read(<Seats state={now} me={saver} slips={[]} onOpen={() => {}} />)
   const racing = game(saver, { closing: null })
   for (const words of ['You have 15 points, 2nd of 2.', 'The flag is at 75', 'Next 30: your dream needs £2m and 3 more stamps']) expect(line(racing)).toContain(words)
-  for (const words of ['Bea 75 points', 'Marlowe 15 points']) expect(seats(racing)).toContain(words)
+  for (const words of ['Bea 75 of 75', 'Marlowe 15 of 75']) expect(seats(racing)).toContain(words)
   expect(line(racing)).not.toContain('Bea')
   expect(line(game(saver, { closing: { left: 2 } }))).toMatch(/Last lap\..*One more turn each after this round\./)
   expect(line(game(saver, { closing: { left: 1 } }))).toContain('Last turns')
