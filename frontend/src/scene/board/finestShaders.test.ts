@@ -1,4 +1,4 @@
-import { type Material, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three'
+import { type Material, MeshPhysicalMaterial, MeshStandardMaterial, ShaderChunk, ShaderLib, Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three'
 import { expect, it } from 'vitest'
 import { createRoomsMaterial } from '../../models/house/rooms/roomsMaterial'
 import { sunlit } from '../../models/house/sunlit'
@@ -35,6 +35,11 @@ it.each<[string, Material, string[], string[]]>([
   const shader = changed(material)
   for (const word of vertex) expect(shader.vertexShader).toContain(word)
   for (const word of fragment) expect(shader.fragmentShader).toContain(word)
+})
+
+it('finds the way to the eye where three works it out, before the light of the day is added', () => {
+  expect(ShaderChunk.lights_fragment_begin).toContain('vec3 geometryViewDir =')
+  expect(changed(house).fragmentShader.indexOf('lights_fragment_begin')).toBeLessThan(changed(house).fragmentShader.indexOf('geometryViewDir'))
 })
 
 it('leaves the models of the other levels as they were', () => {

@@ -17,24 +17,31 @@ float openSky(vec3 at, vec3 face) {
     else if (at.y < 2.53) open = pastEdge(-.72 - at.z, 2.53 - at.y);
   }
   else if (at.y < 1.4) open = pastEdge(-1.25 - at.z, 1.4 - at.y);
+  if (at.y > 1.) return open;
   vec2 parasol = abs(at.xz - vec2(2.455, -.88));
-  return open * mix(1., smoothstep(.2, .66, max(parasol.x, parasol.y)), .6 * step(at.y, 1.));
+  return open * (.4 + .6 * smoothstep(.2, .66, max(parasol.x, parasol.y)));
 }
 
-/** The pool seen through its surface: pale tiles, steps at the shallow end, and the colour of the water that lies between. */
+/**
+ * The pool seen through its surface: pale tiles, steps at the shallow end, and the colour of the water that lies between. It fills much of the
+ * picture for whoever is close, so there is no loop in it and nothing is worked out that cannot be seen. Waves are so flat that an arrow up
+ * through them is as good as one of length 1.
+ */
 vec3 throughWater(vec3 at, vec3 ray, vec2 waves, float threads) {
-  vec3 down = refract(ray, normalize(vec3(waves.x, 1., waves.y)), .75);
-  float deep = .5;
-  for (int i = 1; i < 4; i++) {
-    float tread = .13 * float(i);
-    if (at.x - down.x / down.y * tread > -.1 - .26 * float(i)) { deep = tread; break; }
-  }
-  float far = deep / -down.y, wall = ((down.z < 0. ? -1.75 : -.03) - at.z) / down.z;
+  vec3 down = refract(ray, vec3(waves.x, 1., waves.y), .75);
+  float steep = -1. / down.y;
+  vec3 tread = step(vec3(-.36, -.62, -.88), at.x + down.x * steep * vec3(.13, .26, .39)); // the shallowest that the ray meets
+  float deep = mix(mix(mix(.5, .39, tread.z), .26, tread.y), .13, tread.x);
+  float far = deep * steep, wall = ((down.z < 0. ? -1.75 : -.03) - at.z) / down.z;
   bool side = at.y < .4 && wall < far;
   vec3 hit = at + down * (side ? max(wall, 0.) : far);
   vec2 tiles = (side ? hit.xy : hit.xz) / .085, pixel = fwidth(tiles);
-  vec2 joint = smoothstep(.47 - pixel, vec2(.5), abs(fract(tiles) - .5)) * (1. - smoothstep(.15, .5, pixel));
-  vec3 tile = vec3(.82, .84, .84) * (1. - .1 * max(joint.x, joint.y)) * (side ? .8 : 1.) * (.9 + .16 * threads);
+  float joints = 0.;
+  if (min(pixel.x, pixel.y) < .5) { // or they are finer than the picture
+    vec2 joint = smoothstep(.47 - pixel, vec2(.5), abs(fract(tiles) - .5)) * (1. - smoothstep(.15, .5, pixel));
+    joints = max(joint.x, joint.y);
+  }
+  vec3 tile = vec3(.82, .84, .84) * ((1. - .1 * joints) * (side ? .8 : 1.) * (.9 + .16 * threads));
   return tile * exp(-vec3(4.6, .95, .5) * (at.y - hit.y + min(far, 1.2) * .5));
 }
 `
@@ -57,23 +64,26 @@ reflectedLight.indirectDiffuse *= lilac;
 
 const LIGHT = /* glsl */ `
 if (uDaySky.r > 0.) {
-  vec3 face = normalize(vLocalNormal);
-  float open = openSky(vLocal, face);
   if (pattern == 3) {
-    vec3 ray = inverseTransformDirection(-normalize(vViewPosition), viewMatrix);
-    vec3 wave = inverseTransformDirection(normal, viewMatrix);
-    float flat5 = pow(1. - abs(dot(normal, normalize(vViewPosition))), 5.);
-    vec3 water = face.y > .5 ? throughWater(vLocal, ray, wave.xz, caustic) : vec3(.15, .38, .45) * (.72 + 1.3 * vLocal.y);
+    bool above = vLocalNormal.y > .5;
+    float open = pastEdge(-1.15 - vLocal.z, 1.37 - vLocal.y); // what openSky comes to all over the pool
+    vec3 ray = -(vec4(geometryViewDir, 0.) * viewMatrix).xyz; // three has worked out the way to the eye
+    vec2 waves = vec2(dot(normal, viewMatrix[0].xyz), dot(normal, viewMatrix[2].xyz));
+    float along = 1. - abs(dot(normal, geometryViewDir)), flat2 = along * along, flat5 = flat2 * flat2 * along;
+    vec3 water;
+    if (above) water = throughWater(vLocal, ray, waves, caustic);
+    else water = vec3(.15, .38, .45) * (.72 + 1.3 * vLocal.y);
     water = mix(vec3(dot(water, vec3(.3, .5, .2))), water, .84); // no louder than the board beside it
     float shows = min(1., uDaySky.r);
     reflectedLight.directDiffuse *= 1. - shows;
     reflectedLight.indirectDiffuse *= 1. - shows;
-    totalEmissiveRadiance += mix(water * (.4 + .35 * open), vec3(.5, .46, .55), (face.y > .5 ? .7 : .3) * flat5) * uDaySky;
+    totalEmissiveRadiance += mix(water * (.4 + .35 * open), vec3(.5, .46, .55), (above ? .7 : .3) * flat5) * uDaySky;
   } else {
+    vec3 face = normalize(vLocalNormal);
+    float open = openSky(vLocal, face);
     ${GIVES_WAY}    float towards = .62 + .38 * dot(face, vec3(0., .5, .87));
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * uDaySky * (.34 + .9 * open) * towards * (1. - .8 * sunny);
-    // and the undersides of the roofs have it back from the stone and the water
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * uDaySky * vec3(.5, .4, .34) * max(0., -face.y);
+    // the undersides of the roofs have it back from the stone and the water
+    reflectedLight.indirectDiffuse += diffuseColor.rgb * uDaySky * ((.34 + .9 * open) * towards * (1. - .8 * sunny) + vec3(.5, .4, .34) * max(0., -face.y));
   }
 }
 `
