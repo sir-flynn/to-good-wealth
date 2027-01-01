@@ -17,17 +17,17 @@
 }
 
 .opens {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
   width: 100%;
   height: 100%;
-  padding: 0;
-  background: none;
-  color: var(--quiet);
+  padding: 0 8px 0 12px;
+  background: rgb(46 26 71 / 55%); /* enough to read a name over the sky */
+  color: var(--words);
+  text-align: left;
   cursor: pointer;
 }
 
 .opens:hover {
   background: var(--press);
-  color: var(--words);
 }
