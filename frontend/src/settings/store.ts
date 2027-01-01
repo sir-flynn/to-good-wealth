@@ -11,7 +11,7 @@ interface Settings extends Choices {
   drawnQuality: Level
   /** The level on the canvas; it lags behind drawnQuality while the graphics card makes the shaders of a new one. */
   shownQuality: Level
-  /** Below 1 only when even Low is too slow; see LowResolution. */
+  /** Below 1 only when even Low is too slow; see LowResolution. What other levels let go of is in scene/stage/thrift. */
   renderScale: number
   set(patch: Partial<Choices>): void
 }

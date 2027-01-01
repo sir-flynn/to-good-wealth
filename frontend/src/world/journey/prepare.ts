@@ -1,4 +1,5 @@
 import type { WebGLRenderer } from 'three'
+import { dotsOf } from '../../settings/fewerDots'
 import { EARTH } from '../globe/enamel'
 import { breathe as nextPicture } from '../maps/breathe'
 import type { MapStore } from '../maps/store'
@@ -32,7 +33,7 @@ export async function prepareOuting(gl: WebGLRenderer, maps: MapStore, id: strin
   const place = await createPlace(gl, { id, site: survey, entries, maps: loaded, spot: { lat, lng, turn }, look: { look, width: wide }, detail: DETAILS[detail], signal, breathe })
   let outing: Outing | null = null
   try {
-    outing = createOuting(gl, { spot, entries, maps: loaded, place, covers: board.globe.covers, metresInUnit: EARTH / board.radius, fineness: FINENESS[detail] })
+    outing = createOuting(gl, { spot, entries, maps: loaded, place, covers: board.globe.covers, metresInUnit: EARTH / board.radius, fineness: FINENESS[detail], dots: dotsOf(`${id} ${detail}`, [1]) })
     const { width, height } = gl.domElement
     outing.setSize(width, height)
     await outing.prepare()

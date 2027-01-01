@@ -26,6 +26,9 @@ export function holdJudgement(): () => void {
   }
 }
 
+/** Whether the machine may be judged just now. */
+export const judging = () => holds === 0
+
 /** Sets this picture's frame time, unless judgement is held. */
 export const tellJudges = (ms: number) => { measured.ms = holds ? 0 : ms }
 

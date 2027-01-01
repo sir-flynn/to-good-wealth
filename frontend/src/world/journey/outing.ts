@@ -1,6 +1,8 @@
 import { Color, PerspectiveCamera, Vector3, type WebGLRenderer } from 'three'
+import { Load } from '../../scene/pace/Load'
 import { LikeScreen } from '../../scene/stage/likeScreen'
 import { Showing } from '../../scene/stage/Showing'
+import { type FewerDots, sidesFor } from '../../settings/fewerDots'
 import { EARTH } from '../globe/enamel'
 import type { MapEntry } from '../maps/catalogue'
 import type { LoadedMap } from '../maps/upload'
@@ -55,13 +57,13 @@ export interface Showings {
 
 export type Outing = ReturnType<typeof createOuting>
 
-interface Needs { spot: Spot; entries: MapEntry[]; maps: LoadedMap[]; place: Place; covers: Parameters<typeof createCutOut>[1]; metresInUnit: number; fineness: Fineness }
+interface Needs { spot: Spot; entries: MapEntry[]; maps: LoadedMap[]; place: Place; covers: Parameters<typeof createCutOut>[1]; metresInUnit: number; fineness: Fineness; /** What was found out of this place at this level when somebody was last there. */ dots: FewerDots }
 
 /** Whether the board is in the picture so many metres from the place, and whether its ball has gone behind the planet. */
 export const boardAt = (left: number) => ({ shown: left > JOIN.boardEnds, ball: left >= JOIN.planet[1] })
 
 /** Draws every picture between the board and one place. It says nothing of when: that is the journey's part. */
-export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, covers, metresInUnit, fineness }: Needs) {
+export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, covers, metresInUnit, fineness, dots }: Needs) {
   const planet = createPlanet(spot, entries, maps, place.front, fineness.weave)
   const cuts = createCutOut(planet.scene, covers, metresInUnit)
   const picture = new LikeScreen(1, 1)
@@ -72,6 +74,8 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
   const clear = new Color()
   let ratio = 1
   let drawnAt = 0
+  const load = new Load(gl.getContext() as WebGL2RenderingContext)
+  let rested = false
 
   /** How many times smaller each side is than the canvas while the camera travels. */
   const within = (width: number, height: number, dots: number) => Math.min(1, Math.sqrt(dots / (width * height)))
@@ -132,13 +136,24 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     gl.autoClear = true
   }
 
+  /** Lets go of dots where a place at rest is too much for the card. On the way there are few enough. */
+  function keepUp(atRest: boolean, now: number) {
+    if (!atRest) load.stop()
+    const slow = atRest ? load.look(now, rested ? now - drawnAt : 0) : null
+    if (slow !== null) dots.hear(slow, now)
+    rested = atRest
+  }
+
   /** Draws one picture onto the canvas, or where nobody sees it. */
   function draw(now: Showings, unseen = false) {
     const { left } = now.look
-    drawnAt = performance.now()
+    const at = performance.now()
+    keepUp(!now.moving && !unseen && left < JOIN.place[1], at)
+    drawnAt = at
     const { shown, ball } = boardAt(left)
     const flying = now.moving
-    picture.use(picture.target.width * (flying ? ratio : 1), picture.target.height * (flying ? ratio : 1))
+    const side = flying ? ratio : dots.side
+    picture.use(picture.target.width * side, picture.target.height * side)
     above.use(above.target.width, above.target.height)
     const { autoClear } = gl
     gl.autoClear = true
@@ -170,12 +185,15 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     place, planet, draw, showing,
     /** Whether it was drawn so lately that the card still has it at hand. */
     awake: () => performance.now() - drawnAt < AWAKE_MS,
-    /** The dots of the canvas. The world is drawn with fewer where there are more than it may have. */
-    setSize(width: number, height: number) {
+    /** Nobody is there any more. */
+    leave: () => load.stop(),
+    /** The dots of the canvas, and the `points` of the page that it covers, once somebody is there. The world is drawn with fewer where there are more than it may have. */
+    setSize(width: number, height: number, points?: number) {
       const still = within(width, height, fineness.resting)
       const [w, h] = [Math.round(width * still), Math.round(height * still)]
       picture.setSize(w, h)
       ratio = within(w, h, fineness.moving)
+      if (points) dots.fit(sidesFor(Math.sqrt((w * h) / points)))
       above.setSize(Math.round(w * ratio * fineness.over), Math.round(h * ratio * fineness.over))
     },
     /** For the shaders, which have to be prepared before anything is drawn. */
@@ -187,6 +205,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
       await Promise.all(compiled)
     },
     dispose() {
+      load.stop()
       cuts.dispose()
       planet.dispose()
       picture.dispose()

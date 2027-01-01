@@ -3,9 +3,18 @@ import { useEffect, useRef } from 'react'
 import { CardTime, cardTime } from '../scene/pace/CardTime'
 import { measured, whenJudgedAgain } from '../scene/pace/FrameTimes'
 import { keepMoving } from '../scene/pace/leases'
-import { Governor } from './governor'
+import { useDots } from '../scene/stage/thrift'
+import { Governor, HOLDS_MS } from './governor'
 import type { Level } from './levels'
+import { qualityOf } from './quality'
+import { canvasRatio } from './resolution'
 import { autoGuess, autoHighest, learn, setAutoLevel, timesAutoFailed, useSettings } from './store'
+
+/** What a picture still takes, beside all of it, however few its dots are. */
+const FIXED = 0.2
+
+/** How many dots there are for each point of the page, along a side, where nothing has been let go of. */
+const dense = (level: Level) => canvasRatio(qualityOf(level), innerWidth, innerHeight, devicePixelRatio)
 
 /** Mounted inside the Canvas: while quality is Auto, steps it on measured frame time. */
 export function AutoQuality() {
@@ -17,6 +26,7 @@ function Measure() {
   const gl = useThree((s) => s.gl)
   const governor = useRef<Governor>(null)
   const atFullPace = useRef(() => {})
+  const trial = useRef<CardTime>(null)
 
   useEffect(() => {
     governor.current = new Governor(useSettings.getState().activeQuality, autoHighest, autoGuess, timesAutoFailed)
@@ -25,8 +35,9 @@ function Measure() {
     let tried: Level | null = null
     const stopTrial = () => {
       atFullPace.current()
-      cardTime.now?.stop()
-      cardTime.now = null
+      trial.current?.stop()
+      if (cardTime.now === trial.current) cardTime.now = null
+      trial.current = null
     }
     // Each level is tried out as soon as it is on the canvas, which is behind the first page for the first one. At full pace, since a card
     // that has little to do also takes its time.
@@ -36,8 +47,11 @@ function Measure() {
       if (shownQuality === tried) return
       stopTrial()
       tried = shownQuality
-      cardTime.now = new CardTime(gl.getContext() as WebGL2RenderingContext)
-      if (!cardTime.now.over) atFullPace.current = keepMoving('trial of a level')
+      trial.current = new CardTime(gl.getContext() as WebGL2RenderingContext)
+      if (trial.current.over) return
+      cardTime.now?.stop()
+      cardTime.now = trial.current
+      atFullPace.current = keepMoving('trial of a level')
     }
     const stop = whenJudgedAgain(tryOut)
     document.addEventListener('visibilitychange', pause)
@@ -50,15 +64,18 @@ function Measure() {
 
   useFrame(() => {
     const { activeQuality, shownQuality, renderScale } = useSettings.getState()
-    const card = cardTime.now?.read()
+    const { kept, settling } = useDots.getState()
+    const ratio = shownQuality === 'low' ? 1 : dense(shownQuality)
+    const card = trial.current?.read()
     if (card) {
       atFullPace.current()
-      cardTime.now = null
-      const next = activeQuality === shownQuality ? governor.current?.hear(card) : null
+      cardTime.now = trial.current = null
+      const fewest = ratio > 1 && shownQuality !== 'ultra' ? FIXED + (1 - FIXED) / (ratio * kept) ** 2 : 1 // of what it takes now, once every dot is gone that can go
+      const next = activeQuality === shownQuality ? governor.current?.hear(card * fewest) : null
       if (next) return setAutoLevel(next)
     }
     if (!measured.ms) return // drawn slowly on purpose, which says nothing about the machine
-    const next = governor.current?.frame(measured.ms, renderScale === 1)
+    const next = governor.current?.frame(measured.ms, renderScale * kept === 1, settling ? Infinity : ratio > 1 ? HOLDS_MS : undefined)
     if (next) setAutoLevel(next)
   })
 
