@@ -2,5 +2,5 @@
 .more {
   background:
     linear-gradient(var(--ground), var(--ground)) bottom / 100% 20px no-repeat local,
-    linear-gradient(transparent, rgb(20 10 30 / 24%)) bottom / 100% 14px no-repeat;
+    linear-gradient(transparent, rgb(43 33 27 / 16%)) bottom / 100% 12px no-repeat;
 }

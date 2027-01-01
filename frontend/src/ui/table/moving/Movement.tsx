@@ -20,6 +20,8 @@ export interface Shown {
   turnId: string
   ring: string
   won: boolean
+  /** How many stamps are in the passport. */
+  stamps: number
   /** The last roll. */
   roll: number
   /** The things that they own something in, and whether that roll has ended in a fresh start, which takes it once the piece stands. */
@@ -36,6 +38,7 @@ interface Before { things: Map<string, Was>; seats: Map<string, string>; card: C
 const DOWN = 90
 const SLIP = '[data-slip]'
 const gone: Frame = { transform: 'none', opacity: 1 }
+const STAMPED: Frame[] = [{ transform: 'scale(1.7)', opacity: 0 }, { opacity: 1, offset: 0.2 }, gone]
 
 /** Slid down, so that no more of it shows than its top. */
 const isLow = ({ dataset: { lies } }: HTMLElement) => lies === 'low' || lies === 'bare'
@@ -139,7 +142,9 @@ export class Movement extends Component<Shown> {
       if (now.ring !== shown.ring) for (const place of this.table.querySelectorAll<HTMLElement>('[data-thing]')) fadeIn(place, TIMES.newTable)
       return
     }
-    if (now.card === shown.card && now.taken && !shown.taken) for (const stamp of this.table.querySelectorAll<HTMLElement>('[data-card] [data-stamped]')) play(stamp, [{ transform: 'scale(1.7)', opacity: 0 }, { opacity: 1, offset: 0.2 }, gone], TIMES.stamp, { delay: wait, easing: LANDS })
+    const stamps = now.card === shown.card && now.taken && !shown.taken ? [...this.table.querySelectorAll<HTMLElement>('[data-card] [data-stamped]')] : []
+    for (const stamp of stamps) play(stamp, STAMPED, TIMES.stamp, { delay: wait, easing: LANDS })
+    if (now.stamps > shown.stamps && !stamps.length) this.stamps(next ? at + TIMES.dealt : goes ? wait + TIMES.gone : 0)
     for (const die of was.dice) this.thrown(die)
     if (was.line) this.passes(was.line)
     const key = next && this.table.querySelector<SVGElement>('[data-wanted] [data-face] svg')
@@ -247,6 +252,20 @@ export class Movement extends Component<Shown> {
       const slip = seat.querySelector<HTMLElement>(SLIP)
       if (slip && slip.textContent !== was.seats.get(seat.dataset.seat!)) rise(slip, -slip.getBoundingClientRect().height)
     }
+  }
+
+  /** One that no card shows comes down on the passport itself, which then says one more. */
+  private stamps(delay: number) {
+    const face = this.table.querySelector('[data-thing="passport"] [data-face]')?.getBoundingClientRect()
+    if (!face) return
+    const size = Math.min(face.width, face.height, 72) - 8
+    const print = made({ left: face.left + (face.width - size) / 2, top: face.top + (face.height - size) / 2, width: size, height: size })
+    const ring = document.createElement('div')
+    Object.assign(ring.style, { boxSizing: 'border-box', height: '100%', border: '4px double var(--plaster)', borderRadius: '50%' })
+    print.append(ring)
+    putLast(print, this.table)
+    play(ring, STAMPED, TIMES.stamp, { delay, easing: LANDS })
+    send(print, [{ opacity: 1 }, { opacity: 0 }], TIMES.fade, delay + TIMES.stamp)
   }
 
   /** The line under whoever plays goes along the place cards to the next. */

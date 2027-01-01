@@ -84,7 +84,7 @@ function Laid({ state, myId, lies, live, pressing, nudge, gestures, onTouch }: P
       under={Moves && (
         <Moves
           card={dealt && !moving ? `${move.props.moment}-${move.moment}` : ''} into={touched} asKey={/property|business/.test(card?.kind ?? '')} taken={Boolean(card?.taken)} away={false}
-          turnId={shown.turnId} ring={me.ring} won={hasDream(me)} roll={shown.lastRoll?.seq ?? 0} holds={holdsOf(me)} broke={false}
+          turnId={shown.turnId} ring={me.ring} won={hasDream(me)} stamps={me.stamps.length} roll={shown.lastRoll?.seq ?? 0} holds={holdsOf(me)} broke={false}
           lies={JSON.stringify([dealt, lies, touched, slips])}
         />
       )}

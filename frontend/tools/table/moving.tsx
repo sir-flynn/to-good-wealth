@@ -48,6 +48,7 @@ export const motions: Motion[] = [
   { name: 'somebody wants a key', from: evening({ holdings: [shop] }), to: [buyer], most: 600 },
   { name: 'a fresh start takes all of it', from: { ...evening(held), lastRoll: { ...broke.lastRoll!, freshStart: undefined } }, to: [broke], most: 1100 },
   { name: 'a stamp comes down', from: out, to: [stamped], most: 800 },
+  { name: 'the passport is stamped', from: out, to: [at({ ...stamped, card: null, phase: 'roll' }, {})], most: 800 },
   { name: 'the dice leave their block', from: grind, to: [roll(grind)], most: 320 },
   { name: 'the turn passes', from: theirs, to: [at(theirs, { turnId: 'rafe', waiting: ['rafe'], turnNo: 202 })], most: 440 },
   { name: 'somebody else has a card', from: theirs, to: [at(theirs, { phase: 'card', card: offer })], most: 320 },
