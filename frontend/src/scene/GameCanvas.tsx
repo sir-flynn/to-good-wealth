@@ -72,7 +72,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
 
   const hold = useCallback((holding: boolean) => {
     held.current = holding // read before every picture, so it stops the very next one
-    if (!holding) useBoard.setState({ picture: 'drawn' })
+    if (!holding && !board.gl?.getContext().isContextLost()) useBoard.setState({ picture: 'drawn' }) // or LostContext says so, once the card is back
   }, [])
 
   return (
@@ -105,7 +105,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         <Pace held={held} />
         <LevelGate />
         <AutoQuality />
-        <LostContext />
+        <LostContext held={held} />
         <LowResolution />
       </Canvas>
       {!away && <LabelLayer />}

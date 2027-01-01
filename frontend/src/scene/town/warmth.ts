@@ -14,7 +14,7 @@ export async function prepareEach(gl: WebGLRenderer, target: WebGLRenderTarget |
   for (const mesh of meshes) {
     await nextTask()
     if (!wanted()) return
-    compiled.push(compileFor(target, gl, mesh, camera, scene))
+    compiled.push(compileFor(target, gl, mesh, camera, scene, wanted))
     if (coming.gently) await compiled.at(-1) // it would have to stand in line, and may be unwanted by then
   }
   await Promise.all(compiled)

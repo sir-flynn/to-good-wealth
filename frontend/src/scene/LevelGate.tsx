@@ -29,7 +29,8 @@ export function LevelGate() {
     }
     Promise.all([textureSet(PRESETS[wanted].surface), causewaysFor(PRESETS[wanted]), fetchFinish(PRESETS[wanted])])
       .then(([textures]) => makeBeforehand(qualityOf(wanted), textures, () => current))
-      .then(make, () => {}) // offline: stay as we are
+      .then(make)
+      .catch((error: unknown) => { if (current) console.warn('The board stays at its level:', error) }) // as when offline
       .finally(settle)
     return () => { current = false }
   }, [wanted, gl, scene])

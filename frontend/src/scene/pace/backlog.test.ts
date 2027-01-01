@@ -144,3 +144,18 @@ it('draws one picture at a time around a change of level, and a little longer', 
   expect(shared.full(1)).toBe(false)
   vi.useRealTimers()
 })
+
+it('has each who watches say how many pictures may wait, and forgets it with them', () => {
+  const backlog = new Backlog()
+  const { gl } = card()
+  const change = backlog.watch(gl, 1)
+  const globe = backlog.watch(gl)
+  backlog.drew(0)
+  expect(backlog.full(1)).toBe(true)
+  change()
+  expect(backlog.full(2)).toBe(false) // the level has settled, and the globe is still made
+  const another = backlog.watch(gl, 1)
+  expect(backlog.full(3)).toBe(true)
+  another()
+  globe()
+})

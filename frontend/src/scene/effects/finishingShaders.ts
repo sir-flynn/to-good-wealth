@@ -18,12 +18,12 @@ export function settleOutput(pass: OutputPass, { outputColorSpace, toneMapping, 
   pass.render(nowhere as unknown as WebGLRenderer, target, target, 0, false)
 }
 
-/** Prepares the shaders of the finishing passes, of which only the last draws to the screen. */
-export function compileFinishing(gl: WebGLRenderer, passes: readonly Pass[], camera: Camera, offScreen: WebGLRenderTarget) {
+/** Prepares the shaders of the finishing passes, of which only the last draws to the screen, for as long as they are wanted. */
+export function compileFinishing(gl: WebGLRenderer, passes: readonly Pass[], camera: Camera, offScreen: WebGLRenderTarget, wanted?: () => boolean) {
   return Promise.all(passes.map(pass => {
     if (pass instanceof OutputPass) settleOutput(pass, gl, offScreen)
     const scene = new Scene()
     for (const material of shadersIn(pass)) scene.add(new Mesh(plane, material))
-    return compileFor(pass === passes.at(-1) ? null : offScreen, gl, scene, camera)
+    return compileFor(pass === passes.at(-1) ? null : offScreen, gl, scene, camera, null, wanted)
   }))
 }

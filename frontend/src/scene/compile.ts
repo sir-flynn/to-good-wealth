@@ -1,6 +1,7 @@
 import { type Camera, type Object3D, type Scene, type WebGLRenderer, WebGLRenderTarget } from 'three'
 import type { Preset } from '../settings/presets'
 import { inLook } from './change/look'
+import { patience, whilePatient } from './patience'
 
 /** Stands in for whichever render target something will be drawn to. */
 export const elsewhere = new WebGLRenderTarget(1, 1)
@@ -24,9 +25,10 @@ export function askFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, what
 
 /**
  * Prepares the shaders for everything in a scene without holding up the page. They differ between the screen and a render
- * target, so say which it will be drawn to. Something on its own also needs the scene whose lights it will join.
+ * target, so say which it will be drawn to. Something on its own also needs the scene whose lights it will join. It settles at the latest when
+ * nobody would wait any longer, and at once if the graphics card gives up. What is not `wanted` any more when its turn comes is never begun.
  */
-export function compileFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, what: Object3D, camera: Camera, joins: Scene | null = null): Promise<unknown> {
+export function compileFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, what: Object3D, camera: Camera, joins: Scene | null = null, wanted = () => true): Promise<void> {
   const compile = () => {
     const before = gl.getRenderTarget()
     gl.setRenderTarget(target)
@@ -34,7 +36,9 @@ export function compileFor(target: WebGLRenderTarget | null, gl: WebGLRenderer, 
     gl.setRenderTarget(before)
     return compiled
   }
-  const ask = () => (coming.look ? inLook(gl, coming.look, compile) : compile())
+  const ask = async () => {
+    if (wanted()) await whilePatient(coming.look ? inLook(gl, coming.look, compile) : compile(), patience(gl))
+  }
   if (!coming.gently) return ask()
   const mine = last.then(ask) // one after the other
   last = mine.catch(() => {})

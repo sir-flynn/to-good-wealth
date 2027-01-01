@@ -103,10 +103,10 @@ function TownsInPlay({ card, warm }: { card: number | null; warm: RefObject<bool
       const mesh = inTwoCalls(town.geometry, { material, first })
       mesh.scale.setScalar(TOWN_SCALE / FINE)
       mesh.raycast = () => {} // its corners are on the graphics card alone
-      let compiled = false
+      let [compiled, gone] = [false, false]
       const judgeAgain = holdJudgement()
-      void compileFor(finishes(latest.current) ? elsewhere : null, gl, mesh, camera, scene).catch(() => {}).then(() => { compiled = true; judgeAgain() })
-      return { mesh, light, ranges: drawn.mesh.ranges, steps: detail.steps, step: () => step() && compiled, dispose() { judgeAgain(); town.dispose(); material.dispose(); first.dispose() } }
+      void compileFor(finishes(latest.current) ? elsewhere : null, gl, mesh, camera, scene, () => !gone).catch(() => {}).then(() => { compiled = true; judgeAgain() })
+      return { mesh, light, ranges: drawn.mesh.ranges, steps: detail.steps, step: () => step() && compiled, dispose() { gone = true; judgeAgain(); town.dispose(); material.dispose(); first.dispose() } }
     }
     const made = new Keeper(openStudio(), makeForm, (piece) => shapeOf(piece, statueDetail(latest.current)), boardTowns)
     setKeeper(made)

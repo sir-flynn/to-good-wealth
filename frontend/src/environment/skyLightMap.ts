@@ -3,6 +3,7 @@ import {
   PCFShadowMap, type WebGLRenderer,
 } from 'three'
 import { nextTask } from '../scene/compile'
+import { patience, whilePatient } from '../scene/patience'
 import type { Preset } from '../settings/quality'
 import { SOFTEN_SAMPLES, softenFragment, softenVertex } from './shaders/soften'
 import { createCaptureMaterial } from './skyMaterial'
@@ -72,7 +73,7 @@ export async function createSkyLightMap(gl: WebGLRenderer, lighting: Preset['lig
     gl.setRenderTarget(sky)
     const compiled = unshaded(() => gl.compileAsync(scene, oneSide))
     gl.setRenderTarget(before)
-    return compiled
+    return whilePatient(compiled, patience(gl))
   }
 
   for (const material of [soften, capture]) await prepare(material)

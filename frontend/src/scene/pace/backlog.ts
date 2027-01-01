@@ -22,8 +22,8 @@ interface Fence { sync: WebGLSync; at: number }
 export class Backlog {
   private gl: WebGL2RenderingContext | null = null
   private readonly fences: Fence[] = []
-  private watchers = 0
-  private most = MOST
+  /** How many pictures each of those who watch lets wait. */
+  private readonly watchers = new Map<symbol, number>()
   /** What the last few pictures took, the latest first, and when that one was seen to be done. */
   private took: number[] = []
   private doneAt = -Infinity
@@ -31,17 +31,13 @@ export class Backlog {
   /** Keeps count from now on, and lets no more than `most` pictures wait. Returns how to stop. */
   watch(gl: WebGL2RenderingContext, most = MOST): () => void {
     this.gl = gl
-    this.most = Math.min(this.most, most)
-    this.watchers++
-    let watching = true
+    const watcher = Symbol()
+    this.watchers.set(watcher, most)
     return () => {
-      if (!watching) return
-      watching = false
-      if (--this.watchers) return
+      if (!this.watchers.delete(watcher) || this.watchers.size) return
       for (const { sync } of this.fences.splice(0)) gl.deleteSync(sync)
       this.gl = null
       this.took = []
-      this.most = MOST
     }
   }
 
@@ -55,7 +51,7 @@ export class Backlog {
       this.took = [now - at, ...this.took].slice(0, USUAL_OF)
       this.doneAt = now
     }
-    return fences.length >= this.most
+    return fences.length >= Math.min(...this.watchers.values())
   }
 
   /**

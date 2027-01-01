@@ -65,15 +65,22 @@ const [familiar, used] = [new WeakSet<Program>(), new WeakSet<Program>()]
 
 /** What the graphics card holds of ours, until somebody lets go of it. Most of a scene stays from one level to the next. */
 class OnCard<T extends BufferGeometry | Texture> {
-  private readonly there = new WeakSet<T>()
+  private there = new WeakSet<T>()
   private readonly forget = ({ target }: { target: unknown }) => { this.there.delete(target as T) }
   has(thing: T) { return this.there.has(thing) }
   add(thing: T) {
     this.there.add(thing)
     thing.addEventListener('dispose', this.forget as never)
   }
+  clear() { this.there = new WeakSet() }
 }
 const [shapes, pictures] = [new OnCard<BufferGeometry>(), new OnCard<Texture>()]
+
+/** A card that has given up comes back with nothing on it. */
+export function forgetCard() {
+  shapes.clear()
+  pictures.clear()
+}
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 

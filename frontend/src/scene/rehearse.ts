@@ -1,5 +1,6 @@
 import type { Camera, Object3D, WebGLRenderer } from 'three'
 import { cardDone } from './cardDone'
+import { PATIENCE_MS, patience } from './patience'
 
 const LOOK_AGAIN_MS = 10
 
@@ -16,12 +17,13 @@ export async function rehearse(gl: WebGLRenderer, work: () => void, wanted: () =
   } finally {
     gl.render = render
   }
+  const goesOn = patience(gl, PATIENCE_MS, wanted)
   for (const program of (gl.info.programs ?? []).filter((each) => !before.has(each))) {
     const { isReady } = program as unknown as { isReady(): boolean }
     do await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS))
-    while (wanted() && program.program && !isReady())
+    while (goesOn() && program.program && !isReady())
     await cardDone(gl)
-    if (!wanted()) return
+    if (!goesOn()) return
     if (program.program) program.getUniforms()
   }
 }

@@ -3,7 +3,8 @@ import { expect, it, vi } from 'vitest'
 import { meetShaders } from './meetShaders'
 
 const shader = (meet: () => void = () => {}, isReady = () => true) => ({ program: {} as object | undefined, isReady, getUniforms: vi.fn(meet) })
-const drawing = (...programs: ReturnType<typeof shader>[]) => ({ info: { programs } }) as unknown as WebGLRenderer
+const drawing = (...programs: ReturnType<typeof shader>[]) => ({ info: { programs }, getContext: () => context }) as unknown as WebGLRenderer
+const context = { lost: false, isContextLost: () => context.lost }
 
 it('meets every shader', async () => {
   const [one, two] = [shader(), shader()]
@@ -40,4 +41,23 @@ it('goes on with the others while one is not ready, and does not ask after that 
   await meetShaders(drawing(slow, quick), () => true)
   expect(quick.getUniforms).toHaveBeenCalledOnce()
   expect(slow.getUniforms).toHaveBeenCalledOnce()
+})
+
+it('gives up on a shader that is never ready, after a while or as soon as the card has given up', async () => {
+  vi.useFakeTimers()
+  const [never, last] = [shader(undefined, () => false), shader()]
+  let met = false
+  const meet = () => { met = false; return meetShaders(drawing(never, last), () => true).then(() => { met = true }) }
+  void meet()
+  await vi.advanceTimersByTimeAsync(5000)
+  expect([met, last.getUniforms.mock.calls.length]).toEqual([false, 1])
+  await vi.advanceTimersByTimeAsync(20_000)
+  expect(met).toBe(true)
+  void meet()
+  context.lost = true
+  await vi.advanceTimersByTimeAsync(20)
+  expect(met).toBe(true)
+  expect(never.getUniforms).not.toHaveBeenCalled()
+  context.lost = false
+  vi.useRealTimers()
 })

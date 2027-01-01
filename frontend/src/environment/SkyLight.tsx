@@ -12,6 +12,9 @@ import { createSkyLightMap, SKY_SIZE } from './skyLightMap'
 const SECONDS_BETWEEN = { simple: 4, soft: 2, full: 1, cinematic: 0.6 }
 const NOTICEABLE = 0.006
 
+/** Whether the map that every shader asks for is not to come, so that nobody waits for it. */
+export const skyLight = { failed: false }
+
 const apart = (a: Color, b: Color) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b)
 
 /** Lights every material from the current sky, redrawn only once the sky has changed enough to see. */
@@ -33,6 +36,7 @@ export function SkyLight() {
   useLayoutEffect(() => {
     let current = true
     const create = async () => {
+      skyLight.failed = false
       conduct(0) // the first map is made before the first frame has set the sky's colours
       const made = await createSkyLightMap(gl, wanted.current)
       if (!current) return made.dispose()
@@ -41,12 +45,17 @@ export function SkyLight() {
       scene.environment = made.texture
       drawn.current.busy = await made.see(wanted.current)
     }
-    void create()
+    const tryToCreate = () => create().catch((error: unknown) => {
+      if (!current) return
+      skyLight.failed = true
+      console.warn('The sky lights nothing:', error)
+    })
+    void tryToCreate()
     // a graphics card that has restarted comes back with an empty map
-    gl.domElement.addEventListener('webglcontextrestored', create)
+    gl.domElement.addEventListener('webglcontextrestored', tryToCreate)
     return () => {
       current = false
-      gl.domElement.removeEventListener('webglcontextrestored', create)
+      gl.domElement.removeEventListener('webglcontextrestored', tryToCreate)
       scene.environment = null
       const last = map.current
       whenUnseen(() => last?.dispose())
