@@ -31,7 +31,7 @@
 
 .noScene {
   max-width: 440px;
-  padding: calc(72px + var(--safe-top)) 32px 24px calc(32px + var(--safe-left));
+  padding: calc(96px + var(--safe-top)) 32px 24px calc(32px + var(--safe-left));
   color: var(--dusk);
   font-weight: 600;
 }

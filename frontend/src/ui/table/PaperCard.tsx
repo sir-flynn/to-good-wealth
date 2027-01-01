@@ -20,6 +20,8 @@ const inFull = (part: Part, brief: Brief) => (typeof part === 'function' ? part(
 interface Props {
   form: PaperForm
   title: string
+  /** For a sheet that is named by it. */
+  titleId?: string
   /** Whose card it is, when it is somebody else's. */
   whose?: ReactNode
   /** An `Emblem`, where there is room for it: across the top of a deal, and otherwise a square beside the title. */
@@ -32,8 +34,9 @@ interface Props {
 }
 
 /** A card or a paper on the table, always in this order: emblem, title, words, figures, answers. A form or a stage that gives one back by itself lies on the table without dusk round it: `MoveCard` sees to that. */
-export function PaperCard({ form, title, whose, emblem, words, figures, answers }: Props) {
-  const id = useId()
+export function PaperCard({ form, title, titleId, whose, emblem, words, figures, answers }: Props) {
+  const made = useId()
+  const id = titleId ?? made
   const { places } = usePlaces()
   const card = useRef<HTMLElement>(null)
   const read = useRef<HTMLDivElement>(null)

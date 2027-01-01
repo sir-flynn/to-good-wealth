@@ -213,3 +213,9 @@
     line-height: 18px;
   }
 }
+
+/* Beside a letter each answer has a line of its own, whoever has dressed it for a card. */
+:global([data-form='side']) .answers.answers.answers :global(.button.button:not(.button-primary)) {
+  flex: 1 1 100%;
+  justify-content: start;
+}
