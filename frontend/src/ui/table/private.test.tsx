@@ -12,6 +12,8 @@ import { placesFor } from './places'
 import { publicPlayer } from './public'
 import { Crew, Seat } from './Seat'
 import { Seats } from './Seats'
+import { card } from '../logic/testState'
+import { FORMS } from './forms'
 import { PlacesContext } from './usePlaces'
 
 const SECRET = 'NOBODY-ELSE'
@@ -42,6 +44,11 @@ const SEEN: Record<string, (them: ReturnType<typeof publicPlayer>) => ReactNode>
   PlayerRow: (them) => <PlayerRow them={them} state={table} me={false} open onToggle={() => {}} />,
   'EndSeats while the points are counted': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} />,
   'EndSeats with the results': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} open={() => {}} />,
+  ...Object.fromEntries((['dream', 'stay', 'outing', 'giving'] as const).flatMap((form) => [false, true].map((taken) => [`the card of ${form}${taken ? ', once settled' : ''}`, () => {
+    const Form = FORMS[form]
+    const it = card({ kind: ({ dream: 'dream', stay: 'residency', outing: 'visit', giving: 'giving' } as const)[form], title: 'Starbonne', cost: 1000, taken })
+    return <Form card={it} state={state([player(), marked], { card: it, turnId: 'rafe', waiting: ['rafe'] })} me={player()} act={() => {}} busy={false} />
+  }]))),
   BoardOutline: (them) => <BoardOutline players={[them]} />,
 }
 

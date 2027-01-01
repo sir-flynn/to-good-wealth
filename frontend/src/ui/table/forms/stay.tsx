@@ -1,4 +1,5 @@
 import { money } from '../../../net/money'
+import { useTight } from '../../card/useTight'
 import { YesOrNo } from '../../card/YesOrNo'
 import text from '../../common/text.module.css'
 import { offerCopy } from '../../logic/cardCopy'
@@ -13,20 +14,21 @@ import type { FormProps } from '.'
 export function StayForm(props: FormProps) {
   const { card, state, me } = props
   const { residency, cost = 0 } = card
+  const low = useTight().low || cost > me.cash
+  const rows = residency && !card.taken && <Rows rows={[...residencyFacts(residency), { label: 'The longest stay', value: plural(residency.longest, 'month') }]} />
   const { reward } = offerCopy(card, me, state)
   return (
     <YesOrNo
       {...props}
       form="offer"
       emblem={<Emblem name="bell" square />}
-      paid="each month"
       figures={
         <>
           <Figures first={{ value: money(cost), what: card.taken ? 'each month' : 'to pay now' }} />
-          {residency && !card.taken && <Rows rows={[...residencyFacts(residency), { label: 'The longest stay', value: plural(residency.longest, 'month') }]} />}
+          {!low && rows}
         </>
       }
-      more={reward && <p className={text.quiet}>{reward}</p>}
+      more={<>{low && rows}{reward && <p className={text.quiet}>{reward}</p>}</>} // where there is little room, the clue matters more
       theirs={(name) => `${name} has moved in.`}
     />
   )

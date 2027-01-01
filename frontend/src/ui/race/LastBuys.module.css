@@ -1,7 +1,11 @@
-.buys {
+.buys,
+.list {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.buys {
   padding: 12px 14px;
   border: 1px solid var(--line);
 }
@@ -13,7 +17,7 @@
   line-height: 1.35;
 }
 
-.buys li > span:first-child {
+.buys li > :first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -22,10 +26,4 @@
   flex: none;
   color: var(--note);
   font-weight: 700;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }

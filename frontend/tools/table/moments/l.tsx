@@ -5,6 +5,7 @@ import { useBoard } from '../../../src/scene/store'
 import { useGuide } from '../../../src/scene/town/guide'
 import { setTips } from '../../../src/ui/guide/tips'
 import { Hud } from '../../../src/ui/Hud'
+import { LastQuestion } from '../../../src/ui/closing/Backing'
 import { quarter } from '../../../src/ui/logic/testEmpire'
 import { card, holding, score, stamps } from '../../../src/ui/logic/testState'
 import { Emblem } from '../../../src/ui/table/emblems/Emblem'
@@ -23,7 +24,7 @@ function InGame() {
 }
 
 const moment = (name: string, state: GameState, more: Partial<Drawn> = {}): Drawn => ({ name: `l ${name}`, state, show: () => <InGame />, ...more })
-const dealt = (it: Partial<Card>, patch: Partial<Player> = {}, make = evening, more: Partial<GameState> = {}) => make(patch, { phase: 'card', card: card({ id: 'l', ...it }), ...more })
+const dealt = (it: Partial<Card>, patch: Partial<Player> = {}, make = evening, more: Partial<GameState> = {}) => make(make === evening ? { stamps: stamps(2), ...patch } : patch, { phase: 'card', card: card({ id: 'l', ...it }), ...more })
 /** The same for whoever looks on while Rafe has it. */
 const watched = (it: Partial<Card>, more: Partial<GameState> = {}) => dealt(it, {}, goodLife, { turnId: 'rafe', waiting: ['rafe'], ...more })
 
@@ -66,14 +67,16 @@ const lastMoney = (waiting: string[], patch: Partial<Player> = {}) =>
   dealt(LAST, { cash: 1_240_000, holdings: [holding({ id: 'a', quarter: 2, cashflow: 420_000, arrived: 100 }), holding({ id: 'b', quarter: 3, cashflow: 794_000 })], ...patch }, goodLife, { quarters: QUARTERS, turnId: 'otti', waiting, closing: { left: 0 } })
 const has: Mine = { backing: { amount: 1_240_000, strength: 124_000 } } as Mine
 
+LastQuestion.fetch()
+
 const LONG_NAMES = ['Maximilian-Alexander', 'Wilhelmina of Wapping']
 const long = (state: GameState): GameState => ({ ...state, players: state.players.map((player, i) => ({ ...player, name: LONG_NAMES[i % 2].slice(0, 20) })) })
 
 const GIFT = { name: 'The Plain Bill', line: 'One page, one sum, and the date it is due. It fits on a fridge.', by: 'Rafe', byId: 'rafe', colour: '#D9B36C', turn: 199, worth: 7000, saved: 0 }
 
-const ALL: EmblemName[] = ['plate', 'bell', 'glass', 'mask', 'anchor', 'plane', 'bag', 'arch', 'jar', 'picture', 'roofs']
+const ALL: EmblemName[] = ['plate', 'bell', 'glass', 'mask', 'anchor', 'plane', 'bag', 'arch', 'jar']
 const Emblems = () => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, padding: 8 }}>
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: 8 }}>
     {ALL.map((name) => <div key={name} style={{ display: 'flex', gap: 4, height: 110 }}><Emblem name={name} /><span style={{ width: 96, height: 96, flex: 'none' }}><Emblem name={name} square /></span></div>)}
   </div>
 )
@@ -84,7 +87,6 @@ export const moments: Drawn[] = [
   moment('outing', dealt(dinner)),
   moment('outing out of reach', dealt(dinner, { cash: 40 })),
   moment('outing once more', dealt(trip, { stamps: [{ name: LONGEST_PLACE }] }, goodLife)),
-  moment('outing helped', dealt({ ...trip, help: 'Your friends on the boat have a cabin spare, so the fare is paid.' }, {}, goodLife)),
   moment('outing done', dealt({ ...dinner, taken: true })),
   moment('stay', dealt(stay)),
   moment('stay out of reach', dealt(stay, { cash: 900 })),

@@ -5,10 +5,6 @@
   line-height: 22px;
 }
 
-.said {
-  color: var(--words);
-}
-
 .small {
   color: var(--quiet);
   font-size: 15px;
@@ -116,7 +112,72 @@
 }
 
 /* The cash over a paper whose things have left lies on the table, and needs a ground. */
-:global([data-card='dealt']):has(.answers) > p:first-child {
+:global([data-card='dealt']):has(.told) > p:first-child {
   padding: 6px 12px;
   background: var(--dusk);
+}
+
+@media (min-height: 500px) and (max-height: 759px) {
+  .answers {
+    gap: 6px;
+  }
+
+  .quarter.quarter {
+    min-height: 60px;
+    padding-block: 4px;
+  }
+
+  .name {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .detail {
+    font-size: 15px;
+    line-height: 18px;
+  }
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) :global([data-paper]):has(.answers) {
+    gap: 2px;
+    padding-block: 2px 8px;
+  }
+
+  :global([data-form='side']) .quarter.quarter {
+    min-height: 62px;
+    padding-block: 2px;
+  }
+
+  :global([data-form='side']) :global(article):has(.told) h1 {
+    font-size: 17px;
+  }
+}
+
+/* The lowest windows that are not a phone on its side, and the smallest phone. */
+@media (min-height: 500px) and (max-height: 649px), (max-width: 340px) {
+  .told {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .quarter.quarter {
+    min-height: 54px;
+    padding-block: 1px;
+  }
+
+  .quarter svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .name {
+    font-size: 15px;
+    line-height: 18px;
+  }
+
+  .detail {
+    font-size: 14px;
+    line-height: 16px;
+  }
 }

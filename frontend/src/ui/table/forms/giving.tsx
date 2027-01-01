@@ -4,6 +4,7 @@ import text from '../../common/text.module.css'
 import { offerCopy } from '../../logic/cardCopy'
 import { Emblem } from '../emblems/Emblem'
 import { Figures } from '../Figures'
+import { Rows } from '../Rows'
 import type { FormProps } from '.'
 
 /** Something for a good cause: what it costs, and what the cause gets. */
@@ -14,9 +15,13 @@ export function GivingForm(props: FormProps) {
     <YesOrNo
       {...props}
       emblem={<Emblem name="jar" />}
-      paid="given"
-      figures={<Figures first={{ value: money(cost), what: taken ? 'given' : 'to pay now' }} second={gift ? { value: money(gift), what: taken ? 'the cause got' : 'the cause gets' } : undefined} />}
-      more={<p className={text.quiet}>{gift ? 'The rest of what the cause gets is tax relief. ' : ''}{offerCopy(card, me, state).reward}</p>}
+      figures={
+        <>
+          <Figures first={{ value: money(cost), what: taken ? 'given' : 'to pay now' }} />
+          {gift && <Rows rows={[{ label: 'Tax relief', value: money(gift - cost) }, { label: taken ? 'The cause got' : 'The cause gets', value: money(gift), strong: true }]} />}
+        </>
+      }
+      more={<p className={text.quiet}>{offerCopy(card, me, state).reward}</p>}
       unmoved="You do not have it to spare today, and nobody is counting."
       theirs={(name) => `${name} gave it.`}
     />

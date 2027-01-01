@@ -1,21 +1,16 @@
-.told {
-  display: grid;
-  gap: 10px;
-}
-
 .goal {
   color: var(--words);
   font-size: 18px;
   font-weight: 700;
-  line-height: 24px;
+  line-height: 22px;
 }
 
 .facts li {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
-  padding: 7px 0;
+  padding: 6px 0;
   border-top: 1px solid var(--line);
   color: var(--words);
 }
@@ -24,17 +19,13 @@
   font-size: 18px;
 }
 
-:global([data-form='upright']) .told,
-:global([data-form='side']) .told {
-  gap: 8px;
+/* On its side the facts stand over the answer, and are what scrolls there. */
+:global([data-form='side']) :global([data-part]):has(> .facts) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
 }
 
-:global([data-form='upright']) .facts li,
 :global([data-form='side']) .facts li {
-  padding: 5px 0;
-}
-
-:global([data-form='side']) .goal {
-  font-size: 16px;
   line-height: 20px;
 }
