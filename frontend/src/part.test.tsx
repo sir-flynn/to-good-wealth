@@ -1,10 +1,11 @@
 import { type FC, Suspense } from 'react'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
-import { mendMissingParts } from './newRelease'
 import { partOf } from './part'
 
-afterEach(() => vi.unstubAllGlobals())
+const { mendPage } = vi.hoisted(() => ({ mendPage: vi.fn(async () => {}) }))
+vi.mock('./newRelease', () => ({ mendPage }))
+afterEach(() => mendPage.mockClear())
 
 const draw = (Part: FC) => renderToString(<Suspense fallback="a gap"><Part /></Suspense>)
 
@@ -29,24 +30,13 @@ it('may fail beforehand without a word, and is asked for again', async () => {
   expect(draw(Part)).not.toContain('a gap')
 })
 
-it('has the page mended only when it fails once it is wanted', async () => {
-  const ask = vi.fn(async () => new Response('', { status: 502 })) // the first thing that mending does
-  vi.stubGlobal('window', new EventTarget())
-  vi.stubGlobal('document', { querySelector: () => null })
-  vi.stubGlobal('location', { pathname: '/' })
-  vi.stubGlobal('fetch', ask)
-  mendMissingParts()
-  /** As Vite has it: the event, and then the same error for whoever asked. */
-  const Part = partOf((): Promise<{ Lobby: () => null }> => Promise.resolve().then(() => {
-    const payload = new Error('no line')
-    window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload }))
-    throw payload
-  }), 'Lobby')
+it.each([true, false])('has the page mended only for what nobody can play without, and only once it is wanted: %s', async (needed) => {
+  const Part = partOf((): Promise<{ Lobby: () => null }> => Promise.reject(new Error('no line')), 'Lobby', { needed })
   const settled = () => new Promise((done) => setTimeout(done, 5))
   Part.fetch()
   await settled()
-  expect(ask).not.toHaveBeenCalled()
+  expect(mendPage).not.toHaveBeenCalled()
   draw(Part)
   await settled()
-  expect(ask).toHaveBeenCalledTimes(1)
+  expect(mendPage).toHaveBeenCalledTimes(needed ? 1 : 0)
 })

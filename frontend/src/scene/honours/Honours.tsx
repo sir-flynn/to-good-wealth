@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useGame } from '../../net/store'
 import { PartBoundary } from '../../PartBoundary'
+import { spare } from '../../spare'
 import { director } from '../camera/director'
 
-const Ceremony = lazy(() => import('./Ceremony'))
+const Ceremony = spare('ceremony', () => import('./Ceremony'), 'default')
 
 /** Whether the camera is at the board, or beside a piece that has just arrived there, from which it goes back by itself. */
 const atBoard = () => ['board', 'piece'].includes(director.visit?.subject.kind ?? 'board')

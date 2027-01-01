@@ -7,6 +7,10 @@ import { useSettled } from './settled'
 
 type Inside = ReactNode | ((close: () => void) => ReactNode)
 
+/** The cards that can be dealt just now, by their names, each as often as it is on the page. */
+const there: string[] = []
+export const isThere = (name: string) => there.includes(name)
+
 /** What the slips of a thing call the card, by which a press on the thing deals it. */
 export const DealtName = createContext('')
 
@@ -32,6 +36,10 @@ export function Decision({ name, title, detail, mark, sheet, children, answers, 
   const id = name || given || made
   const open = useSettled(({ deal }) => deal === id)
   useEffect(() => () => { if (useSettled.getState().deal === id) useSettled.setState({ deal: '' }) }, [id]) // or the next of its kind would lie open
+  useEffect(() => {
+    there.push(id)
+    return () => { there.splice(there.indexOf(id), 1) }
+  }, [id])
   const close = () => useSettled.setState({ deal: '' })
   const inside = (part: Inside) => (typeof part === 'function' ? part(close) : part)
   return (

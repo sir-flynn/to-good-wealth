@@ -1,12 +1,14 @@
 import type { WebGLRenderer } from 'three'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { closeWorld, theWorld } from './theWorld'
 
 const createWorld = vi.hoisted(() => vi.fn())
 vi.mock('../../world', () => ({ createWorld }))
 const gl = {} as WebGLRenderer
 
+beforeEach(() => { vi.stubGlobal('window', new EventTarget()) })
 afterEach(() => {
+  vi.unstubAllGlobals()
   closeWorld()
   createWorld.mockReset()
 })

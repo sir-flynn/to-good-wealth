@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { mendMissingParts, notYetMissing, otherPageAt, reloadIfReplaced, reloadOnPurpose } from './newRelease'
+import { mendPage, otherPageAt, reloadIfReplaced, reloadOnPurpose } from './newRelease'
 
 const page = (entry: string) => new Response(`<script type="module" crossorigin src="/assets/${entry}.js"></script>`)
 const reload = vi.fn()
 let open = ''
-const fails = (payload: unknown) => window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload }))
 const ask = vi.fn<(path: string) => Promise<Response>>()
 
 beforeEach(() => {
@@ -56,49 +55,62 @@ it('leaves the page alone when the server is unreachable, failing or on the same
   expect(reload).not.toHaveBeenCalled()
 })
 
-it('mends a page with a missing part once the server answers', async () => {
+it('mends the page after some quiet seconds, once the server answers', async () => {
   ask.mockRejectedValueOnce(new Error('offline')).mockImplementation(async () => page('old'))
-  mendMissingParts()
-  window.dispatchEvent(new Event('vite:preloadError'))
-  await vi.advanceTimersByTimeAsync(2_900)
+  void mendPage()
+  await vi.advanceTimersByTimeAsync(4_900)
+  expect(ask).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(8_000) // it asks, waits, and has to find the page quiet for as long again
   expect(reload).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(200)
   expect(reload).toHaveBeenCalledTimes(1)
 })
 
-it.each(['dialog[open]', '[data-yours]'])('takes nothing away from whoever is busy with %s, and goes soon after', async (what) => {
+it.each(['dialog[open]', '[data-yours]', '[data-going]'])('takes nothing away from whoever is busy with %s, nor in the moment after', async (what) => {
   ask.mockImplementation(async () => page('old'))
   open = what
-  mendMissingParts()
-  fails(new Error('gone'))
+  void mendPage()
   await vi.advanceTimersByTimeAsync(200_000)
-  expect(reload).not.toHaveBeenCalled()
   open = ''
+  await vi.advanceTimersByTimeAsync(4_000)
+  open = what // they have only closed one to open another
+  await vi.advanceTimersByTimeAsync(2_000)
+  open = ''
+  await vi.advanceTimersByTimeAsync(4_500)
+  expect(reload).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(1_000)
   expect(reload).toHaveBeenCalledTimes(1)
 })
 
-it('leaves the page alone for what nobody wanted yet, and still hears of what is missing after that, or at the same time', async () => {
-  ask.mockImplementation(async () => page('old'))
-  mendMissingParts()
-  const error = new Error('no line')
-  fails(error)
-  notYetMissing(error) // as whoever asked for it does, a moment after the event
-  await vi.advanceTimersByTimeAsync(200_000)
+it('looks once more right before it goes', async () => {
+  let answer = (_: Response) => {}
+  ask.mockReturnValueOnce(new Promise((resolve) => { answer = resolve })).mockImplementation(async () => page('old'))
+  void mendPage()
+  await vi.advanceTimersByTimeAsync(5_000)
+  expect(ask).toHaveBeenCalledTimes(1)
+  open = 'dialog[open]'
+  answer(page('old'))
+  await vi.advanceTimersByTimeAsync(60_000)
   expect(reload).not.toHaveBeenCalled()
-  fails(error) // the same sheet of styles, for two that asked for it
-  notYetMissing(error)
-  fails(error)
-  await vi.advanceTimersByTimeAsync(0)
+})
+
+it('lets nothing be opened any more once it is on its way', async () => {
+  ask.mockImplementation(async () => page('old'))
+  const pressed = vi.fn()
+  const press = () => { for (const kind of ['pointerdown', 'click', 'keydown']) window.dispatchEvent(new Event(kind, { cancelable: true })) }
+  void mendPage()
+  await vi.advanceTimersByTimeAsync(5_000)
   expect(reload).toHaveBeenCalledTimes(1)
+  for (const kind of ['pointerdown', 'click', 'keydown']) window.addEventListener(kind, pressed)
+  press()
+  expect(pressed).not.toHaveBeenCalled()
 })
 
 it('stops reloading when a part stays missing, until there is a newer release', async () => {
   ask.mockImplementation(async () => page('old'))
   for (let visit = 0; visit < 3; visit++) {
-    vi.stubGlobal('window', new EventTarget()) // the page starts afresh, but the tab remembers
-    mendMissingParts()
-    window.dispatchEvent(new Event('vite:preloadError'))
+    vi.resetModules() // the page starts afresh, but the tab remembers
+    void (await import('./newRelease')).mendPage()
     await vi.advanceTimersByTimeAsync(200_000)
   }
   expect(reload).toHaveBeenCalledTimes(2)

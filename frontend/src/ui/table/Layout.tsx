@@ -20,6 +20,7 @@ import type { OpenPanel, PanelName } from '../panels'
 import { atSeat } from '../players/at'
 import { CallContext } from '../turn/CallContext'
 import { useBeside } from '../turn/BeforeRoll'
+import { isThere } from '../turn/Decision'
 import { hasCard } from '../turn/Decisions'
 import { useSettled } from '../turn/settled'
 import { type Move, useMove } from '../turn/useMove'
@@ -116,7 +117,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   const wanted = dealt && !hides && Boolean(on && state.card!.kind === 'market' && cardMoves(state.card!, state, me).sells.length)
   const Moves = useMovement()
   const beside: AsideNeeds = { crowded: laid.full && lay === 'dice', dice: lay === 'dice', news, asked: Boolean((state.pause && !state.pause.on) || state.call || me.still), slip: Boolean(plain.dream ?? slips.dream.length) }
-  const settles = useDealing({ move, state, me, slips, moment, back: () => {
+  const settles = useDealing({ move, state, me, slips, moment, hidden: bare, back: () => {
     if (ceremony) endRoom()
     lookBack()
     lookWide(false)
@@ -148,6 +149,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
         />
       )}
       mine={move.needed}
+      going={moving || dealt}
       move={<>{lay === 'dice' && <Telling key={moment} state={state} me={me} mine={mine} />}<MoveHere move={move} dealt={dealt} lays={!bare && !calm} story={story} beside={beside} onHeight={onHeight} /></>}
       things={thingsOf(me).map((name) => {
         const { nameOf, Shown } = FACES[name]
@@ -161,15 +163,15 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   )
 }
 
-interface Dealing { move: Move; state: GameState; me: Player; slips: AllSlips; moment: string; /** Has the table as it is when nobody looks elsewhere, for the card to lie on. */ back: () => void }
+interface Dealing { move: Move; state: GameState; me: Player; slips: AllSlips; moment: string; /** What lies by the dice is put away, and comes back with the press. */ hidden: boolean; /** Has the table as it is when nobody looks elsewhere, for the card to lie on. */ back: () => void }
 
-/** A press on a thing, or on the envelope, deals the card that its slip wants settled, and says so. Once that has been looked at, the next press opens the thing, as somebody who will not settle it yet still has to get at the rest. */
-function useDealing({ move, state, me, slips, moment, back }: Dealing) {
+/** A press on a thing, or on the envelope, deals the card that its slip wants settled, and says so. Once that has been looked at, the next press opens the thing, as somebody who will not settle it yet still has to get at the rest. So does the first, where a slip has no card on the page to deal. */
+function useDealing({ move, state, me, slips, moment, hidden, back }: Dealing) {
   const [looked, setLooked] = useState({ moment: '', cards: [] as string[] })
   return (on: ThingName | 'post'): boolean => {
     if (move.moment !== 'roll') return false
     const before = looked.moment === moment ? looked.cards : []
-    const waits = [...(on === 'dream' && openDecisions(state, me).includes('dream') ? ['dream'] : []), ...inOrder(slips[on]).map(({ key }) => key).filter(hasCard)]
+    const waits = [...(on === 'dream' && openDecisions(state, me).includes('dream') ? ['dream'] : []), ...inOrder(slips[on]).map(({ key }) => key).filter(hasCard)].filter((name) => hidden || isThere(name))
     const card = waits.find((name) => !before.includes(name))
     if (!card) return false
     setLooked({ moment, cards: [...before, card] })

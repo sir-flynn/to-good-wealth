@@ -1,5 +1,5 @@
 import { Canvas, type RootState } from '@react-three/fiber'
-import { Fragment, lazy, Suspense, useCallback, useMemo, useRef } from 'react'
+import { Fragment, Suspense, useCallback, useMemo, useRef } from 'react'
 import { AgXToneMapping } from 'three'
 import { PartBoundary } from '../PartBoundary'
 import { Environment } from '../environment/Environment'
@@ -8,6 +8,7 @@ import { drawsInSoftware } from '../settings/device'
 import { AutoQuality, LostContext, LowResolution, useShownQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { useCanvasRatio } from '../settings/useRatio'
+import { spare } from '../spare'
 import { Board } from './board/Board'
 import { CameraRig } from './camera/CameraRig'
 import { FOV } from './camera/framing'
@@ -32,14 +33,11 @@ import { TownsOnBoard } from './town/TownsOnBoard'
 import { useAway } from './world/away'
 import { HAS_WORLD } from './world/useWay'
 
-/** The way through the globe comes by itself, and only in a build with maps. If it cannot be had there are no journeys, as when the graphics card has given up. */
-const World = lazy(() => import('./world/World').then(module => ({ default: module.World }), () => {
-  useAway.setState({ lost: true })
-  return { default: () => null }
-}))
+/** The way through the globe comes by itself, and only in a build with maps. There are no journeys until it is there. */
+const World = spare('world', () => import('./world/World'), 'World')
 
-const Extras = lazy(() => import('./board/Extras').then(module => ({ default: module.Extras })))
-const TurnKeys = lazy(() => import('./camera/TurnKeys').then(module => ({ default: module.TurnKeys })))
+const Extras = spare('extras', () => import('./board/Extras'), 'Extras')
+const TurnKeys = spare('keys', () => import('./camera/TurnKeys'), 'TurnKeys')
 
 const GL = {
   // Every level above Low smooths its own finishing passes, so only a device that starts there needs the screen's own.

@@ -5,9 +5,9 @@ import type { RoomsGeometry } from './build'
 import type { Making, Part } from './setting'
 
 interface Order { making: Making; part: Part; unwanted: AbortSignal; deliver: (rooms: RoomsGeometry) => void; fail: () => void }
-const { orders, reloadIfReplaced } = vi.hoisted(() => {
+const { orders } = vi.hoisted(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-  return { orders: [] as Order[], reloadIfReplaced: vi.fn(async () => {}) }
+  return { orders: [] as Order[] }
 })
 vi.mock('../../dreams/load/workshop', () => ({
   furnish: (making: Making, part: Part, unwanted: AbortSignal) => new Promise((deliver, reject) => {
@@ -16,7 +16,6 @@ vi.mock('../../dreams/load/workshop', () => ({
     orders.push({ making, part, unwanted, deliver, fail })
   }),
 }))
-vi.mock('../../../newRelease', () => ({ reloadIfReplaced }))
 
 /** Rooms that note when the graphics card is given its room back. */
 function furnished() {
@@ -40,7 +39,6 @@ beforeEach(async () => {
   orders.length = 0
   vi.resetModules() // what one test was given is not kept for the next
   useRooms = (await import('./useRooms')).useRooms
-  reloadIfReplaced.mockClear()
   vi.stubGlobal('window', new EventTarget())
   const page = Object.assign(new EventTarget(), { style: {} }) as unknown as HTMLCanvasElement
   root = createRoot(page)
@@ -92,15 +90,15 @@ it('gives up what is no longer wanted, so that the worker can leave it out', asy
   expect(shown).toBe(soft.rooms)
 })
 
-it('asks whether there is a new release once it has failed three times', async () => {
+it('goes on asking however often it has failed, and never has the page reload', async () => {
   vi.useFakeTimers()
   await ask('fine')
   for (const [times, wait] of [[1, 1_000], [2, 3_000], [3, 9_000]]) {
     expect(orders).toHaveLength(times)
-    expect(reloadIfReplaced).not.toHaveBeenCalled()
     await act(async () => orders[times - 1].fail())
     await act(async () => { await vi.advanceTimersByTimeAsync(wait) })
   }
-  expect(reloadIfReplaced).toHaveBeenCalledOnce()
   expect(orders).toHaveLength(4)
+  await deliver(orders[3], furnished().rooms)
+  expect(shown).not.toBeNull()
 })

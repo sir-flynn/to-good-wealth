@@ -1,4 +1,5 @@
 import { layCauseways } from '../../models/dreams/load/workshop'
+import { untilThere } from '../../spare'
 import type { Causeways } from './buildCauseways'
 import type { Fineness } from './mason'
 
@@ -12,8 +13,9 @@ export function causewaysFor({ detail, surface }: Fineness): Promise<Causeways> 
   let causeways = laid.get(key)
   if (!causeways) {
     // the board cannot do without them, so where the worker cannot be had the page is held up after all
-    const laying: Settled<Causeways> = layCauseways({ detail, surface }).catch(async () => (await import('./buildCauseways')).buildCauseways({ detail, surface }))
-    laying.then(value => Object.assign(laying, { status: 'fulfilled', value }), () => laid.delete(key))
+    const lay = () => layCauseways({ detail, surface }).catch(async () => (await import('./buildCauseways')).buildCauseways({ detail, surface }))
+    const laying: Settled<Causeways> = untilThere(`causeways ${key}`, lay)
+    void laying.then(value => Object.assign(laying, { status: 'fulfilled', value }))
     laid.set(key, (causeways = laying))
   }
   return causeways

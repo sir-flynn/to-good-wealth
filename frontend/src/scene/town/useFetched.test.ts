@@ -5,6 +5,7 @@ import { useFetched } from './useFetched'
 
 const Part = () => null
 const wish = { playerId: 'me', block: null }
+Object.assign(globalThis, { addEventListener() {}, removeEventListener() {} }) // it listens for the line to come back
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 afterEach(() => {
   useGuide.setState(useGuide.getInitialState(), true)

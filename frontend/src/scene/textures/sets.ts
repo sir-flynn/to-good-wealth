@@ -1,6 +1,7 @@
 import { use } from 'react'
 import type { Texture } from 'three'
 import type { Preset } from '../../settings/quality'
+import { untilThere } from '../../spare'
 import deckBump from './deck-bump.webp'
 import deck from './deck.webp'
 import globeBump from './globe-bump.webp'
@@ -26,7 +27,10 @@ const relief = { tiles: true }
 
 // The paving colours are the same at every level but the finest, so they are only fetched once.
 let pavingColours: Promise<Texture[]> | undefined
-const loadPaving = () => (pavingColours ??= Promise.all([marble, limestone, deck].map(url => loadTexture(url, paving))))
+const loadPaving = () => (pavingColours ??= Promise.all([marble, limestone, deck].map(url => loadTexture(url, paving))).catch((error: unknown) => {
+  pavingColours = undefined // and asked for again
+  throw error
+}))
 
 async function loadPlain(): Promise<TextureSet> {
   const [[marbleMap, limestoneMap, deckMap], globeMap] = await Promise.all([loadPaving(), loadTexture(globeSmall, colour)])
@@ -58,13 +62,12 @@ const LOADERS: Record<SurfaceLevel, () => Promise<TextureSet>> = {
 type Settled<T> = Promise<T> & { status?: 'fulfilled'; value?: T }
 const sets = new Map<SurfaceLevel, Settled<TextureSet>>()
 
-/** The pictures for a level of surface, kept for the life of the page so that changing level and back costs nothing. */
+/** The pictures for a level of surface, asked for until they are there, and kept for the life of the page so that changing level and back costs nothing. */
 export function textureSet(surface: SurfaceLevel): Promise<TextureSet> {
   let set = sets.get(surface)
   if (!set) {
-    const loading: Settled<TextureSet> = LOADERS[surface]()
-    // a failed download may be tried again
-    loading.then(value => Object.assign(loading, { status: 'fulfilled', value }), () => sets.delete(surface))
+    const loading: Settled<TextureSet> = untilThere(`surface ${surface}`, LOADERS[surface])
+    void loading.then(value => Object.assign(loading, { status: 'fulfilled', value }))
     sets.set(surface, (set = loading))
   }
   return set

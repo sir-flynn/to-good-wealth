@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { reloadIfReplaced } from '../../../newRelease'
+import { keepAsking } from '../../../spare'
 import type { Detail } from '../../materials/solid'
 import { modelGeometry, type ModelGeometry } from '../../sculpt/model'
 import { createDreamCache, type Loan } from './dreamCache'
 import type { SculptureId } from './loadDream'
-import { persist, SUSPICIOUS } from './persist'
 import { buildPlinth } from './plinth'
 import { sculpt } from './workshop'
 
@@ -50,10 +49,7 @@ export function useDreamGeometry(dreamId: SculptureId | null, detail: Detail, ne
       }
     }
     const start = () => {
-      stop = persist(attempt, (failures) => {
-        setReady((last) => (last.shown === dreamId ? last : barePlinth()))
-        if (failures === SUSPICIOUS) void reloadIfReplaced()
-      })
+      stop = keepAsking('dreams', attempt, () => {}, () => setReady((last) => (last.shown === dreamId ? last : barePlinth())))
     }
     const settled = near || !shown.current || shown.current === dreamId || cache.has(dreamId, detail)
     const timer = setTimeout(start, settled ? 0 : SETTLE_MS)

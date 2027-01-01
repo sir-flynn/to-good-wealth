@@ -1,17 +1,18 @@
 import type { WebGLRenderer } from 'three'
 import type { World } from '../../world'
+import { untilThere } from '../../spare'
 import type { Detail } from '../../world/maps/pack'
 
 let open: { gl: WebGLRenderer; world: Promise<World> } | null = null
 
 /**
  * The one world of this page, whose code is fetched the first time. The detail of its maps is settled then as well: another would be a
- * second download, for a machine that has only just shown how much it can do. If the code cannot be had, the next to ask tries again.
+ * second download, for a machine that has only just shown how much it can do. The code is asked for until it is there.
  */
 export function theWorld(gl: WebGLRenderer, detail: Detail): Promise<World> {
   if (open?.gl === gl) return open.world
   closeWorld()
-  const world = import('../../world').then(({ createWorld }) => createWorld(gl, detail))
+  const world = untilThere('world', () => import('../../world')).then(({ createWorld }) => createWorld(gl, detail))
   const mine = { gl, world }
   open = mine
   world.catch(() => { if (open === mine) open = null })

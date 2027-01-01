@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import styles from './App.module.css'
 import { Backdrop } from './Backdrop'
 import { Welcome } from './lobby/Welcome'
@@ -12,12 +12,13 @@ import { Reel } from './reel/part'
 import type { Screen } from './scene/camera/insets'
 import { useAway } from './scene/world/away'
 import { useWorldly } from './scene/world/useWay'
+import { spare } from './spare'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
-const AudioDirector = lazy(() => import('./audio/AudioDirector').then((module) => ({ default: module.AudioDirector })))
-const WorldPanels = lazy(() => import('./scene/world/WorldPanels').then((module) => ({ default: module.WorldPanels })))
-const Lobby = partOf(() => import('./lobby/Lobby'), 'Lobby')
-const Hud = partOf(() => import('./ui/Hud'), 'Hud')
+const AudioDirector = spare('sound', () => import('./audio/AudioDirector'), 'AudioDirector')
+const WorldPanels = spare('world', () => import('./scene/world/WorldPanels'), 'WorldPanels')
+const Lobby = partOf(() => import('./lobby/Lobby'), 'Lobby', { needed: true })
+const Hud = partOf(() => import('./ui/Hud'), 'Hud', { needed: true })
 
 function screenFor(phase: Phase | undefined): Screen {
   if (!phase) return 'welcome'

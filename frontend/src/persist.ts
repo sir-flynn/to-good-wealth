@@ -1,7 +1,7 @@
+import { useGame } from './net/store'
+
 const DELAYS_MS = [1_000, 3_000, 9_000]
 const THEN_EVERY_MS = 30_000
-/** After so many failures it is worth asking whether the files have been replaced by a new release. */
-export const SUSPICIOUS = 3
 
 /** Makes an attempt until one succeeds, waiting longer after each failure, or until the line comes back. Returns a way to stop. */
 export function persist(attempt: () => Promise<unknown>, onFailure: (failures: number) => void): () => void {
@@ -25,13 +25,20 @@ export function persist(attempt: () => Promise<unknown>, onFailure: (failures: n
     }
   }
 
+  function isBack() {
+    failures = 0 // what could not be had without a line says nothing of what can be had with one
+    void go()
+  }
+
   function stop() {
     over = true
     clearTimeout(timer)
-    window.removeEventListener('online', go)
+    window.removeEventListener('online', isBack)
+    unhear()
   }
 
-  window.addEventListener('online', go)
+  window.addEventListener('online', isBack)
+  const unhear = useGame.subscribe(({ status }, before) => { if (status === 'open' && before.status === 'reconnecting') isBack() })
   void go()
   return stop
 }

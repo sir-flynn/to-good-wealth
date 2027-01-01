@@ -1,16 +1,19 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useGame } from '../../net/store'
+import { BOARD, useMissing } from '../../spare'
 import { IconButton } from './IconButton'
 import styles from './Notices.module.css'
 
 const [CUT, REST] = ['Connection lost. Reconnecting', ', your place is safe']
 export const LOST = `${CUT}${REST}.`
 const READ_MS = 8000
+const MISSING = 'Something the game can do without did not load. Play on, or reload to have it.'
 
 /** Trouble with the connection, a refused move, or word that the server is about to stop. */
 export function Notices() {
   const { status, error, warning, clearError, clearWarning } = useGame()
   const lost = status !== 'open'
+  const missing = useMissing(({ parts, waved }) => !waved && parts.some(({ what }) => what !== BOARD)) // which has words of its own
   return (
     <div className={styles.notices} data-on="paper" data-lost={lost || undefined}>
       {lost && <p role="alert" className={`${styles.notice} ${styles.lost}`}><span>{CUT}<span className={styles.rest}>{REST}</span>.</span></p>}
@@ -20,6 +23,13 @@ export function Notices() {
           {warning}
           <IconButton icon="close" label="Dismiss" onClick={clearWarning} />
         </p>
+      )}
+      {!lost && missing && (
+        <div role="status" className={styles.notice}>
+          <p>{MISSING}</p>
+          <button type="button" className={styles.reload} onClick={() => location.reload()}>Reload</button>
+          <IconButton icon="close" label="Dismiss" onClick={() => useMissing.setState({ waved: true })} />
+        </div>
       )}
     </div>
   )

@@ -5,10 +5,11 @@ import { PartBoundary } from '../PartBoundary'
 import { pieceInfo } from '../pieces/info'
 import { Button } from '../ui/common/Button'
 import { Opened } from '../ui/table/Opened'
+import { spare } from '../spare'
 import { besidePicture } from '../ui/table/besidePicture'
 import styles from './PieceRow.module.css'
 
-const PieceThumb = lazy(() => import('./PieceThumb').then((module) => ({ default: module.PieceThumb })))
+const PieceThumb = spare('pieces', () => import('./PieceThumb'), 'PieceThumb')
 const PiecePicker = lazy(() => import('../pieces/PiecePicker').then((module) => ({ default: module.PiecePicker })))
 
 /** What a player goes round the board as, and the way to something else. */

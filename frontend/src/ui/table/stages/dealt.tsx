@@ -1,5 +1,4 @@
 import { type ReactNode, Suspense } from 'react'
-import { notYetMissing } from '../../../newRelease'
 import { partOf } from '../../../part'
 import { PartBoundary } from '../../../PartBoundary'
 import { SmallCard } from '../../turn/SmallCard'
@@ -14,15 +13,14 @@ async function fetchCards(): Promise<typeof import('./cards')> {
   for (const pause of AGAIN_MS) {
     try {
       return await import('./cards')
-    } catch (error) {
-      notYetMissing(error)
+    } catch {
       await new Promise((done) => setTimeout(done, pause))
     }
   }
   return import('./cards')
 }
 
-export const Cards = partOf(fetchCards, 'Cards')
+export const Cards = partOf(fetchCards, 'Cards', { needed: true })
 const Emblem = partOf(fetchCards, 'Emblem')
 /** For a card that is no form, with the pictures of those that are. */
 export const Picture = ({ name }: { name: EmblemName }) => <PartBoundary><Suspense fallback={<span />}><Emblem name={name} square /></Suspense></PartBoundary>

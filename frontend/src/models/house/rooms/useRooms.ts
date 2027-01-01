@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { reloadIfReplaced } from '../../../newRelease'
-import { persist, SUSPICIOUS } from '../../dreams/load/persist'
+import { keepAsking } from '../../../spare'
 import type { RoomsGeometry } from './build'
 import { roomsFor } from './roomsFor'
 import type { Making, Part } from './setting'
@@ -11,8 +10,7 @@ export function useRooms(making: Making, part: Part, wanted: boolean): RoomsGeom
   useEffect(() => {
     if (!wanted) return
     const unwanted = new AbortController()
-    const attempt = () => roomsFor(making, part, unwanted.signal).then((made) => { if (!unwanted.signal.aborted) setRooms(made) })
-    const stop = persist(attempt, (failures) => { if (failures === SUSPICIOUS) void reloadIfReplaced() })
+    const stop = keepAsking('rooms', () => roomsFor(making, part, unwanted.signal), setRooms)
     return () => {
       stop()
       unwanted.abort()

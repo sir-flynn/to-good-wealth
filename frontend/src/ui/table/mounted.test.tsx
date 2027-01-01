@@ -278,3 +278,20 @@ it('lays nothing by the dice on a calm turn, and so has nothing to put away', ()
   expect(open.find('[data-card="small"]')).toBeTruthy()
   expect(open.button('See the board')).toBeTruthy()
 })
+
+it('opens a thing at the first press where its slip has no card to deal, and uses no press up for nothing', () => {
+  const seeing = player({ partner: { name: 'Kit', job: 'vet', status: 'seeing', since: 1, clues: [], wedding: 0 } })
+  const game = state([seeing], { phase: 'roll' })
+  const opened = vi.fn()
+  useGame.setState({ state: game, myId: seeing.id, status: 'open' })
+  const was = STAGES.roll
+  STAGES.roll = () => null // as when the part by the dice has failed
+  try {
+    open.render(<TableLayout state={game} me={seeing} moving={false} open={opened} />)
+    open.button(/^Bank book/)!.press()
+    expect(opened).toHaveBeenCalledExactlyOnceWith('statement')
+    expect(useSettled.getState().deal).toBe('')
+  } finally {
+    STAGES.roll = was
+  }
+})

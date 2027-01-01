@@ -1,5 +1,6 @@
 import type { composeFinish } from './composeFinish'
 import type { Preset } from '../../settings/presets'
+import { untilThere } from '../../spare'
 
 export type Finishes = Pick<Preset, 'ao' | 'bloom' | 'antialias' | 'oversample' | 'lighting' | 'samples'>
 export type Finish = ReturnType<typeof composeFinish>
@@ -18,7 +19,7 @@ export const fetched: { compose?: typeof composeFinish; Smoother?: typeof import
  */
 export async function fetchFinish(wanted: Pick<Finishes, 'ao' | 'bloom' | 'antialias'>): Promise<void> {
   if (!finishes(wanted)) return
-  const [{ composeFinish }, smoother] = await Promise.all([import('./composeFinish'), wanted.antialias === 'smaa' ? import('./smoother') : null])
+  const [{ composeFinish }, smoother] = await untilThere('finish', () => Promise.all([import('./composeFinish'), wanted.antialias === 'smaa' ? import('./smoother') : null]))
   fetched.compose = composeFinish
   if (smoother) fetched.Smoother = smoother.Smoother
 }
