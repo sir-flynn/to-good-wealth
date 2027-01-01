@@ -39,7 +39,7 @@ export function Finale({ state, myId, onDone, corner }: Props) {
   const winner = place?.finisher.placing.place === 1 ? state.players.find(({ id }) => id === place.finisher.placing.playerId) : undefined
   return (
     <EndTable
-      seated={state.players.map((player) => ({ player: publicPlayer(player), me: player.id === myId, points: totals ? totals.get(player.id) ?? 0 : undefined, away: up.includes(player.id) }))}
+      seated={state.players.map((player) => ({ player: publicPlayer(player), me: player.id === myId, points: totals ? totals.get(player.id) ?? 0 : undefined, onSteps: up.includes(player.id) }))}
       corner={corner}
       beside={place && <><Podium state={state} myId={myId} known={place.known} rising={place.finisher.placing.playerId} />{place.finisher.placing.place === 1 && <Confetti key={at} colour={winner?.colour} />}</>}
     >

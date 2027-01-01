@@ -50,7 +50,7 @@ export function Results({ state, myId, open, corner, opened }: Props) {
   const starts = !mayAgain && <p className={`${text.quiet} ${styles.host}`}>{host.name} can start another game.</p>
   return (
     <EndTable
-      seated={state.players.map((player) => ({ player: publicPlayer(player), me: player.id === myId, points: totals.get(player.id) ?? 0, away: up.includes(player.id) }))}
+      seated={state.players.map((player) => ({ player: publicPlayer(player), me: player.id === myId, points: totals.get(player.id) ?? 0, onSteps: up.includes(player.id) }))}
       open={open}
       corner={corner}
       beside={<>{bought && <WonDream dream={bought} whose={state.winnerId === myId ? 'Yours' : `${winner?.name}'s dream`} />}<Podium state={state} myId={myId} /></>}

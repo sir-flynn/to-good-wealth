@@ -12,7 +12,7 @@ export interface Seated {
   /** Nothing before the count has begun. */
   points?: number
   /** Their card stands on the podium, and only its outline is left here. */
-  away?: boolean
+  onSteps?: boolean
 }
 
 /** Everybody's place card, in the order of the seats. Points are all that counts now, also for whoever is still in The Grind. */
@@ -20,12 +20,12 @@ export function EndSeats({ seated, open }: { seated: Seated[]; open?: OpenPanel 
   const { form } = usePlaces().places
   // on a phone this player's own card is the wide one, which has the first place
   const inOrder = form === 'laptop' ? seated : [...seated].sort((a, b) => Number(b.me) - Number(a.me))
-  const seats = inOrder.map(({ player, me, points, away }, seat) => ({ player: { ...player, ring: 'outer' as const, stamps: [] }, seat, me, points, away, playing: false }))
+  const seats = inOrder.map(({ player, me, points, onSteps }, seat) => ({ player: { ...player, ring: 'outer' as const, stamps: [] }, seat, me, points, onSteps, playing: false }))
   if (!open) return <ul className={styles.list} aria-hidden="true">{seats.map((seat) => <Counted key={seat.player.id} {...seat} />)}</ul>
   const show = () => open('table')
   return (
     <ul className={styles.list} aria-label="Around the table">
-      {form === 'laptop' ? seats.map(({ away, ...seat }) => (away ? <Counted key={seat.player.id} {...seat} away /> : <Seat key={seat.player.id} {...seat} onOpen={show} />)) : <Crew seats={seats} onOpen={show} />}
+      {form === 'laptop' ? seats.map(({ onSteps, ...seat }) => (onSteps ? <Counted key={seat.player.id} {...seat} onSteps /> : <Seat key={seat.player.id} {...seat} onOpen={show} />)) : <Crew seats={seats} onOpen={show} />}
     </ul>
   )
 }
@@ -33,11 +33,11 @@ export function EndSeats({ seated, open }: { seated: Seated[]; open?: OpenPanel 
 const LETTER = 8.5
 
 /** The same card, only to be seen: while the points are still being added up, and as an outline. The paper says all of it. */
-function Counted({ player: { name, colour }, seat, me, points, away }: { player: { name: string; colour: string }; seat: number; me: boolean; points?: number; away?: boolean }) {
+function Counted({ player: { name, colour }, seat, me, points, onSteps }: { player: { name: string; colour: string }; seat: number; me: boolean; points?: number; onSteps?: boolean }) {
   const { form } = usePlaces().places
   const style = usePlace(`seat ${seat + 1}`)
   if (!style) return null
-  if (away && form === 'laptop') return <li className={`${look.place} ${styles.outline}`} style={style} aria-hidden="true" />
+  if (onSteps && form === 'laptop') return <li className={`${look.place} ${styles.outline}`} style={style} aria-hidden="true" />
   const upright = form === 'upright'
   const short = upright && !me
   const long = name.length * LETTER > parseFloat(`${style.width}`) - (form === 'laptop' ? 24 : 14) ? look.long : '' // as Seat has it, so that no name changes when the results come
