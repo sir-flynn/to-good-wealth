@@ -86,13 +86,13 @@ export class Backlog {
 
 export const backlog = new Backlog()
 
-/** How long a new level is still drawn one picture at a time. Its first ones are the slowest. */
+/** How long the board is still drawn one picture at a time. The first ones of a new level are the slowest. */
 const SETTLED_MS = 2000
 /**
- * Has one picture wait at the most around a change of level, until a little after the returned function is called. Pictures that pile up make
+ * Has one picture wait at the most, as around a change of level, until a little after the returned function is called. Pictures that pile up make
  * the browser itself stand still, until the card has done enough of them for it to show the next.
  */
-export function oneAtATime(gl: WebGLRenderer): () => void {
+export function oneAtATime(gl: Pick<WebGLRenderer, 'getContext'>): () => void {
   const stop = backlog.watch(gl.getContext() as WebGL2RenderingContext, 1)
   return () => { setTimeout(stop, SETTLED_MS) }
 }

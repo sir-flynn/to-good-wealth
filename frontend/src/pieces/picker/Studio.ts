@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { PieceId } from '../../net/protocol'
 import { castingSide } from '../../scene/change/castingSide'
 import { board, cardDone } from '../../scene/cardDone'
+import { oneAtATime } from '../../scene/pace/backlog'
 import { nextTask } from '../../scene/compile'
 import { rehearse } from '../../scene/rehearse'
 import { reportOnlyFailures } from '../../scene/shaderReports'
@@ -51,6 +52,15 @@ export class Studio {
   /** Null if nobody wants it any more by the time it is ready. Made all at once, it would hold up the page that it is for. */
   static async open(wanted: () => boolean): Promise<Studio | null> {
     await nextTask() // the panel itself comes first
+    const settle = board.gl ? oneAtATime(board.gl) : () => {} // both stand in the same line
+    try {
+      return await Studio.make(wanted)
+    } finally {
+      settle()
+    }
+  }
+
+  private static async make(wanted: () => boolean): Promise<Studio | null> {
     if (board.gl) await cardDone(board.gl) // or the browser would have the page wait for the picture
     if (!wanted()) return null
     const canvas = document.createElement('canvas')
