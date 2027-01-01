@@ -23,7 +23,7 @@ export function AnswerButton({ label, detail, short = 0, closed, busy, onClick }
   const [, price = detail, pause = '. ', rest = ''] = (!long && /^(.*?)(, |\. )(.*)$/s.exec(detail)) || []
   const under = (said: string, words: string) => words && <span><span data-pause>{said}</span>{words}</span>
   return (
-    <Button className={styles.answer} data-long={long || undefined} disabled={!lacking && !closed && busy} aria-disabled={lacking || closed || undefined} onClick={onClick}>
+    <Button className={styles.one} data-long={long || undefined} disabled={!lacking && !closed && busy} aria-disabled={lacking || closed || undefined} onClick={onClick}>
       <span>{label}<span className={styles.pause}>. </span></span>
       <span className={styles.price} data-price>
         {long ? <span>{price}</span> : <b>{price}</b>}

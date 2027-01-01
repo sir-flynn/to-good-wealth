@@ -82,30 +82,6 @@
   background: var(--plum);
 }
 
-.answers.answers button[class*='_answer_']:not([class*='primary']) {
-  display: flex;
-  flex: 1 0 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 54px;
-  padding: 6px 14px;
-  line-height: 21px;
-}
-
-.answers [class*='_answer_'] [class*='_detail_'] {
-  max-width: 60%;
-  color: var(--words);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 18px;
-  text-align: right;
-}
-
-.answers [class*='_answer_'][aria-disabled] [class*='_detail_'] {
-  color: var(--quiet);
-}
-
 /* Paragraphs one under another, in the words of a card. */
 .told {
   display: flex;
@@ -126,14 +102,6 @@
 :global([data-form='upright']) .slip {
   max-height: 170px;
   margin-top: 10px;
-}
-
-@media (orientation: portrait) and (max-height: 760px), (orientation: landscape) and (max-height: 720px) {
-  .answers.answers button[class*='_answer_']:not([class*='primary']) {
-    min-height: 48px;
-    padding-block: 3px;
-    font-size: 16px;
-  }
 }
 
 /* On its side the paper stands at the left, and what can be done with it at the right. */
@@ -178,39 +146,18 @@
   font-size: 15px;
 }
 
-:global([data-form='side']) .answers.answers button[class*='_answer_']:not([class*='primary']) {
-  display: block;
-  min-height: 46px;
-  padding: 4px 10px;
-  line-height: 18px;
-}
-
-:global([data-form='side']) .answers [class*='_answer_'] [class*='_detail_'] {
-  max-width: none;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-}
-
-@media (orientation: portrait) and (max-height: 760px) {
-  .answers.answers button [class*='_detail_'] {
-    font-size: 14px;
-    line-height: 17px;
-  }
-}
-
 @media (max-height: 660px) {
+  .answers.answers.answers :global(.button.button) {
+    min-height: 44px;
+    padding-block: 0;
+  }
+
   .answers > div {
     gap: 6px;
   }
 
   .answers {
     padding-top: 8px;
-  }
-
-  .answers.answers button[class*='_answer_']:not([class*='primary']) {
-    min-height: 44px;
-    line-height: 18px;
   }
 }
 
