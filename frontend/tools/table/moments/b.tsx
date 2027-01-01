@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react'
 import type { GameState, Holding, Insurance, Loan, Mine, Pension, Player, Rates } from '../../../src/net/protocol'
 import { holding } from '../../../src/ui/logic/testState'
+import type { Call } from '../../../src/ui/logic/call'
+import { CallContext } from '../../../src/ui/turn/CallContext'
 import { OpenedPanel } from '../../../src/ui/OpenedPanel'
 import type { PageName } from '../../../src/ui/money/pages'
 import { Statement } from '../../../src/ui/money/Statement'
@@ -77,6 +80,13 @@ const outMost = goodLife({
 const secrets: Mine = { letters: 3, hidden: { things: ['Nobody need know'], tax: 180_000, interest: 3600, penalty: 36_000, total: 219_600, later: 309_600, named: true, laterPoints: 12 } }
 const outBare = goodLife({ cash: 0, holdings: [], outerIncome: 0, finances: { passive: 0, income: 0, expenses: 0, cashflow: 0 }, stamps: [], fame: undefined })
 
+/** The table begins to wait for this player while they are reading. */
+function Called({ state }: { state: GameState }) {
+  const [call, setCall] = useState<Call | null>(null)
+  useEffect(() => setCall({ key: 'card', title: 'Your answer', words: 'Wilhelmina of Wapping needs your answer', action: 'See the card', deadline: 0 }), [])
+  return <CallContext value={call}>{book(state)()}</CallContext>
+}
+
 const card = (state: GameState, thing: Holding) => () => (
   <OnTable value><Whole state={state} opened={<><Statement state={state} me={mine(state)} at="What you own" onClose={nothing} /><HoldingSheet holding={thing} state={state} me={mine(state)} busy={false} onClose={nothing} onImprove={nothing} onSell={nothing} /></>} /></OnTable>
 )
@@ -105,6 +115,7 @@ export const moments: Drawn[] = [
   { name: 'b looking back', state: outMost, show: book(outMost, 'Looking back') },
   { name: 'b good life nothing', state: outBare, show: book(outBare) },
   { name: 'b do it up', state: out, show: card(out, shop) },
+  { name: 'b called away', state: able, show: () => <Called state={able} /> },
   { name: 'b old frame', state: able, show: alone(able) },
   { name: 'b old frame good life', state: outMost, show: alone(outMost) },
 ]

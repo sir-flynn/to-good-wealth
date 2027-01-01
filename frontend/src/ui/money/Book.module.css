@@ -27,7 +27,6 @@
 }
 
 .paper {
-  position: relative;
   grid-area: paper;
   display: flex;
   flex-direction: column;
@@ -372,4 +371,16 @@
 
 .book:is([data-tabs='top'], [data-form='upright']) .close {
   border-color: var(--dusk);
+}
+
+.call {
+  flex: none;
+}
+
+/* Above the book there is room for three short lines, which a long name needs. */
+@media (max-width: 359px) and (orientation: portrait) {
+  .call > div {
+    padding: 3px 12px;
+    font-size: 14px;
+  }
 }

@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react'
 import { LOST } from '../common/Notices'
-import { placesFor } from '../table/places'
+import { type Box, placesFor } from '../table/places'
 import { fromFoot } from '../table/usePlaces'
 import { TurnBar } from '../turn/TurnBar'
 import styles from './PaperSheet.module.css'
@@ -14,9 +14,10 @@ export function PaperSheet({ title, onClose, children }: Props) {
   const id = useId()
   const { width, height } = useBookPlaces()
   const { dialog, close, lost } = usePaper(onClose)
-  const { form, at } = placesFor(width, height, { dealt: true, need: height })
+  const { form, at, sheet } = placesFor(width, height, { dealt: true })
+  const place: Box | undefined = at.card && (form === 'upright' ? [at.card[0], sheet[1] + 12, at.card[2], at.card[3]] : at.card) // nothing lies above it on a phone but the book
   return (
-    <dialog {...dialog} className={styles.sheet} data-form={form} data-on="paper" style={at.card && fromFoot(at.card, height)} aria-labelledby={id}>
+    <dialog {...dialog} className={styles.sheet} data-form={form} data-on="paper" style={place && fromFoot(place, height)} aria-labelledby={id}>
       {lost && <p role="alert" className={styles.lost}>{LOST}</p>}
       <h1 id={id} tabIndex={-1} autoFocus className={styles.title}>{title}</h1>
       <div className={styles.body}>{children}</div>

@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { audio } from '../../audio'
 import { money } from '../../net/money'
@@ -47,6 +47,12 @@ export function Book({ state, cash, pages, start = 'Your money', onClose }: Prop
   ]
   const inMore = form !== 'laptop' && open !== 'Your money' && open !== 'What you own'
   const chosen: TabName = inMore ? 'More' : open
+
+  // What was pressed may have gone with what it did, and the keyboard must not be left with nothing.
+  useEffect(() => {
+    if (document.activeElement === document.body) body.current?.focus({ preventScroll: true })
+  }, [state])
+
   const idOf = (name: string, what: 'tab' | 'page') => `${id}${name.replaceAll(' ', '-')}-${what}`
 
   const turnTo = (name: TabName) => {
@@ -117,7 +123,7 @@ export function Book({ state, cash, pages, start = 'Your money', onClose }: Prop
               )}
             </PageContext>
           </section>
-          <TurnBar onClose={close} />
+          <div className={styles.call}><TurnBar onClose={close} /></div>
         </div>
         <div className={styles.foot}><button type="button" className={`button ${styles.close}`} onClick={close}>Close the book</button></div>
       </dialog>

@@ -134,6 +134,14 @@
   margin-top: auto;
 }
 
+.payday {
+  min-height: 110px;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .keeps {
+  font-size: 15px;
+}
+
 .keeps {
   font-weight: 500;
   line-height: 22px;
