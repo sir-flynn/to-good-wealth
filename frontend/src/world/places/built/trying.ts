@@ -231,7 +231,7 @@ export function tryPlaces(share: number, of: number) {
         looker.step(1e9)
         const door = looker.sight()
         const path = plotPath(BOARD, sightOf(SEAT), door, aspect, looker.clearAt)
-        const way = Array.from({ length: 100 }, (_, i) => path.at(1 - i * 0.04 / path.span)).map(({ eye, at }) => eye.add(at)).filter((spot) => spot.distanceTo(door.position) > BESIDE)
+        const way = Array.from({ length: 100 }, (_, i) => path.at(path.before(i * 0.04))).map(({ eye, at }) => eye.add(at)).filter((spot) => spot.distanceTo(door.position) > BESIDE)
         way.slice(1).forEach((to, i) => expect(between(theirs, about.turn, way[i], to), `turned by ${turn}, ${Math.round(to.distanceTo(door.position))} m away`).toBeNull())
       }
     })

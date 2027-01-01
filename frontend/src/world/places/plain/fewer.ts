@@ -28,11 +28,14 @@ const offLine = ([x, z]: Spot, [ax, az]: Spot, [bx, bz]: Spot) => Math.abs((x - 
 /** An outline without the corners that stand out by less than this, the slightest first. */
 export function plainer(outline: readonly Spot[], slight: number): Spot[] {
   const left = [...outline]
+  const stands = (i: number) => offLine(left[i], left[(i + left.length - 1) % left.length], left[(i + 1) % left.length])
+  const out = left.map((_, i) => stands(i))
   while (left.length > 4) {
-    const out = left.map((spot, i) => offLine(spot, left[(i + left.length - 1) % left.length], left[(i + 1) % left.length]))
-    const least = Math.min(...out)
-    if (least >= slight) break
-    left.splice(out.indexOf(least), 1)
+    const i = out.reduce((least, each, at) => (each < out[least] ? at : least), 0)
+    if (!(out[i] < slight)) break
+    left.splice(i, 1)
+    out.splice(i, 1)
+    for (const beside of [(i + left.length - 1) % left.length, i % left.length]) out[beside] = stands(beside) // no other corner's neighbours changed
   }
   return left
 }
@@ -53,7 +56,7 @@ function wide(outline: readonly Spot[]) {
   return Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs))
 }
 
-/** From where somebody arrives, and which way they look from there. */
+/** From where somebody arrives, and which way that is from the place. They look back along it. */
 export interface Arriving { eye: readonly [x: number, y: number, z: number]; way: Spot }
 
 /** How much somebody would miss each thing far off: how large it looks from the place itself, and less if it is hidden or beside the picture as they arrive. The nearest first go in, as they hide the others. */
@@ -109,15 +112,16 @@ export function fitted({ houses, groves }: Round, most: number, { crowns }: Pick
   if (over() <= 0) return { houses, groves, model: built.model }
 
   const worth = missed(arriving)
-  const far: { worth: number; cost: number; of: Building | Stand }[] = houses.map((house, i) => {
-    const half = Math.sqrt(house.area) * 0.6
-    return { worth: worth(house.middle, half, house.ridge, house.base + house.ridge, true), cost: built.each[i], of: house }
-  }).filter(({ of }) => away((of as Building).middle) >= NEAR)
+  const [x, , z] = arriving.eye
+  interface Far { at: Spot; half: number; high: number; top: number; cost: number; house?: true; of: Building | Stand }
+  const round: Far[] = houses.map((house, i) => ({ at: house.middle, half: Math.sqrt(house.area) * 0.6, high: house.ridge, top: house.base + house.ridge, cost: built.each[i], house: true, of: house }))
   for (const grove of groves) if (!grove.ring) for (const stand of grove.stands) {
-    const [x, y, z] = stand.at
+    const [u, y, v] = stand.at
     const [broad, high] = stand.size as readonly [number, number, number]
-    far.push({ worth: worth([x, z], broad, high, y + high, false), cost: cost(grove), of: stand })
+    round.push({ at: [u, v], half: broad, high, top: y + high, cost: cost(grove), of: stand })
   }
+  const from = ({ at }: Far) => Math.hypot(at[0] - x, at[1] - z)
+  const far = round.sort((a, b) => from(a) - from(b)).map((each) => ({ ...each, worth: worth(each.at, each.half, each.high, each.top, !!each.house) })).filter(({ at, house }) => !house || away(at) >= NEAR)
   let less = over()
   const gone = new Set<Building | Stand>()
   for (const each of far.sort((a, b) => a.worth - b.worth)) {

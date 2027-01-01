@@ -149,6 +149,8 @@ export interface Path {
   /** How often the way left shrinks by the same factor, whatever its length, and more where the camera slows down to come over something. */
   readonly span: number
   at(share: number): Looking
+  /** The share at which what is left has grown by e this often since it came to rest, however slowly the camera goes there. */
+  before(often: number): number
   /** How many metres of it lie lower than this, such as in a hill or a house that it could not be lifted over. The first step from where it comes to rest does not count. */
   through(what: Ground): number
 }
@@ -206,6 +208,7 @@ export function plotPath(ball: Ball, seat: Sight, door: Sight & { at: Vector3 },
 
   return {
     span,
+    before: (often) => 1 - pace.passed(close + often) / span,
     through: (what) => under((spot) => spot.distanceTo(door.position) < STANDS || spot.y > what(spot.x, spot.z), door, close, usually, lift?.at ?? (() => 0)),
     at(share) {
       const scale = span === far - close ? lerp(far, close, share) : share <= 0 ? far : share >= 1 ? close : pace.scaleAt((1 - share) * span, far)

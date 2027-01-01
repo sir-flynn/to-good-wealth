@@ -1,5 +1,5 @@
-import { type Mesh, PlaneGeometry, Mesh as Thing, Scene, Texture, type WebGLRenderTarget } from 'three'
-import { expect, it } from 'vitest'
+import { type Mesh, PlaneGeometry, Mesh as Thing, Scene, Texture, WebGLRenderTarget } from 'three'
+import { expect, it, vi } from 'vitest'
 import { createFinishes } from '../kit/finishes'
 import { shownOf } from './shown'
 
@@ -41,6 +41,10 @@ it('has the three walls of mirror in the desert draw into one picture, and lets 
     for (const wall of ['Front', 'Back', 'End']) finishes.of(`mirror${wall}${level}`)
     expect(finishes.bytes).toBe(bytes)
     expect(bytes / 1e6).toBeLessThan(most)
+    let gone = 0
+    const freed = vi.spyOn(WebGLRenderTarget.prototype, 'dispose').mockImplementation(() => { gone++ })
     finishes.dispose()
+    freed.mockRestore()
+    expect(gone).toBe(1)
   }
 })

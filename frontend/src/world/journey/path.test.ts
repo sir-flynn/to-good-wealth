@@ -48,6 +48,7 @@ it('comes nearer by the same factor all the way', () => {
   const steps = POINTS.slice(1).map((share, i) => path.at(share).left / path.at(POINTS[i]).left)
   expect(Math.max(...steps) / Math.min(...steps)).toBeLessThan(1.01)
   expect(path.at(0).left * Math.exp(-path.span)).toBeCloseTo(path.at(1).left, 3)
+  expect(path.at(path.before(2)).left).toBeCloseTo(path.at(1).left * Math.exp(2), 3)
 })
 
 it('looks at the globe and at the planet from the same side, so that one can lie over the other', () => {
@@ -111,7 +112,7 @@ it('climbs over a house right behind the door, gently, and goes its usual way wh
   for (const behind of [5, 8, 25]) {
     const over = row(behind)
     const way = plotPath(ball(), seat, street, WIDE / TALL, over)
-    const near = Array.from({ length: 400 }, (_, i) => way.at(1 - i * 0.01 / way.span))
+    const near = Array.from({ length: 400 }, (_, i) => way.at(way.before(i * 0.01)))
     for (const { eye, at } of near) expect(eye.y + at.y, `${behind} m behind, ${eye.z.toFixed(1)}`).toBeGreaterThan(over(0, eye.z - 1))
     expect(way.at(1).eye.clone().add(street.at).distanceTo(street.position)).toBeLessThan(1e-3)
     expect(way.at(0).eye.distanceTo(plain.at(0).eye)).toBe(0)
@@ -124,6 +125,7 @@ it('takes its time over coming down at the very end, where a house stands right 
   const street = looking(new Vector3(0, 2, 30), new Vector3(0, 8, 0), 50)
   for (const behind of [2, 3, 5]) {
     const way = plotPath(ball(), seat, street, WIDE / TALL, (_, z) => (z > 30 + behind && z < 70 ? 20 : 0))
+    for (const often of [0, 0.05, 0.1, 0.5, 4]) expect(way.at(way.before(often)).left / way.at(1).left).toBeCloseTo(Math.exp(often), 4)
     const steps = Array.from({ length: 500 }, (_, i) => way.at(1 - i * 0.01 / way.span))
     steps.slice(1).forEach((at, i) => {
       expect(at.left, `${behind} m behind`).toBeGreaterThan(steps[i].left)
@@ -146,7 +148,7 @@ it('takes the way that goes through least where a tower behind the door can be c
     expect(metres, `${from}`).toBeGreaterThan(0)
     // going up early or late, no other goes through less of it: the steepest there is meets its thickness and little more
     expect(metres, `${from}`).toBeLessThan((to - from) * 3.5)
-    const steps = Array.from({ length: 400 }, (_, i) => way.at(1 - i * 0.01 / way.span).elevation)
+    const steps = Array.from({ length: 400 }, (_, i) => way.at(way.before(i * 0.01)).elevation)
     expect(Math.max(...steps)).toBeLessThanOrEqual(85)
     expect(way.at(1).eye.clone().add(street.at).distanceTo(street.position)).toBeLessThan(1e-3)
   }

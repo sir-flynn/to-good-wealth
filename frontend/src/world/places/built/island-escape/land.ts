@@ -25,10 +25,10 @@ export const ground: NonNullable<Made['ground']> = (u, v, y, was) => {
   if (far > 1500) {
     // only under the peak itself: where its foot runs out, the land of the map goes on beside it
     const under = smooth(1180, 940, Math.hypot(u - MOUNTAIN[0], v - MOUNTAIN[1]))
-    if (under) return y + (Math.min(y, sea + rise(u, v) * 0.6 - 12) - y) * under
     // far off its grid runs straight from the slopes to the floor of the sea, and lifts the edge of the water with it, so their foot is set deeper. What is as low as an islet stays
     const up = y - sea
-    return y - 30 * smooth(4, 14, up) * smooth(140, 40, up)
+    const foot = y - 30 * smooth(4, 14, up) * smooth(140, 40, up) * smooth(1500, 1750, far)
+    return foot + (Math.min(foot, sea + rise(u, v) * 0.6 - 12) - foot) * under
   }
   const [out, along] = onBeach(u, v)
   const floor = y < sea ? y + (Math.max(y, sea + FLOOR) - y) * smooth(800, 650, far) : y

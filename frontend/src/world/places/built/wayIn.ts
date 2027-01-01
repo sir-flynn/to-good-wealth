@@ -30,7 +30,7 @@ export function wayIn(id: string, shown: Shown, making: Making, site: Site, deta
     const looker = new Looker((aspect < 1 ? about.upright?.door : undefined) ?? about.door, about.hand, over)
     looker.aspect = aspect
     const path = plotPath(BOARD, sightOf(SEAT), looker.sight(), aspect, looker.clearAt)
-    return { hill: path.through((x, z) => land(x, z) + OVER), built: path.through((x, z) => (over(x, z) > land(x, z) + OVER ? over(x, z) : -Infinity)), steep: Math.max(...STEPS.map((step) => path.at(Math.max(0, 1 - step / path.span)).elevation)) }
+    return { hill: path.through((x, z) => land(x, z) + OVER), built: path.through((x, z) => (over(x, z) > land(x, z) + OVER ? over(x, z) : -Infinity)), steep: Math.max(...STEPS.map((step) => path.at(Math.max(0, path.before(step))).elevation)) }
   })
   const most = (what: 'hill' | 'built' | 'steep') => Math.max(...ways.map((way) => way[what]))
   return { hill: most('hill'), built: most('built'), steep: most('steep') }

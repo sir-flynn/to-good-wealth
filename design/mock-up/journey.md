@@ -74,14 +74,15 @@ Map detail follows the device, not the level: a laptop on Medium gets the approv
 |---|---|---|---|---|
 | Seven maps | 70 | 91 | 91 | 91 |
 | Ground plans | 11 | 25 (squeezed; 101 plain) | 25 | 25 |
-| Shadow | 4 | 17 | 17 | 38 |
+| Shadow | 8 | 34 | 34 | 76 |
 | Place target | 27 to 36 | 76 | 76 | 115 |
 | Planet target | 5 | 5 | 23 | 39 |
 | Shapes and small pictures | 10 | 25 | 25 | 25 |
-| **World in all** | **about 135** | **about 240** | **about 260** | **about 335** |
+| **World in all** | **about 131 to 140** | **about 256** | **about 274** | **about 371** |
+| The worst place as it is built, the one of mirrors | 139 | 256 | 279 | 415 |
 | **Limit** | **140** | **260** | **280** | **420** ¹ |
 
-¹ It was 350, which reckoned the shadow at 38 MB. A card keeps a colour beside each depth, so a picture of shadows of 3,072 dots takes 76, and every place at Ultra was over without anything of its own. The owner's side made it 420.
+¹ It was 350, which reckoned the shadow at 38 MB. A card keeps a colour beside each depth, so a picture of shadows of 3,072 dots takes 76, and every place at Ultra was over without anything of its own. The owner's side made it 420. The other columns had theirs at half as well, and now have them whole; their limits stand. The last line is less than the worst of every line together, as no place has them all at once.
 
 This is on top of the board. Its own smoothed target at 1440 x 900 is already 73 MB at one dot a point and 164 MB at one and a half. Low has the phone's limit.
 
