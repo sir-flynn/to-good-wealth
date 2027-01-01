@@ -67,23 +67,27 @@ export class Studio {
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
     if (!context) throw new Error('There is no WebGL to spare')
-    // three asks for these all at once, and for each of them the page would wait for the picture
-    for (const name of ASKED_FOR) {
-      await cardDone({ getContext: () => context })
-      context.getExtension(name)
-    }
-    if (!wanted()) return null
-    const studio = new Studio(new WebGLRenderer({ canvas, context, alpha: true, antialias: true }))
+    let [studio, opened]: [Studio | null, boolean] = [null, false]
     try {
+      // three asks for these all at once, and for each of them the page would wait for the picture
+      for (const name of ASKED_FOR) {
+        await cardDone({ getContext: () => context })
+        if (!wanted()) return null
+        context.getExtension(name)
+      }
+      studio = new Studio(new WebGLRenderer({ canvas, context, alpha: true, antialias: true }))
       await nextTask()
       await studio.prepare(wanted)
-    } catch (error) {
-      studio.dispose()
-      throw error
+      if (context.isContextLost()) throw new Error('The graphics card has given up')
+      opened = wanted()
+      return opened ? studio : null
+    } finally {
+      // a browser keeps only so many, and the next would cost the board its own
+      if (!opened) {
+        studio?.dispose()
+        if (!context.isContextLost()) context.getExtension('WEBGL_lose_context')?.loseContext()
+      }
     }
-    if (wanted()) return studio
-    studio.dispose()
-    return null
   }
 
   private constructor(renderer: WebGLRenderer) {
