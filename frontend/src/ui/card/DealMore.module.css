@@ -1,0 +1,21 @@
+.more summary {
+  position: relative;
+  width: fit-content;
+  color: var(--note);
+  font-weight: var(--note-weight);
+  cursor: pointer;
+}
+
+/* Room enough for a thumb, without pushing the lines apart. */
+.more summary::after {
+  content: '';
+  position: absolute;
+  inset: -20px -12px -4px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+}

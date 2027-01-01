@@ -1,41 +1,70 @@
-.deal.deal {
-  display: block;
-  flex: 1 1 100%;
-  height: auto;
-  padding: 12px 14px 13px;
-  text-align: left;
-  white-space: normal;
+.deals {
+  display: flex;
+  gap: 12px;
 }
 
-.name,
-.detail {
-  display: block;
+.deals .deal {
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 22px 14px 18px;
+  border: 0;
+  border-top: 8px solid var(--mauve);
+  background: var(--ground);
+}
+
+.deals .deal:hover:not(:disabled) {
+  border-color: var(--lamplight);
+}
+
+.back {
+  width: 84px;
+  margin-bottom: 12px;
+}
+
+.name {
+  font: 400 19px/26px var(--krona);
 }
 
 .detail {
-  margin-top: 2px;
-  color: var(--soft);
   font-size: 15px;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 20px;
 }
 
-/* Side by side by name alone; the line above them says the rest. */
-.compare {
-  display: none;
+/* One above the other, each lying on its side. */
+:global([data-form='upright']) .deals {
+  flex-direction: column;
 }
 
-@media (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
-  .deal.deal {
-    flex: 1 1 0;
-    text-align: center;
-  }
+:global([data-form='upright']) .deal.deal {
+  display: grid;
+  flex: none;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 14px;
+  border-top: 0;
+  border-left: 8px solid var(--mauve);
+  text-align: left;
+}
 
-  .deal .detail {
-    display: none;
-  }
+:global([data-form='upright']) .back {
+  grid-row: span 2;
+  align-self: center;
+  width: 72px;
+  margin: 0;
+}
 
-  .compare {
-    display: inline;
-  }
+:global([data-form='side']) .deal.deal {
+  padding: 14px 10px 12px;
+}
+
+:global([data-form='side']) .back {
+  width: 64px;
+  margin-bottom: 6px;
+}
+
+:global([data-form='side']) .name {
+  font-size: 17px;
 }

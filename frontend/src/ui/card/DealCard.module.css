@@ -1,0 +1,88 @@
+.figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* Two long sums side by side. */
+.figures[data-wide] > p > span > b {
+  font-size: 30px;
+}
+
+.figures[data-wide] > p > span + span > b {
+  font-size: 19px;
+}
+
+:global([data-form='upright']) .figures[data-wide] > p > span > b {
+  font-size: clamp(20px, 6.4vw, 26px);
+}
+
+:global([data-form='side']) .figures[data-wide] > p > span > b {
+  font-size: 21px;
+}
+
+:global([data-form]:not([data-form='laptop'])) .figures[data-wide] > p > span + span > b {
+  font-size: 16px;
+}
+
+/* Where height is short the sums say it, and the bars give their room to answers that need two lines. */
+@media (max-height: 700px) and (max-width: 767px) {
+  .figures[data-tight] dl dd + dd {
+    display: none;
+  }
+
+  .figures[data-tight] dl {
+    gap: 2px;
+  }
+}
+
+.tip:empty {
+  display: none;
+}
+
+.figures dd + dd span {
+  line-height: 20px;
+}
+
+.left {
+  margin-top: -10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+:global([data-form='upright']) .figures {
+  gap: 12px;
+}
+
+:global([data-form='side']) .figures {
+  gap: 10px;
+}
+
+:global([data-form='upright']) .left,
+:global([data-form='side']) .left {
+  margin-top: -6px;
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .figures {
+    gap: 8px;
+  }
+
+  :global([data-form='side']) .figures dl {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  :global([data-form='side']) .figures dl dd + dd {
+    height: 12px;
+  }
+
+  :global([data-form='side']) .figures dl dd + dd:has(span) {
+    height: 24px;
+  }
+
+  :global([data-form='side']) .left[data-short] {
+    display: none; /* the bank book is beside it */
+  }
+}

@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
 import type { Holding, Player, Remortgage } from '../../net/protocol'
 import { money } from '../../net/money'
-import text from '../common/text.module.css'
 import { shortReason } from '../logic/remortgage'
 import { RemortgageOffer } from '../remortgage/RemortgageOffer'
 import type { ActionSender } from '../turn/useAction'
-import styles from './AssetSale.module.css'
+import styles from './Sale.module.css'
 
 interface Props extends ActionSender {
   holding: Holding
@@ -16,6 +15,8 @@ interface Props extends ActionSender {
   open: boolean
   /** Takes the player to the offer as it opens. */
   goTo: (opened: HTMLElement | null) => void
+  /** What it brings and ends stands beside it in figures. */
+  brief?: boolean
   /** Labels the name, so that buttons can point to it. */
   nameId: string
   children: ReactNode
@@ -27,21 +28,21 @@ function consequence({ mortgage, cashflow }: Holding): string {
 }
 
 /** One thing this buyer wants: what selling it does or, once asked for, what the bank would lend against it. */
-export function SaleItem({ holding, me, remortgage, open, goTo, nameId, act, busy, children }: Props) {
+export function SaleItem({ holding, me, remortgage, open, goTo, nameId, brief, act, busy, children }: Props) {
   const offered = open ? remortgage : undefined
   const unfolded = offered && { ref: goTo, tabIndex: -1, role: 'group', 'aria-label': `Borrow against ${holding.name}` }
   return (
     <li>
       <div className={styles.about} {...unfolded}>
-        <p><strong id={nameId}>{holding.name}</strong>{offered && <span className={text.quiet}> <span className={styles.owed}>Mortgage now {money(offered.owed)}.</span></span>}</p>
+        <p><strong id={nameId}>{holding.name}</strong>{offered && <span> <span className={styles.owed}>Mortgage now {money(offered.owed)}.</span></span>}</p>
         {offered ? (
-          <RemortgageOffer remortgage={offered} me={me} act={act} busy={busy}><p className={text.quiet}>{shortReason(offered)}</p></RemortgageOffer>
+          <RemortgageOffer remortgage={offered} me={me} act={act} busy={busy}><p>{shortReason(offered)}</p></RemortgageOffer>
         ) : (
-          <p className={text.quiet}>{consequence(holding)}</p>
+          !(brief && holding.cashflow !== 0) && <p>{consequence(holding)}</p>
         )}
       </div>
       {children}
-      {!offered && remortgage?.quotes.length === 0 && <p className={text.quiet}>Borrow against it instead? {shortReason(remortgage)}</p>}
+      {!offered && remortgage?.quotes.length === 0 && <p>Borrow against it instead? {shortReason(remortgage)}</p>}
     </li>
   )
 }

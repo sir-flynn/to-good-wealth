@@ -1,0 +1,21 @@
+.whose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--quiet);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* A phone has the title and the figure beside its board, and hears the rest. */
+@media (max-width: 767px), (max-height: 559px) {
+  .story {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+.sum {
+  color: var(--words);
+  font-weight: 700;
+}

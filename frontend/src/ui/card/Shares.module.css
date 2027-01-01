@@ -1,0 +1,99 @@
+.figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.range > div {
+  position: relative;
+  height: 12px;
+  background: var(--mauve);
+}
+
+.range i {
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 20px;
+  margin-left: -4px;
+  background: var(--plum);
+}
+
+.range p {
+  padding-top: 7px;
+  color: var(--quiet);
+  line-height: 20px;
+}
+
+.modes {
+  display: flex;
+  gap: 0;
+}
+
+.modes > button {
+  flex: 1;
+}
+
+.modes.modes > button[aria-pressed='true'] {
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+.modes > button + button {
+  margin-left: -2px;
+}
+
+/* How many, and what that comes to. */
+.trade {
+  --step-high: 52px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trade [role='group'] :global(.button) {
+  min-height: 44px;
+  padding: 0;
+}
+
+.outcome {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices > button {
+  flex: 1 1 auto;
+}
+
+:global([data-form='upright']) .figures {
+  gap: 14px;
+}
+
+:global([data-form='side']) .figures {
+  gap: 10px;
+}
+
+:global([data-form='side']) .trade {
+  --step-high: 44px;
+
+  gap: 6px;
+}
+
+:global([data-form='side']) .outcome {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:global([data-form='side']) .range p {
+  padding-top: 5px;
+  font-size: 14px;
+  line-height: 16px;
+}

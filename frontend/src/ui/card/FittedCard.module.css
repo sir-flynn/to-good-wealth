@@ -1,0 +1,70 @@
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.words[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 18px;
+  margin-top: -24px;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
+}
+
+/* Whatever stands here is one of several answers, all of one size and none dearer-looking than another. The single thing there is to do stays solid. */
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.answers :global(.button) {
+  min-height: 54px;
+  padding: 4px 8px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.answers :global(.button-primary):not(:only-child) {
+  border-color: var(--button-line);
+  background: transparent;
+  color: var(--words);
+}
+
+.answers :global(.button-primary):not(:only-child):hover {
+  background: var(--press);
+}
+
+:global([data-form='side']) .answers :global(.button) {
+  min-height: 46px;
+  padding: 2px 6px;
+  font-size: 16px;
+  line-height: 18px;
+}
+
+:global([data-form='upright']) .answers :global(.button) {
+  min-height: 52px;
+  padding-inline: 5px;
+}
+
+/* What is in the bank book, where the things have left the table: it stands on the table itself and not on a card. */
+:global([data-card='dealt']):has(.words) > p:first-child {
+  color: var(--plaster);
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .answers.answers :global(.button) {
+    font-size: 15px;
+  }
+}
+
+/* Paper fades its own words, and the frame's dusk would lie over the answers. */
+:global([data-card]):has([data-paper]) > div::after {
+  content: none !important;
+}
