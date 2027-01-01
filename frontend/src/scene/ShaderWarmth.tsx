@@ -66,7 +66,8 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
       try {
         // every material's shader depends on the sky's light map
         while (wanted && !scene.environment) await nextTask()
-        const finished = finishing.next?.compile(camera(), elsewhere)
+        const finished = finishing.next?.compile(camera(), elsewhere, !first)
+        if (!first) await finished
         for (let round = 0; wanted && round < ROUNDS; round++) {
           const fresh = [...drawnIn(scene), ...drawnIn(dreams.models)].filter(thing => !preparation.isKnown(thing))
           if (!fresh.length) break
