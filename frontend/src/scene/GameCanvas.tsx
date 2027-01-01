@@ -1,4 +1,4 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, type RootState } from '@react-three/fiber'
 import { Fragment, lazy, Suspense, useCallback, useMemo, useRef } from 'react'
 import { AgXToneMapping } from 'three'
 import { PartBoundary } from '../PartBoundary'
@@ -12,6 +12,7 @@ import { Board } from './board/Board'
 import { CameraRig } from './camera/CameraRig'
 import { FOV } from './camera/framing'
 import type { Screen } from './camera/insets'
+import { board } from './cardDone'
 import { Celebrations } from './celebrations/Celebrations'
 import { shadowsFor } from './change/look'
 import { Dice } from './dice/Dice'
@@ -48,6 +49,11 @@ const GL = {
 } as const
 const CAMERA = { fov: FOV, near: 0.5, far: 3000, position: [-8, 10, 18] as [number, number, number] }
 
+const meetCard = ({ gl }: RootState) => {
+  reportOnlyFailures(gl)
+  board.gl = gl
+}
+
 /** The living picture behind every screen, and the board itself once a game is on. */
 export function GameCanvas({ screen }: { screen: Screen }) {
   const playing = screen === 'game' || screen === 'over'
@@ -76,7 +82,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         gl={GL}
         frameloop="never" // Pace draws it
         camera={CAMERA}
-        onCreated={({ gl }) => reportOnlyFailures(gl)}
+        onCreated={meetCard}
       >
         <CameraRig screen={screen} />
         {alone && <PartBoundary><Suspense fallback={null}><TurnKeys /></Suspense></PartBoundary>}

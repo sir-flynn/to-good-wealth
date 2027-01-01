@@ -1,4 +1,5 @@
 import type { Camera, Object3D, WebGLRenderer } from 'three'
+import { cardDone } from './cardDone'
 
 const LOOK_AGAIN_MS = 10
 
@@ -19,6 +20,7 @@ export async function rehearse(gl: WebGLRenderer, work: () => void, wanted: () =
     const { isReady } = program as unknown as { isReady(): boolean }
     do await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS))
     while (wanted() && program.program && !isReady())
+    await cardDone(gl)
     if (!wanted()) return
     if (program.program) program.getUniforms()
   }

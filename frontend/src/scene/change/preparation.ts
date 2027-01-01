@@ -2,6 +2,7 @@ import {
   type BufferGeometry, type Camera, HalfFloatType, type Light, type Material, type Mesh, MeshDepthMaterial, type Scene, Scene as Stage, type Side, type Texture, type WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import type { Preset } from '../../settings/presets'
+import { cardDone } from '../cardDone'
 import { askFor, elsewhere, nextTask } from '../compile'
 import { finishes } from '../effects/finishing'
 import { LikeScreen } from '../stage/likeScreen'
@@ -16,8 +17,6 @@ const SHARE = 0.25
 const HANDFUL = 3
 /** Before the first picture nobody sees the board stand still, and everybody waits for it. The page still has its turns. */
 export const IN_A_HURRY = { atOnce: Infinity, handful: 12, large: 12 }
-/** How long to wait for the graphics card to have done what it was given. It may have given up, or be far behind with the picture. */
-const CARD_PATIENCE_MS = 400
 /** Shaders the graphics card works on at a time. With more, the processor has nothing left for the picture that is still drawn. */
 const AT_ONCE = 3
 const LOOK_AGAIN_MS = 8
@@ -203,14 +202,7 @@ export class Preparation {
   private async card(large = false) {
     if (++this.handed < (large ? this.pace.large : this.pace.handful)) return this.turn()
     this.handed = 0
-    const gl = this.gl.getContext() as WebGL2RenderingContext
-    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
-    if (!sync) return
-    gl.flush()
-    const until = performance.now() + CARD_PATIENCE_MS
-    do await nextTask()
-    while (performance.now() < until && gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.UNSIGNALED)
-    gl.deleteSync(sync)
+    await cardDone(this.gl)
   }
 
   private async pictures(things: readonly Drawn[], goesOn: () => boolean) {
