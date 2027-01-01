@@ -3,7 +3,7 @@ import type { GameState, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { reportsOf } from '../logic/investing'
 import { piecesOf } from '../logic/slips/homes'
-import { noteRead, readIn, readNews, useRead } from '../logic/slips/read'
+import { readIn, readNews, readReports, useRead } from '../logic/slips/read'
 import { isNew } from './pages'
 
 /** The companies that have published something since this player last had the folder open. */
@@ -18,7 +18,7 @@ export function useReads(state: GameState, me: Player) {
   const reports = reportsOf(state)
   const told = piecesOf({ ...state, phase: 'roll', turnId: me.id }, me, null).filter(({ on }) => on === 'shares')
   useEffect(() => {
-    noteRead(state, me, () => ({ reports }))
+    readReports(state, me, reports)
     readNews(state, me, told)
   }, [[...reports, ...told.map(({ words }) => words)].join()])
 }

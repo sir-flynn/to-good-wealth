@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { create } from 'zustand'
 import type { GameState, Letter, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { readIn, readLetters, useRead } from '../logic/slips/read'
+import { letterKey, readIn, readLetter, useRead } from '../logic/slips/read'
 
 const RETRY_MS = 3000
 const TOO_SOON = 2000 // the envelope and the post both ask, and one answer does for both
@@ -16,6 +17,9 @@ function ask() {
   send({ type: 'letters' })
 }
 
+/** A piece is on its way. Until it is there no letter may show, as it would give away what the dice did, and the post may be open just then. */
+const useOnItsWay = create(() => ({ moving: false }))
+
 /** Every letter this player has been sent, or null until they have come. They come from the server, which is asked once there is a use for them (`wanted`) and again whenever one is added or changes. */
 export function useLetters(wanted = true) {
   const changes = useGame(({ mine }) => mine?.letters ?? 0)
@@ -29,28 +33,36 @@ export function useLetters(wanted = true) {
     const again = setInterval(ask, RETRY_MS)
     return () => clearInterval(again)
   }, [asks, waiting])
-  return letters
+  const moving = useOnItsWay((all) => all.moving)
+  const held = useRef(letters)
+  useEffect(() => { if (!moving) held.current = letters }, [moving, letters])
+  return moving ? held.current : letters
 }
 
 const same = (letter: Letter, { title, body }: Pick<Letter, 'title' | 'body'>) => letter.title === title && letter.body === body
 
-/** How many letters nobody has read. One that came as a card has been read on the table. While a piece moves it is what it was, as a letter would give away what the dice did. */
-export function useUnreadLetters(moving = false): number {
+/** How many letters nobody has read. One that came as a card has been read on the table. */
+export function useUnreadLetters(): number {
   const state = useGame((game) => game.state)
   const me = useGame(({ state: game, myId }) => game?.players.find(({ id }) => id === myId))
   const letters = useLetters(false)
   const read = useRead((all) => (state ? readIn(all, state, me) : null))
   const card = state?.card?.from === 'ministry' && state.turnId === me?.id ? state.card : null
+  const moving = useOnItsWay((all) => all.moving)
   useReadLetter(state, me, moving ? null : card)
-  const count = letters?.letters.filter((letter) => !read?.letters.includes(letter.no) && !(card && same(letter, card))).length ?? 0
-  const settled = useRef(0)
-  useEffect(() => { if (!moving) settled.current = count }, [moving, count])
-  return moving ? settled.current : count
+  return letters?.letters.filter((letter) => !read?.letters.includes(letterKey(letter)) && !(card && same(letter, card))).length ?? 0
 }
 
-/** Remembers that the letter with these words is open in front of its reader. */
+/** For the one who knows whether a piece moves. */
+export const useHoldsPost = (moving: boolean) => useLayoutEffect(() => { useOnItsWay.setState({ moving }); return () => useOnItsWay.setState({ moving: false }) }, [moving])
+
+/** Remembers that the letter with these words is open in front of its reader. Two may have the same ones, and then it is the newest. */
 export function useReadLetter(state: GameState | null, me: Player | undefined, words: Pick<Letter, 'title' | 'body'> | null) {
   const letters = useGame((game) => game.letters)
-  const no = words ? letters?.letters.find((letter) => same(letter, words))?.no : undefined
-  useEffect(() => { if (state && me && no !== undefined) readLetters(state, me, [no]) }, [no])
+  useReadsLetter(state, me, words ? letters?.letters.find((letter) => same(letter, words)) : undefined)
+}
+
+/** The same for one of those that were kept. */
+export function useReadsLetter(state: GameState | null, me: Player | undefined, letter: Letter | undefined) {
+  useEffect(() => { if (state && me && letter) readLetter(state, me, letter) }, [letter && letterKey(letter)])
 }

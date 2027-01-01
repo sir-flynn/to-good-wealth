@@ -165,11 +165,59 @@ it('has read a letter that came as a card, and says nothing of one while a piece
   play(dealt)
   play(game(poor, { turnNo: 7 }))
   expect(envelope().textContent).toBe('')
+  play(game(poor, { turnNo: 7, turnId: 'bea' }), poor, true)
   post([letter(2), letter(1)])
   play(game(poor, { turnNo: 7, turnId: 'bea' }), poor, true)
   expect(envelope().textContent).toBe('')
   play(game(poor, { turnNo: 7, turnId: 'bea' }))
   expect(envelope().textContent).toBe('1')
+})
+
+it('reads each of two letters with the same words, and not one on the page that is not open', () => {
+  const twins = [{ ...letter(1), no: 2 }, letter(1)]
+  play(game(poor))
+  press(/^What has happened, and/) // there are none yet, so it opens at what has happened
+  const dialog = () => open.find('dialog')!
+  const tab = () => dialog().querySelectorAll('[role=tab]').at(-1)!
+  post(twins)
+  play(game(poor))
+  expect(tab().textContent).toBe('Your letters2 unread')
+  tab().press()
+  expect(tab().textContent).toBe('Your letters1 unread')
+  dialog().querySelector('[data-no="1"]')!.press()
+  expect(tab().textContent).toBe('Your letters')
+  post([twins[0], { ...twins[1], body: 'It is number 1. There is more.' }])
+  play(game(poor))
+  dialog().querySelector('[data-no="2"]')!.press()
+  play(game(poor))
+  expect(tab().textContent).toBe('Your letters')
+})
+
+it('keeps advice that has been read away through a turn with more to do, and tells the same words of another turn', () => {
+  const owing = { ...poor, hobbyNews: undefined, cash: 3500, loans: [{ id: 'card', name: 'Credit card', balance: 1500, payment: 45 }] }
+  const quiet = (patch: Partial<GameState> = {}) => game(owing, { companies: [], ...patch })
+  play(quiet(), owing)
+  press(/^Read the news/)
+  press('Close')
+  const busy = { ...owing, partner: { name: 'Kit', job: 'vet', status: 'seeing' as const, since: 1, clues: [], wedding: 0 } }
+  play(game(busy, { companies: [], turnNo: 7 }), busy)
+  play(quiet({ turnNo: 9 }), owing)
+  expect(open.button(/^Read the news/)).toBeNull()
+  play(game(poor, { turnNo: 9 }))
+  press(/^Read the news/)
+  press('Close')
+  play(game(poor, { turnNo: 11 })) // another month that the hobby has to wait, in the same words
+  expect(open.button(/^Read the news/)).toBeTruthy()
+})
+
+it('lays the cover under the tabs of a sheet, and under no place card', () => {
+  play(game(poor))
+  const sides = () => open.find('dialog')!.querySelectorAll('i').filter((one) => /side/.test(one.getAttribute('class') ?? '')).length
+  press(/^What has happened, and/)
+  expect([sides(), open.find('dialog h1')!.textContent]).toEqual([1, 'Your post'])
+  press('Close')
+  press(/Bea.*Look at/)
+  expect(sides()).toBe(0)
 })
 
 it('keeps no words of any news in the browser, and only a few games', () => {

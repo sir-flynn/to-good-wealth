@@ -7,7 +7,7 @@ import { SettingsDialog } from '../../settings/SettingsDialog'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
 import { IconButton } from '../common/IconButton'
-import { useUnreadLetters } from '../letter/useLetters'
+import { useHoldsPost, useUnreadLetters } from '../letter/useLetters'
 import { standingNow } from '../logic/closing'
 import { scoreOf } from '../logic/standings'
 import { headline } from '../logic/verdict'
@@ -68,7 +68,8 @@ export interface CornerProps {
 /** What is not of the game itself: the post, help, sound and settings, or one button for all of them where there is less room. */
 export function Corner({ open, onSheet, asks = [], moving }: CornerProps) {
   const { places: { at }, width } = usePlaces()
-  const unread = useUnreadLetters(moving)
+  useHoldsPost(Boolean(moving))
+  const unread = useUnreadLetters()
   const count = open ? unread + asks.length : 0
   const { sheet, show } = useCornerSheet(open, undefined, count)
   const news = [unread > 0 && `${plural(unread, 'letter')} unread`, ...asks.map((words) => `New: ${words}`)].filter(Boolean).join('. ')

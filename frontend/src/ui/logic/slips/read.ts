@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import type { GameState, Player } from '../../../net/protocol'
-import type { Piece } from './homes'
+import type { GameState, Letter, Mine, Player } from '../../../net/protocol'
+import { type HomeName, HOMES, type Piece } from './homes'
 
 // What a player has read, which the server need not know. It is kept in the browser, by game, so that it outlasts a reload, a lost line and a
 // tab that was closed, and so that a rematch begins with nothing read.
@@ -8,10 +8,10 @@ import type { Piece } from './homes'
 export interface Read {
   /** Of each company, how many reports it had: see `reportOf`. */
   reports: string[]
-  /** Pieces of news, for as long as they go on being told: see `newsKey`. */
+  /** Pieces of news: see `newsKey`. */
   news: string[]
-  /** Letters, by their numbers. */
-  letters: number[]
+  /** Letters: see `letterKey`. */
+  letters: string[]
 }
 type Games = Record<string, Read>
 
@@ -19,13 +19,13 @@ const KEY = 'tgw-read'
 const KEPT = 6 // games, the latest
 const NOTHING: Read = { reports: [], news: [], letters: [] }
 
-const listOf = <Kind>(kept: unknown, kind: string) => (Array.isArray(kept) ? kept.filter((each): each is Kind => typeof each === kind) : [])
+const listOf = (kept: unknown) => (Array.isArray(kept) ? kept.filter((each): each is string => typeof each === 'string') : [])
 
 /** What is kept may be from another release, or not ours at all. */
 export function gamesIn(kept: string | null): Games {
   const games = JSON.parse(kept ?? 'null') as unknown
   if (!games || typeof games !== 'object') return {}
-  return Object.fromEntries(Object.entries(games).map(([game, read]: [string, Partial<Read> | null]) => [game, { reports: listOf<string>(read?.reports, 'string'), news: listOf<string>(read?.news, 'string'), letters: listOf<number>(read?.letters, 'number') }]))
+  return Object.fromEntries(Object.entries(games).map(([game, read]: [string, Partial<Read> | null]) => [game, { reports: listOf(read?.reports), news: listOf(read?.news), letters: listOf(read?.letters) }]))
 }
 
 function kept(): Games {
@@ -65,23 +65,34 @@ export function noteRead(game: Game, me: Reader, more: (read: Read) => Partial<R
 /** Short, so that no news stands in the browser's own storage. */
 const mark = (words: string) => ([...words].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0, 7)).toString(36)
 
-/** The same words are the same news for as long as each turn says them. Advice has other figures every time, and is the same all along. */
-export const newsKey = ({ name, rank, words }: Pick<Piece, 'name' | 'rank' | 'words'>) => (rank === 'advice' ? name : `${name}:${mark(words)}`)
+/** What one turn after another may say and is still the same. All else is of one turn, and with the same words on another turn it has happened again. */
+const LASTS: HomeName[] = ['case', 'ending', 'loans', 'market', 'repay', 'pension']
+
+/** Advice has other figures every time, and is the same all along. */
+export const newsKey = ({ turnNo }: Pick<GameState, 'turnNo'>, { name, words }: Pick<Piece, 'name' | 'words'>) =>
+  HOMES[name].rank === 'advice' && LASTS.includes(name) ? name : `${LASTS.includes(name) ? '' : `${turnNo} `}${name}:${mark(words)}`
 
 /** What is over once it has been read: it asks for nothing, and sticks out. */
 const canGo = ({ mark: asks, quiet }: Pick<Piece, 'mark' | 'quiet'>) => !asks && !quiet
 
 /** What is left to say. */
-export const unreadOf = <Kind extends Piece>(pieces: Kind[], { news }: Pick<Read, 'news'>) => pieces.filter((piece) => !canGo(piece) || !news.includes(newsKey(piece)))
+export const unreadOf = (state: Pick<GameState, 'turnNo'>, pieces: Piece[], { news }: Pick<Read, 'news'>) => pieces.filter((piece) => !canGo(piece) || !news.includes(newsKey(state, piece)))
 
-export const readNews = (game: Game, me: Reader, pieces: Piece[]) =>
-  noteRead(game, me, ({ news }) => ({ news: [...new Set([...news, ...pieces.filter(canGo).map(newsKey)])] }))
+export const readNews = (state: GameState, me: Player, pieces: Piece[]) =>
+  noteRead(state, me, ({ news }) => ({ news: [...new Set([...news, ...pieces.filter(canGo).map((piece) => newsKey(state, piece))])] }))
 
-/** As a turn of theirs begins: what it does not say any more is forgotten, so that it is news when it comes again. */
-export const forgetNews = (game: Game, me: Reader, pieces: Piece[]) => {
-  const told = pieces.map(newsKey)
-  noteRead(game, me, ({ news }) => ({ news: news.filter((key) => told.includes(key)) }))
+/** As a turn of theirs begins: what is of an earlier one is forgotten, and so is what lasts once it holds no more, whether or not this turn has room to say it. */
+export function forgetNews(state: GameState, me: Player, mine: Mine | null) {
+  const holds = LASTS.flatMap((name) => { const said = HOMES[name].say({ state, me, mine }); return said ? [newsKey(state, { name, words: said.words })] : [] })
+  noteRead(state, me, ({ news }) => ({ news: news.filter((key) => holds.includes(key) || key.startsWith(`${state.turnNo} `)) }))
 }
 
-export const readLetters = (game: Game, me: Reader, numbers: number[]) =>
-  noteRead(game, me, ({ letters }) => ({ letters: [...new Set([...letters, ...numbers])].sort((a, b) => a - b) }))
+/** One that a second came to be a part of, which makes it longer, has yet to be read again. */
+export const letterKey = ({ no, body }: Pick<Letter, 'no' | 'body'>) => `${no}:${body.length}`
+
+export const readLetter = (game: Game, me: Reader, letter: Letter) => noteRead(game, me, ({ letters }) => ({ letters: [...new Set([...letters, letterKey(letter)])] }))
+
+const REPORTS = 6 // those now and a few before, as the table is behind the folder while a piece moves
+
+export const readReports = (game: Game, me: Reader, reports: string[]) =>
+  noteRead(game, me, ({ reports: before }) => ({ reports: [...before.filter((each) => !reports.includes(each)), ...reports].slice(-REPORTS) }))

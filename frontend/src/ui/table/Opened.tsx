@@ -11,7 +11,7 @@ import { useWindow } from './useWindow'
 /** What it is bound in, which says what thing it is. Without one it is a sheet of paper with its title on it. */
 export type Look = 'paper' | 'book' | 'passport' | 'picture' | 'folder' | 'flag' | 'plate' | 'post' | 'place' | 'everybody'
 
-export interface OpenedTabs { label: string; list: SheetTab[]; /** Where it begins, for tabs that bring what they open. */ start?: string; /** For whoever turns the pages by themselves. */ chosen?: string; onChoose?: (name: string) => void; /** The start of the ids of its tabs and pages. */ id?: string }
+export interface OpenedTabs { label: string; list: SheetTab[]; /** Where it begins, for tabs that bring what they open. */ start?: string; /** For whoever turns the pages by themselves. */ chosen?: string; onChoose?: (name: string) => void; /** For whoever only wants to know which is open. */ onTurn?: (name: string) => void; /** The start of the ids of its tabs and pages. */ id?: string }
 
 interface Props {
   title: string
@@ -67,9 +67,9 @@ export function Opened({ title, look = 'paper', onClose, closes = 'Close', note,
           </header>
           {(list.length > 1 || beside) && (
             <>
-            <i className={styles.side} aria-hidden="true" />
+            {!held && <i className={styles.side} aria-hidden="true" />}
             <div className={styles.tabs}>
-              {list.length > 1 && <SheetTabs label={tabs!.label} list={list} chosen={chosen} group={group} upright={form === 'side' || side === 'right'} onChoose={tabs!.onChoose ?? setTurned} />}
+              {list.length > 1 && <SheetTabs label={tabs!.label} list={list} chosen={chosen} group={group} upright={form === 'side' || side === 'right'} onChoose={tabs!.onChoose ?? ((name) => { setTurned(name); tabs!.onTurn?.(name) })} />}
               {beside}
             </div>
             </>

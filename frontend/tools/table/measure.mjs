@@ -78,6 +78,13 @@ export function wrongs() {
     }
   }
 
+  // the tabs of a sheet stand on the sheet, and not among whatever lies behind it
+  for (const tab of open?.querySelectorAll('[role=tab]') ?? []) {
+    const { right, top, bottom } = box(tab)
+    const beside = document.elementFromPoint(right + 4, (top + bottom) / 2)
+    if (!beside || beside === open || !open.contains(beside)) found.push(`the tab ${short(tab.innerText)} has the table behind it`)
+  }
+
   // an answer or a figure is never scrolled to, whatever gives way
   const card = open ? null : document.querySelector('#current-move article')
   const laid = card?.parentElement // with the answers to a letter, which stand below it, and without what is asked above a card

@@ -3,21 +3,21 @@ import type { GameState, Letter as Kept, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { SEALS_COPIED, STAMPED, sumsOf } from '../logic/letters'
-import { readIn, useRead } from '../logic/slips/read'
+import { letterKey, readIn, useRead } from '../logic/slips/read'
 import { Page, Pages } from '../table/Pages'
 import { usePlaces } from '../table/usePlaces'
 import { EnvelopeMark } from './EnvelopeMark'
 import { Letter } from './Letter'
 import styles from './LetterList.module.css'
-import { useReadLetter } from './useLetters'
+import { useReadsLetter } from './useLetters'
 
 const about = ({ round, stamp, false: found }: Kept) => [`Round ${round}`, stamp && STAMPED[stamp], found && 'A false one'].filter(Boolean).join('. ')
 
 /** The list with one of them open beside it or, on a phone, in its place. */
-export function LetterList({ letters, state, me, children }: { letters: Kept[]; state: GameState; me: Player; children?: ReactNode }) {
+export function LetterList({ letters, state, me, away, children }: { letters: Kept[]; state: GameState; me: Player; away?: boolean; children?: ReactNode }) {
   const beside = usePlaces().places.form === 'laptop'
   const { letters: read } = useRead((all) => readIn(all, state, me))
-  const [reading, setReading] = useState<number | null>(() => (beside ? letters.find(({ no }) => !read.includes(no))?.no ?? null : null))
+  const [reading, setReading] = useState<number | null>(() => (beside ? letters.find((each) => !read.includes(letterKey(each)))?.no ?? null : null))
   const [left, setLeft] = useState<number | null>(null)
   const list = useRef<HTMLUListElement>(null)
   const back = useRef<HTMLButtonElement>(null)
@@ -38,7 +38,7 @@ export function LetterList({ letters, state, me, children }: { letters: Kept[]; 
               <EnvelopeMark />
               <span>
                 <span className={styles.title}>{kept.title}</span>
-                <span className={styles.about}>{!read.includes(kept.no) && kept !== letter && <span className={styles.unread}><i aria-hidden="true" />Unread.</span>}{' '}{about(kept)}</span>
+                <span className={styles.about}>{!read.includes(letterKey(kept)) && (away || kept !== letter) && <span className={styles.unread}><i aria-hidden="true" />Unread.</span>}{' '}{about(kept)}</span>
               </span>
             </Button>
           </li>
@@ -50,15 +50,15 @@ export function LetterList({ letters, state, me, children }: { letters: Kept[]; 
   const open = letter && (
     <Page>
       {!beside && <Button ref={back} onClick={() => { setLeft(letter.no); setReading(null) }}>All your letters</Button>}
-      <OldLetter letter={letter} state={state} me={me} />
+      <OldLetter letter={letter} state={state} me={me} away={away} />
     </Page>
   )
   return <Pages>{beside || !letter ? all : null}{open}</Pages>
 }
 
 /** One of them, open again. */
-export function OldLetter({ letter, state, me }: { letter: Kept; state: GameState; me: Player }) {
-  useReadLetter(state, me, letter)
+export function OldLetter({ letter, state, me, away }: { letter: Kept; state: GameState; me: Player; away?: boolean }) {
+  useReadsLetter(state, me, away ? undefined : letter)
   return <div className={styles.open} role="region" aria-live="polite" aria-label={`From round ${letter.round}`}>
     <p className={text.quiet}>From round {letter.round}</p>
     {letter.false && <p className={text.note}>This was a false one. {SEALS_COPIED}</p>}
