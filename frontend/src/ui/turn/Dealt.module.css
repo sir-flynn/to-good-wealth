@@ -1,0 +1,85 @@
+/* A card on the table, and not a sheet over it: paper with a roofline, in the place where the game deals one. */
+.dealt {
+  position: fixed;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+/* The board stays as it is beside it. */
+.dealt::backdrop {
+  background: transparent;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--high);
+}
+
+.dealt [data-paper] {
+  flex: 0 1 auto;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 6px;
+}
+
+/* The title keeps clear of the way out. */
+.dealt header {
+  padding-right: 52px !important;
+}
+
+/* The words of these are paragraphs, lists and facts. */
+.dealt [data-part] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dealt header[data-part] {
+  display: block;
+}
+
+.dusk {
+  padding: 12px 14px 14px;
+  background: var(--ground);
+}
+
+.lost {
+  padding: 8px 18px;
+  background: var(--words);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+/* On its side a card stands in two columns, the second clear of the way out, or in one with answers that scroll along, as they would hide what they answer. */
+.dealt[data-form='side'] :is(.card, [data-paper]) {
+  height: var(--high);
+}
+
+.dealt[data-form='side'] [data-paper] > div:only-child {
+  flex-grow: 1;
+}
+
+.dealt[data-form='side'] [class*='_row_'] {
+  position: static;
+}
+
+.dealt[data-form='side'] [data-paper] > div + div {
+  padding-top: 38px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}

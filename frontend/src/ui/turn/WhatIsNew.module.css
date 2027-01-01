@@ -1,0 +1,22 @@
+.line {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.thing h2 {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--words);
+  font: 700 15px/20px var(--albert);
+}
+
+.piece {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
