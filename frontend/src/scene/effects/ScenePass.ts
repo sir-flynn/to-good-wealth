@@ -7,7 +7,7 @@ export class ScenePass extends Pass {
   readonly target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: USUAL_SAMPLES })
 
   /** With `mostSamples`, edges are smoothed as finely as the size of the picture allows. */
-  constructor(private readonly scene: Scene, private readonly camera: Camera, withDepth: boolean, private readonly mostSamples?: number) {
+  constructor(public scene: Scene, private readonly camera: Camera, withDepth: boolean, private readonly mostSamples?: number) {
     super()
     this.needsSwap = false
     if (withDepth) this.target.depthTexture = new DepthTexture(1, 1, UnsignedIntType)

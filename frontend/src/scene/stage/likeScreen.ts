@@ -11,8 +11,8 @@ const SAMPLES = 4
 export class LikeScreen {
   readonly target: WebGLRenderTarget
 
-  constructor(width: number, height: number) {
-    this.target = new WebGLRenderTarget(width, height, { type: UnsignedByteType, samples: SAMPLES, resolveDepthBuffer: false })
+  constructor(width: number, height: number, samples = SAMPLES) {
+    this.target = new WebGLRenderTarget(width, height, { type: UnsignedByteType, samples, resolveDepthBuffer: false })
     this.target.texture.colorSpace = SRGBColorSpace
     this.target.texture.internalFormat = 'RGBA8' // three would otherwise make two formats that do not match, which the card refuses
     // An inner flag of three's, for headsets: it draws to this as it draws to the screen. tools/stage.mjs notices if that changes.

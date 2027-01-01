@@ -9,7 +9,7 @@ const scale = new RenderScale()
 
 /** Mounted inside the Canvas: on Low, whether chosen or automatic, lowers the resolution if frames are still slow. */
 export function LowResolution() {
-  const low = useSettings((s) => s.drawnQuality === 'low')
+  const low = useSettings((s) => s.shownQuality === 'low')
   return low ? <Watch /> : null
 }
 

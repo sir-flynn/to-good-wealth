@@ -6,8 +6,10 @@ import { LEVELS, stepLevel, type Level } from './levels'
 
 interface Settings extends Choices {
   activeQuality: Level
-  /** The level on screen; it lags behind activeQuality while the textures of a new one are fetched. */
+  /** The level the scene is made for; it lags behind activeQuality while the textures of a new one are fetched. */
   drawnQuality: Level
+  /** The level on the canvas; it lags behind drawnQuality while the graphics card makes the shaders of a new one. */
+  shownQuality: Level
   /** Below 1 only when even Low is too slow; see LowResolution. */
   renderScale: number
   set(patch: Partial<Choices>): void
@@ -27,16 +29,17 @@ export const useSettings = create<Settings>()(
       ...defaults,
       activeQuality: activeFor(defaults.quality),
       drawnQuality: activeFor(defaults.quality),
+      shownQuality: activeFor(defaults.quality),
       renderScale: 1,
       set: (patch) => set(patch.quality ? { ...patch, activeQuality: activeFor(patch.quality) } : patch),
     }),
     {
       name: 'tgw-settings',
-      partialize: ({ activeQuality: _active, drawnQuality: _drawn, renderScale: _scale, set: _set, ...choices }) => choices,
+      partialize: ({ activeQuality: _active, drawnQuality: _drawn, shownQuality: _shown, renderScale: _scale, set: _set, ...choices }) => choices,
       merge: (saved, current) => {
         const merged = { ...current, ...(saved as Partial<Choices> | undefined) }
         const level = activeFor(merged.quality)
-        return { ...merged, townVisits: knownVisits(merged.townVisits), activeQuality: level, drawnQuality: level }
+        return { ...merged, townVisits: knownVisits(merged.townVisits), activeQuality: level, drawnQuality: level, shownQuality: level }
       },
     },
   ),
@@ -55,4 +58,7 @@ export const leaveTopLevel = () => {
   else set({ quality: below })
 }
 
-export const showLevel = (level: Level) => useSettings.setState({ drawnQuality: level })
+/** Has the scene made for a level, which is shown once it is ready. */
+export const makeLevel = (level: Level) => useSettings.setState({ drawnQuality: level })
+
+export const showLevel = (level: Level) => useSettings.setState({ shownQuality: level })

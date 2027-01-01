@@ -34,6 +34,7 @@ function SunAndFill() {
     <>
       <directionalLight
         key={String(shadows)}
+        name="sun"
         ref={key}
         castShadow={shadows !== false}
         shadow-mapSize={[shadows || 1, shadows || 1]}
@@ -43,7 +44,7 @@ function SunAndFill() {
       >
         <orthographicCamera attach="shadow-camera" args={[-REACH, REACH, REACH, -REACH, 1, 48]} />
       </directionalLight>
-      <directionalLight ref={fill} position={[6, 9, 12]} />
+      <directionalLight name="fill" ref={fill} position={[6, 9, 12]} />
     </>
   )
 }

@@ -1,11 +1,11 @@
 import { Canvas } from '@react-three/fiber'
-import { Fragment, lazy, Suspense, useCallback, useRef } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useMemo, useRef } from 'react'
 import { AgXToneMapping } from 'three'
 import { PartBoundary } from '../PartBoundary'
 import { Environment } from '../environment/Environment'
 import { CHIP } from '../settings/chip'
 import { drawsInSoftware } from '../settings/device'
-import { AutoQuality, LostContext, LowResolution, useQuality } from '../settings/quality'
+import { AutoQuality, LostContext, LowResolution, useShownQuality } from '../settings/quality'
 import { useSettings } from '../settings/store'
 import { useCanvasRatio } from '../settings/useRatio'
 import { Board } from './board/Board'
@@ -13,6 +13,7 @@ import { CameraRig } from './camera/CameraRig'
 import { FOV } from './camera/framing'
 import type { Screen } from './camera/insets'
 import { Celebrations } from './celebrations/Celebrations'
+import { shadowsFor } from './change/look'
 import { Dice } from './dice/Dice'
 import styles from './GameCanvas.module.css'
 import { Honours } from './honours/Honours'
@@ -21,7 +22,6 @@ import { LevelGate } from './LevelGate'
 import { Pace } from './pace/Pace'
 import { Pieces } from './pieces/Pieces'
 import { ShaderWarmth } from './ShaderWarmth'
-import { shadowType } from './shadowType'
 import { Painter } from './stage/Painter'
 import { useBoard } from './store'
 import { LifeInTowns } from './town/LifeInTowns'
@@ -50,7 +50,8 @@ const CAMERA = { fov: FOV, near: 0.5, far: 3000, position: [-8, 10, 18] as [numb
 /** The living picture behind every screen, and the board itself once a game is on. */
 export function GameCanvas({ screen }: { screen: Screen }) {
   const playing = screen === 'game' || screen === 'over'
-  const quality = useQuality()
+  const quality = useShownQuality()
+  const shadows = useMemo(() => shadowsFor(quality), [quality])
   const ratio = useCanvasRatio(quality)
   const renderScale = useSettings(s => s.renderScale)
   const held = useRef(true)
@@ -69,7 +70,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
         role="img"
         aria-label="The game board: a stone terrace on still water, with a globe at its centre and a modern house behind it"
         dpr={ratio * renderScale}
-        shadows={shadowType(quality)}
+        shadows={shadows}
         gl={GL}
         frameloop="never" // Pace draws it
         camera={CAMERA}

@@ -52,9 +52,11 @@ export function createMirrorWater(geometry: CircleGeometry, { samples, taps, fin
     toMirror.multiplyMatrices(seenBy.projectionMatrix, seenBy.matrixWorldInverse)
     fromMirror.copy(toMirror).invert()
   }
+  const refresh = () => { stale = true }
+  mirror.userData.refresh = refresh
   return {
     mirror,
-    refresh: () => { stale = true },
+    refresh,
     dispose() {
       target.depthTexture?.dispose()
       mirror.dispose()

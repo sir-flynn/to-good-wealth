@@ -47,6 +47,11 @@ export function composeFinish(gl: WebGLRenderer, scene: Scene, camera: Perspecti
 
   return {
     composer,
+    /** Draws a scene, which is another one while the next level is made ready, and finishes the picture. */
+    draw(what: Scene, seconds: number) {
+      picture.scene = what
+      composer.render(seconds)
+    },
     /** `ratio` is the canvas's pixels for each point of the page, and `over` how many are drawn along each side of one. */
     resize(width: number, height: number, ratio: number, over: number) {
       if (occlusion && ao === 'fine') occlusion.scale = Math.min(1, FINE_SHADE_ROWS / (height * ratio)) / over
