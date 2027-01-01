@@ -150,6 +150,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
       )}
       mine={move.needed}
       going={moving || dealt}
+      full={dealt || beside.asked || news > 0}
       move={<>{lay === 'dice' && <Telling key={moment} state={state} me={me} mine={mine} />}<MoveHere move={move} dealt={dealt} lays={!bare && !calm} story={story} beside={beside} onHeight={onHeight} /></>}
       things={thingsOf(me).map((name) => {
         const { nameOf, Shown } = FACES[name]

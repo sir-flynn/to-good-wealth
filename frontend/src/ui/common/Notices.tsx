@@ -24,7 +24,7 @@ export function Notices() {
         </p>
       )}
       {!lost && missing && (
-        <div role="status" className={styles.notice}>
+        <div role="status" className={`${styles.notice} ${styles.missing}`}>
           <p>Something did not load.<span className={styles.more}> The game can do without it.</span></p>
           <button type="button" className={styles.reload} onClick={() => location.reload()}>Reload</button>
           <IconButton icon="close" label="Dismiss" onClick={() => useMissing.setState({ waved: true })} />

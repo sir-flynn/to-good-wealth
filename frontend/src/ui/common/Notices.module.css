@@ -47,6 +47,11 @@
   display: none;
 }
 
+/* It can wait, and never lies over what has to be answered. */
+:global(:is([data-form='upright'], [data-form='side'])[data-full]) ~ .notices .missing {
+  display: none;
+}
+
 /* In a game that is under the place cards and the slips that hang from them. */
 :global([data-form='laptop']) ~ .notices {
   top: calc(124px + var(--safe-top));

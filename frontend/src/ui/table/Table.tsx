@@ -13,6 +13,8 @@ interface Props {
   mine: boolean
   /** Somebody is moving, or there is a card to read, so the page had better not reload itself now. */
   going?: boolean
+  /** A card, a question to everybody or a headline is out, which on a phone takes the room that a notice would have. */
+  full?: boolean
   /** Each a `Thing`, from left to right. */
   things: ReactNode
   /** Each a `Seat`, by seat. */
@@ -28,7 +30,7 @@ interface Props {
 }
 
 /** The table, with its five places. Where each stands is said by `placesFor` alone. In the page, and so with Tab, the move comes first, then the things, the seats and the corner, and the board last. */
-export function Table({ moment, under, move, mine, going, things, seats, corner, board, strip, opened }: Props) {
+export function Table({ moment, under, move, mine, going, full, things, seats, corner, board, strip, opened }: Props) {
   const inner = useRef<HTMLDivElement>(null)
   const { width, height } = useRoom(inner)
   const { ring, seats: count, playing, dealt, touched, story, need, least, folded, strip: said } = moment
@@ -37,7 +39,7 @@ export function Table({ moment, under, move, mine, going, things, seats, corner,
   const laid = useMemo(() => ({ width, height, places }), [width, height, places])
   return (
     <PlacesContext value={laid}>
-      <div className={styles.room} data-form={places.form} data-on="dusk" data-going={going || undefined}>
+      <div className={styles.room} data-form={places.form} data-on="dusk" data-going={going || undefined} data-full={full || undefined}>
         <div className={styles.surface} style={{ top: `calc(${places.edge}px + var(--safe-top))` }} />
         <main ref={inner} className={styles.inner} aria-label="The table">
           {under}
