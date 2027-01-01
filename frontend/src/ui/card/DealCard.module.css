@@ -123,3 +123,20 @@
     display: none;
   }
 }
+
+/* In the film. */
+:global(:root:not(:has([data-form]))) .figures.figures {
+  gap: 8px;
+}
+
+:global(:root:not(:has([data-form]))) .figures.figures > p > span > b {
+  font-size: 24px;
+}
+
+:global(:root:not(:has([data-form]))) .figures.figures > p > span + span > b {
+  font-size: 17px;
+}
+
+:global(:root:not(:has([data-form]))) .left {
+  margin: 0;
+}

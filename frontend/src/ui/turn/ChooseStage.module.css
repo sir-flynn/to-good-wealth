@@ -68,3 +68,17 @@
 :global([data-form='side']) .name {
   font-size: 15px;
 }
+
+/* In the film, whose frame is narrow. */
+:global(:root:not(:has([data-form]))) .deals {
+  flex-direction: column;
+}
+
+:global(:root:not(:has([data-form]))) .deal.deal {
+  flex: none;
+  padding: 8px 8px 12px;
+}
+
+:global(:root:not(:has([data-form]))) .back {
+  display: none;
+}

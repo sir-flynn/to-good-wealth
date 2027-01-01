@@ -65,7 +65,7 @@
 }
 
 /* Paper fades its own words, and the frame's dusk would lie over the answers. */
-:global([data-card]):has([data-paper]) > div::after {
+:global(#current-move) div:has(> [data-paper])::after {
   content: none !important;
 }
 
@@ -93,4 +93,48 @@
   :global([data-form='side']) .answers.answers :global(.button) {
     min-height: 44px;
   }
+}
+
+/* In the film the card still stands in the old frame, which has no table round it and little room. This goes when the film gets a table (O). */
+:global(:root:not(:has([data-form])) [data-paper]) {
+  flex: none;
+  padding: 4px 0 12px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] h1) {
+  font-size: 19px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] [data-part]) {
+  flex: none;
+  padding: 10px 14px 0;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] header + [data-part]) {
+  padding-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] :is(details, dl dd + dd)) {
+  display: none;
+}
+
+:global(:root:not(:has([data-form])) [data-paper] dl) {
+  gap: 2px;
+  font-size: 15px;
+}
+
+:global(:root:not(:has([data-form])) [data-paper]) :global([data-part]):has(> .answers) {
+  position: sticky;
+  bottom: -6px;
+  padding-bottom: 6px;
+  background: var(--ground);
+}
+
+:global(:root:not(:has([data-form]))) .answers.answers :global(.button) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px;
+  font-size: 15px;
 }
