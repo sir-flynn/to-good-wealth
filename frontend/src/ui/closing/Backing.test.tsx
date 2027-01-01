@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it, vi } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 import type { GameState, Mine, Player } from '../../net/protocol'
 import { ActionPanel } from '../turn/ActionPanel'
 import { announcement } from '../logic/announcement'
@@ -10,10 +10,15 @@ import { lastTurn, turnsLeft } from '../logic/closing'
 import { quarters } from '../logic/testEmpire'
 import { card, holding, player, race, score, state } from '../logic/testState'
 import { Flag } from '../table/Corner'
-import { LastMoney } from './Backing'
+import { LastQuestion, LastMoney } from './Backing'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+})
+
+beforeAll(async () => {
+  LastQuestion.fetch()
+  await import('./LastQuestion')
 })
 
 const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1')

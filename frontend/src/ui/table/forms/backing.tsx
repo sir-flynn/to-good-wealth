@@ -1,3 +1,3 @@
-import { CardStage } from '../../card/CardStage'
+import { Backing } from '../../closing/Backing'
 
-export const BackingForm = CardStage
+export const BackingForm = Backing

@@ -41,7 +41,7 @@ export const OWNERS = {
 
   K: ['src/ui/table/stages/{opening,letter,sleeping}.tsx', 'src/ui/table/forms/{bill,letter,payday,report}.tsx', 'src/ui/table/papers/**', 'src/ui/table/emblems/papers.tsx', 'src/ui/card/{HardshipNote,CompanyFacts,MonthlyLine}.*', 'src/ui/letter/**', 'src/ui/honours/OfferLetter.*', 'src/ui/tax/**', 'src/ui/vat/**', 'src/ui/sleeping/**', 'src/ui/opening/**', 'src/ui/works/ArrivalSummary.*'],
 
-  L: ['src/ui/table/stages/{dream,clock,legacy}.tsx', 'src/ui/table/forms/{dream,stay,outing,giving,backing}.tsx', 'src/ui/table/emblems/places.tsx', 'src/ui/card/{Dream*,StayFacts,WhoseDream}.tsx', 'src/ui/card/{useDreamInView,useLeftOut}.ts', 'src/ui/residency/**', 'src/ui/closing/**', 'src/ui/craze/{LegacyNews.tsx,useLegacyNews.ts,SavedNote.tsx}', 'src/ui/race/LastBuys.*', 'src/ui/landmarks/Thanks.tsx'],
+  L: ['src/ui/table/stages/{dream,clock,legacy}.tsx', 'src/ui/table/forms/{dream,stay,outing,giving,backing}.tsx', 'src/ui/table/emblems/places.tsx', 'src/ui/card/{Dream*,StayFacts,WhoseDream,Whose}.tsx', 'src/ui/card/YesOrNo.*', 'src/ui/card/{useDreamInView,useLeftOut,useTight}.ts', 'src/ui/residency/**', 'src/ui/closing/**', 'src/ui/craze/{LegacyNews.tsx,useLegacyNews.ts,SavedNote.tsx}', 'src/ui/race/LastBuys.*', 'src/ui/landmarks/Thanks.tsx'],
 
   M: ['src/ui/table/stages/{paused,moving,watch}.tsx', 'src/ui/turn/{WatchStage,WatchCard,SmallCard,Waiting,MovingStage,TurnBar,QuietNote}.*', 'src/ui/turn/{useCountdown,useWaited,watched,idle,watched.test}.ts', 'src/ui/turn/others.test.tsx', 'src/ui/pause/**', 'src/ui/closing/{CallTime,CallVote}.*', 'src/ui/common/{Notices,Announcer}.*', 'src/ui/players/{BedButton,TableChoices}.*'],
 

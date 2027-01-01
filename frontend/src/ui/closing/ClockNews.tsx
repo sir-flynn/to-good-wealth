@@ -1,4 +1,6 @@
 import type { GameState, Player } from '../../net/protocol'
+import { Icon } from '../common/Icon'
+import text from '../common/text.module.css'
 import { lastRoundWords, turnsLeft } from '../logic/closing'
 import { forTheTable } from '../logic/dreamNews'
 import { scoreOf } from '../logic/standings'
@@ -22,7 +24,7 @@ export function ClockNews({ state, me, onCarryOn }: { state: GameState; me: Play
   const done = turnsLeft(state, me) === 0
   return (
     <TableNews
-      {...calledBy(state, me)} icon="flag" grand
+      {...calledBy(state, me)} emblem={<span data-on="dusk" className={text.note}><Icon name="flag" size={96} /></span>}
       goal={`${(state.closing?.left ?? 0) > 1 ? `Finish this round, then ${after}` : `Now ${after}`}. The most points wins, whoever got there first.`}
       about={`${done ? 'You have had your last turn. Whatever you paid for on it still counts.' : 'Whatever you pay for on your last turn still counts.'} ${state.quarters?.length ? 'What cash is left can still win you a quarter at the very end.' : 'Cash in hand does not.'}`} facts={forTheTable(state, me)} onCarryOn={onCarryOn}
     />
