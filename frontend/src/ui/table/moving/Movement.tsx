@@ -141,7 +141,7 @@ export class Movement extends Component<Shown> {
     if (!was.things.size) return
     const out = shown.ring === 'inner' && now.ring === 'outer'
     const welcome = this.table.querySelector('[data-lying]') // which has come by itself
-    const settled = out ? this.leaves(was, next || welcome ? at + TIMES.dealt : 0) : this.slides(was, at)
+    const settled = out ? this.leaves(was, next || welcome ? at + TIMES.dealt : 0) : this.slides(was, next ? at : wait) // they come up again as a card goes
     this.slips(was, next ? at + TIMES.dealt : settled)
     if (now.won && !shown.won) {
       const picture = this.table.querySelector<HTMLElement>('[data-thing="dream"]')

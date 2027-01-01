@@ -36,10 +36,10 @@ const won = goodLife({ cash: 40_000, stamps: stamps(11), dreamTurn: 200 })
 
 export const motions: Motion[] = [
   { name: 'a card is dealt', from: grind, to: [deal], most: 320 },
-  { name: 'a card goes aside', from: deal, to: [theirs], most: 620 },
+  { name: 'a card goes aside', from: deal, to: [theirs], most: 480 },
   { name: 'a card is turned', from: deal, press: ['Make an offer'], most: 240 },
   { name: 'something is bought', from: deal, to: [bought], most: 760 },
-  { name: 'what was bought becomes a key', from: bought, to: [at(bought, { phase: 'roll', card: null, turnId: 'rafe', turnNo: 201 })], most: 620 },
+  { name: 'what was bought becomes a key', from: bought, to: [at(bought, { phase: 'roll', card: null, turnId: 'rafe', turnNo: 201 })], most: 480 },
   { name: 'a bill and its slip', from: grind, to: [bill], most: 600 },
   { name: 'a payday goes into the book', from: grind, to: [payday], most: 1020 },
   { name: 'somebody wants a key', from: evening({ holdings: [shop] }), to: [buyer], most: 600 },
@@ -50,7 +50,7 @@ export const motions: Motion[] = [
   { name: 'out of The Grind', from: evening({ holdings: [shop] }), to: [goodLife()], most: 1600 },
   { name: 'out of The Grind with the welcome', from: evening({ holdings: [shop] }), to: [arrived()], most: 1600 },
   { name: 'the welcome is put away', from: evening({ holdings: [shop] }), to: [arrived()], press: ['Carry on'], most: 700, only: 'laptop' },
-  { name: 'their card after a yes', from: at(theirs, { phase: 'card', card: { ...offer, offers: undefined, taken: true } }), to: [at(theirs, { turnId: 'rafe', waiting: ['rafe'], turnNo: 202 })], most: 620 },
+  { name: 'their card after a yes', from: at(theirs, { phase: 'card', card: { ...offer, offers: undefined, taken: true } }), to: [at(theirs, { turnId: 'rafe', waiting: ['rafe'], turnNo: 202 })], most: 480 },
   { name: 'a dream is won', from: goodLife({ cash: 6_040_000, stamps: stamps(11) }), to: [won], most: 1000 },
   { name: 'the book opens', from: grind, press: ['Bank book'], most: 300 },
   { name: 'the book closes', from: grind, press: ['Bank book', 'Close the book'], most: 220 },
