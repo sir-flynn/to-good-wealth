@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { defaultChoices, knownVisits, type Choices } from './defaults'
 import { guessLevel, highestLevel, isCramped, readDevice } from './device'
+import { keep, learnSlow, learnSmooth, nothingLearnt, recall, startingLevel, timesTooSlow } from './learnt'
 import { LEVELS, stepLevel, type Level } from './levels'
 
 interface Settings extends Choices {
@@ -17,10 +18,23 @@ interface Settings extends Choices {
 
 const inBrowser = typeof window !== 'undefined'
 const device = inBrowser ? readDevice() : null
-const autoStart: Level = device ? guessLevel(device) : 'medium'
+/** What Auto would begin with if it had never been here before. */
+export const autoGuess: Level = device ? guessLevel(device) : 'medium'
 export const autoHighest: Level = device ? highestLevel(device.renderer) : 'high'
+let learnt = device ? recall(device.renderer) : nothingLearnt('')
+/** How large a picture of this window is. */
+const pixels = () => (inBrowser ? innerWidth * innerHeight * devicePixelRatio ** 2 : 0)
+const autoStart = () => startingLevel(autoGuess, autoHighest, learnt, pixels(), Date.now())
+export const timesAutoFailed = (level: Level) => timesTooSlow(learnt, level, pixels(), Date.now())
+
+/** Auto has found out whether this device copes with a level, and begins there the next time. */
+export function learn(level: Level, copes: boolean) {
+  learnt = (copes ? learnSmooth : learnSlow)(learnt, level, pixels(), Date.now())
+  keep(learnt)
+}
+
 export const hasLittleRoom = device !== null && isCramped(device)
-const activeFor = (quality: Choices['quality']): Level => (quality === 'auto' ? autoStart : quality)
+const activeFor = (quality: Choices['quality']): Level => (quality === 'auto' ? autoStart() : quality)
 const defaults = defaultChoices(inBrowser && matchMedia('(prefers-reduced-motion: reduce)').matches)
 
 export const useSettings = create<Settings>()(

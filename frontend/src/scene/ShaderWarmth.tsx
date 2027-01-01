@@ -11,6 +11,7 @@ import { type Drawn, isDrawn, understudy } from './change/understudy'
 import { coming, elsewhere, nextTask } from './compile'
 import { finishing } from './effects/finishing'
 import { meetShaders } from './meetShaders'
+import { backlog } from './pace/backlog'
 import { holdJudgement } from './pace/FrameTimes'
 
 /** How often to look for what has joined the scene since it was begun. Whatever comes later still has to pass the gate. */
@@ -41,6 +42,8 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     const preparation = new Preparation(gl, scene, quality, first ? Infinity : undefined)
     const met = new Set(gl.info.programs)
     const judgeAgain = holdJudgement()
+    // without this a slow card falls behind with the picture, and then the whole page waits for it
+    const keepUp = first ? () => {} : backlog.watch(gl.getContext() as WebGL2RenderingContext)
     understudy.now?.settle()
     coming.look = quality
     if (first) onHold(true)
@@ -55,6 +58,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
       gate.now = new Newcomers(scene, camera, preparation)
       gate.now.welcome(all)
       onHold(false)
+      keepUp()
       judgeAgain()
     }
     const prepare = async () => {
@@ -76,6 +80,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     void prepare()
     return () => {
       wanted = false
+      keepUp()
       judgeAgain()
       gate.now?.end()
       gate.now = null

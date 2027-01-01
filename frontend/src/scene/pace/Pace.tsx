@@ -1,6 +1,7 @@
 import { useStore, useThree } from '@react-three/fiber'
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { backlog } from './backlog'
+import { cardTime } from './CardTime'
 import { tellJudges } from './FrameTimes'
 import { lateSize } from './lateSize'
 import { isMoving, keepMoving } from './leases'
@@ -76,7 +77,9 @@ export function Pace({ held }: { held: RefObject<boolean> }) {
       const { advance, clock } = store.getState()
       tellJudges(drawing.measured)
       size.current?.settle()
+      cardTime.now?.begin()
       advance(clock.elapsedTime + drawing.step / 1000) // in seconds, as the canvas expects when it is driven from outside
+      cardTime.now?.end()
       backlog.drew(now)
     }
     request = requestAnimationFrame(refresh)

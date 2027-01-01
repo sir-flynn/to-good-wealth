@@ -58,6 +58,7 @@ export function PrivacyPage() {
       <ul className={styles.list}>
         <li>your last nickname, playing piece, colour and dream</li>
         <li>your sound and display settings, with whether the game may fly to real places by itself and fetch maps of them</li>
+        <li>the name of your graphics card, with how finely it could draw the board smoothly and in how large a window, so the game begins at the right level</li>
         <li>which tips for a first game you have been shown, in which game, and whether you turned them off</li>
         <li>
           your last 50 finished games: the date, the length, your place, and how well you chose, as a score, a count and sums for each kind of
