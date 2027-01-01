@@ -5,6 +5,8 @@ import { Notices } from '../../ui/common/Notices'
 import text from '../../ui/common/text.module.css'
 import { Opened } from '../../ui/table/Opened'
 import { Part } from '../../ui/table/Pages'
+import type { Box } from '../../ui/table/places'
+import type { Laid } from '../../ui/table/usePlaces'
 import { type Layout, useLayout } from '../../ui/useLayout'
 import { Credits } from '../../world/credits/Credits'
 import type { Destination, Stage } from '../../world'
@@ -114,11 +116,14 @@ function Notice({ at, lobby, action, children }: NoticeProps) {
   return <div role="status" className={styles.notice} data-on="paper" data-lobby={lobby || undefined} style={at}><p>{children}</p>{action}</div>
 }
 
+/** A question alone does not fill a sheet. */
+const smaller = ({ places: { form, sheet: [left, top] } }: Laid): Box | undefined => (form === 'laptop' ? [left, top, left + 620, top + 260] : undefined)
+
 function LookRound({ destinations, globe, way, needed }: Pick<PanelsProps, 'destinations' | 'globe' | 'way' | 'needed'>) {
   const mine = useMe()?.dreamId
   const places = inOrder<Destination | Still>(way === 'still' ? STILLS : destinations, mine)
   return (
-    <Opened title="Look round the world" onClose={() => choose(false)}>
+    <Opened title="Look round the world" at={places.length || globe.length ? undefined : smaller} onClose={() => choose(false)}>
       {way === 'ask' ? <Slowly /> : <p className={text.body}>{way === 'still' ? 'Pictures of the places, since nothing is to move or to be fetched here.' : 'Only you leave the table. Your seat is kept, and you are brought back if the others need you.'}</p>}
       {needed && <p role="status" className={text.note}>{needed === 'table' ? 'The table is waiting for you, so answer that first.' : 'The connection is lost, so this has to wait until it is back.'}</p>}
       <ul className={styles.places}>

@@ -72,7 +72,7 @@ button.door:not(:focus-visible, [data-shown]) {
   color: var(--note);
 }
 
-.slowly {
+button.slowly {
   margin-top: 16px;
 }
 
