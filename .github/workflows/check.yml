@@ -265,6 +265,8 @@ jobs:
           pactl load-module module-null-sink
       - run: npm run table -- --keys # every moment on the table at every size, measured
         if: matrix.browser == 'chromium'
+      - run: npm run frame -- --keys # the same of the whole game as it lies on the table
+        if: ${{ !cancelled() && matrix.browser == 'chromium' && steps.installed.outcome == 'success' }}
       - run: xvfb-run -a npm run smoke
         if: ${{ !cancelled() && steps.installed.outcome == 'success' }}
       - run: xvfb-run -a npm run smoke:bots

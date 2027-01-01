@@ -49,6 +49,13 @@
   pointer-events: auto;
 }
 
+/* With no words on it, it is a square. */
+.foot.foot > button[aria-label] {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
 .fold {
   display: grid;
   flex: none;

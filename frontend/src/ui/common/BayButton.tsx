@@ -22,7 +22,7 @@ export function BayButton() {
   return (
     <button
       type="button"
-      className={`${styles.button} ${bare ? styles.bare : ''}`}
+      className={styles.button}
       aria-label={bare ? words : undefined}
       title={bare ? words : undefined}
       onClick={() => {

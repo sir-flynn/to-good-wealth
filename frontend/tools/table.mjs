@@ -11,7 +11,6 @@ import { drawnIn } from './table/drawn.mjs'
 import { goThrough } from './table/keys.mjs'
 import { boxes, wrongs } from './table/measure.mjs'
 import { faults, MARK, THUMB } from './touch.mjs'
-import { world } from './world/plugin.mjs'
 
 /** These must be right before a piece goes in, whatever else has to wait. */
 const FIRST = ['1366x768', '390x664', '390x844', '667x375']
@@ -78,7 +77,7 @@ async function look(size) {
 try {
   const root = join(frontend, 'tools/table')
   const outDir = join(work.path, 'page')
-  await build({ root, configFile: false, publicDir: join(frontend, 'public'), plugins: [world()], logLevel: 'warn', build: { outDir, emptyOutDir: true, assetsInlineLimit: 0, chunkSizeWarningLimit: 4000 } })
+  await build({ root, configFile: false, publicDir: join(frontend, 'public'), logLevel: 'warn', build: { outDir, emptyOutDir: true, assetsInlineLimit: 0, chunkSizeWarningLimit: 4000 } })
   server = await preview({ root, configFile: false, publicDir: false, build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   browser = await chromium.launch()
   const left = [...sizes]

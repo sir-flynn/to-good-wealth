@@ -20,9 +20,3 @@
 .button:focus-visible {
   outline-offset: -4px;
 }
-
-.bare {
-  justify-content: center;
-  width: 44px;
-  padding: 0;
-}
