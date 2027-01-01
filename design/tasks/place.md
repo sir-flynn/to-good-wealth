@@ -15,6 +15,7 @@ Somebody flies round the world to see their dream. The owner looked at the place
 - **`u` and `v` are counted from the spot that the brief wants**, also where it says that the spot has to move. Somebody else moves it.
 - **Touch nothing outside your folder.** `sites.json`, `told.ts` and `dreams.json` are shared: write in the report, word for word, what has to change there (`look`, `width`, names, words). If the kit lacks something, make it in your own folder, and say in the report if others could use it.
 - A folder holds only `.ts` files, which import only from `three` and from within `src/world/places`.
+- **Leave room for the true land**, which is heavier than the stand-in: on the stand-in at most 90,000 triangles at Low, 165,000 on a phone, 420,000 at Medium and 600,000 at High and Ultra. High draws the scene twice. Names of finishes have to be right at every level: open the place at Low and on a phone too.
 - **Do not start Check.** Some thirty people build at the same time, and GitHub's machines are few. Run here: `npm test`, `npm run typecheck`, `npm run world:guard`, `npm run build -- --manifest` and `npm run budget`.
 
 ## What the first judge learnt from the White House
