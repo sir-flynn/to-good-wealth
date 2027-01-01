@@ -28,7 +28,8 @@ jobs:
           REF: ${{ github.ref }}
       # On main those are the commits that have just come, and if the one before them cannot be found this fails. On a branch they are all that
       # main has not got, and it only warns of old positions of private homes.
-      # The name of what is pushed, and what a tag says, are read even where main has all its commits.
+      # The name of what is pushed, and what a tag says, are read even where main has all its commits. A run goes on showing that name, so after
+      # a find the run has to be deleted as well as the branch or the tag.
       - run: node frontend/tools/world/guard.mjs --since "$SINCE" --ref "$REF" $ONTO
         env:
           REF: ${{ github.ref }}

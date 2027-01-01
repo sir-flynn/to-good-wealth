@@ -15,6 +15,9 @@ import { copiedIn, outlineIn } from './outlines.mjs'
 import { readUnsaid, unsaidIn } from './unsaid.mjs'
 import { unhooked } from '../places/hooked.mjs'
 
+/** What the guard says, without the numbers of commits, which may have any digits in them. */
+const withoutCommits = (said) => said.replace(/\b(?:[0-9a-f]{40}|[0-9a-f]{8})\b/g, '')
+
 const REPOSITORY = fileURLToPath(new URL('../../..', import.meta.url))
 let root
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'tgw-guard-')) })
@@ -181,7 +184,7 @@ it('finds such a spot in an earlier commit, and on GitHub too says no more than 
   for (const where of [{}, { GITHUB_ACTIONS: 'true' }]) {
     const { status, stdout, stderr } = run(where)
     expect([status, stdout + stderr]).toEqual([1, expect.stringContaining('docs/a.md:2, as it was in')])
-    expect(stdout + stderr).not.toMatch(/41|133/)
+    expect(withoutCommits(stdout + stderr)).not.toMatch(/41|133/)
   }
   // while it is there, the log that anybody reads does not say what it is
   put('docs/a.md', 'x\n| -41.28 | -133.5 |')
@@ -224,7 +227,7 @@ process.exitCode = status`)
   as('checkout', '-q', 'main')
   const said = push('close')
   expect(said).toMatch(/^stopped .*Nothing was pushed/s)
-  expect(said).not.toMatch(/41\.27|133/)
+  expect(withoutCommits(said)).not.toMatch(/41\.27|133/)
   // once it is public, nothing that is pushed later brings it back, so later work is not held up
   as('push', '-q', '--no-verify', 'origin', 'close')
   as('checkout', '-q', 'close')
@@ -257,6 +260,10 @@ it('looks for the names on the owner\'s own list in all that is pushed, and neve
     expect(names).toEqual(['Château Quillfeather', 'Old Mossgrove'])
     expect(readUnsaid(root, { TGW_UNSAID: unsaid })).toEqual(names)
     expect(readUnsaid(root, { GITHUB_ACTIONS: 'true', TGW_UNSAID: unsaid })).toBeNull()
+    writeFileSync(unsaid, '\uFEFFOld Mossgrove , 1.5, 2.5\r\nDunroamin, 1.5 -2.5\n')
+    expect(() => readUnsaid(root, { TGW_UNSAID: unsaid })).toThrow(/^Line 2 of the list of names that are never said has a position that cannot be read/)
+    writeFileSync(unsaid, '\uFEFFOld Mossgrove , 1.5, 2.5\r\n')
+    expect(readUnsaid(root, { TGW_UNSAID: unsaid })).toEqual(['Old Mossgrove'])
     expect(unsaidSince(root, 'origin', names).sort()).toEqual([`docs/a.md:2 in ${first}`, `line 3 of what ${first} says of itself`, `the name of a file in ${second}`].sort())
     as('-c', 'tag.gpgsign=false', 'tag', '-a', 'v1', '-m', 'For old mossgrove')
     expect(unsaidSince(root, 'origin', names, 'v1')).toHaveLength(4)
@@ -459,7 +466,7 @@ it('refuses a picture that says more than it shows, whatever it is called and wh
     'c.png': png('eXIf'), 'd.png': png('tEXt'), 'e.png': png('zTXt'), 'f.webp': png('iTXt'), 'g.png': all(png(), 'more'),
     'h.webp': webp('EXIF'), 'i.webp': webp('XMP '), 'j.webp': all(webp(), 'more'),
     'k.jpg': jpeg(part(0xe1, 'Exif\0\0')), 'l.jpg': jpeg(part(0xe1, 'http://ns.adobe.com/xap/1.0/')), 'm.jpg': jpeg(part(0xfe, 'by me')), 'n.jpg': jpeg(part(0xed, 'Photoshop 3.0')), 'o.jpg': all(jpeg(), 'more'),
-    'p.jpg': avif('infe Exif'), 'q.jpg': all('GIF89a', '\x21\xfeby me'), 'r.webp': webp('<x:xmpmeta'),
+    'p.jpg': avif('infe Exif'), 'q.jpg': all('GIF89a', '\x21\xfeby me'), 'r.webp': webp('<x:xmpmeta'), 's.webp': webp('NOTE'),
   }
   const found = strays(root, names(telling))
   expect(found.map((each) => each.split(':')[0])).toEqual(names(telling))

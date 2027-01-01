@@ -37,5 +37,9 @@ export function readUnsaid(root, env = process.env) {
   }
   const within = relative(realpathSync(root), realpathSync(path))
   if (!within.startsWith('..') && !isAbsolute(within)) throw new Error('The list of names that are never said has to stay outside the repository')
-  return readFileSync(path, 'utf8').split('\n').map((line) => line.replace(/,\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/, '').trim()).filter(Boolean)
+  return readFileSync(path, 'utf8').replace(/^\uFEFF/, '').split('\n').map((line, at) => {
+    const name = line.replace(/\s*,\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/, '').trim()
+    if (/\d\.\d|°/.test(name)) throw new Error(`Line ${at + 1} of the list of names that are never said has a position that cannot be read, so its name would not be looked for`)
+    return name
+  }).filter(Boolean)
 }

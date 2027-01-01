@@ -33,7 +33,7 @@ func (g *Game) startClosing(why, firstID string) {
 	case closingFlag:
 		then := "everybody has one more turn"
 		if other := g.player(s.Closing.AloneID); other != nil {
-			then = other.Name + " has the last round alone, with an extra payday and two turns"
+			then = other.Name + " has the last round alone, with two turns, and an extra payday if one would leave them anything"
 		}
 		g.log(firstID, fmt.Sprintf("%s has reached the flag. This round is finished, and then %s.", g.player(firstID).Name, then))
 	case closingLate:

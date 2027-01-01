@@ -31,6 +31,7 @@ it.skipIf(without)('leaves out each name on the private list, with or without wh
 it.skipIf(without)('finds a part of a name, however it is written', () => {
   expect(left(['Old Mossgrove', 'Château Quillfeather', 'The Inn'], 'mossgrove\nchateau-quillfeather\n')).toEqual(['The Inn'])
   expect(left(['The Inn'], '...\n')).toContain('Line 1 of the private list has no name')
+  expect(left(['The Inn'], 'allowed: The Inn\n')).toContain('The private list has no name in it')
 })
 
 it.skipIf(without)('stops at a position that it cannot read, as the name would be looked for with it, and says only which line', () => {

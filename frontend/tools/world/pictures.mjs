@@ -6,6 +6,7 @@ const PNG = '\x89PNG\r\n\x1a\n'
 /** How it is drawn, its colours, its frames and, in tIME, when it was last changed. */
 const PNG_MAY = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'sBIT', 'bKGD', 'pHYs', 'tIME', 'acTL', 'fcTL', 'fdAT'])
 const WEBP_SAYS = { EXIF: 'EXIF', 'XMP ': 'XMP' }
+const WEBP_MAY = new Set(['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP'])
 
 const AFTER = 'something after its end'
 const BETWEEN = 'something between its parts'
@@ -27,7 +28,7 @@ function* inWebP(bytes) {
   const end = Math.min(bytes.length, 8 + bytes.readUInt32LE(4))
   for (let at = 12; at + 8 <= end;) {
     const [kind, size] = [bytes.latin1Slice(at, at + 4), bytes.readUInt32LE(at + 4)]
-    if (WEBP_SAYS[kind]) yield WEBP_SAYS[kind]
+    if (!WEBP_MAY.has(kind)) yield WEBP_SAYS[kind] ?? `a chunk "${kind.replace(/[^a-z]/gi, '?')}"`
     at += 8 + size + (size % 2)
   }
   if (bytes.length > end + 1) yield AFTER

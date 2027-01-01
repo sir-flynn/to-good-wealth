@@ -95,5 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("--exclude", type=argparse.FileType(encoding="utf-8-sig"))  # Windows puts a mark before the first name
     args = parser.parse_args()
     private = names_in(args.exclude) if args.exclude else set()
+    if args.exclude and not private:
+        sys.exit("The private list has no name in it, so nothing would be kept out")
     json.dump(list(places(ET.parse(args.map).getroot(), EXCLUDED, private)), sys.stdout, ensure_ascii=False, indent=1)
     print()

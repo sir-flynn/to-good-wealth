@@ -56,7 +56,8 @@ export function stageNews(state: GameState, me: Player): string | null {
 export function lastRoundWords(state: Pick<GameState, 'closing' | 'players'>, me: Player): string {
   const alone = aloneAtLast(state)
   if (!alone) return 'everybody has one more turn'
-  const brings = `with two turns${alone.finances.cashflow > 0 ? ' and an extra payday' : ''}`
+  const comes = state.closing!.left > 1 && alone.finances.cashflow + (alone.vat?.inTill ?? 0) > 0 // once that round is there it has been paid, or not
+  const brings = `with two turns${comes ? ' and an extra payday' : ''}`
   return alone.id === me.id ? `you have the last one alone, ${brings}` : `${alone.name} has the last one alone, ${brings}`
 }
 
