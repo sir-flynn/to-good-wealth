@@ -1,10 +1,14 @@
-/* Sums of eight digits do not always fit beside each other, and then the second goes below the first. */
 .figures {
   display: flex;
-  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* Where both sums are long, the second goes below the first if it has to. Never for others, as it costs a card a line that it may not have. */
+.long,
+.close {
+  flex-wrap: wrap;
 }
 
 .first,
@@ -63,4 +67,16 @@
 :global([data-form='side']) .what {
   font-size: 14px;
   line-height: 20px;
+}
+
+.close .first.first {
+  font-size: clamp(18px, 6.6vw, 30px);
+}
+
+.close .second.second {
+  font-size: 15px;
+}
+
+:global([data-form='side']) .close .first.first {
+  font-size: 18px;
 }
