@@ -310,9 +310,11 @@ describe('with a cliff behind somebody who has turned round', () => {
       expect(took.length * STEP + run(() => journey.done)).toBeCloseTo(8, 0)
     })
 
-    it.each([2, 60])('finds the way anew when the phone is turned after %i pictures, and goes through nothing', pictures => {
+    it.each(['as it is worked out', 'as they turn round'])('finds the way anew when the phone is turned %s, and goes through nothing', when => {
       journey.goHome()
-      for (let i = 0; i < pictures; i++) picture()
+      picture()
+      if (when === 'as they turn round') while (!journey['turning']!['turning']) picture()
+      for (let i = 0; i < 20; i++) picture()
       expect(journey['turning']).not.toBeNull()
       shown.length = 0
       Object.assign(gl.domElement, { width: 900, height: 1440 })
