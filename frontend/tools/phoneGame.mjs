@@ -151,7 +151,7 @@ async function lock(person, line) {
   await until(async () => !(await person.page.getByText(/^Connection lost/).count()), 'the words about the line to go')
   await closeSheet(person)
   // whatever was on its way as the line was cut, which a browser grumbles about, and which is asked for again
-  person.problems.push(...person.problems.splice(before).filter((words) => !/^Failed to load resource/.test(words)))
+  person.problems.push(...person.problems.splice(before).filter((words) => !/^(Failed to load resource|A part of the towns could not be fetched)/.test(words)))
 }
 
 /** The first of them to have a turn asks to finish early, and the other agrees. */
