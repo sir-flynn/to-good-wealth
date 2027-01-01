@@ -36,3 +36,5 @@ A security review of the first wave found these. Each needs a Go test that fails
 - The report says what each piece lost or changed on the way in, the weights before and after, what was looked at and what was not, and what is left for O (the film), P (movement) and Q (clearing out).
 
 **K is in** (`claude/table-k` 761f0579, green). Take it straight after `table-mend-1`, as it changes what the page is told of other players (`Seen`, `src/net/own.ts`, `putTogether` in `tools/own.mjs`) and every other piece has to read by that. It already has a part of its own for papers, with a line in the budget: make one part of that and the other forms, or two if that is fetched better, each with its line. An adviser's offer stays in the open, as the rules have it.
+
+**J is in** (`claude/table-j` 2e3a3d37, green). Its emblems are fetched by themselves and no line of the budget counts them: give them one, or put them into the part of the card forms. `tools/smoke.mjs` must expect the question of what becomes of it all only when somebody still owns something, and print what each player owned when it fails.
