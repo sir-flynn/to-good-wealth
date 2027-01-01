@@ -318,7 +318,12 @@ async function play(browser, server, screen) {
     await picture('opening')
     await checkPage(ada, 'The game')
     await checkDrawn(ada, 'The game')
-    if (ON_TABLE && screen !== 'laptop') await button(ada, NAMES.carryOn).first().click() // a phone with a card out has only what the card is about
+    // a phone with a card out has only what the card is about, and news of a bot that has won its dream already comes before the opening
+    if (ON_TABLE && screen !== 'laptop') await until(async () => {
+      if (await button(ada, NAMES.shares).count()) return true
+      await button(ada, NAMES.carryOn).first().click({ timeout: PRESS_PATIENCE }).catch(() => {})
+      return false
+    }, 'the whole table')
     await checkSheets(ada, picture)
     breaking = true
     await checkDrop(ada, line)
