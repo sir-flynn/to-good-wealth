@@ -118,7 +118,7 @@ type SeenHolding struct {
 	PlaceID  string     `json:"placeId,omitempty"`
 	Space    *int       `json:"space,omitempty"`
 	Level    int        `json:"level,omitempty"`
-	RunDown  bool       `json:"runDown,omitempty"` // or something is wrong with it, and what that is stays with its owner
+	RunDown  bool       `json:"runDown,omitempty"` // or it has a snag. The log tells everybody that there is one, and only its owner what it is
 	Works    *SeenWorks `json:"works,omitempty"`
 	Garden   []string   `json:"garden,omitempty"`
 }
