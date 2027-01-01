@@ -10,7 +10,7 @@ import (
 )
 
 // alwaysYes buys whatever it has the cash for, and is an ordinary bot where it has not. This is how "always yes" was measured before.
-var alwaysYes = kind{name: "buys all, or as a bot", move: func(g *Game, p *Player, a Action) Action {
+var alwaysYes = kind{name: "buys all or as a bot", move: func(g *Game, p *Player, a Action) Action {
 	if deciding(g, p, a) && g.mayAccept(p, g.state.Card, 0) == nil {
 		return buysAll.decides(g, p, g.state.Card, a)
 	}
@@ -170,17 +170,17 @@ func TestWhatJudgingIsWorth(t *testing.T) {
 	ways := []kind{
 		{name: "ordinary bot"},
 		reads.plays("reads the card"),
-		judging{takes: sound}.plays("reads, pays only cash"),
-		buysAll.plays("buys all, for cash"),
+		judging{takes: sound}.plays("reads for cash only"),
+		buysAll.plays("buys all for cash"),
 		alwaysYes,
-		borrowsAll.plays("buys all, and borrows"),
-		onBigDeals("outside, buys all", true),
-		onBigDeals("outside, never buys", false),
+		borrowsAll.plays("buys all and borrows"),
+		onBigDeals("outside: buys all", true),
+		onBigDeals("outside: never buys", false),
 		tossesUp(setting("RACE_TOSS", 68)),
 		judging{takes: never}.plays("never buys"),
-		readsAll.plays("reads, only big deals"),
-		judging{takes: anything, big: true}.plays("only big deals, for cash"),
-		judging{takes: anything, loans: true, big: true}.plays("only big deals, borrows"),
+		readsAll.plays("big pack: reads"),
+		judging{takes: anything, big: true}.plays("big pack: all for cash"),
+		judging{takes: anything, loans: true, big: true}.plays("big pack: all and borrows"),
 	}
 	for _, start := range chosen("RACE_START", []string{"with"}) {
 		for _, length := range chosen("RACE_LENGTH", lengths) {

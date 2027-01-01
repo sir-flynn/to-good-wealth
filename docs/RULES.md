@@ -28,7 +28,7 @@ Kinds: 0,8,16 payday. 2,10,18 splurge. 6,14,22 market. 7,15,23 bill. 5,13,21 com
   Property/business: pay `down`, the rest is a mortgage held inside the asset; adds `cashflow` a month. Shares: buy any
   quantity at `price`; some pay a dividend per share. When a shares card is out, ANY holder of that symbol may sell at that price.
   About a third of the properties and businesses are bad deals: they lose money, barely pay, or cost more than their `worth`, which is what similar ones sell for and is
-  shown on the card. Bots turn those down.
+  shown on the card. Every one of them is worth at least 30% less than its price and less than its mortgage, so selling it at that leaves nothing, and most cost up to 7% of their deposit each month. Bots turn those down. `go test -tags balance ./internal/game -run 'WhatJudgingIsWorth|WhatEachDealComesTo|WhatOneDealIsWorth' -v -timeout 90m` measures what it is worth to read the card.
 - **Haggling**: every property and business has a seller, with a clue to their mood on the card: eager, ordinary or firm. The clue is right 75%
   of the time, and otherwise points to one of the other two. Before buying, a player may make one `haggle` offer from the card: 5%, 10% or 15% under,
   or, where similar ones sell for more than 15% less than the price, 10% under or their `worth`. The least a seller will take is 10-16% under
