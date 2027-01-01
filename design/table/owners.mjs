@@ -43,7 +43,7 @@ export const OWNERS = {
 
   L: ['src/ui/table/stages/{dream,clock,legacy}.tsx', 'src/ui/table/forms/{dream,stay,outing,giving,backing}.tsx', 'src/ui/table/emblems/places.tsx', 'src/ui/card/{Dream*,StayFacts,WhoseDream}.tsx', 'src/ui/card/{useDreamInView,useLeftOut}.ts', 'src/ui/residency/**', 'src/ui/closing/**', 'src/ui/craze/{LegacyNews.tsx,useLegacyNews.ts,SavedNote.tsx}', 'src/ui/race/LastBuys.*', 'src/ui/landmarks/Thanks.tsx'],
 
-  M: ['src/ui/table/stages/{paused,moving,watch}.tsx', 'src/ui/turn/{WatchStage,Waiting,MovingStage,TurnBar,QuietNote}.*', 'src/ui/turn/{useCountdown,useWaited}.ts', 'src/ui/pause/**', 'src/ui/closing/{CallTime,CallVote}.tsx', 'src/ui/common/{Notices,Announcer}.*', 'src/ui/players/{BedButton,TableChoices}.*'],
+  M: ['src/ui/table/stages/{paused,moving,watch}.tsx', 'src/ui/turn/{WatchStage,WatchCard,SmallCard,Waiting,MovingStage,TurnBar,QuietNote}.*', 'src/ui/turn/{useCountdown,useWaited,watched,idle,watched.test}.ts', 'src/ui/turn/others.test.tsx', 'src/ui/pause/**', 'src/ui/closing/{CallTime,CallVote}.*', 'src/ui/common/{Notices,Announcer}.*', 'src/ui/players/{BedButton,TableChoices}.*'],
 
   N: ['src/ui/table/sheets/{world,row}.tsx', 'src/ui/towns/**', 'src/ui/common/BayButton.*', 'src/ui/world/**', 'src/ui/rows/{RowLine,RowDialog}.*', 'src/ui/guide/BoardHint.*', 'src/scene/world/{WorldPanels,MapCredits,MapCreditsButton,Credits,SeeWhere}*', 'src/scene/world/focus*.ts', 'src/scene/labels/**', 'src/scene/board/{CrazeLabel,SpaceLabel}.tsx', 'src/scene/celebrations/**', 'src/scene/honours/**', 'tools/towns/table.mjs'],
 

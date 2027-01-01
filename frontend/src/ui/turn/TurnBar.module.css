@@ -7,8 +7,9 @@
   gap: 12px;
   min-height: 60px;
   padding: 7px calc(28px + var(--safe-right)) calc(7px + var(--safe-bottom)) var(--from-left, 28px);
-  background: var(--lamplight);
-  color: var(--dusk);
+  border-top: 4px solid var(--lamplight);
+  background: var(--plaster);
+  color: var(--ink);
 }
 
 .words {

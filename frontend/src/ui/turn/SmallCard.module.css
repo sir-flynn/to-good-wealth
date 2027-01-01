@@ -1,0 +1,122 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ground);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: -20px;
+  height: 8px;
+  background: var(--plaster);
+}
+
+.inside {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+.emblem {
+  flex: 0 1 130px;
+  min-height: 0;
+  padding: 10px 10px 0;
+}
+
+.emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.told {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 24px 20px;
+  color: var(--quiet);
+  line-height: 22px;
+}
+
+.title {
+  color: var(--words);
+  font-size: 20px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.foot {
+  flex: none;
+  height: 6px;
+}
+
+/* What is said beside it has no card of its own to lie on. */
+:global([data-card]) :has(> .card) > :not(.card, [class*='hidden'], :empty) {
+  padding: 8px 14px;
+  background: var(--dusk);
+}
+
+:global([data-form='upright']) .card::before {
+  left: -16px;
+  height: 6px;
+}
+
+:global([data-form='side']) .card::before {
+  left: -12px;
+  height: 6px;
+}
+
+/* A phone held upright has the board above it and the things below, so the card is a low one, with its picture at the left. */
+:global([data-form='upright']) .inside {
+  flex-direction: row;
+}
+
+:global([data-form='upright']) .emblem {
+  flex: none;
+  width: 84px;
+  padding: 8px 0 8px 8px;
+}
+
+:global([data-form='upright']) .emblem svg {
+  height: 76px;
+}
+
+:global([data-form='upright']) .told {
+  flex: 1;
+  gap: 2px;
+  justify-content: safe center;
+  min-width: 0;
+  padding: 8px 14px;
+  line-height: 20px;
+}
+
+:global([data-form='upright']) .title {
+  font-size: 17px;
+  line-height: 22px;
+}
+
+:global([data-form='side']) .emblem {
+  flex-basis: 96px;
+  padding: 8px 8px 0;
+}
+
+:global([data-form='side']) .told {
+  gap: 2px;
+  padding: 10px 16px 12px;
+  line-height: 20px;
+}
+
+:global([data-form='side']) .title {
+  font-size: 17px;
+  line-height: 22px;
+}

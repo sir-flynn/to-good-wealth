@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import type { GameState, Player } from '../../net/protocol'
 import { Button } from '../common/Button'
-import { ButtonRow } from '../common/ButtonRow'
-import { Dialog } from '../common/Dialog'
 import text from '../common/text.module.css'
 import { mayCallTime } from '../logic/calling'
+import { Opened } from '../table/Opened'
+import type { Box } from '../table/places'
+import type { Laid } from '../table/usePlaces'
 import type { ActionSender } from '../turn/useAction'
-import styles from './Closing.module.css'
+import styles from './CallTime.module.css'
+
+const [WIDE, HIGH] = [560, 320]
+/** As large as its few words, in the middle of a window that has the room. */
+const small = ({ places: { form, sheet }, width, height }: Laid): Box | undefined =>
+  form === 'laptop' ? [(width - WIDE) / 2, Math.max(sheet[1], (height - HIGH) / 2), (width + WIDE) / 2, Math.min(sheet[3], Math.max(sheet[1], (height - HIGH) / 2) + HIGH)] : undefined
 
 /** Asks the table to agree to have the last lap now, on this player's turn. The last person left goes straight to the end instead. */
 export function CallTime({ state, me, act, busy }: ActionSender & { state: GameState; me: Player }) {
@@ -22,22 +28,21 @@ export function CallTime({ state, me, act, busy }: ActionSender & { state: GameS
     <>
       <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>{title}</Button>
       {open && (
-        <Dialog title={title} onClose={() => setOpen(false)}>
-          <div className={styles.sheet}>
+        <Opened
+          title={title} at={small} onClose={() => setOpen(false)} closes="Play on"
+          more={<Button primary cue="ui-confirm" className={styles.ask} disabled={busy} onClick={call}>{may === 'skip' ? 'See how it ends' : 'Ask everybody'}</Button>}
+        >
+          <div className={styles.words}>
             {may === 'skip' ? (
-              <p className={text.body}>Everybody else has gone, so there is nobody to keep waiting. The points are counted as they stand, and you see how it ended.</p>
+              <p>Everybody else has gone, so there is nobody to keep waiting. The points are counted as they stand, and you see how it ended.</p>
             ) : (
               <>
-                <p className={text.body}>Is it getting late? Nobody has to stay until somebody reaches the flag. If everybody agrees, you finish this round, everybody has one last turn, and then there is a podium as usual.</p>
+                <p>Is it getting late? Nobody has to stay until somebody reaches the flag. If everybody agrees, you finish this round, everybody has one last turn, and then there is a podium as usual.</p>
                 <p className={text.quiet}>Anybody may say no, and then you play on. The table can be asked once every five rounds. Bots do whatever you decide.</p>
               </>
             )}
-            <ButtonRow>
-              <Button primary cue="ui-confirm" disabled={busy} onClick={call}>{may === 'skip' ? 'See how it ends' : 'Ask everybody'}</Button>
-              <Button cue="ui-cancel" onClick={() => setOpen(false)}>Play on</Button>
-            </ButtonRow>
           </div>
-        </Dialog>
+        </Opened>
       )}
     </>
   )

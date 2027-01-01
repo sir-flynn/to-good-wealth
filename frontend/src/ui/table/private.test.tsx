@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import type { Player } from '../../net/protocol'
-import { holding, player, race, score, stamps, state } from '../logic/testState'
+import type { Card, CardKind, Player } from '../../net/protocol'
+import { card, holding, player, race, score, stamps, state } from '../logic/testState'
 import { EndSeats } from '../over/EndSeats'
 import type { SeatSlip } from '../logic/slips'
 import { PlaceCard } from '../players/PlaceCard'
@@ -13,6 +13,8 @@ import { publicPlayer } from './public'
 import { Crew, Seat } from './Seat'
 import { Seats } from './Seats'
 import { PlacesContext } from './usePlaces'
+import { WatchCard } from '../turn/WatchCard'
+import { WatchStage } from '../turn/WatchStage'
 
 const SECRET = 'NOBODY-ELSE'
 const FIGURE = 987_654_321
@@ -33,6 +35,16 @@ const slip: SeatSlip = { key: 'a', rank: 'brought', words: 'Gave something back'
 
 const table = state([marked], { race: race(), scores: [score('rafe', 'Rafe', { freedom: 10, total: 10, pays: 64_000 })] })
 
+/** What only the player of a card reads on it: its words, what somebody else thinks of it, and what is known only once it is settled. */
+const told = { body: SECRET, help: SECRET, aside: SECRET, snag: SECRET, seller: SECRET, floor: FIGURE, return: { tax: FIGURE }, partner: { name: SECRET }, approach: { pays: FIGURE, fee: FIGURE, clues: [{ key: 'contact', text: SECRET }], check: { clean: true, title: SECRET, body: SECRET }, reveal: { kind: 'scam', title: SECRET, body: SECRET, back: FIGURE, signs: [] } } }
+const KINDS: CardKind[] = ['property', 'business', 'shares', 'market', 'splurge', 'bill', 'giving', 'baby', 'redundancy', 'company', 'payday', 'venture', 'visit', 'dream', 'approach', 'residency', 'meeting', 'publicity', 'letter', 'problem', 'craze', 'hobby', 'favour', 'row', 'repair', 'casino', 'car', 'last', 'backing']
+const WATCHED = [
+  ...KINDS.map((kind) => card({ ...told, kind, title: kind === 'meeting' ? SECRET : 'A card' } as unknown as Partial<Card>)),
+  ...(['tax', 'caller'] as const).map((kind) => card({ ...told, kind, title: SECRET, cost: FIGURE } as unknown as Partial<Card>)),
+  ...(['tax', 'approach'] as const).map((kind) => card({ ...told, kind, from: 'ministry', title: SECRET, cost: FIGURE } as unknown as Partial<Card>)),
+  card({ ...told, kind: 'repair', vat: 'squeeze', title: SECRET, cost: FIGURE } as unknown as Partial<Card>),
+]
+
 /** All of wave 0 that shows one player to another. Whoever adds to that adds it here. */
 const SEEN: Record<string, (them: ReturnType<typeof publicPlayer>) => ReactNode> = {
   Seat: (them) => <Seat player={them} seat={1} points={60} playing me={false} slip={slip} onOpen={() => {}} />,
@@ -42,6 +54,8 @@ const SEEN: Record<string, (them: ReturnType<typeof publicPlayer>) => ReactNode>
   PlayerRow: (them) => <PlayerRow them={them} state={table} me={false} open onToggle={() => {}} />,
   'EndSeats while the points are counted': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} />,
   'EndSeats with the results': (them) => <EndSeats seated={[{ player: them, me: false, points: 60 }]} open={() => {}} />,
+  'WatchStage before a roll': () => <WatchStage state={{ ...table, turnId: 'rafe', phase: 'roll' }} me={player()} />,
+  ...Object.fromEntries(WATCHED.map((shown) => [`WatchCard of a ${shown.kind}${shown.from ? ' from the Ministry' : ''}`, () => <WatchCard card={shown} state={{ ...table, turnId: 'rafe' }} />])),
   BoardOutline: (them) => <BoardOutline players={[them]} />,
 }
 

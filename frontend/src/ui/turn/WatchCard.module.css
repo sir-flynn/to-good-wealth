@@ -1,0 +1,15 @@
+.figure b {
+  color: var(--words);
+  font: 400 20px/28px var(--krona);
+}
+
+.came {
+  color: var(--words);
+  font-weight: 600;
+}
+
+:global([data-form='upright']) .figure b,
+:global([data-form='side']) .figure b {
+  font-size: 17px;
+  line-height: 24px;
+}
