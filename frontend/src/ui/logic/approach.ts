@@ -15,8 +15,6 @@ const CLUES: Record<ClueKey, { label: string; explain: string }> = {
 export const clueFacts = ({ pays, clues }: Approach): Fact[] =>
   clues.map(({ key, text }) => ({ ...CLUES[key], value: key === 'promise' ? `${money(pays)}, ${text}` : text }))
 
-export const CHECK_EXPLAINED = 'Somebody looks the firm up on the official register and asks around. They are right about nine times in ten.'
-
 /** What the player's choice was worth, now that everyone knows what the offer was. */
 export function verdict(card: Card): string | null {
   const reveal = card.approach?.reveal

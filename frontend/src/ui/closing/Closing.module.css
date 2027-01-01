@@ -1,8 +1,0 @@
-/* A sheet that asks something, with its answers kept in view below. */
-.sheet {
-  --edge: calc(28px + var(--safe-bottom)); /* what the dialog keeps below, which its final buttons reach over */
-
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}

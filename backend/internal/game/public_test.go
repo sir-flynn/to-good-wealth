@@ -311,3 +311,21 @@ func TestNobodyIsSentSomebodyElsesLettersInWholeGames(t *testing.T) {
 		})
 	}
 }
+
+// What people who count on somebody write is for the whole table to hear of, and so is what an adviser offers them: the rules have everybody see
+// who says yes. Only the seal keeps a letter back.
+func TestLettersFromPeopleAndAdvisersStayInTheOpen(t *testing.T) {
+	outcome := &Outcome{Chosen: 1, Text: "You meant to reply.", Change: -3}
+	for name, card := range map[string]Card{
+		"people":     {ID: "l", Kind: kindLetter, Title: "The widow's list", Body: "Somebody writes.", Publicity: &Publicity{Answers: []string{"Put it right", "Leave it"}, Costs: []int{134_000, 0}, Outcome: outcome, Problem: &Problem{Group: "tenants"}}},
+		"an adviser": {ID: "a", Kind: kindTax, Title: "A clever arrangement", Body: "It is approved.", Tax: &Mending{Answers: []string{"Send it round", "No"}, Costs: []int{40_000, 0}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := table(t, 2)
+			g.state.Card = &card
+			if seen := g.Public().Card; !reflect.DeepEqual(seen, &card) {
+				t.Errorf("the others get %+v", seen)
+			}
+		})
+	}
+}

@@ -11,6 +11,7 @@ import { endingInsets, reelInsets } from './insets'
 import { createProjector, type Projector } from './projector'
 import styles from './Reel.module.css'
 import { SCENES } from './script'
+import { Cards } from '../ui/table/stages/dealt'
 import { Segments } from './Segments'
 import { shotFor } from './shots'
 import { Table } from './Table'
@@ -68,6 +69,7 @@ export function Reel() {
   useClock(projector.tick, paused || held)
   useKeys({ next: projector.next, back: projector.back, pause: toggle, close: closeReel })
   useEffect(() => root.current?.focus({ preventScroll: true }), [])
+  useEffect(() => { void Cards.fetch() }, []) // long before the first of them is out
 
   const table = Boolean(beat.table) && !over
   const dark = beat.cut === 'later' // the camera is already there when the light comes back
