@@ -5,6 +5,7 @@ import type { Preset } from '../../settings/presets'
 import { cardDone } from '../cardDone'
 import { askFor, elsewhere, nextTask } from '../compile'
 import { finishes } from '../effects/finishing'
+import { PATIENCE_MS, patience } from '../patience'
 import { LikeScreen } from '../stage/likeScreen'
 import { castingSide } from './castingSide'
 import { inLook } from './look'
@@ -92,6 +93,8 @@ export class Preparation {
   private readonly offScreen: boolean
   private readonly known = new WeakMap<Material, Set<string>>()
   private readonly trial: { target: WebGLRenderTarget; dispose(): void }
+  /** Shaders that the card never said were ready. Whatever is drawn with them comes as it is, and everything else need not wait for them. */
+  readonly hopeless = new Set<unknown>()
   private turnEnds = 0
   private handed = 0
 
@@ -145,7 +148,8 @@ export class Preparation {
     const met = new Set<Program>()
     let waiting: Program[] = []
     const settle = async (most: number) => {
-      while (goesOn()) {
+      const hopes = patience(gl, PATIENCE_MS, goesOn)
+      while (hopes()) {
         const ready = waiting.filter((program) => program.program && program.isReady())
         waiting = waiting.filter((program) => program.program && !ready.includes(program))
         if (ready.length) await this.card(true) // or the answers would have to wait for the picture
@@ -158,6 +162,8 @@ export class Preparation {
         if (waiting.length <= most) return
         await wait(LOOK_AGAIN_MS)
       }
+      for (const program of waiting) this.hopeless.add(program)
+      waiting = []
     }
     const asked = new Set<string>()
     for (const thing of fresh) {
@@ -166,7 +172,7 @@ export class Preparation {
       if (asked.has(name)) continue
       asked.add(name)
       for (const program of this.ask(thing, camera)) {
-        if (met.has(program) || familiar.has(program)) continue
+        if (met.has(program) || familiar.has(program) || this.hopeless.has(program)) continue
         met.add(program)
         waiting.push(program)
       }
@@ -178,8 +184,9 @@ export class Preparation {
     for (const thing of fresh) {
       if (!goesOn()) return
       // somebody may have let go of it meanwhile, and its shaders with it
-      if (materialsOf(thing).some((material) => !programsOf(gl, material).length)) continue
-      if (shapes.has(thing.geometry) && materialsOf(thing).flatMap((material) => programsOf(gl, material)).every((program) => used.has(program))) {
+      const programs = materialsOf(thing).map((material) => programsOf(gl, material))
+      if (programs.some((own) => !own.length || own.some((program) => this.hopeless.has(program)))) continue
+      if (shapes.has(thing.geometry) && programs.flat().every((program) => used.has(program))) {
         this.note(thing)
         continue
       }

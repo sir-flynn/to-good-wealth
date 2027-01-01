@@ -44,7 +44,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     const camera = () => get().camera
     const dreams = dreamStandIn(quality)
     const preparation = new Preparation(gl, scene, quality, first ? IN_A_HURRY : undefined)
-    const met = new Set(gl.info.programs)
+    const met = new Set<unknown>(gl.info.programs)
     const judgeAgain = holdJudgement()
     // Whoever asks the card about a shader waits for every picture that it has still to draw, and the whole page with them, so there is never more than one.
     const keepUp = first ? () => {} : oneAtATime(gl)
@@ -82,7 +82,7 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
           await preparation.make(fresh, camera(), goesOn)
         }
         await finished
-        await meetShaders(gl, goesOn, met)
+        await meetShaders(gl, goesOn, new Set([...met, ...preparation.hopeless]))
       } catch (error) {
         console.warn('Shown before it was ready:', error)
         prepared = []

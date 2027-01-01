@@ -115,10 +115,12 @@ it('shows another level after a while, though one of its shaders is never ready,
   await pass(2000)
   at.stuck.add('new')
   await change('medium')
-  await act(async () => { glass.material = new MeshStandardMaterial({ name: 'new' }); root.render(<><mesh {...stone} /><mesh {...glass} /><ShaderWarmth onHold={hold} /><LostContext held={held} /></>) })
-  await pass(20_000)
+  await act(async () => { glass.material = new MeshStandardMaterial({ name: 'new' }); root.render(<><mesh {...stone} /><mesh {...glass} /><ShaderWarmth onHold={hold} /><LostContext held={held} /><mesh geometry={new BoxGeometry()} material={new MeshStandardMaterial({ name: 'stone too' })} /></>) })
+  at.drawn.length = 0
+  await pass(10_000)
   expect([shown(), understudy.now !== null]).toEqual(['low', true]) // the old one goes on meanwhile
-  await pass(60_000)
+  await pass(10_000) // and is not waited for once more
+  expect(at.drawn).toEqual(['stone too']) // whatever is ready is handed over all the same
   expect([shown(), understudy.now]).toEqual(['medium', null])
   gate.now!.look()
   scene.traverse((each) => expect(each.layers.mask).toBe(1))
