@@ -1,6 +1,6 @@
 # The whole: one version with everything in it, cleared out
 
-**Branch:** `claude/whole`, from `origin/claude/table-mend-2`. Report: `design/reports/whole.md`. Read `RULES.md` first, then the reports named here. This is the version that the owner will play, and then the one that is published. Nothing may be lost on the way in.
+**Branch:** `claude/complete`, from `origin/claude/table-mend-2`. Report: `design/reports/complete.md`. Read `RULES.md` first, then the reports named here. This is the version that the owner will play, and then the one that is published. Nothing may be lost on the way in.
 
 ## 1. Join, in this order, with types and all tests after each
 1. `claude/table-film` (report `table-film.md`; its section 14 of the plan).
