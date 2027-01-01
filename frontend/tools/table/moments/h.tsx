@@ -8,13 +8,13 @@ import { Hud } from '../../../src/ui/Hud'
 import { gift, ground, heard, suit } from '../../../src/ui/logic/testLife'
 import { stamps } from '../../../src/ui/logic/testState'
 import { useSettled } from '../../../src/ui/turn/settled'
+import { fetchDealt } from '../../../src/ui/table/stages/dealt'
 import { LastBuys } from '../../../src/ui/turn/BeforeRoll'
 import { Welcome } from '../../../src/ui/turn/First'
 import type { Drawn } from '../moment'
 import { evening, goodLife } from '../people'
 
-Welcome.fetch() // as a game has them by then
-LastBuys.fetch()
+await Promise.all([fetchDealt(), Welcome.fetch(), LastBuys.fetch()]) // as a game has them by then
 
 /** The whole game, with a slip by the dice pressed if there is a `press`, by the start of its words. */
 function InGame({ press }: { press?: string }) {
