@@ -3,39 +3,6 @@
   inset: 0;
 }
 
-.top {
-  position: absolute;
-  top: var(--safe-top);
-  left: var(--safe-left);
-  display: flex;
-  background: var(--dusk);
-  pointer-events: auto;
-}
-
-.goal {
-  position: absolute;
-  top: calc(48px + var(--safe-top));
-  left: var(--safe-left);
-}
-
-.top > button {
-  min-width: 44px;
-}
-
-/* As far as the column and its roof, whatever the names, so that every tool can be reached. */
-.top,
-.goal {
-  max-width: calc(100% - var(--beside, 320px) - var(--safe-right) - var(--safe-left));
-}
-
-.goal {
-  max-width: calc(100% - var(--beside, 320px) - 20px - var(--safe-right) - var(--safe-left));
-}
-
-.layout:has(.wider) {
-  --beside: min(48vw, 400px);
-}
-
 .column {
   --overhang: 20px;
   --panel-padding: 16px calc(16px + var(--safe-right)) calc(8px + var(--safe-bottom)) 20px;
@@ -49,40 +16,6 @@
   padding-top: var(--safe-top);
   background: var(--dusk);
   pointer-events: auto;
-}
-
-/* A long story, with three answers side by side below it. The bar beside it gives up the race, so that every tool can still be reached. */
-.layout:has(.roomy) {
-  --roomy: calc(min(76vw, 580px, 100vw - 188px - var(--safe-left) - var(--safe-right)) + var(--safe-right)); /* four buttons stay beside it */
-  --race-bars: none;
-}
-
-.layout:has(.roomy) .top {
-  max-width: calc(100% - var(--roomy) - var(--safe-left));
-}
-
-.layout:has(.roomy) .top > button {
-  padding-inline: 9px; /* so that "Your turn" is whole */
-}
-
-.layout:has(.roomy) .goal {
-  max-width: calc(100% - var(--roomy) - 20px - var(--safe-left));
-}
-
-/* What is left beside it is too narrow and too low for anything but the race. The rest comes back once it has been read,
-   but whoever is looking at the whole bay keeps the way back, which is last. */
-.layout:has(.roomy) .abroad:not(.looking),
-.layout:has(.roomy) .looking > :not(:last-child) {
-  display: none;
-}
-
-.roomy {
-  width: var(--roomy);
-}
-
-/* A little more for figures to weigh and, as they have more to say than most and still need the whole board in view, a dream that has been won or a gift. */
-.wider {
-  width: calc(min(48vw, 400px) + var(--safe-right));
 }
 
 .bar {

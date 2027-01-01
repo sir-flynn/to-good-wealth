@@ -3,41 +3,6 @@
   inset: 0;
 }
 
-.top {
-  position: absolute;
-  inset: 0 32px auto;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.corner {
-  flex: none;
-  width: min-content;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 64px;
-  padding: 0 8px 0 18px;
-  background: var(--dusk);
-}
-
-.logo {
-  width: 40px;
-  margin-right: 8px;
-}
-
-.log {
-  position: absolute;
-  bottom: 32px;
-  left: 32px;
-  width: 300px;
-}
-
 /* Bottom aligned, so the money never moves and cards grow upwards into the sky. */
 .side {
   position: absolute;
@@ -50,11 +15,6 @@
   gap: 16px;
   width: 320px;
   pointer-events: none;
-}
-
-/* A long story and three answers, each with a line of detail. */
-.roomy {
-  width: 520px;
 }
 
 .bar {
@@ -71,13 +31,4 @@
     bottom: 16px;
     gap: 8px;
   }
-
-  .log {
-    bottom: 16px;
-  }
-}
-
-/* The way to the whole bay is as wide as what stands above it. */
-.corner > button {
-  width: 100%;
 }
