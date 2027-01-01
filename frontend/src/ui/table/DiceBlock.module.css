@@ -1,0 +1,51 @@
+/* The button is the block, and the die lies on top of it. */
+.block {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.block .roll {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 68px;
+  padding-inline: 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.die {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 84px;
+  translate: -50%;
+}
+
+.block .roll:not(:only-child) .die {
+  width: 52px;
+}
+
+.shut {
+  margin-bottom: 92px;
+  padding: 7px 10px;
+  background: var(--slip);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:global([data-form='upright']) .block .roll {
+  min-height: 66px;
+}
+
+/* There the die lies beside the words. */
+:global([data-form='upright']) .die {
+  position: static;
+  width: 40px;
+  translate: none;
+}
+
+:global([data-form='upright']) .shut {
+  margin-bottom: 8px;
+}

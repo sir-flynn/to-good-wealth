@@ -1,0 +1,203 @@
+/* Square corners, and a white roofline that hangs over at the left, like the house. */
+.card {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 10px 24px;
+  background: var(--ground);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: -28px;
+  height: var(--roofline);
+  background: var(--plaster);
+}
+
+/* One under the other, and only on a phone on its side two columns. */
+.told,
+.asked {
+  display: contents;
+}
+
+.emblem {
+  flex: none;
+  overflow: hidden;
+  background: var(--plum);
+}
+
+.emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.header {
+  flex: none;
+  padding: 21px 18px 0;
+}
+
+.title {
+  font-size: 27px;
+  overflow-wrap: anywhere;
+}
+
+.title:focus {
+  outline: none;
+}
+
+/* The words give way before a figure or an answer does, and fade where there are more of them. */
+.words {
+  flex: 0 1 auto;
+  min-height: 22px;
+  padding: 6px 18px 0;
+  overflow: hidden auto;
+  color: var(--quiet);
+  font-size: 16px;
+  line-height: 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+.figures {
+  flex: none;
+  padding: 20px 18px 0;
+}
+
+.answers {
+  flex: none;
+  margin-top: auto;
+  padding: 28px 18px 0;
+}
+
+/* Room for the rest of the words beside an emblem of 96. */
+:is(.offer, .story, .bill, .report) .emblem {
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  width: 96px;
+}
+
+:is(.offer, .story, .bill, .report) .emblem + .header {
+  min-height: 114px;
+  padding: 28px 18px 0 130px;
+}
+
+.story .words {
+  color: var(--words);
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.letter {
+  padding: 28px 10px 24px;
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+
+.letter::before {
+  display: none;
+}
+
+.bill {
+  width: 304px;
+  align-self: flex-end;
+}
+
+:global([data-form='upright']) .card {
+  padding: 8px 8px 16px;
+}
+
+:global([data-form='upright']) .card::before {
+  left: -16px;
+  height: 6px;
+}
+
+:global([data-form='upright']) .title {
+  font-size: 23px;
+}
+
+:global([data-form='upright']) :is(.header, .words, .figures, .answers) {
+  padding-inline: 12px;
+}
+
+:global([data-form='upright']) .header {
+  padding-top: 14px;
+}
+
+:global([data-form='upright']) .words {
+  line-height: 21px;
+}
+
+:global([data-form='upright']) .figures {
+  padding-top: 12px;
+}
+
+:global([data-form='upright']) .bill {
+  width: auto;
+  align-self: stretch;
+}
+
+/* On its side the words stand at the left, and the figures and answers at the right. */
+:global([data-form='side']) .card {
+  flex: 1 1 auto;
+  flex-direction: row;
+  gap: 18px;
+  padding: 8px 18px 12px 8px;
+}
+
+:global([data-form='side']) .card::before {
+  left: -12px;
+  height: 6px;
+}
+
+:global([data-form='side']) :is(.told, .asked) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+:global([data-form='side']) .told {
+  flex-grow: 0.8;
+}
+
+:global([data-form='side']) :is(.header, .words) {
+  padding: 8px 0 0 10px;
+}
+
+:global([data-form='side']) :is(.figures, .answers) {
+  padding: 6px 0 0;
+}
+
+:global([data-form='side']) .words {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+:global([data-form='side']) .title {
+  font-size: 21px;
+}
+
+:global([data-form='side']) .bill {
+  width: auto;
+  align-self: stretch;
+}
+
+:global([data-form='side']) :is(.offer, .story, .bill, .report) .emblem {
+  top: 16px;
+  left: 16px;
+  width: 64px;
+  height: 64px !important;
+}
+
+:global([data-form='side']) :is(.offer, .story, .bill, .report) .emblem + .header {
+  min-height: 72px;
+  padding: 10px 0 0 84px;
+}

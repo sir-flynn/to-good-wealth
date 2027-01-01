@@ -1,11 +1,11 @@
 // What a thumb needs of a page, for the tools that play on a phone: everything can be reached, is big enough, and is not under something else.
 import assert from 'node:assert/strict'
 
-const THUMB = 44
-const MARK = 24 // the question marks beside figures stand closer together than thumbs, and a miss only explains the line beside it
+export const THUMB = 44
+export const MARK = 24 // the question marks beside figures stand closer together than thumbs, and a miss only explains the line beside it
 
 /** Runs in the page, on the sheet that is open or else on everything. Whatever scrolls is put back where it was. */
-function faults({ thumb, mark }) {
+export function faults({ thumb, mark }) {
   const found = []
   const root = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.getElementById('root')
   const seen = (element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && element.getBoundingClientRect().width > 1

@@ -1,0 +1,164 @@
+.place {
+  position: absolute;
+  container-type: inline-size;
+  pointer-events: auto;
+}
+
+.seat,
+.small {
+  border: 0;
+  border-left: 8px solid;
+  background: var(--dusk);
+  color: var(--plaster);
+  text-align: left;
+}
+
+.seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 10px 10px 0 12px;
+  font: 500 14px/20px var(--albert);
+  cursor: pointer;
+}
+
+.seat:hover {
+  background: var(--plum);
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat .name {
+  font-size: 16px;
+}
+
+/* A name of more than 11 letters takes two lines. */
+.long {
+  font-size: 14px;
+  line-height: 14px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.seat .long {
+  margin-top: -6px;
+  font-size: 14px;
+  line-height: 15px;
+}
+
+.small .long {
+  display: -webkit-box;
+  margin-top: -5px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* the standings have all of it */
+}
+
+.second {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 3px;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.second svg {
+  vertical-align: -2px;
+}
+
+.seat .long + .second {
+  margin-top: 0;
+}
+
+.seat b {
+  color: var(--plaster);
+  font: 400 15px/20px var(--krona);
+}
+
+@container (max-width: 130px) {
+  .seat {
+    padding-inline: 8px 6px;
+  }
+
+  .unit {
+    display: none;
+  }
+}
+
+.third {
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.third::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: -8px;
+  height: 5px;
+  background: var(--plaster);
+}
+
+.mine {
+  color: var(--lamplight);
+}
+
+.mine::after {
+  background: var(--lamplight);
+}
+
+.below {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 8px;
+}
+
+.below > span {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-bottom: 7px;
+}
+
+.crew {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.small {
+  position: absolute;
+  overflow: hidden;
+  padding: 6px 4px 0 8px;
+  border-left-width: 6px;
+  font: 500 14px/18px var(--albert);
+  white-space: nowrap;
+}
+
+.letters {
+  padding-inline: 0;
+  border-left-width: 5px;
+  text-align: center;
+}
+
+.letters .name {
+  text-overflow: clip;
+}
+
+.playing {
+  box-shadow: inset 0 -4px var(--lamplight);
+}

@@ -1,0 +1,60 @@
+.slip {
+  display: flex;
+  gap: 6px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - 8px);
+  padding: 7px 10px 15px; /* its foot is behind what it stands on */
+  margin: 0 8px -8px 12px;
+  background: var(--slip);
+  font: 500 14px/18px var(--albert);
+  text-align: left;
+}
+
+.told {
+  min-width: 0;
+}
+
+.words {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.one {
+  -webkit-line-clamp: 1;
+}
+
+.more {
+  display: block;
+  color: var(--quiet);
+}
+
+.mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  outline: 1px solid var(--dusk);
+  background: var(--lamplight);
+}
+
+.alone {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+}
+
+:global([data-form='upright']) .slip {
+  max-width: 100%;
+  margin-inline: 0;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
+:global([data-form='upright']) .words {
+  display: block;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,54 @@
+.place {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+}
+
+.thing {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.face {
+  container-type: inline-size;
+  flex: none; /* so that a slip rises above it */
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.place:is([data-lies='low'], [data-lies='bare']) .face {
+  height: 52px;
+}
+
+.bare {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.place[data-thing='passport'] .bare {
+  background: var(--maroon);
+  color: var(--plaster);
+}
+
+.place[data-thing='book'] .bare {
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+.place[data-thing='plate'] .bare {
+  background: var(--brass);
+}

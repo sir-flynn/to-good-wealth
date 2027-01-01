@@ -1,0 +1,23 @@
+// The page that npm run table builds and looks at: one moment at a time, with a made-up state, and no server, board or graphics card.
+import '@fontsource-variable/albert-sans'
+import '@fontsource/krona-one'
+import '../../src/ui/tokens.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { useGame } from '../../src/net/store'
+import type { Drawn } from './moment'
+
+const moments = Object.entries(import.meta.glob<Drawn[]>('./moments/*.tsx', { import: 'moments', eager: true })).flatMap(([file, list]) => list.map((moment) => ({ ...moment, file })))
+
+type Told = Pick<Drawn, 'name' | 'at' | 'drawing' | 'apart'>
+declare global { interface Window { moments: Told[]; show: (name: string) => void } }
+
+const root = createRoot(document.getElementById('root')!)
+let shown = 0
+window.moments = moments.map(({ name, at, drawing, apart }) => ({ name, at, drawing, apart }))
+window.show = (name) => {
+  const moment = moments.find((each) => each.name === name)
+  if (!moment) throw new Error(`No moment is called ${name}`)
+  useGame.setState({ state: moment.state, mine: moment.mine ?? null, myId: 'me', status: 'open' })
+  root.render(<StrictMode key={shown++}>{moment.show()}</StrictMode>)
+}

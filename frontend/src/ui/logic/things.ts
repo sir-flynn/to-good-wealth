@@ -4,9 +4,6 @@ import { type CardForm, formOf } from './formOf'
 /** What lies at the front edge of the table. Each has a face in ui/table/faces, and news of its own in ui/logic/slips. */
 export type ThingName = 'dream' | 'book' | 'keys' | 'passport' | 'shares' | 'plate'
 
-/** How a thing lies: whole, slid down to its top while a card is out, or gone. */
-export type Lying = 'up' | 'low' | 'away'
-
 /** In The Grind the dream stands last, since leaving comes first. In The Good Life the keys are inside the book, and a name has a plate. */
 const ORDER: Record<Ring, readonly ThingName[]> = {
   inner: ['book', 'keys', 'passport', 'shares', 'dream'],
@@ -40,7 +37,3 @@ export function touchedBy(card: Card, state: Pick<GameState, 'lastRoll' | 'turnI
   if (thing === 'plate' && me.ring === 'inner') return card.kind === 'giving' ? 'passport' : 'keys'
   return thing
 }
-
-/** How each thing lies while a card is out: the book and what the card is about stay up. */
-export const lyingFor = (me: Pick<Player, 'ring'>, touched: ThingName | null): { name: ThingName; lies: Lying }[] =>
-  thingsOf(me).map((name) => ({ name, lies: touched === null || name === 'book' || name === touched ? 'up' : 'low' }))

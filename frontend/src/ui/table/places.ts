@@ -19,11 +19,14 @@ export interface Moment {
   touched?: ThingName
   /** The card is a story, which needs more width than most on a narrow phone on its side. */
   story?: boolean
-  /** How high the card would be with everything in it, and without its emblem. Only an upright phone and a low laptop ask. */
+  /** How high the card would be with everything in it. Only an upright phone asks, as elsewhere a card has as much as there is. */
   need?: number
+  /** The same without its emblem. */
   least?: number
   /** A card waits, put away so that the board can be seen. */
   folded?: boolean
+  /** Something is said on the edge of the table, so the dice have gone and on a laptop the things have slid down to their tops. */
+  strip?: boolean
 }
 
 export interface Places {
@@ -42,8 +45,22 @@ export interface Places {
   scrolls: number
 }
 
+/** How a thing lies: whole; with less height; as one line with its figure; slid down until only its top shows, with its name or with a little picture; or gone. */
+export type Lying = 'up' | 'short' | 'line' | 'low' | 'bare' | 'away'
+
 const ROW_GAP = 28
 const TOP = 52 // what shows of a thing that has slid down
+const SHORT: Record<ThingName, number> = { dream: 76, book: 64, keys: 64, passport: 64, shares: 64, plate: 61 }
+
+/** What a thing has room for where it stands. */
+export function lyingIn({ at }: Pick<Places, 'at'>, name: ThingName): Lying {
+  const box = at[name]
+  if (!box) return 'away'
+  const [width, high] = [box[2] - box[0], box[3] - box[1]]
+  if (high === TOP) return width < 50 ? 'bare' : 'low'
+  return high <= 44 ? 'line' : high <= SHORT[name] ? 'short' : 'up'
+}
+
 const LEAST_EMBLEM = 80
 const TALLEST = 650
 
@@ -66,7 +83,8 @@ const seat = (i: number): PlaceName => `seat ${i + 1}`
 
 export function placesFor(width: number, height: number, moment: Moment = {}): Places {
   const ring = moment.ring ?? 'inner'
-  const asked = { ring, seats: 6, playing: 0, dealt: false, touched: ring === 'inner' ? 'keys' : 'dream', story: false, need: TALLEST, least: 427, folded: false, ...moment } as const
+  const given = Object.fromEntries(Object.entries(moment).filter(([, value]) => value !== undefined)) as Moment
+  const asked = { ring, seats: 6, playing: 0, dealt: false, touched: ring === 'inner' ? 'keys' : 'dream', story: false, need: TALLEST, least: 427, folded: false, strip: false, ...given } as const
   const form = tableForm(width, height)
   return form === 'laptop' ? laptop(width, height, asked) : form === 'side' ? side(width, height, asked) : upright(width, height, asked)
 }
@@ -79,7 +97,7 @@ const SIZES: Record<'small' | 'inner' | 'outer', Record<ThingName | 'dice', numb
   outer: { dream: 250, book: 250, keys: 238, passport: 104, shares: 136, plate: 196, dice: 194 },
 }
 
-function laptop(w: number, h: number, { ring, seats, playing, dealt, touched, need, least }: Asked): Places {
+function laptop(w: number, h: number, { ring, seats, playing, dealt, touched, least, strip }: Asked): Places {
   const small = w < 1280
   const margin = w < 1024 ? 16 : 32
   const foot = h - 26
@@ -108,7 +126,10 @@ function laptop(w: number, h: number, { ring, seats, playing, dealt, touched, ne
       const apart = Math.min(26, spare - gap * things.length)
       for (const [name] of things.slice(1)) at[name] = shifted(at[name], apart)
     }
-    at.dice = [w - margin - size.dice, foot - tall.dice, w - margin, foot]
+    if (strip) {
+      for (const [name] of things) at[name] = standing(at[name], h)
+      at.strip = [0, h - 132, w, h - 64]
+    } else at.dice = [w - margin - size.dice, foot - tall.dice, w - margin, foot]
   } else {
     const book: Item = ['book', small ? 160 : 250, tall.book]
     const other: Item = [touched, touched === 'dream' ? (small ? 176 : 184) : size[touched], tall[touched]]
@@ -122,7 +143,7 @@ function laptop(w: number, h: number, { ring, seats, playing, dealt, touched, ne
     if (named >= 72) Object.assign(at, row(margin, foot, ROW_GAP, up), row(left - ROW_GAP - spare, foot, Math.min(ROW_GAP, spare / rest.length - named), tops))
     else Object.assign(at, row(margin, foot, Math.min(ROW_GAP, (room - widthOf([...up, ...tops], 0)) / (up.length + tops.length - 1)), [...up, ...tops]))
     for (const [name] of tops) at[name] = standing(at[name], h)
-    const high = Math.min(need, h - 118)
+    const high = Math.min(TALLEST, h - 118)
     at.card = [left, foot - high, w - margin, foot]
     emblem = drawn(Math.min(189, high - least - 11))
   }
@@ -130,7 +151,7 @@ function laptop(w: number, h: number, { ring, seats, playing, dealt, touched, ne
   const beside = w >= 1264
   const x = w >= 1366 ? (w - 1098) / 2 : beside ? w - 1232 : margin + 10
   const sheet: Box = [x, 112, beside ? x + 1040 : w - margin - 10, 112 + Math.min(760, h - 168)]
-  return { form: 'laptop', at, clear, sheet, tabs: beside ? 'right' : 'top', edge: h - 100, emblem, scrolls: dealt ? Math.max(0, Math.min(least, need) - (h - 118)) : 0 }
+  return { form: 'laptop', at, clear, sheet, tabs: beside ? 'right' : 'top', edge: h - 100, emblem, scrolls: dealt ? Math.max(0, least - (h - 118)) : 0 }
 }
 
 const shifted = (box: Box | undefined, by: number): Box => { const [l, t, r, b] = box!; return [l + by, t, r + by, b] }
@@ -138,7 +159,7 @@ const standing = (box: Box | undefined, height: number): Box => { const [l, , r]
 const drawn = (high: number) => (high < LEAST_EMBLEM ? 0 : high)
 
 /** Two rows at the left. Under 740 wide a story does not fit beside them, so they leave, and the cash stands in the row of its title. */
-function side(w: number, h: number, { ring, seats, dealt, touched, story }: Asked): Places {
+function side(w: number, h: number, { ring, seats, dealt, touched, story, strip }: Asked): Places {
   const alone = dealt && story && w < 740
   const narrow = w < 740 && dealt
   const column = !dealt ? 300 : narrow ? 200 : 270 // five things need 30 more than two
@@ -151,8 +172,8 @@ function side(w: number, h: number, { ring, seats, dealt, touched, story }: Aske
   if (!dealt) {
     Object.assign(at, row(12, upper, 8, [['dream', 146, 70], ['book', 146, 70]]))
     Object.assign(at, row(12, lower, 8, ring === 'inner' ? [['keys', 160, 74], ['passport', 66, 74], ['shares', 58, 74]] : [['passport', 84, 74], ['shares', 90, 74], ['plate', 110, 74]]))
-    at.dice = [w - 206, h - 162, w - 12, lower]
-    at.bay = [w - 56, h - 214, w - 12, h - 170]
+    if (strip) at.strip = [0, 52, w, 116] // over where the way to the whole bay would be
+    else Object.assign(at, { dice: [w - 206, h - 162, w - 12, lower], bay: [w - 56, h - 214, w - 12, h - 170] })
   } else if (!alone) {
     at.book = [12, upper - 70, 12 + column, upper]
     if (touched !== 'book') at[touched] = [12, lower - 74, 12 + column, lower]
@@ -166,7 +187,7 @@ function side(w: number, h: number, { ring, seats, dealt, touched, story }: Aske
 /** What gives way for a card, in this order: how high the two things are, the least of the board, whether there is an emblem, and the gap under the things. */
 const WAYS = [[76, 144, true, 18], [76, 60, true, 18], [60, 60, true, 12], [60, 60, false, 12], [44, 60, false, 10], [44, 0, false, 10]] as const
 
-function upright(w: number, h: number, { ring, seats, dealt, touched, need, least, folded }: Asked): Places {
+function upright(w: number, h: number, { ring, seats, dealt, touched, need, least, folded, strip }: Asked): Places {
   const tablet = w >= 768
   const inner = tablet ? 560 : w - 32
   const x = (w - inner) / 2
@@ -195,21 +216,22 @@ function upright(w: number, h: number, { ring, seats, dealt, touched, need, leas
     const wraps = inner < 328 // the book in a row of its own
     const extra = wraps ? 52 : 0
     const four: Item[] = tablet ? [['passport', 88, 100], ['shares', 96, 109], ['plate', 116, 91]] : [['passport', 64, 100], ['shares', 58, 109], ['plate', 82, 91]]
-    const strip = h - 258 - extra
+    const line = h - 258 - extra
     const high = h < 700 ? 64 : 100
-    at.dice = [x, h - 82, x + inner, h - 16]
+    if (strip) at.strip = wraps ? [0, foot, w, h] : [0, h - 82, w, h - 16]
+    else at.dice = [x, h - 82, x + inner, h - 16]
     const rise = ring === 'inner' ? Math.min(80, high) + 29 : high // the slip of the shares comes under it
-    at.bay = [x + inner - 44, strip - rise - 52, x + inner, strip - rise - 8]
+    at.bay = [x + inner - 44, line - rise - 52, x + inner, line - rise - 8]
     if (ring === 'inner') { // no plate yet, and the keys want its room: passport and shares go up beside the picture
       const keys = tablet ? 240 : 188
-      Object.assign(at, row(x, strip, 8, [['dream', inner - (tablet ? 200 : 138), high], ['passport', tablet ? 88 : 64, high], ['shares', tablet ? 96 : 58, Math.min(80, high)]]))
+      Object.assign(at, row(x, line, 8, [['dream', inner - (tablet ? 200 : 138), high], ['passport', tablet ? 88 : 64, high], ['shares', tablet ? 96 : 58, Math.min(80, high)]]))
       at.book = wraps ? [x, foot - 44, x + inner, foot] : [x, foot - 117, x + inner - keys - 12, foot]
       at.keys = wraps ? [x, foot - extra - 76, x + inner, foot - extra] : [x + inner - keys, foot - 105, x + inner, foot]
     } else {
       const items: Item[] = wraps ? four : [['book', inner - (tablet ? 324 : 228), 117], ...four]
       Object.assign(at, row(x, foot - extra, Math.min(ROW_GAP, (inner - widthOf(items, 0)) / (items.length - 1)), items))
       if (wraps) at.book = [x, foot - 44, x + inner, foot]
-      at.dream = [x, strip - high, x + inner, strip]
+      at.dream = [x, line - high, x + inner, line]
     }
     return places({ bottom: h - at.dream![1], edge: h - 162 })
   }

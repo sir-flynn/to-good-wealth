@@ -1,0 +1,11 @@
+.outline {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.outline path {
+  fill: none;
+  stroke: var(--mauve);
+  vector-effect: non-scaling-stroke;
+}

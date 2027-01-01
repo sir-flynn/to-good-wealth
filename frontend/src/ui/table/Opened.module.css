@@ -1,0 +1,86 @@
+.opened {
+  position: fixed;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+/* The board stays as it is beside what is open. */
+.opened::backdrop {
+  background: transparent;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  max-height: inherit;
+  outline: 10px solid var(--dusk);
+  background: var(--ground);
+}
+
+.title {
+  flex: none;
+  padding: 20px 28px 8px;
+  font-size: 24px;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.lost {
+  flex: none;
+  padding: 8px 28px;
+  background: var(--words);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 28px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+.close {
+  flex: none;
+  align-self: flex-end;
+  margin: 8px 28px 20px;
+}
+
+.opened:not([data-form='laptop']) .sheet {
+  outline: 0;
+}
+
+.opened[data-form='upright'] .title,
+.opened[data-form='side'] .title {
+  padding: 12px 16px 6px;
+  font-size: 21px;
+}
+
+.opened[data-form='upright'] .body,
+.opened[data-form='side'] .body {
+  padding-inline: 16px;
+}
+
+/* Across the foot, where a thumb is. */
+.opened[data-form='upright'] .close {
+  align-self: stretch;
+  min-height: 52px;
+  margin: 8px 16px calc(14px + var(--safe-bottom));
+}
+
+.opened[data-form='side'] .close {
+  min-height: 44px;
+  margin: 4px 16px calc(8px + var(--safe-bottom));
+}

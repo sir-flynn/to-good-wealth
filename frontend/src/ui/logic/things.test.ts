@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { CardKind, Ring } from '../../net/protocol'
 import { card, player, state } from './testState'
-import { lyingFor, thingsOf, touchedBy } from './things'
+import { thingsOf, touchedBy } from './things'
 
 const inner = player()
 const outer = player({ ring: 'outer' })
@@ -30,11 +30,4 @@ it('says which thing a card is about', () => {
 it('never names a thing that the player does not have', () => {
   const kinds: CardKind[] = ['property', 'business', 'shares', 'market', 'splurge', 'bill', 'giving', 'baby', 'redundancy', 'company', 'payday', 'venture', 'visit', 'dream', 'approach', 'residency', 'meeting', 'publicity', 'letter', 'problem', 'craze', 'tax', 'hobby', 'favour', 'row', 'repair', 'casino', 'car', 'last', 'backing', 'caller']
   for (const ring of ['inner', 'outer'] as const) for (const kind of kinds) expect(thingsOf({ ring }), `${kind}, ${ring}`).toContain(touched({ kind }, ring))
-})
-
-it('leaves the book and what the card is about up, and slides the rest down', () => {
-  expect(lyingFor(inner, null).every(({ lies }) => lies === 'up')).toBe(true)
-  expect(lyingFor(inner, 'keys').filter(({ lies }) => lies === 'up').map(({ name }) => name)).toEqual(['book', 'keys'])
-  expect(lyingFor(outer, 'book').filter(({ lies }) => lies === 'up').map(({ name }) => name)).toEqual(['book'])
-  expect(lyingFor(outer, 'plate').map(({ name }) => name)).toEqual(thingsOf(outer))
 })

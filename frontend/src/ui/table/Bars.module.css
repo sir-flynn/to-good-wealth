@@ -1,0 +1,62 @@
+.bars {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.bars > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.bars dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.bar {
+  flex: none;
+  min-width: 2px;
+  height: 19px;
+  background: var(--mauve);
+}
+
+.split {
+  height: 32px;
+  background: var(--lamplight);
+}
+
+.lent {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 5px 12px;
+  border-right: 2px solid var(--ground);
+  overflow: hidden;
+  background: var(--plum);
+  color: var(--plaster);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:global([data-form='upright']) .bars,
+:global([data-form='side']) .bars {
+  gap: 9px;
+}
+
+:global([data-form='upright']) .split {
+  height: 27px;
+}
+
+:global([data-form='upright']) .lent {
+  padding-block: 2px;
+}
+
+:global([data-form='side']) .split {
+  height: 30px;
+}

@@ -1,0 +1,56 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { audio } from '../../audio'
+import { Icon } from '../common/Icon'
+import type { IconName } from '../common/icons'
+import { onTop, type Slip as News } from '../logic/slips'
+import type { ThingName } from '../logic/things'
+import { type Lying, lyingIn } from './places'
+import { Mark, Slip } from './Slip'
+import styles from './Thing.module.css'
+import { usePlace, usePlaces } from './usePlaces'
+
+interface Props {
+  thing: ThingName
+  /** What it is and its figure, as it is read out: "Bank book, £640,000". */
+  name: string
+  slips?: News[]
+  onOpen: () => void
+  /** Its face, from ui/table/faces, by how it lies. */
+  children: (lies: Lying) => ReactNode
+}
+
+/** For where not even a name fits. */
+const PICTURES: Record<ThingName, IconName> = { dream: 'kind:dream', book: 'kind:payday', keys: 'kind:property', passport: 'passport', shares: 'kind:shares', plate: 'kind:publicity' }
+
+const LOWER: ReadonlySet<ThingName> = new Set(['keys', 'passport', 'shares', 'plate'])
+
+/** One of a player's things: a button with its figure, and what is new behind it. Slid down it still opens. */
+export function Thing({ thing, name, slips = [], onOpen, children }: Props) {
+  const style = usePlace(thing, 'foot')
+  const { places } = usePlaces()
+  const { form } = places
+  const lies = lyingIn(places, thing)
+  const news = onTop(slips)
+  if (!style) return null
+  const noRoom = lies === 'low' || lies === 'bare' || lies === 'line' || (form === 'side' && LOWER.has(thing))
+  const box = places.at[thing]!
+  return (
+    <li className={styles.place} style={{ ...style, '--high': `${box[3] - box[1]}px` } as CSSProperties} data-thing={thing} data-lies={lies}>
+      <button
+        type="button"
+        className={styles.thing}
+        data-on="dusk"
+        aria-haspopup="dialog"
+        aria-label={[name, ...slips.map(({ words, mark }) => `${mark ? 'New: ' : ''}${words}`)].join('. ')}
+        onClick={() => {
+          audio.play('ui-click')
+          onOpen()
+        }}
+      >
+        {news && !noRoom && <Slip {...news} />}
+        <span className={styles.face}>{lies === 'bare' ? <span className={styles.bare}><Icon name={PICTURES[thing]} size={28} /></span> : children(lies)}</span>
+        {news?.slip.mark && noRoom && <Mark />}
+      </button>
+    </li>
+  )
+}

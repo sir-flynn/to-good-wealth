@@ -1,0 +1,37 @@
+/* Empty areas let the board underneath be turned and zoomed. */
+.room {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.inner {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.surface {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-top: 4px solid var(--plaster);
+  background: var(--table);
+}
+
+.list {
+  display: contents;
+}
+
+.move {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+
+/* Focus lands here only to keep a keyboard user's place; the controls inside show the ring. */
+.move:focus {
+  outline: none;
+}
