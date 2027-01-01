@@ -3,7 +3,7 @@ import type { Pension, Player } from '../../net/protocol'
 import { plural } from './words'
 
 // These match backend/internal/game/pension.go.
-export const PENSION_RATES = [0, 2, 5, 8]
+export const PENSION_RATES = [0, 2, 5, 10]
 export const PENSION_SCALE = 5 // what each pound in the pot pays, every payday in The Good Life
 const MATCHED = 2
 const EMPLOYER_ADDS = 3

@@ -8,7 +8,7 @@ import (
 const (
 	pensionMatched = 2 // percent of salary, up to which the employer adds
 	employerAdds   = 3 // pounds for each of the player's
-	pensionMaxRate = 8
+	pensionMaxRate = 10
 	// pensionScale is what each pound in the pot pays on every payday in The Good Life, where money comes in bigger sizes:
 	// passive income is paid a hundred times over out there.
 	pensionScale = 5

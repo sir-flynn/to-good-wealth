@@ -50,8 +50,8 @@ func botWithPension(g *Game, me *Player, policy saver) Action {
 
 // Paying in what the employer matches, as a bot does, has to beat never bothering, and always paying in the most has to be a mistake. There is
 // no more to judge: a bot that waited for a better moment lost half a turn. Two sets of 1,500 games can differ by half a turn on what always
-// paying the most costs, so there are more of them. Over these 8,000 the match won 0.7 of a turn sooner than nothing and 2.1 sooner than the
-// most. That last margin is a thin one: if it goes, look at what pensions pay before anything here.
+// paying the most costs, so there are more of them. Over these 8,000 the match wins 1.1 turns sooner than nothing and 2.4 sooner than the
+// most, and over 16,000 on other seeds 1.0 and 2.2. If that last margin goes, look at what pensions pay before anything here.
 func TestTheEmployersMatchPays(t *testing.T) {
 	manyGames(t)
 	const games = 8_000

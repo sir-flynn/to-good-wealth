@@ -14,7 +14,7 @@ func TestChoosingAPension(t *testing.T) {
 	do(t, g, p, Action{Type: "pension", Amount: 0})
 	equal(t, "back to normal", p.Finances.Cashflow, 1_000)
 
-	p.Living = 2_300 // leaves 200 a month, which covers 5% but not 8%
+	p.Living = 2_300 // leaves 200 a month, which covers 5% but not 10%
 	p.refresh()
 	refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: 8}))
 	do(t, g, p, Action{Type: "pension", Amount: 5})
