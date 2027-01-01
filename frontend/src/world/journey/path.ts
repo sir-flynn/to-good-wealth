@@ -2,6 +2,7 @@ import { MathUtils, Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from 
 import { EARTH } from '../globe/enamel'
 import type { Lens } from '../planet/planet'
 import type { Ground } from '../places/kit/land/survey'
+import { atOnce, type Pieces } from './pieces'
 
 const { clamp, lerp } = MathUtils
 const RAD = Math.PI / 180
@@ -69,6 +70,8 @@ const STANDS = 1
 const [MOST_LIFT, RISES_IN, SINKS_IN] = [64, [0.08, 0.1, 0.15, 0.25, 0.35, 0.5, 0.7, 1, 1.4], 2]
 /** How far off it is still looked for, in metres, and how closely. */
 const [LOOKED_FOR, CLOSELY] = [Math.log(9000), 0.02]
+/** So many degrees are tried in one piece of the work. */
+const AT_A_TIME = 4
 
 /** How much of the way a lift of one radian takes, beside a way in which what is left grows by e, and over how much of it the camera slows down for that. */
 const [GENTLY, SLOWS_IN] = [2, 0.08]
@@ -80,15 +83,19 @@ interface Lift { at(scale: number): number; most: number; rise: number }
  * How many degrees higher than usual the camera goes at each distance, so that it clears whatever `over` says stands on the way, as with a house right
  * behind somebody who looks across a street. It is one gentle rise and fall, and nothing at all where the camera comes to rest.
  */
-function liftOver(over: Ground, door: Sight & { at: Vector3 }, close: number, usual: (scale: number) => Vector3): Lift | null {
+function* liftOver(over: Ground, door: Sight & { at: Vector3 }, close: number, usual: (scale: number) => Vector3): Pieces<Lift | null> {
   const needs: [scale: number, degrees: number][] = []
   const { position } = door
-  const clears = (spot: Vector3) => spot.distanceTo(position) < STANDS || spot.y > Math.min(over(spot.x, spot.z), position.y + CLIMBS * spot.distanceTo(position))
+  const clears = (spot: Vector3) => {
+    const gone = spot.distanceTo(position)
+    return gone < STANDS || spot.y > Math.min(over(spot.x, spot.z), position.y + CLIMBS * gone)
+  }
   for (let scale = close + CLOSELY; scale < LOOKED_FOR; scale += CLOSELY) {
-    const { elevation } = anglesOf(usual(scale))
+    const leant = anglesOf(usual(scale))
     let up = 0
-    while (up < MOST_LIFT && elevation + up < 85 && !clears(spotOn(usual, scale, up, door.at))) up++
+    while (up < MOST_LIFT && leant.elevation + up < 85 && !clears(spotOn(leant, scale, up, door.at))) if (++up % AT_A_TIME === 0) yield
     if (up) needs.push([scale, up])
+    yield
   }
   if (!needs.length) return null
   const [last] = needs[needs.length - 1]
@@ -100,7 +107,9 @@ function liftOver(over: Ground, door: Sight & { at: Vector3 }, close: number, us
   const [gentlest] = ways.filter(([up]) => up <= MOST_LIFT).sort((a, b) => a[0] / a[1] - b[0] / b[1])
   if (gentlest) return along(gentlest)
   // nothing clears all of it, so it is the one that goes through least, and of two such the gentler
-  return ways.map(along).map((lift) => ({ lift, through: under(clears, door, close, usual, lift.at) })).sort((a, b) => a.through - b.through || b.lift.rise - a.lift.rise)[0].lift
+  const tried: { lift: Lift; through: number }[] = []
+  for (const lift of ways.map(along)) tried.push({ lift, through: yield* under(clears, door, close, usual, lift.at) })
+  return tried.sort((a, b) => a.through - b.through || b.lift.rise - a.lift.rise)[0].lift
 }
 
 /**
@@ -128,19 +137,19 @@ function paced(lift: Lift | null, close: number): { passed(scale: number): numbe
   }
 }
 
-/** Where the camera is on its way, `up` degrees higher than usual. */
-function spotOn(usual: (scale: number) => Vector3, scale: number, up: number, at: Vector3): Vector3 {
-  const { azimuth, elevation } = anglesOf(usual(scale))
+/** Where the camera is on its way, `up` degrees higher than it usually leans there. */
+function spotOn({ azimuth, elevation }: ReturnType<typeof anglesOf>, scale: number, up: number, at: Vector3): Vector3 {
   return away(azimuth, up ? Math.max(elevation, Math.min(85, elevation + up)) : elevation).multiplyScalar(Math.exp(scale)).add(at)
 }
 
 /** How many metres of the last of the way are not clear. */
-function under(clears: (spot: Vector3) => boolean, { at, position }: Sight & { at: Vector3 }, close: number, usual: (scale: number) => Vector3, lift: (scale: number) => number): number {
+function* under(clears: (spot: Vector3) => boolean, { at, position }: Sight & { at: Vector3 }, close: number, usual: (scale: number) => Vector3, lift: (scale: number) => number): Pieces<number> {
   let [metres, last] = [0, position]
   for (let scale = close + CLOSELY; scale < LOOKED_FOR; scale += CLOSELY) {
-    const spot = spotOn(usual, scale, lift(scale), at)
+    const spot = spotOn(anglesOf(usual(scale)), scale, lift(scale), at)
     if (!clears(spot)) metres += spot.distanceTo(last)
     last = spot
+    yield
   }
   return metres
 }
@@ -153,6 +162,8 @@ export interface Path {
   before(often: number): number
   /** How many metres of it lie lower than this, such as in a hill or a house that it could not be lifted over. The first step from where it comes to rest does not count. */
   through(what: Ground): number
+  /** The same, a piece at a time. */
+  throughInPieces(what: Ground): Pieces<number>
 }
 
 /** The turn of a level camera that sees what lies in the direction -`out` at a spot of the picture, without rolling. */
@@ -189,7 +200,10 @@ export function shown(camera: Vector3, centre: Vector3): Quaternion {
  * place stays on one spot of the picture, which drifts slowly from where it was on the globe to where it will be at the end. `over` is how high it has
  * to be at a spot of the map, in metres: it stays above that both ways.
  */
-export function plotPath(ball: Ball, seat: Sight, door: Sight & { at: Vector3 }, aspect: number, over?: Ground): Path {
+export const plotPath = (...way: Parameters<typeof plotInPieces>): Path => atOnce(plotInPieces(...way))
+
+/** The same way, worked out a piece at a time. */
+export function* plotInPieces(ball: Ball, seat: Sight, door: Sight & { at: Vector3 }, aspect: number, over?: Ground): Pieces<Path> {
   const metres = EARTH / ball.radius
   const placeOn = (site: Quaternion) => UP.clone().applyQuaternion(site).multiplyScalar(ball.radius).add(ball.centre)
   const start = ball.site.clone()
@@ -202,14 +216,16 @@ export function plotPath(ball: Ball, seat: Sight, door: Sight & { at: Vector3 },
   const [far, close] = [Math.log(out.length() * metres), Math.log(back.length())]
   const settled = Math.min(far - 0.4, Math.log(TURNED_BY * EARTH))
   const usually = (scale: number) => leaning(scale, close, to)
-  const lift = over ? liftOver(over, door, close, usually) : null
+  const lift = over ? yield* liftOver(over, door, close, usually) : null
   const pace = paced(lift, close)
   const span = pace.passed(far)
+  const throughInPieces = (what: Ground) => under((spot) => spot.distanceTo(door.position) < STANDS || spot.y > what(spot.x, spot.z), door, close, usually, lift?.at ?? (() => 0))
 
   return {
     span,
     before: (often) => 1 - pace.passed(close + often) / span,
-    through: (what) => under((spot) => spot.distanceTo(door.position) < STANDS || spot.y > what(spot.x, spot.z), door, close, usually, lift?.at ?? (() => 0)),
+    throughInPieces,
+    through: (what) => atOnce(throughInPieces(what)),
     at(share) {
       const scale = span === far - close ? lerp(far, close, share) : share <= 0 ? far : share >= 1 ? close : pace.scaleAt((1 - share) * span, far)
       const left = Math.exp(scale)

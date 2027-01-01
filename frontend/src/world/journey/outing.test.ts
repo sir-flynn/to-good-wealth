@@ -25,8 +25,9 @@ it('has all the dots of a place again as soon as the player asks, and hears noth
   for (let i = 0; i < 9; i++) dots.hear(true, i * 3000)
   outing.setSize(2000, 1000, 500_000)
   expect(sizes.at(-2)).toEqual([1000, 500])
+  sizes.length = 0
   forgetDots()
-  expect(sizes.at(-1)).toEqual([2000, 1000])
+  expect(sizes).toEqual([[2000, 1000]])
   outing.dispose()
   const before = sizes.length
   forgetDots()
