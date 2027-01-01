@@ -1,4 +1,4 @@
-import { BoxGeometry, DirectionalLight, Group, Mesh, MeshStandardMaterial, Scene, Texture, type WebGLRenderer } from 'three'
+import { BoxGeometry, BufferGeometry, DirectionalLight, Group, Mesh, MeshStandardMaterial, Scene, Texture, type WebGLRenderer } from 'three'
 import { expect, it, vi } from 'vitest'
 import { setWaterGrade, waterGrade } from '../../environment/rainwater/waterGrade'
 import { PRESETS } from '../../settings/presets'
@@ -51,6 +51,15 @@ it('takes a shape that changes in the game, such as another dream, once the next
   at.double.settle()
   const dream = (at.stone.geometry = new BoxGeometry(5))
   expect(seen(at)[0].geometry).toBe(dream)
+})
+
+it('keeps the shape of what has left the scene, even if that is taken from it', () => {
+  const at = board()
+  const shape = at.stone.geometry
+  at.double.settle()
+  at.group.remove(at.stone)
+  at.stone.geometry = new BufferGeometry() as BoxGeometry
+  expect(seen(at)[0].geometry).toBe(shape)
 })
 
 it('keeps all that it shows on the graphics card until it has ended', () => {

@@ -92,7 +92,8 @@ export class Understudy {
       const seen = seenIn(live, part.from)
       part.copy.visible = part.seen = seen ?? part.seen
       if (seen === null) part.from.userData.refresh?.() // nobody else asks the last level's mirror for a new picture
-      if (part.after && part.from.geometry !== part.after) part.copy.geometry = part.from.geometry
+      // whatever has left the scene may have lost its shape on the way out
+      if (seen !== null && part.after && part.from.geometry !== part.after) part.copy.geometry = part.from.geometry
     }
     this.followLamps()
     const { toneMappingExposure } = gl
