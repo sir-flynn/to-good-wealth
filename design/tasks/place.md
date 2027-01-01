@@ -26,6 +26,13 @@ Somebody flies round the world to see their dream. The owner looked at the place
 - At Low the sun is not held back by shadows: see that grass does not go brown and paving not red.
 - The neighbours that everybody knows are part of the place.
 
+## What was seen in the first places that came back
+- The thing itself was excellent, and the town behind it was a crowd of equal boxes. **What is behind counts as much**: its true height, breadth, colour and roofs, in rows along its streets, with green between. Fewer and truer is better than many.
+- Reflections with hard, pixelled edges and dotted lines. Reflections fade and break up softly.
+- Trees that hung over a slope like birds. Stand everything on the ground you have drawn, and look at it from the side.
+- By day greens were black and pale walls grey. The day must be as good as the dusk.
+- It was called finished after twenty minutes. There is no hurry: another hour of looking and mending is what makes the difference.
+
 ## How to work
 1. Write `measures.ts`. 2. Build the whole thing roughly and look at it from `door`. Is it known at once? If not, mend that before any detail. 3. Then the house or the thing itself, the near ground, the planting, the neighbours, the far land, the light. 4. Look after each step: studio, all views, day and dusk, `--round`. 5. When you think that it is done, put it beside `top-table` from the same studio, be a stranger to it, write down the ten poorest things in your pictures, and mend them. **Do this twice.** Say in the report what the twenty were.
 
