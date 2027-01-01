@@ -40,7 +40,7 @@ export function Sheet({ aside, ...props }: ComponentProps<typeof Opened> & { asi
   return (
     <>
       <div ref={inner} className={styles.inner} />
-      <PlacesContext value={laid}><Opened {...props} /></PlacesContext>
+      <div className={styles.holder}><PlacesContext value={laid}><Opened {...props} /></PlacesContext></div>
     </>
   )
 }

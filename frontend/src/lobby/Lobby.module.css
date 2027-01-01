@@ -152,7 +152,7 @@
 /* No dreams under the chosen one, so the table begins lower down. */
 @media (max-height: 739px) {
   .wide {
-    --edge: 82px;
+    --edge: 140px;
 
     padding-top: 80px;
   }
@@ -289,5 +289,27 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 16px;
+  }
+}
+
+/* The narrowest phones on their side. */
+@media (orientation: landscape) and (max-width: 739px) {
+  .narrow {
+    grid-template-columns: 148px minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+
+  .sheet > :only-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet > :only-child > .part:nth-child(2) {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .head > :first-child {
+    gap: 6px;
   }
 }

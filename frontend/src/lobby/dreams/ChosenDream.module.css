@@ -79,6 +79,11 @@
   border-top: 1px solid var(--line);
 }
 
+/* What it costs stands over it, though the two sentences about life with it are read one after the other. */
+.brings {
+  order: 1;
+}
+
 .brings h3 {
   font: 700 16px/22px var(--albert);
 }

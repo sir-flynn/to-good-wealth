@@ -354,3 +354,15 @@
     border-left: 1px solid var(--line);
   }
 }
+
+/* So low that the table may reach the settings at the top. */
+@media (orientation: portrait) and (max-height: 739px) {
+  .head {
+    gap: 14px;
+    padding-right: 52px;
+  }
+
+  .logo {
+    width: 132px;
+  }
+}

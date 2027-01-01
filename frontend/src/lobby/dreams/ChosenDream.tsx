@@ -28,8 +28,8 @@ export function ChosenDream({ dream, others, onSurprise }: Props) {
         <h2 className={styles.name}>{dream.name}</h2>
         <Place dream={dream} others={others} className={styles.place} />
         <div className={styles.words}><Words dream={dream} /></div>
+        {dream.brings && <div className={styles.brings}><h3>What it brings.</h3><p>{dream.brings}</p></div>}
         <div className={styles.terms}><DreamTerms dream={dream} /></div>
-        {dream.brings && <div className={styles.brings}><h3>What it brings</h3><p>{dream.brings}</p></div>}
       </div>
     </div>
   )

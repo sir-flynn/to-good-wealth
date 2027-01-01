@@ -44,3 +44,14 @@
 .me .word {
   color: var(--plaster);
 }
+
+/* On its side there is no height for a second row, so a long name gives way. All of it is read out, and on The table. */
+@media (orientation: landscape) {
+  .crew {
+    flex-wrap: nowrap;
+  }
+
+  .card {
+    flex: 1 1 0;
+  }
+}

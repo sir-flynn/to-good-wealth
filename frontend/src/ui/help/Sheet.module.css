@@ -5,3 +5,17 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+.holder {
+  display: contents;
+}
+
+/* A browser pins an open dialog to the top, and on a phone this one stands at the foot. */
+.holder > dialog:not([data-form='laptop']) {
+  top: auto;
+}
+
+/* .button has no margin, and may come later. */
+.holder > dialog[data-form='laptop'] > div > button:last-child {
+  margin: 8px 28px 20px;
+}
