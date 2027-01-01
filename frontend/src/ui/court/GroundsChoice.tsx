@@ -6,7 +6,6 @@ import text from '../common/text.module.css'
 import { nameOf } from '../logic/court'
 import { plural } from '../logic/words'
 import type { DecisionProps } from '../turn/Decisions'
-import { OnDusk } from '../turn/Dealt'
 import { Evidence } from './Evidence'
 
 /** Whether to sue, let it go or wait: what happened, what follows from suing, what the court would hear and what it could bring or cost. */
@@ -17,7 +16,7 @@ export function GroundsChoice({ ground, onWait, state, me, act, busy }: Decision
     <>
       <p className={text.body}>{what} It cost you {money(harm)}.</p>
       <p className={text.body}>If you sue, {them} can settle, say sorry and pay, or fight. If they fight, the court decides on your next turn.</p>
-      <OnDusk><Evidence state={state} me={me} id={id} seen={seen} otherId={byId} other={them} /></OnDusk>
+      <Evidence state={state} me={me} id={id} seen={seen} otherId={byId} other={them} />
       <ButtonRow>
         <AnswerButton
           label={`Sue ${them}`}

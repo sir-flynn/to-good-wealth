@@ -45,6 +45,3 @@ function Card({ title, form = 'offer', emblem, words, figures, answers, dialog, 
     </PlacesContext>
   )
 }
-
-/** A part of a card that is still drawn for dusk, until its owner has put it on paper. */
-export const OnDusk = ({ children }: { children: ReactNode }) => <div className={styles.dusk} data-on="dusk">{children}</div>

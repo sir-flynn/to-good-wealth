@@ -87,13 +87,12 @@
   background: var(--ground);
 }
 
-.dusk:empty {
-  display: none;
-}
-
-.dusk {
-  padding: 12px 14px 14px;
-  background: var(--ground);
+/* The answers look as they do on any card. */
+.dealt [data-part] > [class*='_row_'] > :global(.button),
+.dealt [data-part] > :global(.button) {
+  min-height: 52px;
+  border-width: 2px;
+  font-weight: 700;
 }
 
 .lost {
