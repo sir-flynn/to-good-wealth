@@ -4,12 +4,16 @@ import { useMoreBelow } from '../common/useMoreBelow'
 import { Swatch } from '../players/Swatch'
 import { Answers } from '../table/Answers'
 import { Emblem } from '../table/emblems/Emblem'
-import { emblemOf } from '../table/emblems/names'
+import { type EmblemName, emblemOf } from '../table/emblems/names'
 import { PaperCard } from '../table/PaperCard'
 import { usePlaces } from '../table/usePlaces'
 import type { ActionSender } from '../turn/useAction'
 import styles from './Told.module.css'
 import { useBrief } from './useBrief'
+
+/** Most hobbies are company, whatever else they are. */
+const HOBBIES: Record<string, EmblemName> = { bees: 'bee', flying: 'plane' }
+const pictureOf = (card: Card): EmblemName => (card.hobby ? HOBBIES[card.hobby.id] ?? 'cups' : emblemOf(card))
 
 interface Props {
   /** An offer has figures and facts, a story has people in it, and a report says what came of either. */
@@ -46,7 +50,7 @@ export function Told({ form, card, theirs, tale, figures, facts, rule, answers, 
       form={form}
       title={card.title}
       whose={theirs && <p className={styles.whose}><Swatch colour={theirs.colour} edged /> {theirs.name}'s card</p>}
-      emblem={!theirs && !brief && <Emblem name={emblemOf(card)} square />}
+      emblem={!theirs && !brief && <Emblem name={pictureOf(card)} square />}
       words={
         <div ref={inside} className={styles.told} data-told={form} data-brief={brief || undefined} data-theirs={theirs && true} data-split={(form === 'offer' && Boolean(figures)) || undefined} data-more={more || undefined}>
           {tale && <p className={styles.tale}>{tale}</p>}

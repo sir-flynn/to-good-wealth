@@ -1,4 +1,7 @@
 .whose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--quiet);
   font-size: 15px;
   line-height: 22px;
@@ -128,6 +131,14 @@
   font-size: 23px;
 }
 
+[data-paper]:has([data-brief]) .figures {
+  margin-top: -4px;
+}
+
+:is(:global([data-form='upright']) [data-paper]:has(.told), :global([data-form='laptop']) [data-paper]:has([data-brief])) > :last-child:not(:first-child) > :last-child {
+  padding-top: 20px;
+}
+
 /* The clock and what it is worth, side by side. */
 :global([data-form='side']) [data-paper]:has(.told:not([data-split])) .figures {
   flex-direction: row;
@@ -136,6 +147,26 @@
 
 :global([data-form='side']) [data-paper]:has(.told:not([data-split])) .figures > * {
   flex: 1;
+}
+
+@media (max-width: 359px) {
+  [data-paper]:has([data-brief]) h1 {
+    font-size: 19px;
+  }
+}
+
+:global([data-form='upright']) [data-paper]:has([data-told]) .figures dl > div {
+  min-height: 30px;
+  padding-block: 4px;
+}
+
+/* Somebody else's card has hardly any room. */
+[data-paper]:has([data-theirs]) h1 {
+  font-size: 20px;
+}
+
+[data-paper]:has([data-theirs]) header {
+  padding-top: 8px;
 }
 
 /* A tip is still a slip of dusk. What it says of a loan stands on its button too. */

@@ -34,3 +34,10 @@
   font-size: 14px;
   line-height: 20px;
 }
+
+@media (max-width: 359px) {
+  .ladder.ladder li {
+    min-width: 0;
+    white-space: normal;
+  }
+}

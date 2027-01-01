@@ -4,6 +4,10 @@
   clip-path: inset(50%);
 }
 
+.choices {
+  --fade: 0px; /* nothing passes beneath them on a paper */
+}
+
 .stacked {
   margin-top: -8px;
 }
@@ -17,6 +21,7 @@
   font-size: 17px;
   font-weight: 700;
   line-height: 20px;
+  text-wrap: balance;
 }
 
 .stacked :global(.button.button) {
@@ -30,6 +35,12 @@
 
 .stacked :global(.button) > :only-child {
   flex: 1;
+}
+
+/* A way to borrow, which has its terms on a line of their own. */
+.stacked :global(.button) > :only-child > span {
+  max-width: none;
+  margin-inline: 0;
 }
 
 .price {
@@ -77,6 +88,8 @@
 [data-paper]:has([data-brief]) .choices :global(.button.button) {
   min-height: 46px;
   padding-block: 2px;
+  font-size: 16px;
+  line-height: 19px;
 }
 
 /* Four of them stand two by two then, each price under its name. */
@@ -87,6 +100,26 @@
   justify-content: center;
   gap: 0;
   padding-inline: 10px;
+}
+
+:global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4)) .price {
+  max-width: none;
+}
+
+:global([data-form='laptop']) [data-paper]:has([data-brief]) .choices > div:has(> button:nth-of-type(4)) .price {
+  text-align: left;
+}
+
+@media (max-width: 359px) {
+  .stacked.stacked :global(.button.button) {
+    display: block;
+  }
+
+  .stacked .price {
+    display: block;
+    max-width: none;
+    text-align: left;
+  }
 }
 
 /* On its side they stand in one line under everything, each price under its name. */

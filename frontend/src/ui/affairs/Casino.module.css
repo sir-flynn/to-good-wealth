@@ -3,7 +3,7 @@
   gap: 8px;
 }
 
-.option.option {
+.bets .option:global(.button.button) {
   flex: 1 1 0;
   min-height: 44px;
   min-width: 0;
@@ -25,7 +25,7 @@
   gap: 8px;
 }
 
-.stakes.stakes > button {
+.bets .stakes > button:global(.button.button) {
   min-width: 0;
   padding-inline: 4px;
   font-size: 16px;
@@ -55,14 +55,24 @@
   gap: 8px;
 }
 
+[data-paper]:has([data-brief]) .bets,
+[data-paper]:has([data-brief]) .bets > :last-child > div {
+  gap: 6px;
+}
+
+[data-paper]:has([data-brief]) .bets .stakes > button:global(.button.button) {
+  padding-block: 1px;
+  font-size: 15px;
+  line-height: 18px;
+}
+
 /* On its side: which bet at the left, and how much at the right. */
 :global([data-form='side']) .bets {
   display: grid;
-  grid-template: 1fr 1fr / minmax(0, 1fr) minmax(0, 1fr);
+  grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px 12px;
 }
 
 :global([data-form='side']) .bets > :last-child {
   grid-area: 1 / 2 / 3 / 3;
-  align-self: center;
 }
