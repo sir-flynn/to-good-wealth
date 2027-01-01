@@ -31,12 +31,11 @@ import { Corner, Flag } from './Corner'
 import { Cover } from './Cover'
 import { BayStrip, BoardFoot, FoldButton, FoldedStrip, TownStrip } from './Edge'
 import { FACES } from './faces'
-import { notYetMissing } from '../../newRelease'
 import { Headlines } from './Headlines'
 import { layOf } from './lay'
 import { type Height, MoveCard } from './MoveCard'
 import type { Moment, Places } from './places'
-import type { Movement } from './moving/Movement'
+import { holdsOf, useMovement } from './moving/useMovement'
 import { plainNews } from './plainNews'
 import { Seats } from './Seats'
 import { Table } from './Table'
@@ -49,13 +48,6 @@ import { useStill } from './useStill'
 interface LayoutProps { state: GameState; me: Player; moving: boolean; open: OpenPanel }
 
 const OPENS: Record<ThingName, PanelName> = { dream: 'dream', book: 'statement', keys: 'owned', passport: 'passport', shares: 'investor', plate: 'plate' }
-
-/** What moves as the game goes on, which comes when it comes. Without it everything is simply there. */
-function useMovement(): typeof Movement | null {
-  const [Part, setPart] = useState<typeof Movement | null>(null)
-  useEffect(() => { void import('./moving/Movement').then((module) => setPart(() => module.Movement), notYetMissing) }, [])
-  return Part
-}
 
 /** What the card of a move is about. News that is on no card is about the dream, or the money. */
 function aboutIn({ moment, props: { buyer } }: Move, state: GameState, me: Player): ThingName {
@@ -151,7 +143,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
       under={Moves && (
         <Moves
           card={lies ? `${move.props.moment}-${move.moment}` : ''} into={where.touched} asKey={Boolean(on && /property|business/.test(state.card!.kind))} taken={Boolean(on && state.card!.taken && state.turnId === me.id)} away={put || makesWay}
-          turnId={told.turnId} ring={me.ring} won={hasDream(me)} roll={state.lastRoll?.seq ?? 0}
+          turnId={told.turnId} ring={me.ring} won={hasDream(me)} roll={state.lastRoll?.seq ?? 0} holds={holdsOf(me)} broke={Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === me.id}
           lies={JSON.stringify([dealt, hides, strip, where.touched, plain, slips])}
         />
       )}

@@ -161,7 +161,7 @@ Paper #FBF6EA, ink #2B211B, quiet ink #66564B, white roofline 10 thick that hang
 **Emblems**, flat shapes in the brand's colours, no outline, no letters, one thing in the middle, 440 by 200 and readable at 96 square: toast (cafe), stall, washing machine, car wash brush, storage door, vending machine, laptop and parcel, food truck; terrace house, flat, garage, student house, block; certificate; spanner on a pipe (repair); bill with torn edge, car with raised bonnet, tooth, pram, cardboard box (redundancy); plate and fork, bell on a desk (hotel), glass with a straw, theatre mask (club), anchor, plane, shopping bag, arch (landmark); jar with a coin (giving); two cups (meeting); telephone (stranger); microphone (press); three hooks with coats (staff), boiler (tenants), suitcase (guests), pram grown up as a scooter (family), town clock (town), piggy bank (savers); wheel (casino); suitcase and sun (abroad); two flags (contract); gavel (court); ribbon and medal (knighthood); parcel with string (present); clock at a quarter past (fame); four roofs (quarters); picture frame (dream). Never a wine glass, a face or a brand.
 
 ## 5. Movement
-All with cubic-bezier(.2,.8,.2,1), only transform and opacity, one movement at a time in the eye's way, never on a loop.
+All but the stamp with cubic-bezier(.2,.8,.2,1), only transform and opacity, one movement at a time in the eye's way, never on a loop.
 | What | How | ms | Less motion |
 |---|---|---|---|
 | Dice | leave the block, fall on the board | 1150 (server) | lie there at once |
@@ -174,7 +174,8 @@ All with cubic-bezier(.2,.8,.2,1), only transform and opacity, one movement at a
 | Slip | rises 30px from behind its thing; the figure changes as it stops; the next one 180 later | 260 | there at once |
 | Slip filed | sinks into the thing | 200 | gone |
 | Thing opens, closes | grows from where it lies; the others stay | 300, 220 | fades, 120 |
-| Stamp | comes down once, no bounce | 180 | there |
+| Stamp | comes down once, no bounce, with a curve of its own, cubic-bezier(.7,0,1,.5): it gathers speed and lands hard | 180 | there |
+| A fresh start | what they held slides off the right edge as the report lies there, keys and shares, and then an empty one comes up in its place | 280, 220 | at once |
 | Payday | four strips pass from left to right column into the book | 700 in all | the sums only |
 | Leaving The Grind | keys slide into the book 400, picture goes to the front 500, plate is laid down 300 | 1600 with pauses | new table fades in, 200 |
 | Turn passes | the third line moves from one place card to the next | 240 | at once |

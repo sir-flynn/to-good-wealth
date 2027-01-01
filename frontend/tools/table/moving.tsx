@@ -30,6 +30,9 @@ const stamped = goodLife({ cash: 639_600, stamps: stamps(6), cashMoves: [{ chang
 const payday = evening({ cash: 13_198, cashMoves: [{ change: 2457, why: 'Payday' }], holdings: [shop] }, { phase: 'card', card: card({ id: 'pay', kind: 'payday', title: 'Payday', body: 'It is that day again.', cashflow: 2457 }) })
 const bill = evening({ cash: 10_201, cashMoves: [{ change: -540, why: 'The boiler' }] }, { phase: 'card', card: card({ id: 'boiler', title: 'The boiler', body: 'It has made its last noise.', cost: 540 }) })
 const buyer = evening({ holdings: [shop] }, { phase: 'card', card: card({ id: 'market', kind: 'market', class: 'cafe', title: 'Somebody wants a cafe', body: 'They have eaten there, and would still like to buy it.', mult: 110 }) })
+const held = { holdings: [shop, holding({ id: 'logic', kind: 'shares', class: 'logic', name: 'Crumpet Logic', price: 12, qty: 230 })] }
+const ruin = card({ id: 'ruin', title: 'The roof', body: 'It was up there yesterday.', cost: 90_000 })
+const broke = evening({ cash: 3500, cashMoves: [{ change: -7241, why: 'A fresh start' }] }, { phase: 'card', card: ruin, lastRoll: { seq: 9, playerId: 'me', dice: [4], ring: 'inner', from: 0, to: 4, freshStart: { sold: ['Concept cafe', 'Crumpet Logic'], cleared: 9000, cash: 3500 } } as Roll })
 const roll = (state: GameState): GameState => ({ ...state, lastRoll: { seq: 9, playerId: 'me', dice: [4], ring: 'inner', from: 0, to: 4 } as Roll })
 const theirs = at(grind, { turnId: 'clem', waiting: ['clem'], turnNo: 201 })
 const won = goodLife({ cash: 40_000, stamps: stamps(11), dreamTurn: 200 })
@@ -43,6 +46,7 @@ export const motions: Motion[] = [
   { name: 'a bill and its slip', from: grind, to: [bill], most: 600 },
   { name: 'a payday goes into the book', from: grind, to: [payday], most: 1020 },
   { name: 'somebody wants a key', from: evening({ holdings: [shop] }), to: [buyer], most: 600 },
+  { name: 'a fresh start takes all of it', from: evening(held), to: [broke], most: 1100 },
   { name: 'a stamp comes down', from: out, to: [stamped], most: 800 },
   { name: 'the dice leave their block', from: grind, to: [roll(grind)], most: 320 },
   { name: 'the turn passes', from: theirs, to: [at(theirs, { turnId: 'rafe', waiting: ['rafe'], turnNo: 202 })], most: 440 },

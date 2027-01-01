@@ -3,20 +3,22 @@ import { useSettings } from '../../../settings/store'
 import { TIMES } from '../times'
 
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+/** For a stamp alone: it gathers speed and lands hard. */
+export const LANDS = 'cubic-bezier(0.7, 0, 1, 0.5)'
 const UNDER_A_FINGER = 100 // a click may come a moment after the finger has gone
 
 export type Frame = { transform?: string; opacity?: number; offset?: number }
 interface Box { left: number; top: number; width: number; height: number }
-interface Options { delay?: number; /** When it has ended, or has been ended. */ after?: () => void }
+interface Options { delay?: number; easing?: string; /** When it has ended, or has been ended. */ after?: () => void }
 
 const running = new Map<Animation, { element: HTMLElement | SVGElement; end: () => void }>()
 
 /** With less motion things are faded in or simply there. */
 export const isCalm = () => useSettings.getState().reducedMotion
 
-export function play(element: HTMLElement | SVGElement, frames: Frame[], duration: number, { delay = 0, after }: Options = {}) {
+export function play(element: HTMLElement | SVGElement, frames: Frame[], duration: number, { delay = 0, easing = EASE, after }: Options = {}) {
   if (document.hidden) return after?.()
-  const animation = element.animate(frames as Keyframe[], { duration, delay, easing: EASE, fill: 'both' })
+  const animation = element.animate(frames as Keyframe[], { duration, delay, easing, fill: 'both' })
   const end = () => {
     if (!running.delete(animation)) return
     animation.cancel() // or it would go on holding what it moved

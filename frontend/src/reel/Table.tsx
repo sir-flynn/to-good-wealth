@@ -1,4 +1,5 @@
 import { type ComponentProps, type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
+import { hasDream } from '../net/hasDream'
 import { money } from '../net/money'
 import type { GameState, Player } from '../net/protocol'
 import { useGame, useMe } from '../net/store'
@@ -7,6 +8,7 @@ import { thingsOf, touchedBy } from '../ui/logic/things'
 import { FACES } from '../ui/table/faces'
 import { layOf } from '../ui/table/lay'
 import { type Height, MoveCard } from '../ui/table/MoveCard'
+import { holdsOf, useMovement } from '../ui/table/moving/useMovement'
 import { plainNews } from '../ui/table/plainNews'
 import { Table as RealTable } from '../ui/table/Table'
 import { Thing } from '../ui/table/Thing'
@@ -74,9 +76,18 @@ function Laid({ state, myId, lies, live, pressing, nudge, gestures, onTouch }: P
   const { act, busy } = move.props
   const { book, ...rest } = plainNews(told, me, false)
   const slips: ReturnType<typeof plainNews> = { ...rest, ...(useExplained(me) && book && { book }) }
+  const touched = card ? touchedBy(card, shown, me) : me.ring === 'inner' ? 'keys' : 'book'
+  const Moves = useMovement()
   const now = (
     <RealTable
-      moment={{ ring: me.ring, seats: 0, dealt, touched: card ? touchedBy(card, shown, me) : me.ring === 'inner' ? 'keys' : 'book', story, need: high, least: high }}
+      moment={{ ring: me.ring, seats: 0, dealt, touched, story, need: high, least: high }}
+      under={Moves && (
+        <Moves
+          card={dealt && !moving ? `${move.props.moment}-${move.moment}` : ''} into={touched} asKey={/property|business/.test(card?.kind ?? '')} taken={Boolean(card?.taken)} away={false}
+          turnId={shown.turnId} ring={me.ring} won={hasDream(me)} roll={shown.lastRoll?.seq ?? 0} holds={holdsOf(me)} broke={false}
+          lies={JSON.stringify([dealt, lies, touched, slips])}
+        />
+      )}
       mine
       move={lies === 'move' && !moving && (
         <div className={styles.move} data-dealt={dealt || undefined}>

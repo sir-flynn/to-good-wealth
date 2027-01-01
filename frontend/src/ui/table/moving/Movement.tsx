@@ -1,8 +1,9 @@
 import { Component, createRef } from 'react'
+import type { ThingName } from '../../logic/things'
 import { KEY } from '../faces/keyShape'
 import { motion } from '../motion'
 import { AFTER_ANOTHER, TIMES } from '../times'
-import { copyOf, endAll, fadeIn, type Frame, isCalm, listen, play, putAll, putLast, send, stillGiven, towards } from './play'
+import { copyOf, endAll, fadeIn, type Frame, isCalm, LANDS, listen, play, putAll, putLast, send, stillGiven, towards } from './play'
 import { deal, opens, turns } from './sheets'
 
 export interface Shown {
@@ -21,6 +22,9 @@ export interface Shown {
   won: boolean
   /** The last roll. */
   roll: number
+  /** The things that they own something in, and whether that roll has ended in a fresh start, which takes it. */
+  holds: ThingName[]
+  broke: boolean
   /** Where things lie, and every slip. When neither this nor any of the others has changed, nothing is looked at. */
   lies: string
 }
@@ -82,7 +86,7 @@ export class Movement extends Component<Shown> {
 
   getSnapshotBeforeUpdate(shown: Shown) {
     const names = Object.keys(this.props) as (keyof Shown)[]
-    if (this.before || document.hidden || names.every((name) => name === 'into' || name === 'asKey' || this.props[name] === shown[name])) return null
+    if (this.before || document.hidden || names.every((name) => name === 'into' || name === 'asKey' || name === 'holds' || this.props[name] === shown[name])) return null
     endAll() // what the last change began is over, so that nothing piles up
     this.before = { shown, was: this.look(shown) }
     queueMicrotask(() => { this.move(); putAll() }) // a card on a phone is measured first, and its table laid again for it
@@ -135,7 +139,7 @@ export class Movement extends Component<Shown> {
       if (now.ring !== shown.ring) for (const place of this.table.querySelectorAll<HTMLElement>('[data-thing]')) fadeIn(place, TIMES.newTable)
       return
     }
-    if (now.card === shown.card && now.taken && !shown.taken) for (const stamp of this.table.querySelectorAll<HTMLElement>('[data-card] [data-stamped]')) play(stamp, [{ transform: 'scale(1.7)', opacity: 0 }, { opacity: 1, offset: 0.4 }, gone], TIMES.stamp, { delay: wait })
+    if (now.card === shown.card && now.taken && !shown.taken) for (const stamp of this.table.querySelectorAll<HTMLElement>('[data-card] [data-stamped]')) play(stamp, [{ transform: 'scale(1.7)', opacity: 0 }, { opacity: 1, offset: 0.2 }, gone], TIMES.stamp, { delay: wait, easing: LANDS })
     for (const die of was.dice) this.thrown(die)
     if (was.line) this.passes(was.line)
     const key = next && this.table.querySelector<SVGElement>('[data-wanted] [data-face] svg')
@@ -144,8 +148,9 @@ export class Movement extends Component<Shown> {
     if (!was.things.size) return
     const out = shown.ring === 'inner' && now.ring === 'outer'
     const welcome = this.table.querySelector('[data-lying]') // which has come by itself
-    const settled = out ? this.leaves(was, next || welcome ? at + TIMES.dealt : 0) : this.slides(was, next ? at : wait) // they come up again as a card goes
-    this.slips(was, next ? at + TIMES.dealt : settled)
+    const lost = now.broke && !shown.broke ? shown.holds.filter((name) => !now.holds.includes(name)) : []
+    const settled = out ? this.leaves(was, next || welcome ? at + TIMES.dealt : 0) : this.slides(was, next ? at : wait, lost, next ? at + TIMES.dealt : wait) // they come up again as a card goes
+    this.slips(was, lost.length ? settled : next ? at + TIMES.dealt : settled)
     if (now.won && !shown.won) {
       const picture = this.table.querySelector<HTMLElement>('[data-thing="dream"]')
       if (picture) play(picture, [{ transform: 'none' }, { transform: 'translateY(-16px)', offset: 0.5 }, { transform: 'none' }], TIMES.lift, { delay: next ? at + TIMES.dealt : 0 })
@@ -168,16 +173,20 @@ export class Movement extends Component<Shown> {
     send(turned, [{ transform: 'scale(1.6)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.85 }, { transform: towards(at, thing, 0.7), opacity: 0 }], TIMES.gone, delay)
   }
 
-  /** Things that are not needed slide down and come up again, and the others go to where they lie now. Returns when they have. */
-  private slides(was: Before, delay: number): number {
+  /** Things that are not needed slide down and come up again, and the others go to where they lie now. What a fresh start has `lost` goes off the table, and an empty one comes in its place. Returns when they have. */
+  private slides(was: Before, delay: number, lost: string[], after: number): number {
     let moved = false
+    for (const name of lost) {
+      const old = was.things.get(name)
+      if (old) send(old.whole.put(this.under.current!), [{ transform: 'none' }, { transform: `translateX(${innerWidth - old.box.left + 30}px)` }], TIMES.gone, after)
+    }
     const here = new Set<string>()
     const places = [...this.table.querySelectorAll<HTMLElement>('[data-thing]')]
     for (const place of places) {
       const old = was.things.get(place.dataset.thing!)
-      if (!old) { this.rises(place, TIMES.slide, delay); continue }
-      const box = faceOf(place)
       here.add(place.dataset.thing!)
+      if (!old || lost.includes(place.dataset.thing!)) { this.rises(place, TIMES.slide, old ? after + TIMES.gone : delay); continue }
+      const box = faceOf(place)
       const [x, y] = [old.box.left - box.left, old.box.top - box.top]
       if (!x && !y) continue
       moved = true
@@ -187,8 +196,8 @@ export class Movement extends Component<Shown> {
         play(place, [{ opacity: 0 }, { opacity: 0, offset: 0.75 }, { opacity: 1 }], TIMES.slide, { delay })
       } else play(place, [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], TIMES.slide, { delay })
     }
-    if (places.length) for (const [name, { whole }] of was.things) if (!here.has(name)) send(whole.put(this.under.current!), [{ transform: 'none', opacity: 1 }, { transform: `translateY(${DOWN}px)`, opacity: 0 }], TIMES.slide, delay)
-    return moved ? delay + TIMES.slide : delay
+    if (places.length) for (const [name, { whole }] of was.things) if (!here.has(name) && !lost.includes(name)) send(whole.put(this.under.current!), [{ transform: 'none', opacity: 1 }, { transform: `translateY(${DOWN}px)`, opacity: 0 }], TIMES.slide, delay)
+    return lost.length ? after + TIMES.gone + TIMES.slide : moved ? delay + TIMES.slide : delay
   }
 
   private rises(place: HTMLElement, ms: number, delay: number) {
