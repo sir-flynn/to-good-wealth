@@ -25,9 +25,15 @@ const MARGIN = 1.12
 /** How soft the light of the room is. */
 const BLUR = 0.04
 
+/** What three looks for on every card. */
+const ASKED_FOR = [
+  'EXT_color_buffer_float', 'WEBGL_clip_cull_distance', 'OES_texture_float_linear', 'EXT_color_buffer_half_float', 'WEBGL_multisampled_render_to_texture',
+  'WEBGL_render_shared_exponent', 'EXT_texture_filter_anisotropic',
+]
+
 /** One small offscreen renderer shared by every picture in the picker. Nothing in it is shared with the main scene. */
 export class Studio {
-  private readonly renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
+  private readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
   private surroundings: WebGLRenderTarget | null = null
   private readonly geometries = new Map<PieceId, BufferGeometry>()
@@ -47,7 +53,16 @@ export class Studio {
     await nextTask() // the panel itself comes first
     if (board.gl) await cardDone(board.gl) // or the browser would have the page wait for the picture
     if (!wanted()) return null
-    const studio = new Studio()
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
+    if (!context) throw new Error('There is no WebGL to spare')
+    // three asks for these all at once, and for each of them the page would wait for the picture
+    for (const name of ASKED_FOR) {
+      await cardDone({ getContext: () => context })
+      context.getExtension(name)
+    }
+    if (!wanted()) return null
+    const studio = new Studio(new WebGLRenderer({ canvas, context, alpha: true, antialias: true }))
     try {
       await nextTask()
       await studio.prepare(wanted)
@@ -60,8 +75,9 @@ export class Studio {
     return null
   }
 
-  private constructor() {
-    reportOnlyFailures(this.renderer)
+  private constructor(renderer: WebGLRenderer) {
+    this.renderer = renderer
+    reportOnlyFailures(renderer)
     this.renderer.setSize(LARGEST, LARGEST, false)
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.shadowMap.enabled = true
