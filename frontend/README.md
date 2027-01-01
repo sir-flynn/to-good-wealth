@@ -94,6 +94,13 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
 `src/scene/layout.ts` holds it all: the board, the six plots with the curves that lead to them, the house, and `TOWN_PLACES`, where the players' towns will be.
 `src/scene/board/buildCauseways.ts` builds the causeways along those curves, in the worker that sculpts the dreams; ask `causewaysFor(level)` for them. A dream is entered at a side of its own, so ask `standingOn(plot, dream)` where it stands.
 
+## What is fetched by itself
+
+- **`partOf(..., { needed: true })`** is for a part without which nobody can play: the lobby, the table and the cards. If one fails once it is wanted, the page reloads, but only after some quiet
+  seconds with no sheet open, nothing to answer and nobody on the move (`src/newRelease.ts`).
+- **`spare()`, `keepAsking()` and `untilThere()`** (`src/spare.ts`) are for all that the game goes on without: the board and everything on it, its finishes and textures, the towns, the world, the sound. It is
+  asked for until it comes, and at once when the line is back. Some browsers never ask twice for a file that did not come. Then a notice offers a reload, and nothing forces one.
+
 ## Who draws, and who has the camera
 
 - **`src/scene/stage`** draws every picture, at every level. `Painter.tsx` holds the only `useFrame` above 0. It draws the board, unless something has
@@ -119,7 +126,7 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 ```sh
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
-npm run world:guard    # fails if map or survey data has got into git; -- --since origin/main looks into every commit since then too; "git config core.hooksPath .githooks" has it run before every push, and "git config tgw.unsaid <file>" looks there for names of your own that are never said
+npm run world:guard    # fails if map or survey data has got into git, or a picture that carries EXIF, XMP or text; -- --since origin/main looks into every commit since then too, and at what commits and tags say; "git config core.hooksPath .githooks" has it run before every push, and "git config tgw.unsaid <file>" looks there for names of your own that are never said
 npm run world:folders  # reads the folders of the places built by hand before anything runs them; npm test begins with it
 npm run world:studio -- top-table    # draws one of them with no map at all; docs/PLACES.md says how to build one
 npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it, -- --views <dir> of every place, -- --draw only draws every one, or a few on the invented land with --maps world/test
