@@ -53,6 +53,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const quality = useShownQuality()
   const shadows = useMemo(() => shadowsFor(quality), [quality])
   const ratio = useCanvasRatio(quality)
+  const shown = useSettings(s => s.shownQuality)
   const renderScale = useSettings(s => s.renderScale)
   const held = useRef(true)
   const away = useAway(s => s.place !== null)
@@ -65,7 +66,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   }, [])
 
   return (
-    <div className={styles.scene}>
+    <div className={styles.scene} data-level={shown}>
       <Canvas
         role="img"
         aria-label="The game board: a stone terrace on still water, with a globe at its centre and a modern house behind it"

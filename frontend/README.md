@@ -15,6 +15,7 @@ SMOKE_BROWSER=webkit npm run smoke    # any of them in WebKit, the engine of Saf
 npm run stage      # draws a small scene in Chromium, on the screen and in the target the world is drawn into, and fails if they differ by a dot
 npm run games      # plays five games in a row and fails if the page keeps a listener of each; -- --who says whose
 npm run resize     # changes the size of the board and the number of its dots on every level, and fails if anybody could see it empty
+npm run levels     # counts what is made when a game begins or the level changes, and fails if anybody has to wait for it; tools/levels.mjs says how to measure a real graphics card
 npm run build -- --manifest && npm run budget    # fails when the code that comes with the board has grown too much; see tools/budget.mjs
 npm run measure    # how quickly the board appears on this machine, and what it costs to draw; tools/measure.mjs says how to compare two builds
 npm run textures   # repaints src/scene/textures after a change to tools/textures (tools/textures/finest is for Ultra)
@@ -252,7 +253,8 @@ a field.
   follows each reflection, and light handed on between surfaces.
 - A phone, or a machine with little memory, gets a smaller Ultra (`compact.ts`). A graphics card that gives up on Ultra comes back to High.
 - **Auto** steps on measured frame time (`governor.ts`). It tries Ultra only on graphics cards known to be strong, and keeps it only while it
-  is about as smooth as High was.
+  is about as smooth as High was. What it learns about a device is kept there for a week (`learnt.ts`), so the next visit begins at the right level. Each
+  level is also tried out as soon as it is shown (`CardTime.ts`), where the browser can say how long the graphics card takes.
 - **Pace** (`src/scene/pace`) draws about 60 pictures a second while something moves or a hand is on the picture, and about 30 while only the
   water, sky and flames do, always on every nth refresh so that the steps stay even. Whatever moves says so with `useMoving`, or it is drawn
   at 30. Auto is told only of pictures drawn at full pace, so it never takes resting for slowness.
@@ -260,8 +262,14 @@ a field.
   keeps the chip it was made with, so the settings ask for a reload when the choice goes into or out of Ultra.
 - Shadows reach the board and the house. What stands further out is drawn `beyond` and follows the light over the picture of itself from above
   (`src/models/materials/shade.ts`), in as many steps as the level's `shade`.
-- New shaders must be found by `src/scene/ShaderWarmth.tsx`, or the page freezes while they are made. `dreamStandIn` stands in there for
-  the dreams, which come later. Several change parts of three.js by name:
+- **A change of level is made ready beside the picture** (`src/scene/change`). Auto or the player sets `activeQuality`, `LevelGate` fetches what the level
+  needs and sets `drawnQuality`, from which everything in the scene is made (`useQuality`), and `ShaderWarmth` has the graphics card make it all ready, a
+  little at a time (`preparation.ts`). Until it sets `shownQuality` (`useShownQuality`), the `understudy` is on the canvas: the old shapes and
+  materials, in the places of the real ones, kept on the card however soon somebody lets go of them. So use `useShownQuality` for what belongs to the
+  canvas or changes something that both levels draw with, and `whenUnseen` to let go of what the scene holds but no mesh does.
+- Whatever joins the scene later passes the gate (`newcomers.ts`), which keeps it back until its shaders are there. What somebody else draws with a
+  renderer of their own goes through `rehearse` first. `dreamStandIn` has the shaders of the dreams made before the dreams are there.
+- **A light more or fewer makes every shader in the scene anew.** Keep a lamp that is out, as `ActiveSpace` does. Several change parts of three.js by name:
   `finestShaders.test.ts` and `contactShadow.test.ts` notice if a new release renames them, and `patchShader` fails by itself in a test.
 
 ## Seats and tabs

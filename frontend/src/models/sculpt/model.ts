@@ -10,14 +10,19 @@ export interface ModelGeometry {
 
 export type ModelBuilder = (solid: Sculptor, glass: Sculptor, detail: Detail) => void
 
-export function buildModel(builder: ModelBuilder, detail: Detail): ModelGeometry {
+function shape(builder: ModelBuilder, detail: Detail): ModelGeometry {
   const solid = new Sculptor()
   const glass = new Sculptor()
   builder(solid, glass, detail)
-  const model = { solid: solid.build(), glass: glass.isEmpty ? null : glass.build() }
+  return { solid: solid.build(), glass: glass.isEmpty ? null : glass.build() }
+}
+
+function giveShelter(model: ModelGeometry): ModelGeometry {
   model.solid.userData.shelter = castShelter(model.solid, model.glass)
   return model
 }
+
+export const buildModel = (builder: ModelBuilder, detail: Detail): ModelGeometry => giveShelter(shape(builder, detail))
 
 const built = new Map<string, ModelGeometry>()
 
@@ -30,4 +35,13 @@ export function modelGeometry(name: string, detail: Detail, builder: ModelBuilde
     built.set(key, model)
   }
   return model
+}
+
+/** Builds a large model before it is needed, and lets the page have a turn halfway. */
+export async function modelBeforehand(name: string, detail: Detail, builder: ModelBuilder, pause: () => Promise<unknown>) {
+  const key = `${name}-${detail}`
+  if (built.has(key)) return
+  const model = shape(builder, detail)
+  await pause()
+  built.set(key, giveShelter(model))
 }

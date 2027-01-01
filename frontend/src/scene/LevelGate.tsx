@@ -5,6 +5,7 @@ import { makeLevel, useSettings } from '../settings/store'
 import { causewaysFor } from './board/causewaysFor'
 import { gate } from './change/newcomers'
 import { Understudy, understudy } from './change/understudy'
+import { makeBeforehand } from './change/beforehand'
 import { fetchFinish } from './effects/finishing'
 import { textureSet } from './textures/sets'
 
@@ -24,7 +25,9 @@ export function LevelGate() {
       if (gate.now) understudy.now ??= new Understudy(gl, scene, qualityOf(shownQuality))
       makeLevel(wanted)
     }
-    Promise.all([textureSet(PRESETS[wanted].surface), causewaysFor(PRESETS[wanted]), fetchFinish(PRESETS[wanted])]).then(make, () => {}) // offline: stay as we are
+    Promise.all([textureSet(PRESETS[wanted].surface), causewaysFor(PRESETS[wanted]), fetchFinish(PRESETS[wanted])])
+      .then(([textures]) => makeBeforehand(qualityOf(wanted), textures, () => current))
+      .then(make, () => {}) // offline: stay as we are
     return () => { current = false }
   }, [wanted, gl, scene])
   return null
