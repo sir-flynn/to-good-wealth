@@ -38,3 +38,9 @@ Check green but for `TestEveryOtherRace` (or wholly, if the cure of `claude/judg
 - The first page on a laptop: the logo and its words lie in a large dark box hung over the sky, which is heavy beside `B-Welcome`. Find a way that keeps the words readable and lets the picture be seen: smaller, or a shade in the sky itself.
 - The lobby on a phone: with a long name, *Start without …* takes three lines. Shorten what it shows, and keep the whole name for a screen reader.
 - The lobby shows *Setting the table…* on an empty page while it is fetched. Fetch it early enough that this is hardly ever seen.
+
+## After A's report
+- Join `claude/table-a` itself. Its nine points "for whoever joins" are yours, the fifth included: a form on paper must be able to stand on the table without dusk round it, as wave 2 begins with that.
+- **Weight:** A leaves 6.8 KB for all the others while both frames are there. So take the old frame away early, and let the budget be red on commits in between, but not at the end. The limit stays at 142.2 KB; the plan wants 5 KB more than before the table at the very end, so say what is still to be lost and by whom.
+- On a phone with a card out, shares must be within reach to pay for a deal: the bank book leads to the market, and back to the card. Try it in a real game.
+- Firefox and WebKit have not played the new frame yet. Let Check do so, and mend what they find. Run `npm run measure` against `origin/claude/joined-2`.
