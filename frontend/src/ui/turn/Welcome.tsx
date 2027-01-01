@@ -1,4 +1,4 @@
-import type { GameState, Player } from '../../net/protocol'
+import type { Player } from '../../net/protocol'
 import { money } from '../../net/money'
 import { useGame } from '../../net/store'
 import { Explain } from '../common/Explain'
@@ -8,12 +8,20 @@ import { creditWorth } from '../logic/credit'
 import { STOPS_AT_DREAM } from '../logic/progress'
 import { PensionResult } from '../pension/PensionResult'
 import { ArrivalNote } from '../relying/ArrivalNote'
+import { Dealt } from './Dealt'
+import { emblem } from './emblems'
+import { Read, WELCOME } from './Read'
 import styles from './Welcome.module.css'
 
-export const arrivedKey = ({ code, turnNo }: Pick<GameState, 'code' | 'turnNo'>) => `${code}-${turnNo}`
+/** The way out of The Grind. */
+const DOOR = emblem(<><path d="M0 154H200V200H0Z" fill="#7a4353" /><circle cx="130" cy="74" r="38" fill="#ffb469" /><path d="M84 154H116L146 200H62Z" fill="#ffb469" /><path d="M30 54H112V154H30Z" fill="#2e1a47" /><path d="M42 54L84 72V176L42 154Z" fill="#f4e9ef" /><path d="M70 108H76V120H70Z" fill="#bc9a66" /></>)
 
-/** On the turn a player leaves The Grind: what came with them and what else has changed. */
-export function WelcomeWords({ me }: { me: Player }) {
+/** On the turn a player leaves The Grind. It comes once in a game, so it is a download of its own. */
+export const Welcome = ({ me, onRead, onClose }: { me: Player; onRead: () => void; onClose: () => void }) =>
+  <Dealt form="report" title={WELCOME} emblem={DOOR} words={<WelcomeWords me={me} />} figures={<EachPayday me={me} />} answers={<Read onRead={onRead} />} onClose={onClose} />
+
+/** What came with them, and what else has changed. */
+function WelcomeWords({ me }: { me: Player }) {
   const secret = useGame((game) => game.mine?.arrival)
   const worth = creditWorth(me)
   const { carried } = me
@@ -31,7 +39,7 @@ export function WelcomeWords({ me }: { me: Player }) {
 }
 
 /** What each payday brings out here, and from what. */
-export function EachPayday({ me }: { me: Player }) {
+function EachPayday({ me }: { me: Player }) {
   const lines = me.carried ? incomeLines(me) : []
   return (
     <section aria-label="What came with you">

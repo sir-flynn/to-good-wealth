@@ -4,17 +4,16 @@ import type { GameState, Mine, Player } from '../../../net/protocol'
 import type { Slip } from '.'
 import { stayLine } from '../abroad'
 import { isLastRound, stageNews } from '../closing'
-import { casesOf, deed, nameOf, openCases, progressOf, SUBJECT, verdictOf } from '../court'
+import { casesOf, nameOf, openCases, progressOf, SUBJECT, verdictOf } from '../court'
 import { crazeHint } from '../craze'
 import { creditNews } from '../credit'
 import { dearNews } from '../dearHindsight'
-import { caseToAnswer, type DecisionKind, dueGrounds, giftToAnswer, openDecisions } from '../decisions'
+import { type DecisionKind, dueGrounds, giftToAnswer, openDecisions } from '../decisions'
 import { EXTRA_DICE } from '../dice'
 import { justKnown, signed } from '../fame'
-import { giftWords } from '../gifts'
 import { repayHint, rollHint } from '../hints'
 import { hobbyLine } from '../hobby'
-import { coverHindsight, coverOf, justEnded } from '../insurance'
+import { coverHindsight, justEnded } from '../insurance'
 import { endingNews, marketHint, priceMove, stakeIn } from '../investing'
 import { openedByOthers, openedWords } from '../landmarkNews'
 import { canBuild, nextPart, offeredWords } from '../landmarks'
@@ -28,10 +27,9 @@ import { justLeft, monthNews, stayHindsight } from '../residency'
 import { billWords, contractWords, rowResult } from '../rows'
 import { runwayNow, runwayOf } from '../runway'
 import { sleepingLine } from '../sleeping'
-import { hasTax, owedLate, whenDue } from '../tax'
+import { hasTax, whenDue } from '../tax'
 import type { ThingName } from '../things'
-import { owedVAT, vatStanding } from '../vat'
-import { plural, withArticle } from '../words'
+import { vatStanding } from '../vat'
 import { dreamCheaper, worldCost, worldEffect } from '../world'
 import { isOnce, whichOnce } from './once'
 
@@ -70,6 +68,8 @@ const NARROW = 14
 /** A name as long as a slip on a phone has room for, which cuts it there and not in the whole words. */
 const brief = (words: string) => (words.length > NARROW ? `${words.slice(0, NARROW - 1).trimEnd()}…` : words)
 const say = (words: string | null | false | undefined, laptop: string, phone: string): Said | null => (words ? { words, laptop, phone: brief(phone) } : null)
+/** For what has a slip of its own by the dice, which says the rest. */
+const ask = (open: unknown, laptop: string, phone: string) => say(open ? laptop : null, laptop, phone)
 
 const plate = ({ me }: Turn): ThingName => (me.ring === 'outer' ? 'plate' : 'book')
 const settles = (kind: DecisionKind, { state, me }: Turn) => openDecisions(state, me).includes(kind)
@@ -79,33 +79,19 @@ const WORTH_SAYING = 0.5 // of the way to the line for VAT
 
 /** Where each has its home, and what it says there: whole, in two lines on a laptop and in one on a phone. One that is missing does not build. */
 export const HOMES: Record<HomeName, Home> = {
-  suit: { on: plate, rank: 'roll', mark: true, say: ({ state, me }) => {
-    const suit = caseToAnswer(state, me)
-    const them = suit && nameOf(state, suit.fromId)
-    return say(suit && `${them} is taking you to court. ${deed(suit, state)}`, 'A case to answer', 'Court')
-  } },
-  gift: { on: (turn) => { const kind = giftToAnswer(turn.me)?.kind; return kind === 'weekend' ? 'passport' : kind === 'seat' ? plate(turn) : 'book' }, rank: 'roll', mark: true, say: ({ state, me }) => {
-    const gift = giftToAnswer(me)
-    return say(gift && `A present from ${nameOf(state, gift.fromId)}: ${giftWords(gift).what}`, 'A present', 'A present')
-  } },
-  grounds: { on: plate, rank: 'roll', mark: true, say: (turn) => {
-    const ground = settles('grounds', turn) && dueGrounds(turn.me)
-    const them = ground && nameOf(turn.state, ground.byId)
-    return say(ground && `You could take ${them} to court over ${SUBJECT[ground.kind]}`, `Take ${them} to court?`, 'Sue?')
-  } },
-  tax: { on: 'book', rank: 'due', mark: true, say: ({ me: { ministry } }) => say(ministry?.late && `Your tax return is late: ${money(owedLate(ministry.late))} today`, 'Your tax return is late', 'Tax late') },
-  vat: { on: 'book', rank: 'due', mark: true, say: ({ me: { vat } }) => say(vat?.late && `You have yet to register for VAT: ${money(owedVAT(vat.late))} today`, 'You are late to register for VAT', 'VAT late') },
+  suit: { on: plate, rank: 'roll', mark: true, say: (turn) => ask(settles('suit', turn), 'A case to answer', 'Court') },
+  gift: { on: (turn) => { const kind = giftToAnswer(turn.me)?.kind; return kind === 'weekend' ? 'passport' : kind === 'seat' ? plate(turn) : 'book' }, rank: 'roll', mark: true, say: (turn) => ask(settles('gift', turn), 'A present', 'A present') },
+  grounds: { on: plate, rank: 'roll', mark: true, say: (turn) => ask(settles('grounds', turn), `Take ${nameOf(turn.state, dueGrounds(turn.me)?.byId ?? '')} to court?`, 'Sue?') },
+  tax: { on: 'book', rank: 'due', mark: true, say: (turn) => ask(settles('tax', turn), 'Your tax return is late', 'Tax late') },
+  vat: { on: 'book', rank: 'due', mark: true, say: (turn) => ask(settles('vat', turn), 'You are late to register for VAT', 'VAT late') },
   dream: { on: 'dream', rank: 'due', mark: true, say: () => null }, // the frame says it on every turn, somebody else's too: plainNews.ts
-  cover: { on: 'book', rank: 'roll', mark: true, say: ({ me }) => { const { quote } = coverOf(me); return say(quote && `Insurance offer: ${quote.name}, until you roll`, 'Cover, until you roll', 'Cover') } },
-  rate: { on: 'book', rank: 'due', mark: true, say: (turn) => { const fix = settles('rate', turn) && percent(turn.state.rates!.fix); return say(fix && `You can fix your rate at ${fix}`, `Fix your rate at ${fix}?`, `Fix at ${fix}?`) } },
-  stay: { on: 'passport', rank: 'due', mark: true, say: (turn) => say(settles('stay', turn) && `Your hotel, ${turn.me.residency!.place.name}: stay on, or leave?`, 'Stay on?', 'Stay?') },
-  hobby: { on: 'book', rank: 'due', mark: true, say: (turn) => say(settles('hobby', turn) && `${turn.me.hobby!.name}: keep it up, or stop?`, `${turn.me.hobby?.name}: keep it up?`, 'Hobby?') },
-  partner: { on: 'book', rank: 'brought', mark: true, say: (turn) => {
-    const partner = settles('partner', turn) && turn.me.partner
-    return say(partner && `You are seeing ${partner.name}, ${withArticle(partner.job)}: ${plural(partner.clues.length, 'thing')} noticed`, `You are seeing ${partner && partner.name}`, partner ? partner.name : '')
-  } },
-  asked: { on: 'book', rank: 'due', mark: true, say: ({ mine }) => say(mine?.hidden?.asking && `The Ministry would like to know about ${money(mine.hidden.tax)} of tax. Only you can see this`, 'The Ministry has a question', 'A question') },
-  honour: { on: plate, rank: 'due', mark: true, say: ({ mine }) => say(mine?.honours?.letter && `${mine.honours.letter.title}. Only you can see this`, 'A letter in confidence', 'A letter') },
+  cover: { on: 'book', rank: 'roll', mark: true, say: (turn) => ask(settles('cover', turn), 'Cover, until you roll', 'Cover') },
+  rate: { on: 'book', rank: 'due', mark: true, say: (turn) => { const fix = `${percent(turn.state.rates?.fix ?? 0)}?`; return ask(settles('rate', turn), `Fix your rate at ${fix}`, `Fix at ${fix}`) } },
+  stay: { on: 'passport', rank: 'due', mark: true, say: (turn) => ask(settles('stay', turn), 'Stay on?', 'Stay?') },
+  hobby: { on: 'book', rank: 'due', mark: true, say: (turn) => ask(settles('hobby', turn), `${turn.me.hobby?.name}: keep it up?`, 'Hobby?') },
+  partner: { on: 'book', rank: 'brought', mark: true, say: (turn) => ask(settles('partner', turn), `You are seeing ${turn.me.partner?.name}`, turn.me.partner?.name ?? '') },
+  asked: { on: 'book', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.hidden?.asking, 'The Ministry has a question', 'A question') },
+  honour: { on: plate, rank: 'due', mark: true, say: ({ mine }) => ask(mine?.honours?.letter, 'A letter in confidence', 'A letter') },
   sleeping: { on: 'book', rank: 'cost', say: ({ mine }) => {
     const line = mine?.sleeping && [mine.sleeping.news, sleepingLine(mine.sleeping)].filter(Boolean).join(' ')
     const told = say(line, mine?.sleeping?.inCar ? 'Where you are sleeping' : 'News from home', mine?.sleeping?.inCar ? 'Tonight' : 'Home')
@@ -116,8 +102,8 @@ export const HOMES: Record<HomeName, Home> = {
     return say(part && `You can build a part of ${offeredWords(state)} for ${shortMoney(part.cost)}`, `Build a part, ${part && shortMoney(part.cost)}`, 'Build a part')
   } },
 
-  ministry: { on: 'book', rank: 'due', mark: true, say: ({ me: { ministry, taxes } }) => { const news = ministry?.news ?? taxes?.news; return say(news && `A letter from the Ministry: ${news.title}`, 'A letter from the Ministry', 'A letter') } },
-  registered: { on: 'book', rank: 'due', mark: true, say: ({ me: { vat } }) => say(vat?.news && `A letter from the Ministry: ${vat.news.title}`, 'A letter about your VAT', 'VAT letter') },
+  ministry: { on: 'book', rank: 'due', mark: true, say: ({ me }) => ask(me.ministry?.news ?? me.taxes?.news, 'A letter from the Ministry', 'A letter') },
+  registered: { on: 'book', rank: 'due', mark: true, say: ({ me }) => ask(me.vat?.news, 'A letter about your VAT', 'VAT letter') },
 
   verdict: { on: plate, rank: 'cost', say: ({ state, me }) => {
     const ended = casesOf(state, me).filter(({ phase }) => phase === 'over')

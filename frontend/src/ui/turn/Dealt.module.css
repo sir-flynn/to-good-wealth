@@ -52,6 +52,18 @@
   display: block;
 }
 
+.dealt [data-paper] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 80%;
+}
+
+.dusk:empty {
+  display: none;
+}
+
 .dusk {
   padding: 12px 14px 14px;
   background: var(--ground);
@@ -73,8 +85,32 @@
   flex-grow: 1;
 }
 
-.dealt[data-form='side'] [class*='_row_'] {
-  position: static;
+/* There what is to be answered stands beside its answers too. */
+.dealt[data-form='side'] [data-part]:has(> [class*='_row_']) {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px 18px;
+  padding-top: 14px; /* room for a thumb round a question mark on the first line */
+}
+
+.dealt[data-form='side'] [data-part] > :not([class*='_row_']) {
+  grid-column: 1;
+}
+
+.dealt[data-form='side'] [data-part] > [class*='_row_'] {
+  top: 0;
+  bottom: auto;
+  grid-row: 1 / span 12;
+  grid-column: 2;
+  align-self: start;
+  max-height: calc(var(--high) - 96px);
+  overflow: hidden auto;
+}
+
+.dealt[data-form='side'] [class*='_row_'] > button {
+  flex: 1 1 100%;
 }
 
 .dealt[data-form='side'] [data-paper] > div + div {

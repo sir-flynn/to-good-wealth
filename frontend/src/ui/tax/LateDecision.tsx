@@ -3,7 +3,6 @@ import { ButtonRow } from '../common/ButtonRow'
 import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
 import { owedLate } from '../logic/tax'
-import { Emblem } from '../table/emblems/Emblem'
 import { Decision } from '../turn/Decision'
 import type { DecisionProps } from '../turn/Decisions'
 import { TaxAnswers } from './TaxAnswers'
@@ -20,7 +19,6 @@ export function LateDecision({ me, act, busy }: DecisionProps) {
       title="Your tax return is late"
       detail={`${money(owed)} today, and ${money(next)} more at your next payday.`}
       sheet="The envelope in the drawer"
-      emblem={<Emblem name="envelope" square />}
       figures={<FactList facts={[
         { label: 'Tax', value: money(tax) },
         { label: 'Fines', value: money(fines) },

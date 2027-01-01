@@ -4,7 +4,6 @@ import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
 import { owedVAT } from '../logic/vat'
 import { TaxAnswers } from '../tax/TaxAnswers'
-import { Emblem } from '../table/emblems/Emblem'
 import { Decision } from '../turn/Decision'
 import type { DecisionProps } from '../turn/Decisions'
 
@@ -20,7 +19,6 @@ export function VATDecision({ me, act, busy }: DecisionProps) {
       title="You have yet to register for VAT"
       detail={`${money(all)} today, and ${money(next)} more at your next payday.`}
       sheet="Registering late"
-      emblem={<Emblem name="envelope" square />}
       figures={<FactList facts={[
         { label: 'VAT you should have charged', value: money(owed) },
         { label: 'Penalty', value: money(penalty) },
