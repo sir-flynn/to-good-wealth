@@ -27,8 +27,8 @@ const DRAWN: [window: [number, number], moment: Moment, places: string, slack?: 
   [[768, 1024], { ring: 'outer' }, 'bay 620 614 664 658, dream 104 666 664 766, book 104 805 340 922, passport 348 822 436 922, shares 444 813 540 922, plate 548 831 664 922, dice 104 942 664 1008'],
   [[390, 664], { folded: true }, 'strip 0 582 390 648, book 16 486 174 562, keys 186 486 374 562'],
   [[390, 664], DEAL, 'book 16 212 174 272, keys 186 212 374 272, fold 330 160 374 204, card 16 284 374 650'],
-  [[390, 664], OFFER, 'card 16 122 374 650, book 16 68 162 112, keys 170 68 322 112, fold 330 68 374 112'],
-  [[390, 664], STORY, 'card 16 110 374 650, fold 330 56 374 100'],
+  [[390, 664], OFFER, 'card 16 122 374 650, book 16 68 169 112, keys 177 68 336 112, ways 344 52 388 96'], // the ways to look put the card away there
+  [[390, 664], STORY, 'card 16 110 374 650, ways 344 52 388 96'],
   [[390, 844], { ...STORY, ring: 'outer', touched: 'plate' }, 'book 16 130 242 190, plate 254 130 374 190, card 16 202 374 836', 6], // its foot is 8 from the bottom there
 ]
 
@@ -74,6 +74,17 @@ describe('places on the table', () => {
 
   it('leave the bottom edge of the board alone on a laptop and on a phone on its side when a card comes', () => {
     for (const [width, height] of [[1366, 768], [1366, 650], [960, 560], [1920, 1080], [844, 390], [667, 375]]) expect(placesFor(width, height, { dealt: true }).clear.bottom).toBe(placesFor(width, height).clear.bottom)
+  })
+
+  it('keep the ways to look where they are, whatever comes to the table or is opened on it', () => {
+    for (const size of ['1368x912', '1366x768', '1920x1080', '960x560', '390x844', '320x568', '844x390', '667x375', '768x1024']) {
+      const [width, height] = size.split('x').map(Number)
+      const still = placesFor(width, height).at.ways
+      expect(still).toBeDefined()
+      for (const ring of ['inner', 'outer'] as const) for (const moment of [{}, DEAL, OFFER, STORY, { strip: true }, { folded: true }, { dealt: true, story: true }, { seats: 2, playing: 1 }]) {
+        expect(placesFor(width, height, { ring, ...moment }).at.ways, `${size} ${JSON.stringify(moment)}`).toEqual(still)
+      }
+    }
   })
 
   it('give way on an upright phone in the order that the rules have', () => {

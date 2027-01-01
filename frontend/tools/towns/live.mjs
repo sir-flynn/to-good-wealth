@@ -102,6 +102,7 @@ async function tell(browser, url, base, which) {
   send(table(was, news(false)))
   const drawn = () => page.evaluate(() => window.towns.asked > 0 && window.towns.drawn === window.towns.asked)
   if (height > width) { // an upright window has no towns until somebody wants to see them
+    await page.getByRole('button', { name: NAMES.lookRoundHere }).click()
     await page.getByRole('button', { name: NAMES.seeBay }).click()
     await sleep(1000)
     await page.getByRole('button', { name: NAMES.backToBoard }).click()
@@ -132,7 +133,8 @@ async function tell(browser, url, base, which) {
     send(table(is, { turnId: 'p1', turnNo: base.turnNo + 1 }))
     await pass(1500)
     const focus = () => page.evaluate(() => document.activeElement?.textContent)
-    const button = page.locator('#town-bar button')
+    if (height > width) await page.getByRole('button', { name: NAMES.lookRoundHere }).click()
+    const button = page.locator('#town-bar button').filter({ hasText: NAMES.toTown })
     await button.focus()
     await page.keyboard.press('Enter')
     await pass(2500)

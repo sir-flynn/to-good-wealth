@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { Card, GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
@@ -188,6 +189,43 @@ it.each([['a laptop', 1366, 768], ['a phone', 390, 844], ['a phone on its side',
     expect(useBoard.getState().wide).toBe(true)
     asked(key, { ...game, ...more } as unknown as GameState)
     expect(useBoard.getState().wide).toBe(false)
+  }
+})
+
+it.each([['a laptop', 1366, 768], ['a phone', 390, 844], ['a phone on its side', 844, 390]])('takes a keyboard that goes to the whole bay on %s to the way back, and from there to the move', (_, width, height) => {
+  vi.stubGlobal('innerWidth', width)
+  vi.stubGlobal('innerHeight', height)
+  const game = state([me], { phase: 'roll' })
+  table(game)
+  if (width < 960 || height < 560) open.button('Look round')!.press()
+  const bay = open.button('Whole bay')!
+  bay.focus()
+  bay.press()
+  table(game)
+  vi.runOnlyPendingTimers()
+  expect(useBoard.getState().wide).toBe(true)
+  expect(on()).toBe('Back to the board')
+  expect(open.button('Whole bay')!.getAttribute('aria-current')).toBe('true')
+  open.button('Back to the board')!.press()
+  table(game)
+  vi.runOnlyPendingTimers()
+  expect(useBoard.getState().wide).toBe(false)
+  expect(on()).toBe('Your move')
+})
+
+it('opens the ways to look on a phone with one press, and closes them with Escape and with whatever is pressed beside them', () => {
+  const told = new Map<string, (event: object) => void>()
+  vi.stubGlobal('addEventListener', (name: string, listener: (event: object) => void) => told.set(name, listener))
+  vi.stubGlobal('removeEventListener', () => {})
+  table(state([me], { phase: 'roll' }))
+  const look = () => open.button('Look round')!
+  expect(look().getAttribute('aria-expanded')).toBe('false')
+  for (const close of [() => (open.find('[aria-label="Ways to look"]')!.props.onKeyDown as (event: object) => void)({ key: 'Escape' }), () => told.get('pointerdown')!({ target: open.page.body })]) {
+    look().press()
+    expect(look().getAttribute('aria-expanded')).toBe('true')
+    expect(open.button('Whole bay')).toBeTruthy()
+    flushSync(close)
+    expect(open.button('Whole bay')).toBeFalsy()
   }
 })
 

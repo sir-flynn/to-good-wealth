@@ -20,8 +20,7 @@
   pointer-events: auto;
 }
 
-.town.town > aside,
-.foot.foot > aside {
+.town.town > aside {
   position: static;
   flex-flow: row wrap;
   gap: 4px 12px;
@@ -37,6 +36,12 @@
 
 :global(:is([data-form='upright'], [data-form='side'])) .town.town > aside {
   padding-inline: 16px;
+}
+
+/* Clear of the ways to look, which stand at the end of it. */
+:global([data-form='side']) .town.town > aside,
+:global([data-form='side']) .line.line > div {
+  padding-right: 212px;
 }
 
 .town.town > aside > p {

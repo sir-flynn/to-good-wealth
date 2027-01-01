@@ -84,6 +84,8 @@ export const NAMES = {
 
   // N: the board and the world
   yourTown: /^Your town$/,
+  toTown: /^(Your town|Try again|On its way|See what has changed)$/,
+  lookRoundHere: /^Look round(\.|$)/,
   tryAgain: 'Try again',
   lookRound: 'Look round the world',
   lookRoundOrWhere: /^(Look round the world|See where)/,
@@ -93,7 +95,7 @@ export const NAMES = {
   flyingHome: /^Flying home/,
   away: 'Away from the board',
   backToBoard: 'Back to the board',
-  seeBay: 'See the whole bay',
+  seeBay: 'Whole bay',
   yourTownExactly: 'Your town',
   aPicture: /^A picture of/,
   seePicture: 'See the picture',

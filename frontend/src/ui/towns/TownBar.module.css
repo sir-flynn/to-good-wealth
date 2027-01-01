@@ -1,18 +1,12 @@
-/* Beside the way to the whole bay: one button, with a reason before it when there is one. */
+/* The strip on the edge of the table, as `Strip` is. */
 .bar {
   display: flex;
   align-items: center;
-  background: var(--ground);
-}
-
-/* The strip on the edge of the table, as `Strip` is. */
-.bar[data-there] {
   background: var(--plaster);
 }
 
 .words {
   display: grid;
-  padding: 6px 0 6px 14px;
   line-height: 20px;
 }
 
@@ -24,47 +18,4 @@
 .how {
   color: var(--quiet);
   font-size: 15px;
-}
-
-.why {
-  max-width: 260px;
-  font-size: 15px;
-}
-
-.bar button {
-  flex: none;
-}
-
-/* An upright phone has one line for this and the two squares beside it, and may have no more of its board than that. */
-@media (orientation: portrait) and (max-width: 599px) {
-  .why {
-    max-width: calc(100vw - 268px);
-    padding-block: 0;
-    font-size: 14px;
-    line-height: 15px;
-  }
-}
-
-/* On its side it is the line over the two things at the left. */
-@media (orientation: landscape) and (max-height: 559px) {
-  .why {
-    max-width: 104px;
-    padding-block: 0;
-    font-size: 14px;
-    line-height: 15px;
-  }
-}
-
-@media (orientation: portrait) and (max-width: 374px) {
-  .why {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .bar button {
-    padding-inline: 8px;
-  }
 }

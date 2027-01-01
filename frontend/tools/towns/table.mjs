@@ -40,7 +40,7 @@ async function sitDown(browser, url, viewport, before = () => {}) {
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
   const paper = await browser.newPage() // where pictures are looked into, as the game's own page may not open them
-  const person = { page, paper, context, problems: [], bar: page.locator('#town-bar'), button: page.locator('#town-bar button') }
+  const person = { page, paper, context, problems: [], bar: page.locator('#town-bar'), said: page.getByRole('complementary', { name: 'The towns' }), button: page.locator('#town-bar button').filter({ hasText: NAMES.toTown }), back: page.getByRole('button', { name: NAMES.backToBoard }) }
   page.on('pageerror', (error) => person.problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') person.problems.push(message.text().slice(0, 300)) })
   await before(page)
@@ -70,7 +70,7 @@ async function greenIn({ page, paper }, name, area) {
 }
 
 async function isAt(person, name, words, area) {
-  const where = person.bar.getByRole('status') // the button is called the same before anybody has gone
+  const where = person.said.getByRole('status') // the button is called the same before anybody has gone
   await until(async () => person.problems.length || (await where.allInnerTexts()).some((said) => said.includes(words)), `the bar to say ${words}`, PATIENCE)
   assert.deepEqual(person.problems, [], `The console, on the way to ${words}`)
   const began = Date.now()
@@ -87,13 +87,13 @@ async function isAt(person, name, words, area) {
 /** Both towns stand by themselves on a laptop, and can be gone to. */
 async function laptop(browser, url) {
   const person = await sitDown(browser, url, { width: 1366, height: 768 })
-  const { page, button, problems } = person
+  const { page, button, back, problems } = person
   await until(() => problems.length || button.isVisible(), 'the towns', PATIENCE)
   assert.deepEqual(problems, [], 'The console, before there were any towns')
   const area = { left: 0.3, right: 0.65, top: 0.25, bottom: 0.65 }
   await button.tap()
   await isAt(person, 'mine', 'Your town', area)
-  await button.tap()
+  await back.tap()
   await page.getByRole('button', { name: NAMES.theirCard }).tap()
   const visit = page.getByRole('button', { name: NAMES.visitTown })
   const theirs = (await visit.innerText()).replace('Visit ', '')
@@ -116,10 +116,13 @@ async function phone(browser, url) {
       cut = () => { void socket.close({ code: 1011 }); void server.close() }
     })
   })
-  const { page, bar, button, problems } = person
+  const { page, bar, button, back, problems } = person
+  const look = () => page.getByRole('button', { name: NAMES.lookRoundHere }).tap() // what a phone has of them lies behind one button
   const says = (words) => bar.getByText(words).waitFor()
   await page.evaluate(haveReloaded)
+  await look()
   await button.tap()
+  await look()
   await says('The towns could not be fetched.')
   assert(problems.length > 0, 'The console says nothing of towns that could not be fetched')
   problems.length = 0
@@ -128,8 +131,9 @@ async function phone(browser, url) {
   await isAt(person, 'phone', 'Your town', { left: 0.1, right: 0.9, top: 0.28, bottom: 0.44 }) // above the things, whose paper would count as green
   const move = page.getByRole('region', { name: NAMES.move })
   assert.equal(await move.count(), 0, 'The sheet lies over the town')
-  await button.filter({ hasText: NAMES.backToBoard }).tap()
+  await back.tap()
   await move.waitFor()
+  await look()
   await button.filter({ hasText: NAMES.yourTown }).waitFor()
   assert.deepEqual(problems, [], 'The console')
   await page.route('**/*', (route) => route.abort()) // so that it stays lost

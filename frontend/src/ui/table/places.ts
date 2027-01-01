@@ -6,7 +6,7 @@ import { type ThingName, thingsOf } from '../logic/things'
 /** Left, top, right and bottom, in pixels from the upper left corner. */
 export type Box = readonly [left: number, top: number, right: number, bottom: number]
 export type TableForm = 'laptop' | 'upright' | 'side'
-export type PlaceName = ThingName | `seat ${number}` | 'crew' | 'flag' | 'tools' | 'dice' | 'card' | 'bay' | 'fold' | 'strip'
+export type PlaceName = ThingName | `seat ${number}` | 'crew' | 'flag' | 'tools' | 'ways' | 'dice' | 'card' | 'bay' | 'fold' | 'strip'
 
 export interface Moment {
   ring?: Ring
@@ -48,6 +48,8 @@ export interface Places {
 /** How a thing lies: whole; with less height; as one line with its figure; slid down until only its top shows, with its name or with a little picture; or gone. */
 export type Lying = 'up' | 'short' | 'line' | 'low' | 'bare' | 'away'
 
+/** How high the place card of whoever has the turn is on a laptop, and of whoever is away, with a third line on it. */
+export const SEAT_HIGH = 88
 const ROW_GAP = 28
 const TOP = 52 // what shows of a thing that has slid down
 const SHORT: Record<ThingName, number> = { dream: 76, book: 64, keys: 64, passport: 64, shares: 64, plate: 61 }
@@ -62,6 +64,7 @@ export function lyingIn({ at }: Pick<Places, 'at'>, name: ThingName): Lying {
 }
 
 const LEAST_EMBLEM = 80
+const THUMB = 44
 const TALLEST = 650
 
 export const tableForm = (width: number, height: number): TableForm => (height >= width ? 'upright' : width >= 960 && height >= 560 ? 'laptop' : 'side')
@@ -105,10 +108,12 @@ function laptop(w: number, h: number, { ring, seats, playing, dealt, touched, le
   const at: Places['at'] = {}
 
   const wide = Math.min(154, Math.floor((w - (small ? 280 : 442)) / 6)) // the same however many sit there
-  for (let i = 0; i < seats; i++) at[seat(i)] = [106 + i * (wide + 6), 0, 106 + i * (wide + 6) + wide, i === playing ? 88 : 62]
+  for (let i = 0; i < seats; i++) at[seat(i)] = [106 + i * (wide + 6), 0, 106 + i * (wide + 6) + wide, i === playing ? SEAT_HIGH : 62]
   const tools: Box = small ? [w - 56, 10, w - 12, 54] : [w - 194, 10, w - 18, 54]
   at.tools = tools
   at.flag = [tools[0] - (small ? 76 : 94), 6, tools[0], 58]
+
+  at.ways = [0, 66, 94, 66 + 3 * THUMB] // under the mark, where no card, slip or headline ever comes
 
   const size = SIZES[small ? 'small' : ring]
   const tall: Record<ThingName | 'dice', number> = { dream: low ? 148 : 208, book: 156, keys: 112, passport: 140, shares: 136, plate: 122, dice: 152 } // with a slip
@@ -163,11 +168,13 @@ function side(w: number, h: number, { ring, seats, dealt, touched, story, strip 
   const alone = dealt && story && w < 740
   const narrow = w < 740 && dealt
   const column = !dealt ? 300 : narrow ? 200 : 270 // five things need 30 more than two
-  const wide = Math.min(110, Math.floor((w - 248) / 5))
-  const at: Places['at'] = { crew: [0, 0, w - 46, 48], tools: [w - 46, 4, w - 2, 48], 'seat 1': [12, 0, 112, 48] }
-  for (let i = 1; i < seats; i++) at[seat(i)] = [116 + (i - 1) * (wide + 4), 0, 116 + (i - 1) * (wide + 4) + wide, 48]
-  const flag = 116 + (seats - 1) * (wide + 4)
-  at.flag = [flag, 0, flag + 60, 48]
+  const [own, flags] = w < 740 ? [88, 52] : [100, 60]
+  const from = 12 + own + 4
+  const wide = Math.min(110, Math.floor((w - 94 - from - flags) / 5) - 4)
+  const at: Places['at'] = { crew: [0, 0, w - 94, 48], ways: [w - 94, 4, w - 50, 48], tools: [w - 46, 4, w - 2, 48], 'seat 1': [12, 0, 12 + own, 48] }
+  for (let i = 1; i < seats; i++) at[seat(i)] = [from + (i - 1) * (wide + 4), 0, from + (i - 1) * (wide + 4) + wide, 48]
+  const flag = from + (seats - 1) * (wide + 4)
+  at.flag = [flag, 0, flag + flags, 48]
   const [upper, lower] = [h - 94, h - 10]
   if (!dealt) {
     Object.assign(at, row(12, upper, 8, [['dream', 146, 70], ['book', 146, 70]]))
@@ -191,9 +198,10 @@ function upright(w: number, h: number, { ring, seats, dealt, touched, need, leas
   const tablet = w >= 768
   const inner = tablet ? 560 : w - 32
   const x = (w - inner) / 2
-  const at: Places['at'] = { crew: [0, 0, w - 46, 52], tools: [w - 46, 4, w - 2, 48], 'seat 1': [8, 0, 88, 52] }
-  const others = Math.min(tablet ? 110 : 41, Math.floor((w - 182) / 5))
-  for (let i = 1; i < seats; i++) at[seat(i)] = [91 + (i - 1) * (others + 3), 0, 91 + (i - 1) * (others + 3) + others, 52]
+  const mine = w < 350 ? 80 : 88 // or the flag would lie over the end of the last bar
+  const at: Places['at'] = { crew: [0, 0, w - 46, 52], tools: [w - 46, 4, w - 2, 48], ways: [w - 46, 52, w - 2, 52 + THUMB], 'seat 1': [8, 0, mine, 52] }
+  const others = Math.min(tablet ? 110 : 41, Math.floor((w - 94 - mine) / 5))
+  for (let i = 1; i < seats; i++) at[seat(i)] = [mine + 3 + (i - 1) * (others + 3), 0, mine + 3 + (i - 1) * (others + 3) + others, 52]
   at.flag = [w - 76, 0, w - 46, 52]
   const sheet: Box = [tablet ? x : 0, 60, tablet ? x + inner : w, h]
   const places = (rest: Pick<Places, 'edge'> & { bottom: number; emblem?: number; scrolls?: number }): Places =>
@@ -236,16 +244,22 @@ function upright(w: number, h: number, { ring, seats, dealt, touched, need, leas
     return places({ bottom: h - at.dream![1], edge: h - 162 })
   }
 
-  const end = h - 14
-  const room = ([things, board, , gap]: (typeof WAYS)[number]) => end - 56 - (board && board + 8) - things - gap
+  const lowest = h - 14
+  const room = ([things, board, , gap]: (typeof WAYS)[number]) => lowest - 56 - (board && board + 8) - things - gap
   const way = WAYS.find((one) => room(one) >= (one[2] ? need : least)) ?? WAYS[WAYS.length - 1]
   const [things, board, emblem, gap] = way
   const high = Math.min(emblem || !board ? need : least, room(way))
-  const top = end - high
+  const top = lowest - high
   const under = top - gap
-  two(under, things, board ? inner : inner - 52) // without a board the way to see it stands at the end of their row
-  at.fold = board ? [x + inner - 44, under - things - 52, x + inner, under - things - 8] : [x + inner - 44, under - 44, x + inner, under]
-  at.card = [x, top, x + inner, end]
+  // without a board there is nothing to look at until the card is put away, which is then done where the ways to look are
+  const beside = Math.min(x + inner, w - 54)
+  two(under, things, board ? inner : beside - x)
+  if (board) {
+    const rise = under - things - 52
+    const end = rise < 52 + THUMB ? Math.min(x + inner, w - 50) : x + inner
+    at.fold = [end - THUMB, rise, end, rise + THUMB]
+  }
+  at.card = [x, top, x + inner, lowest]
   return places({
     bottom: Math.min(h - 56, h - top + gap + things + 8), edge: board ? top - gap - Math.min(44, things) : 52,
     emblem: emblem ? drawn(Math.min(140, high - least + 22)) : 0, scrolls: Math.max(0, least - high),

@@ -37,3 +37,8 @@
 .lines[hidden] {
   display: none;
 }
+
+/* Beside the ways to look there is less room for two of them. */
+:global([data-form='upright']) .lines:not([hidden]) button {
+  padding-inline: 6px;
+}

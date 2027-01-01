@@ -3,10 +3,8 @@ import { audio } from '../../audio'
 import type { GameState, Player } from '../../net/protocol'
 import { useMyMove } from '../../net/store'
 import { useBoard } from '../../scene/store'
-import { useGuide, visitTown } from '../../scene/town/guide'
 import { choose } from '../../scene/world/away'
 import { useDoor } from '../../scene/world/useWay'
-import { BayButton, lookRound } from '../common/BayButton'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
 import { BoardHint } from '../guide/BoardHint'
@@ -18,32 +16,25 @@ import styles from './Edge.module.css'
 import { Strip } from './Strip'
 import { fromTop, usePlaces } from './usePlaces'
 
-/** For the one button of a strip. Whoever pressed the way here with the keyboard has lost it, as it has gone with the dice or the card, and so they do again on the way back. */
+/** For the one button of a strip. Whoever put the card away with the keyboard has lost it, as it has gone with the dice or the card, and so they do again on the way back. */
 function useTakesOver() {
   const ref = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (document.activeElement === document.body) ref.current?.focus({ preventScroll: true })
-    return () => { setTimeout(() => { if (document.activeElement === document.body) (document.getElementById(MOVE_PANEL) ? toMove() : document.querySelector<HTMLElement>('[data-bay] button')?.focus({ preventScroll: true })) }) }
+    return () => { setTimeout(() => { if (document.activeElement === document.body) (document.getElementById(MOVE_PANEL) ? toMove() : document.querySelector<HTMLElement>('[data-ways]')?.focus({ preventScroll: true })) }) }
   }, [])
   return ref
 }
 
-/** On the edge of the table while the camera is at the whole bay, a dream or the house: what is in view, and the way back. */
-export function BayStrip({ state, me }: { state: GameState; me: Player }) {
+/** On the edge of the table while the camera is at the whole bay, a dream or the house: what is in view, and how to look at it. */
+export function BayStrip({ state }: { state: GameState }) {
   const wide = useBoard((board) => board.wide)
   const dream = useBoard(({ viewing }) => state.dreams.find(({ id }) => id === viewing?.dreamId)?.name)
   const { places: { form } } = usePlaces()
-  const towns = useGuide(({ open, toCome }) => open || toCome)
   const beyond = useDoor()
-  const ways = wide && form === 'laptop' // a phone has them over the board, as the strip has no room
   const needed = useMyMove()
-  const ref = useTakesOver()
   return (
-    <div className={styles.line}><Strip actions={<>
-      {ways && towns && <Button onClick={() => visitTown(me.id)}>Your town</Button>}
-      {ways && beyond && <Button onClick={() => choose(true)}>Look round the world</Button>}
-      <Button ref={ref} primary onClick={() => lookRound(true)}>Back to the board</Button>
-    </>}>
+    <div className={styles.line}><Strip actions={wide && form === 'laptop' && beyond && <Button onClick={() => choose(true)}>Look round the world</Button> /* a phone has it over the board, as the strip has no room */}>
       {wide ? 'The whole bay.' : dream ? `${dream}.` : 'The house.'}{needed && (form === 'laptop' ? ' It is your turn at the table.' : ' It is your turn.')}
       {form === 'laptop' && <span className={styles.how}>{wide ? 'Press a dream or a town to go there. Drag to look round.' : 'Drag to look round.'}</span>}
     </Strip></div>
@@ -88,16 +79,15 @@ export function FoldButton({ folded, style, onFold }: FoldButtonProps) {
   )
 }
 
-interface FootProps { state: GameState; me: Player; aside: Box | null; high: number; news: number; fold?: FoldButtonProps | null }
+interface FootProps { state: GameState; aside: Box | null; high: number; news: number; fold?: FoldButtonProps | null }
 
-/** In a line at the foot of the board: how to turn it, the way to one's town, and the whole bay. */
-export function BoardFoot({ state, me, aside, high, news, fold }: FootProps) {
+/** In a line at the foot of the board: how to turn it, and on an upright phone what puts the card away. */
+export function BoardFoot({ state, aside, high, news, fold }: FootProps) {
   const { places, width, height } = usePlaces()
-  const out = useBoard((board) => board.wide || board.looking)
   const foot = footPlace(places, width, height, aside, high, news)
-  if (!foot) { // an upright phone with a card out, where there is room for what leads back and no more
+  if (!foot) { // an upright phone with a card out, where there is room for no more
     const box = places.at.fold
-    return box && <div className={styles.foot} style={{ ...fromTop(box), width: undefined, left: undefined, right: width - box[2] }} data-bay>{out && <BayButton />}{fold && <FoldButton {...fold} />}</div>
+    return box && <div className={styles.foot} style={{ ...fromTop(box), width: undefined, left: undefined, right: width - box[2] }} data-bay>{fold && <FoldButton {...fold} />}</div>
   }
   const dealt = Boolean(places.at.card)
   const wide = width - foot.left - foot.right
@@ -105,8 +95,6 @@ export function BoardFoot({ state, me, aside, high, news, fold }: FootProps) {
   return (
     <div className={styles.foot} style={foot} data-bay>
       {hinted && <BoardHint state={state} />}
-      <TownBar players={state.players} myId={me.id} />
-      {(!dealt || out) && <BayButton />}
       {fold && <FoldButton {...fold} />}
     </div>
   )

@@ -40,6 +40,9 @@ const GAP = 8
 /** How much of an upright phone's board there has to be, with the line of small buttons at its foot. */
 const LEAST = { offer: 108, notice: 136 }
 
+/** The ways to look at the top right of an upright phone, as wide and as high. */
+const WAYS = 44
+
 /** No room for words with a button beside them. */
 const NARROW = 240
 
@@ -53,7 +56,7 @@ function besideBoard(cover: Insets | null, layout: Layout, least = LEAST.offer):
   const margin = layout === 'landscape' ? 12 : layout === 'laptop' && innerWidth >= 1024 ? 32 : 16
   const beside = { left: left + margin, maxWidth: Math.min(layout === 'landscape' ? 296 : 440, innerWidth - left - right - margin - 12) }
   if (layout !== 'portrait') return least === LEAST.notice && beside.maxWidth < NARROW ? null : { ...beside, bottom: bottom + GAP }
-  return innerHeight - top - bottom < least ? null : { ...beside, top: top + GAP }
+  return innerHeight - top - bottom < least ? null : { ...beside, maxWidth: beside.maxWidth - WAYS, top: top + GAP }
 }
 
 const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${again ? ' once more' : ''}` : `See where ${name} is`)
@@ -93,7 +96,7 @@ export function Panels({ destinations, globe, choosing, getting, ready, place, s
   const offered = !lobby && !choosing && !still && !needed && !problem && !getting && !atTown && !wide && (looksAt || offer)
   return (
     <>
-      {door && playing && !still && <button type="button" className={`button ${styles.door}`} data-on="paper" data-shown={(wide && layout !== 'laptop' && !getting && !problem && at) || undefined} style={at ?? undefined} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
+      {door && playing && !still && <button type="button" className={`button ${styles.door}`} data-on="paper" data-shown={(wide && layout !== 'laptop' && !getting && !problem && at) || undefined} style={at && wide && typeof at.top === 'number' ? { ...at, top: at.top + WAYS } : at ?? undefined} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {getting && <Notice {...notice} action={<Button onClick={stayHere}>Stay here</Button>}>{ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. ${lobby ? 'Go on choosing' : 'Play on'} meanwhile.`}</Notice>}
       {problem && !choosing && <Notice {...notice} action={<Button onClick={() => choose(false)}>Close</Button>}>{problem}</Notice>}
       {offered && at !== null && (

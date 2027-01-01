@@ -16,7 +16,7 @@ export const OWNERS = {
     'src/ui/table/room.css', 'src/ui/table/giveWay.ts', 'src/ui/table/Alike.*', 'src/ui/table/stages/{index.ts,props.ts,cards.tsx,dealt.tsx,dealt.test.tsx,testCard.tsx}', 'src/ui/table/forms/index.ts', 'src/ui/table/sheets/{props,later,rare}.ts', 'src/ui/table/faces/{index,props}.ts', 'src/ui/table/emblems/{Emblem.tsx,group.ts,names.ts,emblems.test.ts}',
     'src/scene/camera/insets/{index,insets.test}.ts', 'tools/budget*.mjs', 'tools/{table,names,roles.test}.mjs', 'tools/table/*', 'tools/table/moments/base.tsx', 'src/settings/Switch.tsx'],
 
-  A: ['src/ui/turn/useAction.test.ts', 'src/ui/table/{Seat,DiceBlock,Seats,Layout,MoveCard,Throw,Corner,Brand,Edge,Headlines,Cover}.*', 'src/ui/table/{aside,lay,plainNews,useStill,useLate}.ts', 'src/ui/table/aside.test.ts', 'src/ui/table/{layout,nothingLost,mounted}.test.tsx', 'src/ui/turn/{useMove.ts,MoveParts.tsx,testMove.tsx,caseFirst.ts}', 'src/scene/camera/insets/table.ts', 'src/ui/Hud.*', 'src/ui/turn/{MoveParts.module.css,movePanel.ts,Dice.*,useShown.ts,useKeepPlace*,useAction.ts,useMoving.ts,useHere.ts,CallContext.ts,useCallTitle.ts}', 'src/ui/hobby/FlyButton.*', 'src/ui/race/SecondTurn.tsx',
+  A: ['src/ui/turn/useAction.test.ts', 'src/ui/table/{Seat,DiceBlock,Seats,Layout,MoveCard,Throw,Corner,Brand,Edge,Headlines,Cover,Ways}.*', 'src/ui/table/wayOut.test.tsx', 'src/ui/table/{aside,lay,plainNews,useStill,useLate}.ts', 'src/ui/table/aside.test.ts', 'src/ui/table/{layout,nothingLost,mounted}.test.tsx', 'src/ui/turn/{useMove.ts,MoveParts.tsx,testMove.tsx,caseFirst.ts}', 'src/scene/camera/insets/table.ts', 'src/ui/Hud.*', 'src/ui/turn/{MoveParts.module.css,movePanel.ts,Dice.*,useShown.ts,useKeepPlace*,useAction.ts,useMoving.ts,useHere.ts,CallContext.ts,useCallTitle.ts}', 'src/ui/hobby/FlyButton.*', 'src/ui/race/SecondTurn.tsx',
     'src/ui/money/DreamReady.*', 'src/ui/investor/useUnread.ts', 'src/ui/race/raceWords.ts', 'src/ui/letter/EnvelopeMark.*', 'src/ui/opening/{useOpening,useLooksRound,Opening}.ts',
     'src/scene/store*.ts', 'src/scene/camera/framing*.ts', 'src/scene/town/clearest.ts', 'src/settings/{MuteButton,SettingsButton,NowPlaying}.*', 'tools/{player,botGame,smoke,phoneGame,touch}.mjs'],
 
@@ -45,7 +45,7 @@ export const OWNERS = {
 
   M: ['src/ui/table/stages/{paused,moving,watch}.tsx', 'src/ui/turn/{WatchStage,WatchCard,SmallCard,Waiting,MovingStage,TurnBar,QuietNote}.*', 'src/ui/turn/{useCountdown,useWaited,watched,idle,watched.test}.ts', 'src/ui/turn/others.test.tsx', 'src/ui/pause/**', 'src/ui/closing/{CallTime,CallVote}.*', 'src/ui/common/{Notices,Announcer}.*', 'src/ui/players/{BedButton,TableChoices}.*'],
 
-  N: ['src/ui/table/sheets/{world,row}.tsx', 'src/ui/towns/**', 'src/ui/common/BayButton.*', 'src/ui/world/**', 'src/ui/rows/{RowLine,RowDialog}.*', 'src/ui/guide/BoardHint.*', 'src/scene/world/{WorldPanels,MapCredits,MapCreditsButton,Credits,SeeWhere}*', 'src/scene/world/focus*.ts', 'src/scene/labels/**', 'src/scene/board/{CrazeLabel,SpaceLabel}.tsx', 'src/scene/celebrations/**', 'src/scene/honours/**', 'tools/towns/table.mjs'],
+  N: ['src/ui/table/sheets/{world,row}.tsx', 'src/ui/towns/**', 'src/ui/world/**', 'src/ui/rows/{RowLine,RowDialog}.*', 'src/ui/guide/BoardHint.*', 'src/scene/world/{WorldPanels,MapCredits,MapCreditsButton,Credits,SeeWhere}*', 'src/scene/world/focus*.ts', 'src/scene/labels/**', 'src/scene/board/{CrazeLabel,SpaceLabel}.tsx', 'src/scene/celebrations/**', 'src/scene/honours/**', 'tools/towns/table.mjs'],
 
   O: ['src/reel/**'],
 
@@ -54,7 +54,7 @@ export const OWNERS = {
 /** Changed by one piece in an earlier wave, before its owner has it. Nobody else may. */
 export const EARLIER = {
   0: ['src/ui/common/**', 'src/ui/money/Statement.tsx', 'src/scene/store.ts', 'src/scene/celebrations/Celebrations.tsx', 'src/scene/board/CrazeLabel.tsx', 'src/scene/town/clearest.ts'],
-  A: ['src/ui/common/BayButton.tsx', 'src/ui/table/stages/{roll,moving}.tsx', 'src/ui/table/faces/**'],
+  A: ['src/ui/table/stages/{roll,moving}.tsx', 'src/ui/table/faces/**'],
 }
 /** What every piece may add to, in lines of its own: the tabs that have moved, the names that the tools look for, and who sees what of a player. */
 const SHARED = ['src/ui/logic/sheetTabs.ts', 'tools/names.mjs', 'src/ui/table/private.test.tsx']
