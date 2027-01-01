@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import styles from './App.module.css'
 import { Backdrop } from './Backdrop'
-import { Lobby } from './lobby/Lobby'
 import { Welcome } from './lobby/Welcome'
 import type { Phase } from './net/protocol'
 import { useGame } from './net/store'
@@ -16,6 +15,8 @@ import { useWorldly } from './scene/world/useWay'
 const AudioDirector = lazy(() => import('./audio/AudioDirector').then((module) => ({ default: module.AudioDirector })))
 const Reel = lazy(() => import('./reel/Reel').then((module) => ({ default: module.Reel })))
 const WorldPanels = lazy(() => import('./scene/world/WorldPanels').then((module) => ({ default: module.WorldPanels })))
+const fetchLobby = () => import('./lobby/Lobby')
+const Lobby = lazy(() => fetchLobby().then((module) => ({ default: module.Lobby })))
 const Hud = lazy(() => import('./ui/Hud').then((module) => ({ default: module.Hud })))
 
 function screenFor(phase: Phase | undefined): Screen {
@@ -46,6 +47,8 @@ export function App() {
 }
 
 function Screens({ screen }: { screen: Screen }) {
+  // after the first page is there, and before anybody has typed their name
+  useEffect(() => { if (screen === 'welcome') fetchLobby().catch(() => {}) }, [screen])
   if (screen === 'welcome') return <Welcome />
   return <Table screen={screen} />
 }
@@ -57,11 +60,9 @@ function Table({ screen }: { screen: Screen }) {
   return (
     <>
       <div className={styles.table} data-away={away || undefined} inert={away}>
-        {screen === 'lobby' ? <Lobby /> : (
-          <PartBoundary problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
-            <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}><Hud /></Suspense>
-          </PartBoundary>
-        )}
+        <PartBoundary key={screen === 'lobby' ? 'lobby' : 'game'} problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
+          <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}>{screen === 'lobby' ? <Lobby /> : <Hud />}</Suspense>
+        </PartBoundary>
       </div>
       {worldly && <PartBoundary><Suspense><WorldPanels playing={screen === 'game'} lobby={screen === 'lobby'} /></Suspense></PartBoundary>}
     </>
