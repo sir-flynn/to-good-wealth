@@ -28,7 +28,10 @@ export function LevelGate() {
       makeLevel(wanted)
     }
     Promise.all([textureSet(PRESETS[wanted].surface), causewaysFor(PRESETS[wanted]), fetchFinish(PRESETS[wanted])])
-      .then(([textures]) => makeBeforehand(qualityOf(wanted), textures, () => current))
+      .then(([textures]) => {
+        // whoever goes back to the level on the canvas finds it all there, and meanwhile the one that was left would still be made
+        if (wanted !== useSettings.getState().shownQuality) return makeBeforehand(qualityOf(wanted), textures, () => current)
+      })
       .then(make)
       .catch((error: unknown) => { if (current) console.warn('The board stays at its level:', error) }) // as when offline
       .finally(settle)
