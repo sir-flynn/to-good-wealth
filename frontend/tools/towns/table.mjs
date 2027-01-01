@@ -40,7 +40,7 @@ async function sitDown(browser, url, viewport, before = () => {}) {
   const page = await context.newPage()
   page.setDefaultTimeout(PATIENCE)
   const paper = await browser.newPage() // where pictures are looked into, as the game's own page may not open them
-  const person = { page, paper, context, problems: [], bar: page.locator('#town-bar'), said: page.getByRole('complementary', { name: 'The towns' }), button: page.locator('#town-bar button').filter({ hasText: NAMES.toTown }), back: page.getByRole('button', { name: NAMES.backToBoard }) }
+  const person = { page, paper, context, problems: [], bar: page.locator('#town-bar'), said: page.getByRole('main'), button: page.locator('#town-bar button').filter({ hasText: NAMES.toTown }), back: page.getByRole('button', { name: NAMES.backToBoard }) }
   page.on('pageerror', (error) => person.problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') person.problems.push(message.text().slice(0, 300)) })
   await before(page)

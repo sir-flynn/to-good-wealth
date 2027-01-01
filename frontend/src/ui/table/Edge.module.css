@@ -13,51 +13,9 @@
   flex-basis: 120px;
 }
 
-/* A bar of its own on other frames, and here a part of the line that it stands in. */
-.town {
-  position: absolute;
-  display: grid;
-  pointer-events: auto;
-}
-
-.town.town > aside {
-  position: static;
-  flex-flow: row wrap;
-  gap: 4px 12px;
-  width: auto;
-  max-width: none;
-  margin: 0;
-}
-
-.town.town > aside {
-  justify-content: space-between;
-  padding: 4px 32px;
-}
-
-:global(:is([data-form='upright'], [data-form='side'])) .town.town > aside {
-  padding-inline: 16px;
-}
-
 /* Clear of the ways to look, which stand at the end of it. */
-:global([data-form='side']) .town.town > aside,
 :global([data-form='side']) .line.line > div {
   padding-right: 212px;
-}
-
-.town.town > aside > p {
-  flex: 1 1 120px;
-  padding: 0;
-  line-height: 20px;
-}
-
-.town.town > aside > p > span {
-  line-height: 18px;
-}
-
-@media (max-width: 359px) {
-  .town.town > aside > p > span {
-    display: none;
-  }
 }
 
 /* Empty but for its buttons, so a hand between them turns the board. */
@@ -73,13 +31,6 @@
 
 .foot > * {
   pointer-events: auto;
-}
-
-/* With no words on it, it is a square. */
-.foot.foot > button[aria-label] {
-  justify-content: center;
-  width: 44px;
-  padding: 0;
 }
 
 .fold {

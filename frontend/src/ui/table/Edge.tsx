@@ -42,11 +42,7 @@ export function BayStrip({ state }: { state: GameState }) {
 }
 
 /** The same at somebody's town, whose own words say how to look. */
-export function TownStrip({ state, me }: { state: GameState; me: Player }) {
-  const { places: { at, form }, height } = usePlaces()
-  const box = at.strip
-  return box && <div className={styles.town} style={{ left: 0, right: 0, minHeight: box[3] - box[1], ...(form === 'side' ? { top: box[1] } : { bottom: height - box[3] }) }}><TownBar players={state.players} myId={me.id} /></div>
-}
+export const TownStrip = ({ state, me }: { state: GameState; me: Player }) => <div className={styles.line}><Strip><TownBar players={state.players} myId={me.id} /></Strip></div>
 
 interface FoldProps { waits: string; paused: boolean; onShow: () => void }
 

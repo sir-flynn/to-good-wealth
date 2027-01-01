@@ -54,14 +54,11 @@ function courseOf({ player, points, flag, me }: SeatProps): Course | null {
 const Bar = ({ course: { part, more } }: { course: Course }) => <span className={styles.bar} data-more={more || undefined} aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></span>
 
 /** About as wide as the letters of a sum are, in pixels at 14px. */
-const wideOf = (words: string) => [...words].reduce((sum, letter) => sum + (/[.,]/.test(letter) ? 3.6 : /[ /-]/.test(letter) ? 4.6 : letter === 'm' ? 12 : 8.3), 0)
-const shortest = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumSignificantDigits: 2 })
-/** '-£1.2m', where a card is at its narrowest. */
-const leastMoney = (n: number) => `${n < 0 ? '-' : ''}£${shortest.format(Math.abs(n)).toLowerCase()}`
+const wideOf = (words: string) => words.replace(/[., ]/g, '').length * 8.6
 /** The two sums in as many of their digits as there is room for. */
 function sumsIn({ passive, expenses }: PublicPlayer['finances'], room: number): string {
   const ways = [money, shortMoney].flatMap((of) => [' of ', ' / ', '/'].map((between) => `${of(passive)}${between}${of(expenses)}`))
-  return ways.find((words) => wideOf(words) <= room) ?? `${leastMoney(passive)}/${leastMoney(expenses)}`
+  return ways.find((words) => wideOf(words) <= room) ?? [passive, expenses].map((sum) => shortMoney(Number(sum.toPrecision(2)))).join('/')
 }
 const STAMPS = 38 // with the gap before them
 
@@ -84,7 +81,8 @@ export function Seat({ onOpen, ...seat }: SeatProps & { onOpen: () => void }) {
   if (!style) return null
   const course = courseOf(seat)
   const third = playing || away
-  const room = parseFloat(`${style.width}`) - (parseFloat(`${style.width}`) <= 130 ? 18 : 30) // without its edges, as Seat.module.css has them
+  const wide = parseFloat(`${style.width}`)
+  const room = wide - (wide <= 130 ? 18 : 30) // without its edges, as Seat.module.css has them
   const marks = player.stamps.length > 0
   const sums = player.ring === 'inner' ? sumsIn(player.finances, room) : ''
   const fitting = !sums || wideOf(sums) + STAMPS <= room // the card that opens has the stamps too

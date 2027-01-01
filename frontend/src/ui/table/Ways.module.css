@@ -17,15 +17,14 @@
 }
 
 .column button,
-.row button {
+.row button,
+.turn {
   position: relative;
-  flex: none;
-  box-sizing: border-box;
   height: 44px;
   padding: 0 4px 0 8px;
   border: 0;
   border-left: 6px solid transparent;
-  background: none;
+  background: var(--ground);
   color: var(--words);
   font: 500 14px/16px var(--albert);
   text-align: left;
@@ -39,15 +38,15 @@
 }
 
 /* Where the camera is. */
-.column button[aria-current],
-.row button[aria-current] {
+.column [aria-current],
+.row [aria-current] {
   border-left-color: var(--plaster);
   background: var(--press);
   font-weight: 700;
 }
 
-.column button[aria-disabled],
-.row button[aria-disabled] {
+.column [aria-disabled],
+.row [aria-disabled] {
   color: var(--quiet);
   cursor: not-allowed;
 }
@@ -59,8 +58,7 @@
   font-weight: 700;
 }
 
-.column button:focus-visible,
-.row button:focus-visible,
+:is(.column, .row) button:focus-visible,
 .turn:focus-visible {
   outline-offset: -4px;
 }
@@ -86,10 +84,6 @@
   gap: 3px;
   padding: 0;
   border: 0;
-  background: var(--ground);
-  color: var(--words);
-  font: 500 14px/16px var(--albert);
-  cursor: pointer;
   pointer-events: auto;
 }
 
