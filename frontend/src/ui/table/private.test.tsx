@@ -99,7 +99,7 @@ const LETTERS = {
 }
 const nothing = { act: () => {}, busy: false }
 /** Everywhere that a card of somebody else's can be drawn, by the door that the game takes to it. */
-const WATCHED: Record<string, (now: GameState) => ReactNode> = {
+const DOORS: Record<string, (now: GameState) => ReactNode> = {
   LetterStage: (now) => <LetterStage card={now.card!} state={now} me={player()} {...nothing} />,
   'the letter form': (now) => <LetterForm card={now.card!} state={now} me={player()} {...nothing} />,
   'CardStage, by the moment of any card': (now) => <CardMoment state={now} me={player()} waiting={false} moment="a" onCarryOn={() => {}} buyer={null} legacy={null} question={undefined} {...nothing} />,
@@ -107,7 +107,7 @@ const WATCHED: Record<string, (now: GameState) => ReactNode> = {
   ActionPanel: (now) => <ActionPanel state={now} me={player()} moving={false} />,
 }
 
-it.each(Object.entries(WATCHED).flatMap(([name, show]) => [[name, false, show] as const, [name, true, show] as const]))('%s says of a letter of somebody else only that it came, with the papers here: %s', async (_, here, show) => {
+it.each(Object.entries(DOORS).flatMap(([name, show]) => [[name, false, show] as const, [name, true, show] as const]))('%s says of a letter of somebody else only that it came, with the papers here: %s', async (_, here, show) => {
   if (here) await fetchPapers()
   for (const now of Object.values(LETTERS)) {
     const html = renderToStaticMarkup(show(now))
