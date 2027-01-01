@@ -7,6 +7,7 @@ import { Figures } from '../../../src/ui/table/Figures'
 import { Opened } from '../../../src/ui/table/Opened'
 import { PaperCard } from '../../../src/ui/table/PaperCard'
 import { Rows } from '../../../src/ui/table/Rows'
+import { Coming } from '../../../src/ui/table/stages/dealt'
 import { Strip } from '../../../src/ui/table/Strip'
 import { FactList } from '../../../src/ui/common/FactList'
 import { Button } from '../../../src/ui/common/Button'
@@ -50,6 +51,12 @@ const nobody = evening({ holdings: [], finances: { passive: 0, income: 0, expens
 const THE_TOPS = 'the drawing has two tops and no picture of the dream, which lies there too'
 
 /** The seven drawings that were approved, and the worst that can be put on the same table. */
+/** A card whose part is still on its way, as the game lays it. */
+const coming = (name: string, state: typeof turn, touched?: 'keys'): Drawn => ({
+  name: `base ${name}`, state,
+  show: () => <Whole state={state} touched={touched} need={300} least={300} card={<Coming dealt="card" state={state} me={state.players[0]} act={nothing} busy={false} waiting moment="a" onCarryOn={nothing} buyer={null} legacy={null} question={undefined} />} />,
+})
+
 export const moments: Drawn[] = [
   { name: 'base turn', state: turn, show: () => <Whole state={turn} slips={NEWS} />, drawing: { '1366x768': 'B-Turn', '390x844': 'B-PhoneTurn', '844x390': 'B-TurnSide' }, apart: { 'book 844x390': 'its slip rises above it, over the board' } },
   { name: 'base turn in The Grind', state: grind, show: () => <Whole state={grind} />, drawing: { '390x844': 'B-GrindPhone' } },
@@ -73,6 +80,8 @@ export const moments: Drawn[] = [
     show: () => <Whole state={theirs} slips={{ plate: [slip('name', { laptop: '-3 A story about your family', phone: '-3' })] }} seatSlips={[seatNews('clem', 'Gave £4,000 to a children’s library'), seatNews('otti', 'Has escaped The Grind')]} />,
   },
   { name: 'base longest', state: richest, show: () => <Whole state={richest} slips={{ ...NEWS, book: [slip('a', { laptop: '-£123,456,789 went on something with a very long name', phone: '-£123,456,789' }), slip('b', { laptop: 'more', phone: 'more' })] }} /> },
+  coming('card on its way', deal, 'keys'),
+  coming('card of somebody else on its way', { ...goodLife({}, { turnId: 'rafe', waiting: ['rafe'], phase: 'card' }), card: cafe }),
   { name: 'base nothing at all', state: nobody, show: () => <Whole state={nobody} /> },
   {
     name: 'base strip', state: grind,

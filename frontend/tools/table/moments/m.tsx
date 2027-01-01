@@ -9,53 +9,28 @@ import { setTips } from '../../../src/ui/guide/tips'
 import { Hud } from '../../../src/ui/Hud'
 import { casino } from '../../../src/ui/logic/testLife'
 import { card, stamps } from '../../../src/ui/logic/testState'
-import { Answers } from '../../../src/ui/table/Answers'
-import { Emblem } from '../../../src/ui/table/emblems/Emblem'
-import { Figures } from '../../../src/ui/table/Figures'
-import { type FormProps, FORMS } from '../../../src/ui/table/forms'
-import { PaperCard } from '../../../src/ui/table/PaperCard'
-import { WatchCard } from '../../../src/ui/turn/WatchCard'
 import type { Drawn } from '../moment'
 import { cafe, evening, goodLife } from '../people'
 
-interface Scene { /** With the cards as the game has them now. */ old?: boolean; status?: 'open' | 'reconnecting'; error?: string; warning?: string; press?: string; /** What happens once it is there. */ then?: Partial<GameState> }
+interface Scene { status?: 'open' | 'reconnecting'; error?: string; warning?: string; press?: string; /** What happens once it is there. */ then?: Partial<GameState> }
 
-/** The cards of others as the game will deal them once stages/card.tsx asks for a `WatchCard`, and a deal of one's own as it will be on paper. */
-function Dealt(props: FormProps) {
-  const { card: { title, body }, state, me } = props
-  if (state.turnId !== me.id && !state.waiting.includes(me.id)) return <WatchCard card={props.card} state={state} />
-  return (
-    <PaperCard
-      form="deal" title={title} emblem={<Emblem name="toast" />} words={body}
-      figures={<Figures first={{ value: '£22,000', what: 'to pay now' }} second={{ value: '-£250', what: 'every month' }} />}
-      answers={<Answers busy={false} answers={[{ label: 'Make an offer', onPress: () => {} }, { label: 'Leave it', onPress: () => {} }]} />}
-    />
-  )
-}
-
-const OLD = { ...FORMS }
-const deal = () => { for (const form of Object.keys(FORMS) as (keyof typeof FORMS)[]) FORMS[form] = Dealt }
-
-function InGame({ old = false, status = 'open', error, warning, press, then }: Scene) {
+function InGame({ status = 'open', error, warning, press, then }: Scene) {
   useState(() => {
     setTips(true)
     useGame.setState({ status, letters: null, send: () => {} }) // there is no server to refuse anything
     useBoard.setState({ wide: false, looking: false, picture: 'drawn' })
     useGuide.setState({ open: false, at: null, asked: false })
-    if (!old) deal()
   })
   useEffect(() => {
     if (press) [...document.querySelectorAll<HTMLElement>('button')].find((button) => (button.ariaLabel ?? button.innerText).startsWith(press))?.click()
   }, [press])
   useEffect(() => {
     const frame = requestAnimationFrame(() => useGame.setState({ error: error ?? null, warning: warning ?? null })) // once what is pressed lies open
-    if (!old) deal() // once more, as the moment before puts them back after this one is drawn
     return () => {
       cancelAnimationFrame(frame)
-      Object.assign(FORMS, OLD)
       useGame.setState({ error: null, warning: null })
     }
-  }, [old, error, warning])
+  }, [error, warning])
   useEffect(() => {
     if (!then) return
     const was = useSettings.getState().reducedMotion
@@ -82,9 +57,6 @@ const hotel = { id: 'h', name: 'The Harbour Hotel', category: 'hotel' as const }
 const asks = (agreed: string[], on = false) => ({ byId: 'rafe', agreed, on, until: soon(on ? 1781 : 60) })
 const offer = { ...cafe, id: 'cafe' }
 
-/** Today's card of dusk is too full for a question above it on a phone on its side. On paper it fits. */
-const TALL = ['1366x768', '390x664', '390x844', '1366x650', '1280x720', '1024x768', '960x560', '1920x1080', '360x740', '768x1024', '320x640']
-
 /** Somebody else's turn, time running out, a pause, a vote and trouble. */
 export const moments: Drawn[] = [
   moment('others', looksOn({ kind: 'visit', title: 'A hotel', place: hotel, cost: 9000 }), {}, { drawing: { '1366x768': 'B-Others' }, apart: { plate: 'it has no slip in this moment', book: 'the same', shares: 'its slip is another' } }),
@@ -101,11 +73,11 @@ export const moments: Drawn[] = [
   moment('last seconds', evening({}, { phase: 'card', card: offer, deadline: soon(14) }), {}, { drawing: { '844x390': 'B-PhoneSide' } }),
   moment('last seconds of a roll', goodLife({}, { deadline: soon(14) })),
   moment('asked to pause', goodLife({}, { pause: asks(['rafe']) })),
-  moment('asked to pause with a card', long(evening({}, { phase: 'card', card: offer, pause: asks(['rafe']) })), { old: true }, { at: TALL }),
+  moment('asked to pause with a card', long(evening({}, { phase: 'card', card: offer, pause: asks(['rafe']) }))),
   moment('waiting for a pause', theirs('roll', { pause: { ...asks(['rafe', 'me']) } })),
   moment('paused', goodLife({}, { pause: asks(['rafe', 'me'], true) })),
   moment('a vote', theirs('roll', { call: { byId: 'rafe', yes: ['rafe'], waiting: ['me', 'clem'] } })),
-  moment('a vote with a card', evening({}, { phase: 'card', card: offer, call: { byId: 'rafe', yes: ['rafe'], waiting: ['me', 'clem'] } }), { old: true }, { at: TALL }),
+  moment('a vote with a card', evening({}, { phase: 'card', card: offer, call: { byId: 'rafe', yes: ['rafe'], waiting: ['me', 'clem'] } })),
   moment('went quiet', goodLife({ still: true })),
   moment('line lost', goodLife(), { status: 'reconnecting' }),
   moment('line lost with a card', evening({}, { phase: 'card', card: offer }), { status: 'reconnecting' }),

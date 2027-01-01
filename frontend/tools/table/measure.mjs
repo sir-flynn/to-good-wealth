@@ -80,10 +80,12 @@ export function wrongs() {
 
   // an answer or a figure is never scrolled to, whatever gives way
   const card = open ? null : document.querySelector('#current-move article')
-  const edge = card && box(card.parentElement)
-  for (const part of card ? document.querySelectorAll('#current-move :is(button, dl, [class*="figures"])') : []) {
+  const laid = card?.parentElement // with the answers to a letter, which stand below it, and without what is asked above a card
+  const edge = laid && box(laid)
+  const asked = laid?.closest('[data-card]')?.querySelector(':scope > :not(p) ~ div > [data-paper]') // then a paper may scroll as a whole: src/ui/table/room.css
+  for (const part of laid?.querySelectorAll('button, dl, [class*="figures"]') ?? []) {
     const at = box(part)
-    if (part.closest('[class*="words"]')) continue
+    if (part.closest('[class*="words"]') || (asked && scroller(part))) continue
     if (at.top < edge.top - 1 || at.bottom > edge.bottom + 1) found.push(`${short(part.innerText)} is outside its card`)
     else if (part.matches('button') && !part.contains(document.elementFromPoint((at.left + at.right) / 2, (at.top + at.bottom) / 2))) found.push(`${short(part.innerText)} has to be scrolled to`)
   }

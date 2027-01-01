@@ -104,8 +104,8 @@
   flex: 0 1 auto;
 }
 
-/* What is said beside it has dusk of its own to be read on. What is part of the paper, as the answers to a letter, does without. */
-.card:has([data-paper]) > :not(:has(> [data-paper])),
+/* What is said beside it has dusk of its own to be read on. What is part of the paper, as the answers to a letter, does without, and a strip has a colour of its own. */
+.card:has([data-paper]) > :not(:has(> [data-paper]), [data-strip]),
 .card:has([data-paper]) > :has(> [data-paper]) > :not([data-paper], [data-part]) {
   margin: 0;
   padding: 10px 14px;

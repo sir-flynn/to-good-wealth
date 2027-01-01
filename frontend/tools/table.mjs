@@ -17,6 +17,7 @@ import { world } from './world/plugin.mjs'
 const FIRST = ['1366x768', '390x664', '390x844', '667x375']
 const SIZES = [...FIRST, '1366x650', '1280x720', '1024x768', '960x560', '1920x1080', '360x740', '844x390', '768x1024', '320x640']
 const ABREAST = 4
+const AT_ONCE = 50 // moments with one page, so that none is waited for at the end
 const SLACK = 2
 
 const args = process.argv.slice(2)
@@ -30,6 +31,7 @@ const work = workFolder('tgw-table-')
 let server
 let browser
 const wrong = []
+const left = sizes.map((size) => [size, 0])
 
 async function pageOf(size) {
   const [width, height] = size.split('x').map(Number)
@@ -50,7 +52,7 @@ async function held(moment, size, page) {
   })
 }
 
-async function look(size) {
+async function look(size, from) {
   const page = await pageOf(size)
   const problems = []
   page.on('pageerror', (error) => problems.push(error.message))
@@ -58,7 +60,9 @@ async function look(size) {
   await page.goto(server.resolvedUrls.local[0])
   await page.waitForFunction(() => window.moments)
   const moments = (await page.evaluate(() => window.moments)).filter(({ name, at }) => name.toLowerCase().includes(wanted) && (!at || at.includes(size)))
-  for (const moment of moments) {
+  if (from === 0) left.push(...Array.from({ length: Math.ceil(moments.length / AT_ONCE) - 1 }, (_, i) => [size, i + 1]))
+  const part = moments.slice(from * AT_ONCE, (from + 1) * AT_ONCE)
+  for (const moment of part) {
     await page.evaluate((name) => window.show(name), moment.name)
     await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))))
     const found = [...await page.evaluate(wrongs), ...await page.evaluate(faults, { thumb: THUMB, mark: MARK }), ...await held(moment, size, page), ...problems.splice(0)]
@@ -72,7 +76,7 @@ async function look(size) {
     wrong.push(...found.map((fault) => ({ first: FIRST.includes(size), size, words: `${moment.name}, ${size}: ${fault}` })))
   }
   await page.context().close()
-  return moments.length
+  return part.length
 }
 
 try {
@@ -81,9 +85,8 @@ try {
   await build({ root, configFile: false, publicDir: join(frontend, 'public'), plugins: [world()], logLevel: 'warn', build: { outDir, emptyOutDir: true, assetsInlineLimit: 0, chunkSizeWarningLimit: 4000 } })
   server = await preview({ root, configFile: false, publicDir: false, build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   browser = await chromium.launch()
-  const left = [...sizes]
   const counts = []
-  await Promise.all(Array.from({ length: ABREAST }, async () => { while (left.length) counts.push(await look(left.shift())) }))
+  await Promise.all(Array.from({ length: ABREAST }, async () => { while (left.length) counts.push(await look(...left.shift())) }))
   const drawn = counts.reduce((sum, count) => sum + count, 0)
   if (!drawn) throw new Error(`No moment has “${wanted}” in its name`)
   for (const { words } of wrong.sort((a, b) => b.first - a.first || a.words.localeCompare(b.words))) console.error(words)

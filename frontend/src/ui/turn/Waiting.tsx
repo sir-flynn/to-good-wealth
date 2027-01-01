@@ -27,7 +27,7 @@ export function Waiting({ state, myId }: { state: GameState; myId: string }) {
   const choosing = one && !away && !one.still && !waited && state.phase === 'card' && state.card && isOpen(state.card, state)
   const news = away ? awayNews(away, playedFor) : one?.still ? quietNews(one) : waited && one ? decidingNews(one, waited) : waitingNews(others)
   return (
-    <p className={`${styles.waiting} ${one ? styles.one : ''}`} style={one && { background: one.colour }}>
+    <p data-strip className={`${styles.waiting} ${one ? styles.one : ''}`} style={one && { background: one.colour }}>
       {!one && others.map(({ id, colour }) => <Swatch key={id} colour={colour} />)}
       <span className={choosing ? text.hidden : styles.who}>{news}</span>
       {choosing && <span className={styles.who} aria-hidden="true">{one.name} is choosing</span>}
@@ -46,7 +46,7 @@ function LastSeconds({ seconds, words }: { seconds: number; words: string }) {
     return () => { card?.style.removeProperty('--left') }
   }, [seconds, still])
   return (
-    <p ref={ref} className={styles.last} data-still={still || undefined}>
+    <p ref={ref} data-strip className={styles.last} data-still={still || undefined}>
       <strong role="timer">{plural(seconds, 'second')} left</strong> <span>{words}</span>
     </p>
   )

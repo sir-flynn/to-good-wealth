@@ -24,7 +24,7 @@ async function fetchCards(): Promise<typeof import('./cards')> {
 export const Cards = partOf(fetchCards, 'Cards')
 
 /** What a card is called and where its picture will be, until the rest of it is here. Of somebody else's it says only whose it is. */
-function Coming({ dealt, state, me, question }: StageProps & { dealt: Dealt }): ReactNode {
+export function Coming({ dealt, state, me, question }: StageProps & { dealt: Dealt }): ReactNode {
   const onCard = dealt === 'card' || dealt === 'letter'
   const player = onCard && state.card?.kind !== 'backing' && state.turnId !== me.id && state.players.find(({ id }) => id === state.turnId)
   if (player) return <SmallCard title={`${player.name}'s card`} colour={player.colour} emblem={<span />} />
