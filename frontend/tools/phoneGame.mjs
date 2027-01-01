@@ -103,6 +103,35 @@ async function pause(asker, asked) {
   await until(() => !asked.state.pause, 'the game to go on')
 }
 
+/** What only looks better does not come, as when the line is cut in the middle of it. The page stays as it is all the same, or whatever lies open would vanish with it. */
+async function withoutExtras({ page, problems }) {
+  const [extras, grumbles, before] = [/\/assets\/(Extras|Movement)-[^/]*\.js$/, /^Failed to load resource|^Loading failed for the module|^Loading module from/, problems.length]
+  let refused = 0
+  await page.route(extras, (route) => { refused++; return route.abort() })
+  await page.evaluate(() => { window.samePage = true })
+  const stayed = () => page.evaluate(() => window.samePage === true)
+  return {
+    stayed,
+    /** Either it is asked for again, or a browser that never asks twice has it offered in words. */
+    async back() {
+      assert(refused > 0, 'Nothing was asked for that could have been missing')
+      await page.unroute(extras)
+      const words = page.getByText(NAMES.didNotLoad)
+      const how = await until(async () => {
+        if (await words.count()) return 'offered in words'
+        return await page.evaluate(() => performance.getEntriesByType('resource').some(({ name, responseStatus, transferSize }) => /\/Extras-[^/]*\.js$/.test(name) && (responseStatus === 200 || transferSize > 0))) && 'asked for again'
+      }, 'what did not load')
+      assert(await stayed(), 'The page reloaded itself for something that the game can do without')
+      if (how === 'offered in words') {
+        await words.locator('..').getByRole('button', { name: 'Dismiss' }).tap()
+        await until(async () => !(await words.count()), 'those words to go')
+      }
+      problems.push(...problems.splice(before).filter((line) => !grumbles.test(line)))
+      console.log(`What did not load was ${how}`)
+    },
+  }
+}
+
 /** A locked phone hides the page and lets its line go. Unlocked, it finds its seat again by itself. */
 async function lock(person, line) {
   const hide = (hidden) => person.page.evaluate((away) => {
@@ -183,6 +212,7 @@ async function play(browser, server) {
       await tap(ada, NAMES.addBot)
       await until(() => ada.state.players.length === 2 + bots, 'a bot')
     }
+    const extras = await withoutExtras(ada)
     for (const person of both) {
       await look(person, 'the lobby')
       await person.page.getByRole('tab', { name: NAMES.dreamPage }).tap()
@@ -206,7 +236,8 @@ async function play(browser, server) {
     }
     await pause(bea, ada)
     await lock(ada, line)
-    await turnRound(ada, SIDEWAYS)
+    await turnRound(ada, SIDEWAYS) // a sheet is open, and then closed, while something is still missing
+    await extras.back()
     await turnRound(ada, SMALL)
     await until(async () => {
       for (const person of both) {
@@ -232,6 +263,7 @@ async function play(browser, server) {
     assert(done.has('the market from a card'), 'Nobody went from a card to the market')
     console.log(`Looked at ${taken} things, with ${[...done].join(', ')}`)
 
+    assert(await extras.stayed(), 'The page reloaded itself in the middle of the game')
     for (const person of both) {
       await see(person, 'The last day')
       await look(person, 'the last day')

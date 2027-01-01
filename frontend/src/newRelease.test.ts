@@ -92,6 +92,9 @@ it('looks once more right before it goes', async () => {
   answer(page('old'))
   await vi.advanceTimersByTimeAsync(60_000)
   expect(reload).not.toHaveBeenCalled()
+  open = ''
+  await vi.advanceTimersByTimeAsync(10_000)
+  expect(reload).toHaveBeenCalledTimes(1)
 })
 
 it('lets nothing be opened any more once it is on its way', async () => {

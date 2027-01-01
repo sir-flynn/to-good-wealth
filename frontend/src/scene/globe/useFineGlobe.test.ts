@@ -16,6 +16,7 @@ vi.mock('../../settings/device', async original => ({ ...await original<object>(
 vi.mock('../compile', () => ({ elsewhere: null, compileFor: async () => {} }))
 vi.mock('../effects/finishing', () => ({ finishes: () => false }))
 
+Object.assign(globalThis, { addEventListener() {}, removeEventListener() {} }) // what is fetched listens for the line to come back
 const LONG_MS = 5000
 let page: ReturnType<typeof mount<object, ReturnType<typeof useFineGlobe>>>
 const piece = () => ({ ball: new Mesh(), band: new Mesh(), metal: new Mesh(), dispose: vi.fn() })

@@ -25,10 +25,9 @@ afterEach(() => { endAll(); vi.unstubAllGlobals() })
 
 it('lays the old figure over the new one, and never writes into what somebody else draws', () => {
   const [figure, copy] = [element('£1,200'), element('£900')]
-  holdBack(figure as never, { copy: copy as never, left: 12, top: 34 }, 300)
+  holdBack(figure as never, copy as never, 300)
   putAll()
   expect([...figure.inside]).toEqual([copy])
-  expect(copy.style).toMatchObject({ position: 'absolute', left: '12px', top: '34px' })
   expect([figure.seen, copy.seen]).toEqual([0, 1])
   endAll() // as the next change or any press does
   expect([figure.seen, figure.written, copy.parentElement]).toEqual([1, [], null])
@@ -36,7 +35,7 @@ it('lays the old figure over the new one, and never writes into what somebody el
 
 it('leaves a figure that says the same alone', () => {
   const figure = element('£900')
-  holdBack(figure as never, { copy: element('£900') as never, left: 0, top: 0 }, 0)
+  holdBack(figure as never, element('£900') as never, 0)
   putAll()
   expect([figure.seen, figure.inside.size]).toEqual([1, 0])
 })
