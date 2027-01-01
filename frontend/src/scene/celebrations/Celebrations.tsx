@@ -7,7 +7,7 @@ import { useSettings } from '../../settings/store'
 import { useLayout } from '../../ui/useLayout'
 import { insetsFor, type Screen } from '../camera/insets'
 import { displayInsets } from '../camera/shot'
-import { coveredIn, isClose, useBoard } from '../store'
+import { coveredIn, useBoard } from '../store'
 import { budgetFor, needsReflection } from './budget'
 import { host } from './celebrate'
 import { watch } from './events/watch'
@@ -22,7 +22,6 @@ export function Celebrations({ screen }: { screen: Screen }) {
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const { width, height } = useThree(s => s.size)
   const layout = useLayout()
-  const closeUp = useBoard(isClose)
   const covered = useBoard(coveredIn)
   const shot = useBoard(s => s.shot)
   const level = useSettings(s => s.drawnQuality)
@@ -33,9 +32,9 @@ export function Celebrations({ screen }: { screen: Screen }) {
   )
 
   useEffect(() => {
-    const insets = displayInsets(shot, insetsFor(screen, layout, width, height, closeUp, covered))
+    const insets = displayInsets(shot, insetsFor(screen, layout, width, height, covered))
     Object.assign(stage.outlook, { layout, width, height, insets })
-  }, [stage, screen, layout, width, height, closeUp, covered, shot])
+  }, [stage, screen, layout, width, height, covered, shot])
 
   useEffect(() => {
     host.current = {

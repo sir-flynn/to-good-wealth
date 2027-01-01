@@ -14,7 +14,7 @@ export function HaggleOffer({ card, state, me, act, busy, onTurn, onPlace, opene
   const placed = choosesQuarter(card, state)
   return (
     <div className={styles.front}>
-      {payable && <Button primary={Boolean(me.haggled)} disabled={busy} onClick={placed ? onPlace : () => act({ type: 'buy' })}>Buy it</Button>}
+      {payable && <Button disabled={busy} onClick={placed ? onPlace : () => act({ type: 'buy' })}>Buy it</Button>}
       <Button ref={opener} aria-expanded={false} disabled={busy} onClick={onTurn}>Make an offer</Button>
       {children}
     </div>

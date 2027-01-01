@@ -1,4 +1,4 @@
-/* Whatever stands here is one of several answers, all of one size and none dearer-looking than another. The single thing there is to do stays solid. */
+/* Whatever stands here is one of several answers, all of one size and none dearer-looking than another. */
 .answers {
   --edge: 0px;
   --fade: 0px; /* nothing passes beneath them on a paper */
@@ -15,16 +15,6 @@
   font-size: 17px;
   font-weight: 700;
   line-height: 20px;
-}
-
-.answers :global(.button-primary):not(:only-child) {
-  border-color: var(--button-line);
-  background: transparent;
-  color: var(--words);
-}
-
-.answers :global(.button-primary):not(:only-child):hover {
-  background: var(--press);
 }
 
 :global([data-form='side']) .answers :global(.button) {

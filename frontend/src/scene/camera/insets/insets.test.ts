@@ -8,11 +8,11 @@ const table: Insets = { top: 92, right: 496, bottom: 234, left: 0 }
 afterEach(() => useBoard.setState({ cover: null, covered: null }))
 
 it('goes by every edge that a table covers, once it says so', () => {
-  for (const layout of ['laptop', 'portrait', 'landscape'] as const) expect(insetsFor('game', layout, 1366, 768, false, table)).toBe(table)
+  for (const layout of ['laptop', 'portrait', 'landscape'] as const) expect(insetsFor('game', layout, 1366, 768, table)).toBe(table)
 })
 
 it.each<Screen>(['welcome', 'lobby', 'over'])('asks no table on the %s screen', (screen) => {
-  expect(insetsFor(screen, 'laptop', 1366, 768, false, table)).toEqual(insetsFor(screen, 'laptop', 1366, 768, false))
+  expect(insetsFor(screen, 'laptop', 1366, 768, table)).toEqual(insetsFor(screen, 'laptop', 1366, 768))
 })
 
 it('has the edges of a table come before the one number', () => {

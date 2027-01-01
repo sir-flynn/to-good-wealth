@@ -75,7 +75,7 @@ export function TownLife() {
     return { state, myId, moving, cutOff: status !== 'open', busy: isBusy(), answered: cards.isAnswered(state), camera: away ? 'away' : looksAt === 'town' ? 'free' : 'taken', now: Date.now() }
   }
 
-  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForTown(insetsFor('game', layout, width, height, false, covered), layout, asked) }) }, [flight, width, height, layout, covered, asked])
+  useEffect(() => { Object.assign(flight.room, { width, height, insets: insetsForTown(insetsFor('game', layout, width, height, covered), layout, asked) }) }, [flight, width, height, layout, covered, asked])
   useEffect(() => () => shows.dispose(), [shows])
 
   // The page would stand still while the shaders of the first light were made, so they are made now. Those of a building came with the towns' own.

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { Card, GameState } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { useBoard } from '../../scene/store'
+import { lookWide, useBoard } from '../../scene/store'
 import { useMoreBelow } from '../common/useMoreBelow'
 import { openPage, type Part } from '../logic/testPage'
 import { card, holding, player, state } from '../logic/testState'
@@ -13,6 +13,8 @@ import { Opened } from './Opened'
 import { PaperCard, ToldContext } from './PaperCard'
 import { useStill } from './useStill'
 import { Cards } from './stages/dealt'
+import { CallContext } from '../turn/CallContext'
+import { TurnBar } from '../turn/TurnBar'
 
 vi.mock('../../audio', () => ({ audio: { play: () => {} } }))
 
@@ -156,4 +158,17 @@ it('lays the reports of companies side by side from the last one back', () => {
   open.render(<sharesFace.Shown state={state([mine], { companies })} me={mine} lies="up" />)
   const bars = open.page.body.querySelectorAll('i').map(({ style }: Part) => style.height)
   expect(bars).toEqual(['20%', '20%', '20%', '20%', '100%'])
+})
+
+it('has the camera back at the table when a sheet says that it is their move, or the dice would roll out of sight', () => {
+  lookWide(true)
+  expect(useBoard.getState().wide).toBe(true)
+  const call = (key: string) => ({ key, words: 'It is your turn', action: 'Go to your turn', deadline: 0 })
+  const closed = vi.fn()
+  const bar = (key: string) => open.render(<CallContext value={call(key) as never}><TurnBar onClose={closed} /></CallContext>)
+  bar('a')
+  bar('b')
+  open.button('Go to your turn')!.press()
+  expect(closed).toHaveBeenCalledOnce()
+  expect(useBoard.getState().wide).toBe(false)
 })

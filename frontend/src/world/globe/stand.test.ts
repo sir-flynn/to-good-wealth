@@ -25,7 +25,7 @@ it.each([true, false])('rests on its steps, no wider than they are (close: %s)',
 const WINDOWS: [Layout, number, number][] = [['laptop', 1440, 900], ['laptop', 1280, 720], ['laptop', 2560, 1080], ['landscape', 844, 390], ['portrait', 390, 844]]
 
 it.each(WINDOWS)('hides no part of any icon on a %s of %d by %d', (layout, width, height) => {
-  const insets = insetsFor('game', layout, width, height, false)
+  const insets = insetsFor('game', layout, width, height)
   const view = defaultView(width, height, insets)
   const eye = viewDirection(view).multiplyScalar(frame(view, width, height, insets).distance)
   const skin = new MeshBasicMaterial({ side: DoubleSide })

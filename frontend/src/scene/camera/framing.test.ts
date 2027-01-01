@@ -66,7 +66,7 @@ it.each(CASES)('keeps Aqualot at sea in the clear part of a %s', (_, width, heig
 })
 
 it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet leaves little of a %d by %d phone', (width, height) => {
-  const insets = insetsFor('game', 'portrait', width, height, false, 450)
+  const insets = insetsFor('game', 'portrait', width, height, 450)
   expect(cramped(width, height, insets)).toBe(true)
   const whole = defaultView(width, height, insets)
   expect(whole.sink).toBeCloseTo(0)
@@ -76,7 +76,7 @@ it.each([[390, 664], [360, 640]])('shows the space in play when a tall sheet lea
 })
 
 it('shows the whole terrace on a phone while a gift is celebrated, unless hardly any of it is clear', () => {
-  const left = (covered: number) => insetsFor('game', 'portrait', 390, 844, false, covered)
+  const left = (covered: number) => insetsFor('game', 'portrait', 390, 844, covered)
   expect(cramped(390, 844, left(560))).toBe(true)
   expect(cramped(390, 844, left(560), true)).toBe(false)
   expect(cramped(390, 844, left(720), true)).toBe(true)
@@ -84,8 +84,8 @@ it('shows the whole terrace on a phone while a gift is celebrated, unless hardly
 
 it('shows the space in play when a long card covers most of a phone on its side', () => {
   const [width, height] = [844, 390]
-  expect(cramped(width, height, insetsFor('game', 'landscape', width, height, false, 320))).toBe(false)
-  const insets = insetsFor('game', 'landscape', width, height, false, 600)
+  expect(cramped(width, height, insetsFor('game', 'landscape', width, height, 320))).toBe(false)
+  const insets = insetsFor('game', 'landscape', width, height, 600)
   expect(cramped(width, height, insets)).toBe(true)
   framed(closeView(defaultView(width, height, insets), tileOf('inner', 9).position), width, height, insets)
 })
@@ -100,7 +100,7 @@ it('leaves the label off a piece that a panel all but covers', () => {
 it('folding the sheet away gives the board the room', () => {
   const [width, height] = [390, 844]
   const distance = (covered: number) => {
-    const insets = insetsFor('game', 'portrait', width, height, false, covered)
+    const insets = insetsFor('game', 'portrait', width, height, covered)
     return frame(defaultView(width, height, insets), width, height, insets).distance
   }
   expect(distance(120)).toBeLessThan(distance(520))
@@ -108,7 +108,7 @@ it('folding the sheet away gives the board the room', () => {
 
 it.each([[390, 844], [390, 664]])('shows the whole bay as large as a phone of %d by %d allows, however tall the sheet was that folded for it', (width, height) => {
   const distance = (covered: number) => {
-    const insets = insetsForBay(insetsFor('game', 'portrait', width, height, false, covered), 'game', 'portrait')
+    const insets = insetsForBay(insetsFor('game', 'portrait', width, height, covered), 'game', 'portrait')
     expect(height - insets.top - insets.bottom).toBeGreaterThan(300)
     const view = wideView(width, height, insets)
     expect(framed(view, width, height, insets)).toBeGreaterThan(0.9)
@@ -121,7 +121,7 @@ it.each([[390, 844], [390, 664]])('shows the whole bay as large as a phone of %d
 const WINDOWS: [Layout, number, number][] = [['laptop', 1440, 900], ['laptop', 1280, 720], ['laptop', 2560, 1080], ['landscape', 844, 390], ['portrait', 390, 844]]
 
 it.each(WINDOWS.flatMap(window => ([['near', defaultView], ['wide', wideView]] as const).map(([name, viewFor]) => [name, ...window, viewFor] as const)))('hides no part of any icon behind the globe in the %s view on a %s of %d by %d', (_, layout, width, height, viewFor) => {
-  const insets = insetsFor('game', layout, width, height, false)
+  const insets = insetsFor('game', layout, width, height)
   const view = viewFor(width, height, insets)
   const eye = viewDirection(view).multiplyScalar(frame(view, width, height, insets).distance)
   const globe = new Sphere(new Vector3(GLOBE.position[0], GLOBE.centre, GLOBE.position[2]), GLOBE.radius)
@@ -161,7 +161,7 @@ const SIZES: [Layout, number, number][] = [
 ]
 
 it.each(SIZES)('shows all six of the dreams in the wide view during a game on a %s of %d by %d, whichever they are', (layout, width, height) => {
-  const insets = insetsForBay(insetsFor('game', layout, width, height, false), 'game', layout)
+  const insets = insetsForBay(insetsFor('game', layout, width, height), 'game', layout)
   const { pixels } = resting(wideView(width, height, insets), width, height, insets)
   for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) for (const { x, y } of standing(plot, id).map(pixels)) {
     expect(x).toBeGreaterThanOrEqual(insets.left)
@@ -173,7 +173,7 @@ it.each(SIZES)('shows all six of the dreams in the wide view during a game on a 
 
 it.each(['lobby', 'game', 'over'] as Screen[])('has no other dream behind the one looked at closely, on the %s screen', (screen) => {
   const [width, height] = [1280, 800]
-  const insets = insetsFor(screen, 'laptop', width, height, true)
+  const insets = insetsFor(screen, 'laptop', width, height)
   for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
     const view = dreamView(plot, id)
     const { eye, pixels } = resting(view, width, height, insets)
@@ -188,7 +188,7 @@ it.each(['lobby', 'game', 'over'] as Screen[])('has no other dream behind the on
 
 it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of another that is looked at, whichever they are, on the %s screen', (screen) => {
   for (const [layout, width, height] of WINDOWS) {
-    const insets = insetsFor(screen, layout, width, height, true)
+    const insets = insetsFor(screen, layout, width, height)
     for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
       const view = dreamView(plot, id)
       const { eye, pixels } = resting(view, width, height, insets)
@@ -209,7 +209,7 @@ it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of another
 
 it('leaves Aqualot out from behind the dream that is looked at', () => {
   const [width, height] = [1440, 900]
-  const insets = insetsFor('game', 'laptop', width, height, true)
+  const insets = insetsFor('game', 'laptop', width, height)
   const { view: hull, at } = { view: aqualotView(), at: new Vector3(...AQUALOT.position) }
   for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
     const view = dreamView(plot, id)
@@ -224,7 +224,7 @@ it('leaves Aqualot out from behind the dream that is looked at', () => {
 
 it.each(['lobby', 'game', 'over'] as Screen[])('has no dream in front of Aqualot or behind her, on the %s screen', (screen) => {
   for (const [layout, width, height] of WINDOWS) {
-    const insets = insetsFor(screen, layout, width, height, true)
+    const insets = insetsFor(screen, layout, width, height)
     const view = aqualotView()
     const { eye, pixels } = resting(view, width, height, insets)
     const ahead = new Vector3(...view.centre).sub(eye).normalize()
@@ -241,7 +241,7 @@ it.each([['laptop', 1280, 800], ['laptop', 1920, 1080], ['landscape', 844, 390],
   const house = new Mesh(buildModel(buildHouse, 'low').solid.applyMatrix4(new Matrix4().makeScale(HOUSE_SCALE, HOUSE_SCALE, HOUSE_SCALE).setPosition(...HOUSE_POSITION)))
   const footprint = new Box3().setFromObject(house)
   for (const screen of ['lobby', 'game', 'over'] as Screen[]) {
-    const insets = insetsFor(screen, layout, width, height, true)
+    const insets = insetsFor(screen, layout, width, height)
     for (const plot of DREAM_PLOTS) for (const id of WAYS_IN) {
       const { eye } = resting(dreamView(plot, id), width, height, insets)
       const name = `${screen}, ${id} on plot ${DREAM_PLOTS.indexOf(plot)}`
@@ -253,16 +253,16 @@ it.each([['laptop', 1280, 800], ['laptop', 1920, 1080], ['landscape', 844, 390],
 })
 
 it('makes room on a laptop for a card wider than most', () => {
-  const right = (covered: number | null) => insetsFor('game', 'laptop', 1366, 650, false, covered).right
+  const right = (covered: number | null) => insetsFor('game', 'laptop', 1366, 650, covered).right
   expect(right(320)).toBe(right(null))
-  const insets = insetsFor('game', 'laptop', 1366, 650, false, 520)
+  const insets = insetsFor('game', 'laptop', 1366, 650, 520)
   expect(insets.right).toBeGreaterThan(520)
   framed(defaultView(1366, 650, insets), 1366, 650, insets)
 })
 
 it.each(LAPTOPS)('keeps every icon out from under the race and the news at the bottom left of a laptop of %d by %d', (width, height) => {
   const [LINES_WIDE, LINES_HIGH] = [332, 240]
-  const insets = insetsFor('game', 'laptop', width, height, false)
+  const insets = insetsFor('game', 'laptop', width, height)
   const { pixels } = resting(defaultView(width, height, insets), width, height, insets)
   for (const ring of RING_NAMES) for (let i = 0; i < ringCount(ring); i++) {
     const corners = buildLitIcon(ring, i).attributes.position
@@ -274,17 +274,17 @@ it.each(LAPTOPS)('keeps every icon out from under the race and the news at the b
 })
 
 it.each([[390, 844, 520, 120], [390, 844, 560, 220], [390, 664, 460, 200]])('keeps the space in play out from under the lines at the top of a %d by %d phone, with %d px of sheet and %d of lines', (width, height, covered, lines) => {
-  const insets = insetsForClose(insetsFor('game', 'portrait', width, height, false, covered), height, lines)
+  const insets = insetsForClose(insetsFor('game', 'portrait', width, height, covered), height, lines)
   expect(insets.top).toBeCloseTo(Math.min(lines, height * 0.8 - covered))
-  expect(insets.top).toBeGreaterThan(insetsFor('game', 'portrait', width, height, false, covered).top)
+  expect(insets.top).toBeGreaterThan(insetsFor('game', 'portrait', width, height, covered).top)
   expect(framed(closeView(defaultView(width, height, insets), tileOf('outer', 9).position), width, height, insets)).toBeGreaterThan(0.6)
 })
 
 it('has a town above the sheet for somebody who may be reading it, and lower down for somebody who asked and has it folded', () => {
-  const insets = insetsFor('game', 'portrait', 390, 844, false, 520)
+  const insets = insetsFor('game', 'portrait', 390, 844, 520)
   expect(insetsForTown(insets, 'portrait', false)).toMatchObject({ top: 160, bottom: 520 })
   expect(insetsForTown(insets, 'portrait', true)).toMatchObject({ top: 160, bottom: 200 })
-  const sideways = insetsFor('game', 'landscape', 844, 390, false, 340)
+  const sideways = insetsFor('game', 'landscape', 844, 390, 340)
   for (const asked of [true, false]) expect(insetsForTown(sideways, 'landscape', asked)).toEqual(sideways)
 })
 
@@ -295,7 +295,7 @@ it.each(TABLES)('keeps the space in play in what a table on %s leaves of the boa
   const [width, height] = size.split('x').map(Number)
   const { clear, form } = placesFor(width, height, moment)
   const layout = form === 'laptop' ? 'laptop' : form === 'upright' ? 'portrait' : 'landscape'
-  const insets = insetsFor('game', layout, width, height, false, { ...clear, whole: true })
+  const insets = insetsFor('game', layout, width, height, { ...clear, whole: true })
   const board = height - insets.top - insets.bottom
   if (board < 60) return // the card has all of it
   const whole = defaultView(width, height, insets)

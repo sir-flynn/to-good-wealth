@@ -62,14 +62,14 @@ it('promises that nobody rolls past a dream they can buy', () => {
   expect(words(<EscapeNote me={player({ ring: 'outer' })} />)).toContain(STOPS)
 })
 
-it('makes buying and offering look alike until somebody has made an offer', () => {
+it('makes buying and offering look alike, whatever somebody has done before', () => {
   const deal = card({ kind: 'property', title: 'Garage', price: 40_000, cost: 2000, mortgage: 38_000, offers: [38_000], seller: 'The van is booked.' })
   const buy = (haggled?: boolean) => {
     const me = player({ haggled })
     return renderToStaticMarkup(<HaggleOffer card={deal} state={state([me], { card: deal })} me={me} {...idle}>{null}</HaggleOffer>)
   }
   expect(buy()).not.toContain('button-primary')
-  expect(buy(true)).toContain('button-primary')
+  expect(buy(true)).not.toContain('button-primary') // nor once they have haggled: no answer looks better than another
 })
 
 it('tells somebody who was away what moved their cash', () => {

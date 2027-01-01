@@ -83,7 +83,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const beside = useMemo(() => (viewing ? viewOf(viewing) : house ? HOUSE_VIEW : null), [viewing, house])
   const { view, framing, close } = useMemo(() => {
     if (shot) return { view: shot.view, framing: frame(shot.view, width, height, cameraInsets(shot)), close: false }
-    const clear = alone ? insetsForAlone(width, height) : insetsFor(screen, layout, width, height, viewing !== null, covered)
+    const clear = alone ? insetsForAlone(width, height) : insetsFor(screen, layout, width, height, covered)
     const insets = wide && !beside ? insetsForBay(clear, screen, layout, lines) : clear
     const whole = beside ?? (wide ? wideView : defaultView)(width, height, insets)
     const subject = giving ? LANDMARK_AT : active && tileOf(active.ring, active.pos).position // a gift is worth more of the picture than whoever made it
@@ -95,7 +95,7 @@ export function CameraRig({ screen }: { screen: Screen }) {
   const along = useMemo(() => {
     if (layout !== 'laptop' || screen !== 'game' || shot || beside || wide || close) return null
     const nearer = pieceView(view)
-    return { view: nearer, framing: frame(nearer, width, height, insetsFor(screen, layout, width, height, false, covered)) }
+    return { view: nearer, framing: frame(nearer, width, height, insetsFor(screen, layout, width, height, covered)) }
   }, [layout, screen, shot, beside, wide, close, view, width, height, covered])
   const fitted = useRef({ width, height, distance: framing.distance })
 
