@@ -15,6 +15,7 @@ import { emblemOf } from '../table/emblems/names'
 import { Figures } from '../table/Figures'
 import { PaperCard } from '../table/PaperCard'
 import { Rows } from '../table/Rows'
+import { usePlaces } from '../table/usePlaces'
 import { SaleNote } from '../tax/SaleNote'
 import type { ActionSender } from '../turn/useAction'
 import { FittedCard } from './FittedCard'
@@ -29,6 +30,7 @@ interface Props extends ActionSender { card: Card; state: GameState; me: Player 
 export function SaleCard({ card, state, me, act, busy }: Props) {
   const { open, toggle, whenSettled, goTo } = useUnfold<string>()
   const ids = useId()
+  const { form } = usePlaces().places
   const { sells, finish } = cardMoves(card, state, me)
   const mine = state.turnId === me.id
   const broke = Boolean(state.lastRoll?.freshStart) && state.lastRoll?.playerId === state.turnId // which matters more than the card
@@ -77,7 +79,7 @@ export function SaleCard({ card, state, me, act, busy }: Props) {
   const look = { title: card.title, whose, words }
   if (!only || !single) {
     const Paper = finish ? FittedCard : PaperCard
-    return <Paper form="offer" {...look} emblem={finish && <Emblem name={emblemOf(card)} square />} answers={done} />
+    return <Paper form="offer" {...look} emblem={finish && form !== 'side' && <Emblem name={emblemOf(card)} square />} answers={done} />
   }
   return (
     <FittedCard

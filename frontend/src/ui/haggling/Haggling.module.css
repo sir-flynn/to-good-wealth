@@ -219,3 +219,7 @@
     margin-top: 4px;
   }
 }
+
+:global([data-form='upright'] [data-paper]):has(.beside) :global([aria-hidden='true'] + header h1) {
+  font-size: 21px;
+}

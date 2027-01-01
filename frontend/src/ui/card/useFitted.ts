@@ -2,6 +2,8 @@ import { type RefObject, useLayoutEffect, useState } from 'react'
 import { type Laid, usePlaces } from '../table/usePlaces'
 
 const LEAST = 80 // an emblem lower than this goes
+const BESIDE = 96
+const TALL = 800
 
 /** What the words, figures and answers of a card would leave of it, with nothing to scroll to. */
 function left(paper: HTMLElement): number {
@@ -33,6 +35,8 @@ export function useFitted(words: RefObject<HTMLElement | null>, large: boolean):
     }
   })
   const { places } = laid
+  // Beside its title an emblem costs hardly any height, and an upright phone with its whole height has that
+  if (!large && places.form === 'upright' && laid.height >= TALL) return { laid: { ...laid, places: { ...places, emblem: BESIDE } }, more }
   if (!large || places.form === 'upright' || room >= places.emblem) return { laid, more }
   return { laid: { ...laid, places: { ...places, emblem: room < LEAST ? 0 : room } }, more }
 }

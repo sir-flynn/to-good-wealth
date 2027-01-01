@@ -58,3 +58,8 @@
 :global([data-form='side']) .figures {
   gap: 10px;
 }
+
+/* Several things have the width, and the one answer to them all needs little of it. */
+:global([data-form='side']) div:has(> [data-part] .list:not(.single)) {
+  flex-grow: 2.4;
+}
