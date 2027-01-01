@@ -2,6 +2,7 @@
 import {
   BufferGeometry, DataTexture, GLBufferAttribute, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, Sphere, Vector2, Vector3, type BufferAttribute, type PixelFormat, type WebGLRenderer,
 } from 'three'
+import { whenUnseen } from '../../change/understudy'
 import type { Sheet } from './fromAbove'
 import type { DrawnTown } from './town'
 import { FINE, type Welded } from './weld'
@@ -121,11 +122,13 @@ function stepping({ gl, geometry, buffers, jobs, heights, paints, bytes }: Retur
       geometry, heights, paints, bytes: bytes(),
       dispose() {
         jobs.length = 0
-        geometry.dispose()
-        // three.js lets go of those that have been drawn, and knows nothing of the rest
-        for (const each of buffers) if (gl.isBuffer(each)) gl.deleteBuffer(each)
-        heights.dispose()
-        paints.dispose()
+        whenUnseen(() => { // the picture of the last level may still show it
+          geometry.dispose()
+          // three.js lets go of those that have been drawn, and knows nothing of the rest
+          for (const each of buffers) if (gl.isBuffer(each)) gl.deleteBuffer(each)
+          heights.dispose()
+          paints.dispose()
+        })
       },
     },
     step() {

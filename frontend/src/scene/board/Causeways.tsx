@@ -3,7 +3,7 @@ import { use, useEffect, useMemo } from 'react'
 import { AdditiveBlending, CanvasTexture, MeshBasicMaterial } from 'three'
 import { getEnvironment } from '../../environment/useEnvironment'
 import { Sculpted } from '../../models/Sculpture'
-import { type Preset, useQuality } from '../../settings/quality'
+import { type Preset, useShownQuality } from '../../settings/quality'
 import { finishes } from '../effects/finishing'
 import { useLamps } from '../useLamps'
 import { bronzeFor } from './bronze'
@@ -32,7 +32,7 @@ interface Props { materials: BoardMaterials; detail: Preset['detail']; surface: 
 /** The six ways from the board to the dreams, with their lamps, and the steps up to the house. The whole board waits for them, as it does for its pictures, so that nothing is seen without them. */
 export function Causeways({ materials, detail, surface }: Props) {
   const lamps = useLamps()
-  const strength = finishes(useQuality()) ? LAMPLIGHT.finished : LAMPLIGHT.straight
+  const strength = finishes(useShownQuality()) ? LAMPLIGHT.finished : LAMPLIGHT.straight
   const { stone, seam, fittings, light } = use(causewaysFor({ detail, surface }))
   const glow = useMemo(lampMaterial, [])
   const sculpture = useMemo(() => ({ solid: fittings, glass: null }), [fittings])

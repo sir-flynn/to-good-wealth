@@ -15,6 +15,7 @@
     "table": "node tools/table.mjs",
     "games": "node tools/games.mjs",
     "resize": "node tools/resize.mjs",
+    "levels": "node tools/levels.mjs",
     "budget": "node tools/budget.mjs",
     "measure": "node tools/measure.mjs",
     "towns:table": "node tools/towns/table.mjs",

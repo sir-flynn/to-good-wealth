@@ -25,14 +25,17 @@ const LEVEL = 0.02
 /** Cells to each side that must be level for water to stand somewhere. Eight around it, this far out, are asked. */
 const REACH = 2
 const NOTHING = -100
+/** Triangles and cells that are looked at in one go. */
+const AT_ONCE = 30_000
 
 /** Leaves drip, so whatever is green keeps nothing dry. */
 const isLeaf = (r: number, g: number, b: number) => g > r && g > b
 
-function drawTops({ attributes: { position, color, surface }, index }: BufferGeometry, tops: Float32Array, { crowns, pools, columns, rows, span: [x0, z0, width, depth] }: Shelter) {
+function* drawTops({ attributes: { position, color, surface }, index }: BufferGeometry, tops: Float32Array, { crowns, pools, columns, rows, span: [x0, z0, width, depth] }: Shelter): Generator<void, void> {
   const [at, tint, finishes, corners] = [position.array, color.array, surface.array, index!.array]
   const [toColumn, toRow] = [columns / width, rows / depth]
   for (let t = 0; t < corners.length; t += 3) {
+    if (t % (AT_ONCE * 3) === 0) yield
     const [a, b, c] = [corners[t] * 3, corners[t + 1] * 3, corners[t + 2] * 3]
     const leaf = isLeaf(tint[a], tint[a + 1], tint[a + 2])
     const [ax, ay, az] = [(at[a] - x0) * toColumn, at[a + 1], (at[a + 2] - z0) * toRow]
@@ -75,8 +78,7 @@ function openness(tops: Float32Array, columns: number, rows: number, column: num
   return level / 9
 }
 
-/** Looks down on a finished model once, so that rain can tell its roofs and terraces from the rooms and shade beneath them. */
-export function castShelter(solid: BufferGeometry, glass: BufferGeometry | null): Shelter {
+function* casting(solid: BufferGeometry, glass: BufferGeometry | null): Generator<void, Shelter> {
   solid.computeBoundingBox()
   const { min, max } = solid.boundingBox!
   const [width, depth] = [Math.max(max.x - min.x, CELL), Math.max(max.z - min.z, CELL)]
@@ -85,8 +87,9 @@ export function castShelter(solid: BufferGeometry, glass: BufferGeometry | null)
   const cells = columns * rows
   const shelter: Shelter = { values: new Uint16Array(cells * 2), crowns: new Uint8Array(cells), pools: new Uint8Array(cells), columns, rows, span: [min.x, min.z, width, depth] }
   const tops = new Float32Array(cells).fill(NOTHING)
-  for (const part of [solid, glass]) if (part) drawTops(part, tops, shelter)
+  for (const part of [solid, glass]) if (part) yield* drawTops(part, tops, shelter)
   for (let row = 0; row < rows; row++) {
+    if (row % Math.ceil(AT_ONCE / columns) === 0) yield
     for (let column = 0; column < columns; column++) {
       const cellAt = row * columns + column
       shelter.values[cellAt * 2] = DataUtils.toHalfFloat(tops[cellAt])
@@ -94,4 +97,23 @@ export function castShelter(solid: BufferGeometry, glass: BufferGeometry | null)
     }
   }
   return shelter
+}
+
+/** Looks down on a finished model once, so that rain can tell its roofs and terraces from the rooms and shade beneath them. */
+export function castShelter(solid: BufferGeometry, glass: BufferGeometry | null): Shelter {
+  const steps = casting(solid, glass)
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) return value
+  }
+}
+
+/** The same a little at a time. */
+export async function castShelterSlowly(solid: BufferGeometry, glass: BufferGeometry | null, pause: () => Promise<unknown>): Promise<Shelter> {
+  const steps = casting(solid, glass)
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) return value
+    await pause()
+  }
 }

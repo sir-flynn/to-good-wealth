@@ -6,6 +6,7 @@ import { look } from './atmosphere'
 import { conduct } from './conduct'
 import { evening } from './useEnvironment'
 import { stage } from '../scene/stage/stage'
+import { whenUnseen } from '../scene/change/understudy'
 import { createSkyLightMap, SKY_SIZE } from './skyLightMap'
 
 const SECONDS_BETWEEN = { simple: 4, soft: 2, full: 1, cinematic: 0.6 }
@@ -47,7 +48,8 @@ export function SkyLight() {
       current = false
       gl.domElement.removeEventListener('webglcontextrestored', create)
       scene.environment = null
-      map.current?.dispose()
+      const last = map.current
+      whenUnseen(() => last?.dispose())
       map.current = null
     }
   }, [gl, scene, size])

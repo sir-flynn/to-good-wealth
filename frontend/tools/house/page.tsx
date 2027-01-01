@@ -64,7 +64,7 @@ window.views = VIEWS
 window.house = async ({ view, level, hour: when, width, height, quality = 0.9 }) => {
   hour = HOURS[when]
   await fetchFinish(PRESETS[level])
-  useSettings.setState({ sky: 'cycle', weather: false, reducedMotion: false, drawnQuality: level })
+  useSettings.setState({ sky: 'cycle', weather: false, reducedMotion: false, drawnQuality: level, shownQuality: level })
   const near = !['play', 'wide'].includes(view)
   useBoard.setState({ house: near })
   const wanted = `${level} ${width} ${height}`

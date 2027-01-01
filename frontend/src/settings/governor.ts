@@ -17,6 +17,8 @@ const WORSE = 1.15
 const TOP_SLOW_MS = 18 // the top level is a luxury, worth having only at sixty frames a second
 const TOP_COST = 1.35 // or, on a quicker screen, while it loses little of the smoothness of the level below
 const TOP = LEVELS.at(-1)
+/** A picture that takes the graphics card itself this long can never be smooth, whatever else holds the page up. */
+const HOPELESS_MS = 33
 
 /**
  * Decides when Auto should change level from a stream of frame times. It drops quickly and climbs slowly, waits after
@@ -38,8 +40,30 @@ export class Governor {
   private heldAt = 0 // frame time that dropping a level did not improve
   private below = 0 // frame time on the level that Auto last climbed from
 
-  constructor(private current: Level, highest: Level) {
-    this.ceiling = current === highest ? current : stepLevel(current, 1)
+  /** What was found out for good about a level, as opposed to a drop that did not help. */
+  onLearn: (level: Level, copes: boolean) => void = () => {}
+
+  /** `guess` is where it would have begun without what was learnt the last time, which it may always climb back to. `slowBefore` says how often a level was too much then. */
+  constructor(private current: Level, highest: Level, guess = current, slowBefore: (level: Level) => number = () => 0) {
+    const next = current === highest ? current : stepLevel(current, 1)
+    this.ceiling = LEVELS[Math.max(LEVELS.indexOf(next), LEVELS.indexOf(guess))]
+    for (const level of LEVELS) {
+      const count = slowBefore(level)
+      if (count) this.failures.set(level, { count, at: 0 })
+    }
+  }
+
+  /** How long the graphics card takes for one picture at this level, once that has been measured. Returns the new level if that is far too long. */
+  hear(cardMs: number): Level | null {
+    if (cardMs <= HOPELESS_MS || this.current === LEVELS[0]) return null
+    this.fail(this.current)
+    this.trial = null
+    this.onLearn(this.current, false)
+    return this.change(stepLevel(this.current, -1))
+  }
+
+  private fail(level: Level) {
+    this.failures.set(level, { count: (this.failures.get(level)?.count ?? 0) + 1, at: this.clock })
   }
 
   /** Feed one frame, and whether it was drawn at full resolution; returns the new level when it is time to change. */
@@ -77,13 +101,17 @@ export class Governor {
       this.failures.delete(trial.from)
       return this.change(trial.from)
     }
+    if (trial && trial.average <= VERY_SLOW_MS) this.onLearn(trial.from, false)
     if (this.current === TOP && this.below > 0) return this.judgeTop(average)
     if (average > SLOW_MS && average < this.heldAt * WORSE) return null
     this.slow = average > SLOW_MS ? this.slow + 1 : 0
     this.smooth = average < SMOOTH_MS ? this.smooth + 1 : 0
     if (average > VERY_SLOW_MS || this.slow >= SLOW_WINDOWS) return this.drop(average)
     // smooth at a reduced resolution says nothing about a higher level
-    if (fullSize && this.smooth >= SMOOTH_WINDOWS) return this.climb(average)
+    if (fullSize && this.smooth >= SMOOTH_WINDOWS) {
+      this.onLearn(this.current, true)
+      return this.climb(average)
+    }
     return null
   }
 
@@ -92,14 +120,15 @@ export class Governor {
     this.slow = average > Math.min(TOP_SLOW_MS, this.below * TOP_COST) ? this.slow + 1 : 0
     if (average <= VERY_SLOW_MS && this.slow < SLOW_WINDOWS) return null
     this.failures.set(this.current, { count: TOP_FAILURES, at: this.clock })
+    this.onLearn(this.current, false)
     return this.change(stepLevel(this.current, -1))
   }
 
   private drop(average: number): Level | null {
     if (this.current === LEVELS[0]) return null
-    const count = (this.failures.get(this.current)?.count ?? 0) + 1
-    this.failures.set(this.current, { count, at: this.clock })
+    this.fail(this.current)
     this.trial = { from: this.current, average }
+    if (average > VERY_SLOW_MS) this.onLearn(this.current, false) // whoever leaves the page now should not go through it again
     return this.change(stepLevel(this.current, -1))
   }
 

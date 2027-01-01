@@ -117,3 +117,38 @@ it('stays quiet in a hidden tab, and starts when it is seen again', async () => 
   engine.wake()
   expect(context.state).toBe('running')
 })
+
+/** As in Chrome, which builds a desk without a sound device and is asked for one afterwards. */
+class UnheardContext extends ShakyContext {
+  sinkId: string | object
+  static opens = true
+
+  constructor({ sinkId }: { sinkId?: object } = {}) {
+    super()
+    this.sinkId = sinkId ?? ''
+  }
+
+  setSinkId = vi.fn(async (id: string) => {
+    if (!UnheardContext.opens) throw new Error('Failed to open the audio device')
+    this.sinkId = id
+  })
+}
+
+it('asks for the sound device once the desk is built, and again if that was refused', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('window', globalThis)
+  vi.stubGlobal('AudioContext', UnheardContext)
+  ShakyContext.made = []
+  ShakyContext.ready = true
+  UnheardContext.opens = false
+  const engine = new Engine()
+  engine.unlock()
+  engine.unlock()
+  const context = ShakyContext.made[0] as UnheardContext
+  await vi.advanceTimersByTimeAsync(500)
+  expect(context.setSinkId).toHaveBeenCalledOnce()
+  expect(context.state).toBe('suspended')
+  UnheardContext.opens = true
+  await vi.advanceTimersByTimeAsync(1000)
+  expect([context.sinkId, context.state]).toEqual(['', 'running'])
+})

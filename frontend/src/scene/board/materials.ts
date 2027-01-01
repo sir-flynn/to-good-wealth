@@ -82,8 +82,9 @@ function createMaterials(surface: Preset['surface'], textures: TextureSet): Boar
 const made = new Map<Preset['surface'], BoardMaterials>()
 
 /** One set of stone, timber and inlay for the whole terrace at each level of surface, kept for the life of the page. */
-export function useBoardMaterials(surface: Preset['surface']): BoardMaterials {
-  const textures = useTextures(surface)
+export const useBoardMaterials = (surface: Preset['surface']): BoardMaterials => boardMaterials(surface, useTextures(surface))
+
+export function boardMaterials(surface: Preset['surface'], textures: TextureSet): BoardMaterials {
   const materials = made.get(surface) ?? createMaterials(surface, textures)
   made.set(surface, materials)
   return materials
