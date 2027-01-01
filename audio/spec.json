@@ -1648,7 +1648,7 @@
   "type": "sfx",
   "secs": 0.8,
   "takes": 4,
-  "prompt": "Not generated: made by audio/speech.py. A muted horn that talks without words"
+  "prompt": "Solo trombone with a plunger mute, wah-wah, imitating one short spoken phrase of four syllables, warm, friendly and dignified, mid-low pitch in D major, close and dry, then silence. No human voice, no other instruments, no drums."
  },
  {
   "id": "speech-close",
@@ -1657,6 +1657,6 @@
   "type": "sfx",
   "secs": 1.3,
   "takes": 1,
-  "prompt": "Not generated: made by audio/speech.py. The same horn, rising to a close"
+  "prompt": "Solo trombone with a plunger mute, wah-wah, imitating the last words of a kind speech: three short rising syllables, then one warm held high note that ends gently, D major, close and dry. No human voice, no other instruments, no drums."
  }
 ]

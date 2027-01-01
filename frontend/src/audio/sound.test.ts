@@ -5,7 +5,6 @@ import { defaultChoices } from '../settings/defaults'
 import { Library } from './library'
 import { draw, PLAYLIST_IDS, tracksOf } from './playlists'
 import { seamless } from './seamless'
-import { STAND_INS } from './standIns'
 import { Variations } from './variations'
 import { Voices } from './voices'
 import { busLevels } from './volumes'
@@ -79,8 +78,7 @@ describe('busLevels', () => {
   })
 })
 
-describe('stand-ins', () => {
-  const files = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { type: 'sfx', name: id, files: [`sfx/${id}.mp3`] }]))
+describe('recordings', () => {
   const library = async (manifest: object) => {
     vi.stubGlobal('fetch', async () => Response.json(manifest))
     const made = new Library()
@@ -89,19 +87,16 @@ describe('stand-ins', () => {
     return made
   }
 
-  it('are heard until a cue has files of its own', async () => {
-    const [cue, instead] = Object.entries(STAND_INS)[0]
-    expect((await library(files(instead))).files(cue)).toEqual([`sfx/${instead}.mp3`])
-    expect((await library(files(instead, cue))).files(cue)).toEqual([`sfx/${cue}.mp3`])
-    expect((await library({})).files(cue)).toEqual([])
-    expect((await library(files(instead))).files('card-in')).toEqual([])
+  it('are heard for their own cue only', async () => {
+    const some = await library({ giving: { type: 'sfx', name: 'giving', files: ['sfx/giving.mp3'] } })
+    expect(some.files('giving')).toEqual(['sfx/giving.mp3'])
+    expect(some.files('card-in')).toEqual([])
+    expect((await library({})).files('giving')).toEqual([])
   })
 
-  it('stand in for cues in the spec, and are recorded themselves', () => {
-    for (const [cue, instead] of Object.entries(STAND_INS)) {
-      expect(spec.some(({ id }) => id === cue), cue).toBe(true)
-      expect(Object.keys(recorded), instead).toContain(instead)
-    }
+  it('are there for every cue in the spec, in all its takes', () => {
+    const files = new Map(Object.entries(recorded).map(([id, cue]) => [id, cue.files.length]))
+    for (const { id, ...cue } of spec) expect(files.get(id), id).toBe(('takes' in cue && cue.takes) || 1)
   })
 })
 

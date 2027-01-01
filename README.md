@@ -165,10 +165,9 @@ List any place that should stay private in `private-places.txt`, one name to a l
 <details>
 <summary><strong>Change the sound</strong></summary>
 
-The finished sounds are in `frontend/public/audio/`, and `audio/spec.json` lists every cue. The raw recordings are too large for git. A cue that has no recording yet is played by the one named in `frontend/src/audio/standIns.ts`. To replace a sound, put the new recording in `audio/raw/<cue>.mp3` and run:
+The finished sounds are in `frontend/public/audio/`, and `audio/spec.json` lists every cue. The raw recordings are too large for git. To replace a sound, put the new recording in `audio/raw/<cue>.mp3` and run:
 
 ```sh
-python3 audio/speech.py     # only for the speech at a gift, which is not a recording; needs ffmpeg and numpy
 python3 audio/master.py     # needs ffmpeg; writes audio/final/
 scripts/sync_audio.sh       # copies them to frontend/public/audio/ and lists them; then rebuild the frontend
 ```
@@ -188,4 +187,4 @@ Ideas, fixes and bug reports are welcome, and so are better 3D models: pick a dr
 
 ## Licence
 
-You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The 3D models are yours to [use for anything](LICENSE-MODELS.md), even commercially. The name, artwork, dream names, card text and sound are [all rights reserved](LICENSE-ASSETS.md). The music and sounds were generated with [ElevenLabs](https://elevenlabs.io), except the speech, which [`audio/speech.py`](audio/speech.py) makes.
+You may read, run, change and share the code for any noncommercial purpose, under the [PolyForm Noncommercial Licence](LICENSE.md). The 3D models are yours to [use for anything](LICENSE-MODELS.md), even commercially. The name, artwork, dream names, card text and sound are [all rights reserved](LICENSE-ASSETS.md). The music and sounds were generated with [ElevenLabs](https://elevenlabs.io).

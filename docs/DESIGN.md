@@ -27,7 +27,7 @@ Icons, pieces and the active space must stay easy to read at every moment. Lamps
 Settings can hold the sky at dusk or turn weather off. `prefers-reduced-motion` starts with dusk held and weather off.
 
 Sound: a mute button is on screen wherever there is room for it, from 1280 wide, and else one press away, at the top of Settings. Laptops show the name of the track with music on or off and next track; phones have the same at the top of Settings. Each scene draws at random from a short playlist (`frontend/src/audio/playlists.ts`). No vocals, ever.
-When somebody gives in The Good Life, a small round stage with a lit microphone comes up beside the space, and a muted horn (`audio/speech.py`) says a few words that nobody can make out: two phrases for the smallest gift, one more each time it doubles, six at most, then applause.
+When somebody gives in The Good Life, a small round stage with a lit microphone comes up beside the space, and a muted horn says a few words that nobody can make out: two phrases for the smallest gift, one more each time it doubles, six at most, then applause.
 
 ## Dreams and scenery
 Each of the 31 dreams is a small sculpted model of the real thing, checked against photographs or published measurements where they could be found. They are one family:
