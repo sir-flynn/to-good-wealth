@@ -1,0 +1,11 @@
+# lake-cabin: notes of the judge on the first round
+
+Seen on a real graphics card at High, in the place's own hour: **38 ms for each moving picture, and 25 is the limit.** **Keep** `dock`, `cabin` and `porch`, the plane, the logs, the stones under clear water and the hour of the day. The round is about the arrival (`door`) and the time.
+
+1. **The mirrored trees** are the worst thing in the picture: dark giant leaves, much coarser than the trees above them, and they end in ragged tops where the trees above do not. A mirror has to show the same wood: the same outlines, upside down, a little darker, softened and drawn out downwards by the water. If true shapes cost too much, mirror flat pictures of the trees, or the far wood as one painted band with the right skyline, and break all of it with slow ripples. The mountain and the peach sky belong in it too.
+2. **The green and brown smear** between the shore and the mirrored cabin reads as an error, by day even more. It should be the reflection of the bank: grass, stones, steps and logs in their places, touching the real shore without a gap.
+3. **The cabin is small and far** in the arrival. Come nearer, or use a longer lens, so that the cabin is at least a fifth of the picture's width and the plane a third, with the dock and the angler at the left. Give the near foreground something: a canoe's bow, reeds, or stones under the clear water.
+4. **The light** is flat grey-green. First sun on the mountain's top in rose and gold, rims on the trunks and the smoke, cool shade below, warm windows that lie on the water, and mist with soft edges. Now it is a straight white strip along the shore.
+5. **The trees**: pines are balls of flakes on poles, and the small birches are bushes on sticks. Better crowns with layers and gaps, branches that show, variety in height and lean. The nearest ones matter most.
+6. **The beach** is one pale band in the arrival: pebbles, a wet edge, driftwood with a shadow.
+7. **Time**: find what costs the 38 ms (time the lake's finish and the mirrored parts first, then overlapping see-through leaves and mist), and bring it to 25 or less. Say which measures you used; there is no card in the cloud, so reduce what is drawn over itself and the number of pictures read by each finish. Triangles at High may stay at 445,000 or less.
