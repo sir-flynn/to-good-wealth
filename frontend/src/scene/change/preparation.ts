@@ -116,6 +116,7 @@ export class Preparation {
       while (goesOn()) {
         const ready = waiting.filter((program) => program.program && program.isReady())
         waiting = waiting.filter((program) => program.program && !ready.includes(program))
+        if (ready.length) await this.card(true) // or the answers would have to wait for the picture
         for (const program of ready) {
           await this.turn()
           // three may have thrown it away meanwhile, and asking after one that has gone is an error

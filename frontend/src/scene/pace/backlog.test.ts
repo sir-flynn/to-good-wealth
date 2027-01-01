@@ -36,6 +36,18 @@ it('has the page wait while the card still draws three pictures, and go on once 
   expect(kept.size).toBe(0)
 })
 
+it('lets only one picture wait while somebody asks for that, and three again afterwards', () => {
+  const backlog = new Backlog()
+  const { gl } = card()
+  const stop = backlog.watch(gl, 1)
+  backlog.drew(0)
+  expect(backlog.full(16)).toBe(true)
+  stop()
+  backlog.watch(gl)
+  backlog.drew(16)
+  expect(backlog.full(33)).toBe(false)
+})
+
 it('never waits for long, and leaves nothing on the card', () => {
   const backlog = new Backlog()
   const { gl, kept } = card()

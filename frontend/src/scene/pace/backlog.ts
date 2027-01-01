@@ -18,13 +18,15 @@ export class Backlog {
   private gl: WebGL2RenderingContext | null = null
   private readonly fences: Fence[] = []
   private watchers = 0
+  private most = MOST
   /** What the last picture took, and when it was seen to be done. */
   private took = 0
   private doneAt = -Infinity
 
-  /** Keeps count from now on. Returns how to stop. */
-  watch(gl: WebGL2RenderingContext): () => void {
+  /** Keeps count from now on, and lets no more than `most` pictures wait. Returns how to stop. */
+  watch(gl: WebGL2RenderingContext, most = MOST): () => void {
     this.gl = gl
+    this.most = Math.min(this.most, most)
     this.watchers++
     let watching = true
     return () => {
@@ -34,6 +36,7 @@ export class Backlog {
       for (const { sync } of this.fences.splice(0)) gl.deleteSync(sync)
       this.gl = null
       this.took = 0
+      this.most = MOST
     }
   }
 
@@ -47,7 +50,7 @@ export class Backlog {
       this.took = now - at
       this.doneAt = now
     }
-    return fences.length >= MOST
+    return fences.length >= this.most
   }
 
   /**
@@ -72,8 +75,8 @@ export const backlog = new Backlog()
 
 let guests = 0
 /** Something large is being made ready on the card, so a board at rest draws less until the returned function is called. */
-export function giveWay(gl: WebGLRenderer): () => void {
-  const stop = backlog.watch(gl.getContext() as WebGL2RenderingContext)
+export function giveWay(gl: WebGLRenderer, most = MOST): () => void {
+  const stop = backlog.watch(gl.getContext() as WebGL2RenderingContext, most)
   guests++
   thrift.busy = true
   let giving = true

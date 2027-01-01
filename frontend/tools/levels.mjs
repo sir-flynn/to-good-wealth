@@ -41,6 +41,9 @@ let tells = true
 /** Does something and says what was made for it. */
 async function watch(page, what, act, done) {
   await page.evaluate(() => window.making.start())
+  await sleep(SETTLED)
+  const usual = await page.evaluate(() => window.making.now.stillMs)
+  await page.evaluate(() => window.making.start())
   const began = Date.now()
   await act()
   await done()
@@ -50,8 +53,8 @@ async function watch(page, what, act, done) {
   console.log(`${what}: ready after ${(took / 1000).toFixed(1)} s, with ${drawn} pictures drawn meanwhile. ${shaders} shaders, ${shapes} shapes of ${(shapeBytes / 1e6).toFixed(1)} MB, ${pictures} pictures handed over`)
   console.log(`  the picture stood still for ${Math.round(stillMs)} ms at most, and the page did not answer for ${Math.round(pageMs)} ms`)
   if (tells) for (const each of new Set(early)) problems.push(`${what}: a shader was used before it was ready: ${each}`)
-  // as long as it takes to make a third of the shaders, and never less than a slow processor may need for one picture
-  const most = wanted.card ? Number(wanted.most) : Math.max(2000, (shaders * shaderMs) / 3)
+  // as long as it takes to make a third of the shaders, and never less than a slow processor may need for a few pictures
+  const most = wanted.card ? Number(wanted.most) : Math.max(2000, (shaders * shaderMs) / 3, usual * 4)
   if (stillMs > most) problems.push(`${what}: the picture stood still for ${Math.round(stillMs)} ms`)
   if (wanted.card && pageMs > ANSWER_MS) problems.push(`${what}: the page did not answer for ${Math.round(pageMs)} ms`)
 }

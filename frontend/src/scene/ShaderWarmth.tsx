@@ -43,8 +43,8 @@ export function ShaderWarmth({ onHold }: { onHold: (holding: boolean) => void })
     const preparation = new Preparation(gl, scene, quality, first ? IN_A_HURRY : undefined)
     const met = new Set(gl.info.programs)
     const judgeAgain = holdJudgement()
-    // without this a slow card falls behind with the picture, and then the whole page waits for it
-    const keepUp = first ? () => {} : drawsInSoftware() ? giveWay(gl) : backlog.watch(gl.getContext() as WebGL2RenderingContext)
+    // Whoever asks the card about a shader waits for every picture that it has still to draw, and the whole page with them, so there is never more than one.
+    const keepUp = first ? () => {} : drawsInSoftware() ? giveWay(gl, 1) : backlog.watch(gl.getContext() as WebGL2RenderingContext, 1)
     understudy.now?.settle()
     coming.look = quality
     if (first) onHold(true)
