@@ -50,7 +50,7 @@ export function Rooms({ house, near }: { house: ModelGeometry; near: boolean }) 
   const { detail, surface } = quality
   const polished = makingOf(quality) === 'fine'
   const always = useRooms('rooms', true)
-  const close = useRooms('close', near)
+  const close = useRooms('close', near && makingOf(quality) !== 'plain') // the plainest has nothing more to show
   const own = useMemo(() => createRoomsMaterial({ detail, surface }, polished), [detail, surface, polished])
   useEffect(() => () => own.material.dispose(), [own])
   useLayoutEffect(() => own.shelter(house.solid), [own, house])

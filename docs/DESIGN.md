@@ -38,7 +38,7 @@ Each of the 31 dreams is a small sculpted model of the real thing, checked again
 
 Six stand on the water around the board, each on an island of its own at the end of a curved stone causeway with lamps, which comes ashore where that dream really has its way in. The shore hides the plinth:
 chalk and grass for downland, snow and dark rock for the Alps, a ring of low rocks for a dream that is itself at sea. Aqualot is the exception: she always lies at anchor far beyond the board, in play or not, and when she is in play
-her plot has a berth with a jetty and a tender instead of a second yacht. The house is always there too, across open water with steps down to a causeway, with a low shore of hills and lit houses across the lake.
+her plot has a berth with a jetty and a tender instead of a second yacht. The house is always there too, furnished room by room (`design/reports/house-design.md`), each room with lamps that come on and go out by themselves, across open water with steps down to a causeway, with a low shore of hills and lit houses across the lake.
 When somebody gives the Plain Bill to the whole table, a stone pillar box (`models/landmarks/`, at most 2,500 triangles) rises in the court across from the dice, no taller than the globe, and the
 five spaces that now cost half get a small bronze sheet.
 The lobby pictures are all drawn at dusk from one side by a script (see the frontend README), so they compare fairly.

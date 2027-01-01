@@ -23,19 +23,40 @@ const RAYS: Record<Making, number> = { plain: 10, soft: 16, fine: 28 }
 /** Within this, a surface darkens another. */
 const NEAR = 0.32
 const LIFT = 0.004
+/** A little smaller than they are, so that what stands against a box is not in it. */
+const SHRUNK = 0.003
 const GOLDEN = 2.399963
 
 const squeeze = (value: number) => Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, value) / MOST_LIGHT)))
 
-/** Where a ray enters a box, or Infinity. A box it begins in is left out, as a shelf would otherwise be dark for touching the wall. */
-function enters(b: readonly number[], ox: number, oy: number, oz: number, ix: number, iy: number, iz: number): number {
-  const ax = (b[0] - ox) * ix, bx = (b[3] - ox) * ix
-  let near = Math.min(ax, bx), far = Math.max(ax, bx)
-  const ay = (b[1] - oy) * iy, by = (b[4] - oy) * iy
-  near = Math.max(near, Math.min(ay, by)); far = Math.min(far, Math.max(ay, by))
-  const az = (b[2] - oz) * iz, bz = (b[5] - oz) * iz
-  near = Math.max(near, Math.min(az, bz)); far = Math.min(far, Math.max(az, bz))
-  return near > 0 && near < far ? near : Infinity
+/** Six numbers to a box: least x, y and z, and then the most. */
+type Boxes = Float64Array
+
+/**
+ * How far a ray goes before it meets one of the boxes, or Infinity; with `until`, the first that is nearer than that will do. A box it begins in is
+ * left out, as a shelf would otherwise be dark for touching the wall. It is asked millions of times, so it makes nothing.
+ */
+function meets(boxes: Boxes, ox: number, oy: number, oz: number, ix: number, iy: number, iz: number, until = 0): number {
+  let first = Infinity
+  for (let i = 0; i < boxes.length; i += 6) {
+    let near = (boxes[ix > 0 ? i : i + 3] - ox) * ix
+    let far = (boxes[ix > 0 ? i + 3 : i] - ox) * ix
+    if (far <= 0 || near >= first) continue
+    const y0 = (boxes[iy > 0 ? i + 1 : i + 4] - oy) * iy
+    const y1 = (boxes[iy > 0 ? i + 4 : i + 1] - oy) * iy
+    if (y0 > near) near = y0
+    if (y1 < far) far = y1
+    if (near >= far) continue
+    const z0 = (boxes[iz > 0 ? i + 2 : i + 5] - oz) * iz
+    const z1 = (boxes[iz > 0 ? i + 5 : i + 2] - oz) * iz
+    if (z0 > near) near = z0
+    if (z1 < far) far = z1
+    if (near > 0 && near < far && near < first) {
+      first = near
+      if (first < until) return first
+    }
+  }
+  return first
 }
 
 const inverse = (value: number) => 1 / (Math.abs(value) < 1e-7 ? 1e-7 : value)
@@ -51,7 +72,7 @@ export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, { bou
   const open = new Float32Array(count)
   const [n, side, over, ray] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()]
   const mean = [0, 0, 0]
-  const boxes = shades.map(([a, b, c, d, e, f]) => [a + 0.003, b + 0.003, c + 0.003, d - 0.003, e - 0.003, f - 0.003])
+  const boxes = Float64Array.from(shades.flatMap((box) => box.map((edge, k) => edge + (k < 3 ? SHRUNK : -SHRUNK))))
 
   for (let i = 0; i < count; i++) {
     const at = i * 3
@@ -69,7 +90,7 @@ export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, { bou
       const strength = (falls * shaped) / (square + lamp.size * lamp.size)
       if (strength * Math.max(...lamp.light) < 0.004) continue
       const [ix, iy, iz] = [inverse(dx), inverse(dy), inverse(dz)]
-      if (boxes.some((box) => enters(box, ox, oy, oz, ix, iy, iz) < 0.97)) continue
+      if (meets(boxes, ox, oy, oz, ix, iy, iz, 0.97) < 0.97) continue
       if (lamp.fire) fire += strength * lamp.light[0]
       else for (let k = 0; k < 3; k++) warm[at + k] += strength * lamp.light[k]
     }
@@ -84,8 +105,7 @@ export function bake(geometry: BufferGeometry, { shades, lamps }: Setting, { bou
       const r = Math.sqrt((k + 0.5) / rays)
       ray.copy(n).multiplyScalar(Math.sqrt(1 - r * r)).addScaledVector(side, r * Math.cos(k * GOLDEN)).addScaledVector(over, r * Math.sin(k * GOLDEN))
       const [ix, iy, iz] = [inverse(ray.x), inverse(ray.y), inverse(ray.z)]
-      let hit = Infinity
-      for (const box of boxes) hit = Math.min(hit, enters(box, ox, oy, oz, ix, iy, iz))
+      let hit = meets(boxes, ox, oy, oz, ix, iy, iz)
       let seen = hit === Infinity
       if (bounds) {
         const exits = [((ix > 0 ? bounds[3] : bounds[0]) - ox) * ix, ((iy > 0 ? bounds[4] : bounds[1]) - oy) * iy, ((iz > 0 ? bounds[5] : bounds[2]) - oz) * iz]
