@@ -19,7 +19,7 @@ export function House({ lamps }: { lamps: number }) {
   useWaterTime()
   return (
     <group>
-      <Sculpted geometry={geometry} detail={detail} lamps={lamps} grain={1} />
+      <Sculpted geometry={geometry} detail={detail} lamps={lamps} grain={1} glass="walls" />
       <Rooms house={geometry} near={near} />
       {detail === 'high' && <LampSpill lamps={lamps} />}
     </group>

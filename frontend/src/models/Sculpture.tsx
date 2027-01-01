@@ -18,6 +18,8 @@ interface Finish {
   grain: number
   /** Whether it stands beyond the reach of the shadow map, and so finds its own shade. */
   beyond?: boolean
+  /** What its glass is for: see glass.ts. */
+  glass?: Parameters<typeof glassFor>[1]
 }
 
 /** A model that is kept for as long as the page is open. */
@@ -27,7 +29,7 @@ export function Sculpture({ name, builder, ...finish }: Finish & { name: string;
 }
 
 /** Draws a sculpted model in two calls (solid, glass) and eases its lamps so they never jump. */
-export function Sculpted({ geometry, detail, lamps, grain, beyond = false }: Finish & { geometry: ModelGeometry }) {
+export function Sculpted({ geometry, detail, lamps, grain, beyond = false, glass }: Finish & { geometry: ModelGeometry }) {
   const { surface, shade } = useQuality()
   const steps = beyond ? shade : 0
   const mesh = useRef<Mesh>(null)
@@ -42,7 +44,7 @@ export function Sculpted({ geometry, detail, lamps, grain, beyond = false }: Fin
     <group dispose={null}>
       <mesh ref={mesh} geometry={geometry.solid} material={solid.material} castShadow receiveShadow />
       {surface === 'finest' && <ModelWater shelter={geometry.solid.userData.shelter} grain={grain} />}
-      {geometry.glass && <mesh geometry={geometry.glass} material={glassFor(surface)} />}
+      {geometry.glass && <mesh geometry={geometry.glass} material={glassFor(surface, glass)} />}
     </group>
   )
 }

@@ -36,10 +36,11 @@ outgoingLight = (seen * mirrored + diffuseColor.rgb * .05 * tinted + glint * .6)
 /** The live lamps of the house stand close before its glass, where each would be seen as a spark that hangs in the air. */
 export const WITHOUT_LAMPS = ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )', '0')
 
-const pane = () => new MeshStandardMaterial({ color: '#cbb6d6', roughness: 0.04, transparent: true, opacity: 0.09, depthWrite: false })
+/** `film` is how much of the sky it lays over what is seen straight through it. */
+const pane = (film: number) => new MeshStandardMaterial({ color: '#cbb6d6', roughness: 0.04, transparent: true, opacity: film, depthWrite: false })
 
-function createClear(): MeshStandardMaterial {
-  const glass = pane()
+function createClear(film: number): MeshStandardMaterial {
+  const glass = pane(film)
   glass.customProgramCacheKey = () => 'model-glass'
   glass.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', WITHOUT_LAMPS).replace('#include <opaque_fragment>', CLEAR)
@@ -47,8 +48,8 @@ function createClear(): MeshStandardMaterial {
   return glass
 }
 
-function createMirroring(): MeshStandardMaterial {
-  const glass = pane()
+function createMirroring(film: number): MeshStandardMaterial {
+  const glass = pane(film)
   glass.customProgramCacheKey = () => 'model-glass-finest'
   glass.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -63,8 +64,9 @@ function createMirroring(): MeshStandardMaterial {
   return glass
 }
 
-const clear = wetten(createClear(), wetGlass)
-const mirroring = wetten(createMirroring(), wetGlass)
+const both = (film: number) => ({ clear: wetten(createClear(film), wetGlass), mirroring: wetten(createMirroring(film), wetGlass) })
+/** Windows with nothing much behind them, and the walls of glass that rooms are looked into through, where the same film would hide them by day. */
+const GLASS = { windows: both(0.09), walls: both(0.045) }
 
 /** Clear when looked through, reflective when seen along its surface. Shared by every model. */
-export const glassFor = (surface: Preset['surface']): MeshStandardMaterial => (surface === 'finest' ? mirroring : clear)
+export const glassFor = (surface: Preset['surface'], use: keyof typeof GLASS = 'windows'): MeshStandardMaterial => GLASS[use][surface === 'finest' ? 'mirroring' : 'clear']

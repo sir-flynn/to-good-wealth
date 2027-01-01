@@ -33,8 +33,11 @@ vSurface = vec4(surface.xy / 255., surface.z / 50., surface.w);
 }
 `
 
+/** How brightly the lamplight is drawn. The lake looks up at ceilings, which are kept dim for whoever looks in, and would mirror a dark house. */
+const GAIN = { eye: 2.1, lake: 11 }
+
 const FRAGMENT_HEAD = /* glsl */ `
-const float GAIN = 2.1;
+uniform float uGain;
 varying vec4 vLamplight;
 varying vec3 vRoom;
 varying float vPolish;
@@ -64,7 +67,7 @@ float glinting() {
 const LAMPLIGHT = /* glsl */ `
 {
   float flicker = 1. + .1 * sin(uTime * 7.3 + vLocal.x * 3.) * sin(uTime * 3.1) + .06 * sin(uTime * 12.7 + vLocal.z * 5.);
-  if (pattern != 3) totalEmissiveRadiance += diffuseColor.rgb * (vLamplight.rgb * GAIN + vec3(1., .34, .08) * vRoom.y * uFire * flicker);
+  if (pattern != 3) totalEmissiveRadiance += diffuseColor.rgb * (vLamplight.rgb * uGain + vec3(1., .34, .08) * vRoom.y * uFire * flicker);
   #ifdef POLISHED
     if (vPolish > 0.) totalEmissiveRadiance += vec3(1., .6, .3) * glinting() * vPolish * 1.2;
   #endif
@@ -90,8 +93,6 @@ export interface RoomsMaterial {
   /** How brightly the lamps of each room burn, in the order of ROOMS. */
   rooms: IUniform<Float32Array>
   fire: IUniform<number>
-  /** Where the camera is, as the house sees it. */
-  eye: IUniform<Vector3>
 }
 
 /** The material of every model, for a sculpture that knows the light that falls on it. */
@@ -101,13 +102,14 @@ export function createRoomsMaterial({ detail, surface }: Pick<Preset, 'detail' |
   const rooms: IUniform<Float32Array> = { value: new Float32Array(ROOMS.length) }
   const fire: IUniform<number> = { value: 0 }
   const eye: IUniform<Vector3> = { value: new Vector3() }
+  const gain: IUniform<number> = { value: GAIN.eye }
   const glints = GLINTS.map(([x, y, z]) => new Vector4(x, y, z, 0))
   const [compile, key] = [material.onBeforeCompile, material.customProgramCacheKey.bind(material)]
   if (polished) material.defines = { ...material.defines, POLISHED: '' }
   material.customProgramCacheKey = () => `${key()} rooms ${polished}`
   material.onBeforeCompile = (shader, renderer) => {
     compile.call(material, shader, renderer)
-    Object.assign(shader.uniforms, { uRooms: rooms, uFire: fire, uEye: eye, uGlints: { value: glints }, uTime: waterTime })
+    Object.assign(shader.uniforms, { uRooms: rooms, uFire: fire, uEye: eye, uGain: gain, uGlints: { value: glints }, uTime: waterTime })
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', `${VERTEX_HEAD}varying float vPolish;\nvoid main() {`)
       .replace('vSurface = surface;', VERTEX_BODY)
@@ -122,8 +124,9 @@ export function createRoomsMaterial({ detail, surface }: Pick<Preset, 'detail' |
     update.apply(material, args)
     const [, , camera, , object] = args
     eye.value.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(toHouse.copy(object.matrixWorld).invert())
+    gain.value = eye.value.y < 0 ? GAIN.lake : GAIN.eye // the mirror of the lake looks from as far below the water
     GLINTS.forEach(([, , , strength, room], i) => { glints[i].w = strength * (i < 3 ? fire.value : rooms.value[room]) })
   }
-  return { material, shelter, rooms, fire, eye }
+  return { material, shelter, rooms, fire }
 }
 const toHouse = new Matrix4()
