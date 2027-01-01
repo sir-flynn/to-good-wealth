@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react'
 import type { GameState, Holding, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { Button } from '../common/Button'
@@ -76,7 +76,7 @@ export function InvestorReports({ state, me, onClose }: Props) {
 
   return (
     <Opened title="Shares" closes="Close the folder" onClose={onClose}>
-      <div className={styles.folder} data-folder>
+      <div className={styles.folder} {...useEscape()}>
         {two && <Button className={styles.book} onClick={() => openPanel('statement')}><Book />Bank book</Button>}
         <nav className={styles.choices} aria-label="In the folder" data-on={two ? undefined : 'dusk'} onKeyDown={step}>
           {two && <div className={styles.head}><h2>Three companies</h2><span>a share</span><p>{ENDS}</p></div>}
@@ -134,6 +134,22 @@ function CardNews({ news, refused }: { news: string | null; refused: string | nu
       {refused && <p role="alert" className={page.done}>{refused}</p>}
     </>
   )
+}
+
+/**
+ * Escape closes an explanation that was asked for, and only then the folder. One that is open because a mouse happened to lie there as the folder
+ * opened under it must not keep the key to itself, so it is not told of it.
+ */
+function useEscape() {
+  const pressed = useRef<EventTarget | null>(null)
+  return {
+    onClickCapture: ({ target }: MouseEvent) => { pressed.current = target },
+    onKeyDownCapture: (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (pressed.current !== event.target) event.stopPropagation()
+      pressed.current = null
+    },
+  }
 }
 
 /** The arrows go from one thing in the folder to the next, and open it. */

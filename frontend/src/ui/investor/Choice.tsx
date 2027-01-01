@@ -5,6 +5,8 @@ import styles from './Folder.module.css'
 
 interface Props { name: string; chosen: boolean; onChoose: () => void; icon?: ReactNode; price?: number; /** Under the name. */ words?: string; children?: ReactNode; label?: string }
 
+const LONG = 21 // letters, past which a name does not fit on a tab in two lines
+
 /** One thing in the folder: a row of the page at the left, or a tab where there is only one page. */
 export const Choice = ({ name, chosen, onChoose, icon, price, words, children, label }: Props) => (
   <li>
@@ -20,7 +22,7 @@ export const Choice = ({ name, chosen, onChoose, icon, price, words, children, l
       }}
     >
       {icon}
-      <span className={styles.named}><span className={`${styles.name} ${name.split(' ').length > 2 ? styles.long : ''}`}>{name}</span>{words && <span className={styles.words}>{words}{children}</span>}</span>
+      <span className={styles.named}><span className={`${styles.name} ${name.length > LONG ? styles.long : ''}`}>{name}</span>{words && <span className={styles.words}>{words}{children}</span>}</span>
       {price !== undefined && <span className={styles.sum}>{money(price)}</span>}
     </button>
   </li>
