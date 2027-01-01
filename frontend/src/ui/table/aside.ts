@@ -9,6 +9,10 @@ export interface AsideNeeds {
   crowded: boolean
   /** How high the headlines are. */
   news: number
+  /** Something is asked of the whole table above it, for which an upright phone gives up its board. */
+  asked?: boolean
+  /** The picture has a slip that rises above it. */
+  slip?: boolean
 }
 
 const [WIDE, WIDER] = [304, 400]
@@ -19,8 +23,12 @@ const SEATS = 88 // as high as the place card of whoever has the turn
 const BOARD = 60
 const THINGS = ['dream', 'book', 'keys', 'passport', 'shares', 'plate'] as const satisfies readonly PlaceName[]
 
+/** On a phone on its side there is not always room beside the dice. Then the card stands over them, and they lie flat. */
+export const liesFlat = (width: number) => width - 542 < 240
+const FLAT = 66
+
 /** The room there is for it, or nothing while a card is out or the dice have gone. */
-export function asidePlace({ form, at }: Places, width: number, height: number, { dice, crowded, news }: AsideNeeds): Box | null {
+export function asidePlace({ form, at }: Places, width: number, height: number, { dice, crowded, news, asked, slip }: AsideNeeds): Box | null {
   const die = at.dice
   if (!die) return null
   if (form === 'laptop') {
@@ -34,10 +42,10 @@ export function asidePlace({ form, at }: Places, width: number, height: number, 
     const [left, right] = [324, width - 12]
     const top = 64 + news
     if (!dice) return [Math.max(left, right - WIDE), top, right, height - 10]
-    return die[0] - GAP - left >= 240 ? [left, top, die[0] - GAP, height - 10] : [left, top, right, die[1] - GAP / 2]
+    return liesFlat(width) ? [left, top, right, height - 10 - FLAT - GAP] : [left, top, die[0] - GAP, height - 10]
   }
-  const foot = at.bay![3]
-  return [die[0], 56 + news + BOARD + GAP, die[2], foot]
+  const foot = Math.min(at.bay![3], at.dream![1] - (slip ? 32 : 0))
+  return [die[0], 56 + news + (asked ? 0 : BOARD) + GAP, die[2], foot]
 }
 
 /** Every edge that is covered, with the small card out. `high` is how much of its room it takes. */
@@ -57,6 +65,7 @@ export function footPlace({ form, at, clear }: Places, width: number, height: nu
     return { left: margin, right: card ? width - card[0] + 40 : margin, bottom: clear.bottom + 8 }
   }
   if (form === 'side') return card ? { left: 12, right: width - card[0] + 24, top: 60 + news } : { left: 320, right: 12, bottom: height - at.bay![3] }
-  if (!at.bay) return null
+  const top = at.bay && (card ? aside![3] - high - 8 : at.bay[3]) - 44
+  if (!at.bay || top! < clear.top + news) return null // the card has all of the board
   return { left: at.bay[2] - (width - 32 > 560 ? 560 : width - 32), right: width - at.bay[2], bottom: height - at.bay[3] + (card ? high + 8 : 0) }
 }

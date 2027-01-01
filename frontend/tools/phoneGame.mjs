@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { devices } from 'playwright'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
-import { NAMES } from './names.mjs'
-import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { NAMES, ON_TABLE } from './names.mjs'
+import { button, isTheirMove, openCorner, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 import { checkTouch } from './touch.mjs'
 
@@ -57,7 +57,7 @@ const canGrow = (person) => me(person).holdings.some(({ ways = [] }) => ways.som
 
 /** Has a business grown, which the balance sheet offers before a roll. */
 async function grow(person) {
-  await tap(person, /^£/)
+  await tap(person, ON_TABLE ? NAMES.moneyOrCash : /^£/)
   await look(person, 'the balance sheet')
   await sheetOf(person).getByRole('button', { name: NAMES.growOrDoUp }).first().tap()
   const opened = Date.now()
@@ -73,6 +73,7 @@ async function grow(person) {
 
 /** One asks, the other agrees, and either may go on. */
 async function pause(asker, asked) {
+  await openCorner(asker, NAMES.settings)
   await tap(asker, NAMES.settings)
   await look(asker, 'the settings')
   await tap(asker, NAMES.pauseGame)
@@ -92,6 +93,7 @@ async function lock(person, line) {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (away ? 'hidden' : 'visible') })
     document.dispatchEvent(new Event('visibilitychange'))
   }, hidden)
+  await openCorner(person, NAMES.help)
   await tap(person, NAMES.help)
   await hide(true)
   line.cut()
@@ -134,6 +136,7 @@ async function vote(both) {
 
 /** Turning a phone round keeps whatever is open and everything that was typed. */
 async function turnRound(person, viewport) {
+  await openCorner(person, NAMES.help)
   await tap(person, NAMES.help)
   await person.page.setViewportSize(viewport)
   await look(person, 'how to play, turned round')

@@ -44,6 +44,10 @@
   pointer-events: auto;
 }
 
+:global([data-form='side']) .flag[data-last] svg {
+  display: none;
+}
+
 /* What stands in the corner lies on the sky, and is as large as a thumb and no larger. */
 .tools > button {
   display: grid;

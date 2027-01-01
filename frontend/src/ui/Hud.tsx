@@ -29,7 +29,7 @@ import { useShown } from './turn/useShown'
 import { type Layout as Form, useLayout } from './useLayout'
 
 /** The sizes that the table is laid at. Any other still has the old frame, whatever was asked for. */
-const LAID: readonly Form[] = ['laptop']
+const LAID: readonly Form[] = ['laptop', 'portrait', 'landscape']
 const LAYOUTS = { laptop: LaptopLayout, portrait: PortraitLayout, landscape: LandscapeLayout }
 
 /** Everything drawn over the board during a game. */

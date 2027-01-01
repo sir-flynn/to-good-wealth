@@ -31,6 +31,15 @@
   gap: 12px;
 }
 
+/* So that the room for a thumb round its question mark reaches over no button. */
+.apart:not(:empty) {
+  padding-bottom: 4px;
+}
+
+.apart:empty {
+  display: none;
+}
+
 /* The wrapper takes no part in the layout, so the final buttons can stick to the bottom of the whole step. */
 .actions {
   display: contents;

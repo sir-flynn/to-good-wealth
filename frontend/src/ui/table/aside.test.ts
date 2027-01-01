@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { asidePlace, clearBeside, footPlace } from './aside'
+import { asidePlace, clearBeside, footPlace, liesFlat } from './aside'
 import { layOf } from './lay'
 import { type Box, placesFor } from './places'
 
@@ -10,6 +10,7 @@ it.each(WINDOWS)('has room for the small card on %d by %d, clear of everything t
   for (const ring of ['inner', 'outer'] as const) for (const dice of [true, false]) for (const crowded of [true, false]) for (const news of [0, 88]) {
     const places = placesFor(width, height, { ring })
     const aside = asidePlace(places, width, height, { dice, crowded, news })!
+    const flat = places.form === 'side' && liesFlat(width)
     const [left, top, right, bottom] = aside
     expect(left).toBeGreaterThanOrEqual(0)
     expect(right).toBeLessThanOrEqual(width)
@@ -17,7 +18,8 @@ it.each(WINDOWS)('has room for the small card on %d by %d, clear of everything t
     if (!news) expect(bottom - top).toBeGreaterThanOrEqual(100)
     for (const [name, box] of Object.entries(places.at)) {
       if (!box || name === 'bay' || (name === 'dice' && !dice)) continue // the first makes way, and the second has gone
-      expect(meet(aside, box), `${name}, ${ring}, ${news}`).toBe(false)
+      const lies: Box = name === 'dice' && flat ? [box[0], box[3] - 66, box[2], box[3]] : box // beside their words, and not above them
+      expect(meet(aside, lies), `${name}, ${ring}, ${news}`).toBe(false)
     }
   }
 })

@@ -6,7 +6,6 @@ import { endRoom, makesRoom, useCeremony } from '../../scene/honours/room'
 import { lookBack, lookWide, recentre, useBoard } from '../../scene/store'
 import { leaveTown, useGuide } from '../../scene/town/guide'
 import { useAway } from '../../scene/world/away'
-import text from '../common/text.module.css'
 import { useLongRead } from '../craze/useLongRead'
 import { FlyButton } from '../hobby/FlyButton'
 import { useUnread } from '../investor/useUnread'
@@ -17,11 +16,10 @@ import { type ThingName, thingsOf, touchedBy } from '../logic/things'
 import { DreamReady } from '../money/DreamReady'
 import type { PanelName } from '../panels'
 import { CallContext } from '../turn/CallContext'
-import { CASE_FIRST } from '../turn/RollButtons'
 import { useCrowded } from '../turn/useCrowded'
 import { type Move, useMove } from '../turn/useMove'
 import { useLayout } from '../useLayout'
-import { asidePlace } from './aside'
+import { type AsideNeeds, asidePlace } from './aside'
 import { Brand } from './Brand'
 import { Corner, Flag } from './Corner'
 import { Cover } from './Cover'
@@ -54,7 +52,8 @@ const waitsIn = ({ moment, props: { state } }: Move): string =>
 
 /** "Things on the table": place cards along the top, this player's things at the front edge, and the move at the right or under a thumb. Where each stands is said by `places.ts`. */
 export function TableLayout({ state, me, moving, open }: LayoutProps) {
-  const upright = useLayout() === 'portrait'
+  const layout = useLayout()
+  const upright = layout === 'portrait'
   const move = useMove(state, me, moving)
   const told = useStill(state, moving)
   const unread = useUnread(told)
@@ -100,9 +99,10 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
     ring: me.ring, seats: state.players.length, playing: state.players.findIndex(({ id }) => id === told.turnId),
     dealt: dealt && !hides, touched: aboutIn(move, state, me), story, need, least: need, folded: hides, strip,
   }
-  const beside = { crowded: crowded && lay === 'dice', dice: lay === 'dice', news }
   const slips = slipsFor(told, me, mine)
   const plain = plainNews(told, me, unread)
+  if (layout === 'landscape' && dealt) delete plain.dream // it lies in the lower row then, where there is no room for a slip, and its face says the same
+  const beside: AsideNeeds = { crowded: crowded && lay === 'dice', dice: lay === 'dice', news, asked: Boolean((state.pause && !state.pause.on) || state.call || me.still), slip: Boolean(plain.dream ?? slips.dream.length) }
   const openSeat = () => open('table') // of one player, once a place card opens by itself
 
   return (
@@ -122,7 +122,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
   )
 }
 
-interface Here { move: Move; dealt: boolean; bare: boolean; story: boolean; beside: { crowded: boolean; dice: boolean; news: number }; onHeight: (height: Height) => void }
+interface Here { move: Move; dealt: boolean; bare: boolean; story: boolean; beside: AsideNeeds; onHeight: (height: Height) => void }
 
 const asideIn = (places: Places, width: number, height: number, beside: Here['beside']) => asidePlace(places, width, height, beside)
 
@@ -130,7 +130,6 @@ const asideIn = (places: Places, width: number, height: number, beside: Here['be
 function MoveHere({ move, dealt, bare, story, beside, onHeight }: Here) {
   const { places, width, height } = usePlaces()
   const { state, me, act, busy } = move.props
-  const sued = beside.dice && Boolean(caseToAnswer(state, me))
   if (dealt) return <MoveCard move={move} onHeight={onHeight} cash={story && !places.at.book ? money(me.cash) : undefined} />
   const aside = asideIn(places, width, height, beside)
   return (
@@ -142,11 +141,8 @@ function MoveHere({ move, dealt, bare, story, beside, onHeight }: Here) {
           aside={aside}
           foot={beside.dice || places.form === 'upright'}
           onHeight={onHeight}
-          below={<>
-            <DreamReady state={state} me={me} />
-            {sued && <p className={text.note}>{CASE_FIRST}</p>}
-            {beside.dice && <FlyButton state={state} me={me} act={act} busy={busy} closed={sued} />}
-          </>}
+          inside={<DreamReady state={state} me={me} />}
+          below={beside.dice && <FlyButton state={state} me={me} act={act} busy={busy} closed={Boolean(caseToAnswer(state, me))} />}
         />
       )}
     </>

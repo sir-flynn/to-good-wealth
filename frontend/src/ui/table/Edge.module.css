@@ -4,6 +4,15 @@
   font-weight: 400;
 }
 
+.line {
+  display: contents;
+}
+
+/* The words keep to the line of their button on a phone, over two lines if they must. */
+.line.line > div > p {
+  flex-basis: 120px;
+}
+
 /* A bar of its own on other frames, and here a part of the line that it stands in. */
 .town {
   position: absolute;
@@ -30,8 +39,20 @@
   padding-inline: 16px;
 }
 
-.town > aside > p {
-  padding-inline: 0;
+.town.town > aside > p {
+  flex: 1 1 120px;
+  padding: 0;
+  line-height: 20px;
+}
+
+.town.town > aside > p > span {
+  line-height: 18px;
+}
+
+@media (max-width: 359px) {
+  .town.town > aside > p > span {
+    display: none;
+  }
 }
 
 /* Empty but for its buttons, so a hand between them turns the board. */

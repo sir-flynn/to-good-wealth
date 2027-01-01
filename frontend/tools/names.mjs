@@ -98,6 +98,8 @@ if (ON_TABLE) Object.assign(NAMES, {
   money: /^Bank book/,
   moneyOrCash: /^Bank book/,
   shares: /^Shares/,
+  corner: /^Settings, sound and help/,
+  settings: /^Settings$/,
   showMove: /^Show the (card|pause)$/,
   everything: 'What has happened',
 })

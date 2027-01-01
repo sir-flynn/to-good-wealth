@@ -3,6 +3,37 @@
   pointer-events: auto;
 }
 
+/* Side by side on a phone, with the time under the name, so that both take one line of it. */
+:global(:is([data-form='upright'], [data-form='side'])) .lines:not([hidden]) {
+  display: flex;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines > div:empty {
+  display: none;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines button {
+  flex-wrap: wrap;
+  height: 100%;
+  padding: 4px 10px;
+  border-top: 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines button > span:last-child {
+  flex: 1 0 100%;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines > button {
+  height: auto;
+}
+
 .lines[hidden] {
   display: none;
 }

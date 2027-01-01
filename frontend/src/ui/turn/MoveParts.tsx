@@ -12,7 +12,7 @@ import type { Move } from './useMove'
 import { Waiting } from './Waiting'
 
 /** What a move is made of in either frame: questions to the whole table, the moment itself, and who is waited for. `below` stays in view under it. */
-export function MoveParts({ move, content, below }: { move: Move; /** The part that scrolls. */ content?: RefObject<HTMLDivElement | null>; below?: ReactNode }) {
+export function MoveParts({ move, content, inside, below }: { move: Move; /** The part that scrolls. */ content?: RefObject<HTMLDivElement | null>; /** At the end of what scrolls. */ inside?: ReactNode; below?: ReactNode }) {
   const own = useRef<HTMLDivElement>(null)
   const scrolled = content ?? own
   const more = useMoreBelow(scrolled)
@@ -33,6 +33,7 @@ export function MoveParts({ move, content, below }: { move: Move; /** The part t
         {(stage === 'roll' || stage === 'choose') && <PassedNote state={state} myId={me.id} />}
         <Stage {...props} />
         {stage === 'card' && missed}
+        {inside}
       </div>
       {below}
       {!moving && !pause?.on && !(reading && !needed) && <Waiting state={state} myId={me.id} />}

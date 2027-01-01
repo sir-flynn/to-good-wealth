@@ -53,6 +53,15 @@ export async function tellWhatWasSeen(browser) {
 }
 
 export const button = ({ page }, name) => page.getByRole('button', { name })
+/** In the new frame, one button in the corner of a small window has settings, sound, help and what has happened in it. */
+export async function openCorner(person, name) {
+  if (!ON_TABLE) return
+  await button(person, name).or(button(person, NAMES.corner)).first().waitFor() // neither is there while a sheet is closing
+  if (await button(person, name).count()) return
+  await button(person, NAMES.corner).focus()
+  await person.page.keyboard.press('Enter')
+  await button(person, name).first().waitFor()
+}
 export const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
 export const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)

@@ -17,7 +17,7 @@ interface Scene { wide?: boolean; town?: string | null; status?: 'open' | 'recon
 function InGame({ wide = false, town = null, status = 'open' }: Scene) {
   useState(() => {
     localStorage.setItem('tgw-frame', 'table')
-    setTips(false) // theirs is the one button of today that is lower than a thumb, and H has it
+    setTips(true)
     useGame.setState({ status, letters: null })
     useBoard.setState({ wide, looking: false, picture: 'drawn' })
     useGuide.setState({ open: town !== null, at: town, asked: town !== null })

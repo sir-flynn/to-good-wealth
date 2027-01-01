@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
-import { NAMES } from './names.mjs'
+import { NAMES, ON_TABLE } from './names.mjs'
 import { button, isTheirMove, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
@@ -145,9 +145,14 @@ async function checkSheets(person, picture) {
   const { page } = person
   const { width, height } = page.viewportSize()
   for (const [what, name] of SHEETS) {
-    const opener = button(person, name).first()
+    const inCorner = ON_TABLE && !(await button(person, name).count())
+    const opener = button(person, inCorner ? NAMES.corner : name).first()
     await opener.focus() // which waits for it, and fails without it
     await page.keyboard.press('Enter')
+    if (inCorner) {
+      await button(person, name).focus()
+      await page.keyboard.press('Enter')
+    }
     const sheet = page.getByRole('dialog')
     await sheet.waitFor()
     await picture(`sheet ${what}`)
@@ -313,6 +318,7 @@ async function play(browser, server, screen) {
     await picture('opening')
     await checkPage(ada, 'The game')
     await checkDrawn(ada, 'The game')
+    if (ON_TABLE && screen !== 'laptop') await button(ada, NAMES.carryOn).first().click() // a phone with a card out has only what the card is about
     await checkSheets(ada, picture)
     breaking = true
     await checkDrop(ada, line)

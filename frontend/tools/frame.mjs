@@ -11,7 +11,7 @@ import { wrongs } from './table/measure.mjs'
 import { faults, MARK, THUMB } from './touch.mjs'
 import { world } from './world/plugin.mjs'
 
-const SIZES = ['1366x768', '1366x650', '1280x720', '1024x768', '960x560', '1920x1080']
+const SIZES = ['1366x768', '1366x650', '1280x720', '1024x768', '960x560', '1920x1080', '390x844', '390x664', '360x740', '320x640', '768x1024', '844x390', '667x375']
 const ABREAST = 4
 
 const args = process.argv.slice(2)

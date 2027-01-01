@@ -13,7 +13,7 @@ import type { Box } from './places'
 import { footPlace } from './aside'
 import styles from './Edge.module.css'
 import { Strip } from './Strip'
-import { fromTop, usePlace, usePlaces } from './usePlaces'
+import { fromTop, usePlaces } from './usePlaces'
 
 /** On the edge of the table while the camera is at the whole bay, a dream or the house: what is in view, and the way back. */
 export function BayStrip({ state }: { state: GameState }) {
@@ -28,23 +28,26 @@ export function BayStrip({ state }: { state: GameState }) {
     return () => { setTimeout(() => { if (document.activeElement === document.body) (document.getElementById(MOVE_PANEL) ? toMove() : document.querySelector<HTMLElement>('[data-bay] button')?.focus({ preventScroll: true })) }) }
   }, [])
   return (
-    <Strip actions={<Button ref={ref} primary onClick={() => lookRound(true)}>Back to the board</Button>}>
-      {wide ? 'The whole bay.' : dream ? `${dream}.` : 'The house.'}{needed && ' It is your turn at the table.'}
+    <div className={styles.line}><Strip actions={<Button ref={ref} primary onClick={() => lookRound(true)}>Back to the board</Button>}>
+      {wide ? 'The whole bay.' : dream ? `${dream}.` : 'The house.'}{needed && (form === 'laptop' ? ' It is your turn at the table.' : ' It is your turn.')}
       {form === 'laptop' && <span className={styles.how}>{wide ? 'Press a dream or a town to go there. Drag to look round.' : 'Drag to look round.'}</span>}
-    </Strip>
+    </Strip></div>
   )
 }
 
 /** The same at somebody's town, whose own words say how to look. */
 export function TownStrip({ state, me }: { state: GameState; me: Player }) {
-  const style = usePlace('strip')
-  return style && <div className={styles.town} style={style}><TownBar players={state.players} myId={me.id} /></div>
+  const { places: { at, form }, height } = usePlaces()
+  const box = at.strip
+  return box && <div className={styles.town} style={{ left: 0, right: 0, minHeight: box[3] - box[1], ...(form === 'side' ? { top: box[1] } : { bottom: height - box[3] }) }}><TownBar players={state.players} myId={me.id} /></div>
 }
 
 interface FoldProps { waits: string; paused: boolean; onShow: () => void }
 
 /** In place of a card on an upright phone that has been put away: what waits, and how to have it back. */
-export const FoldedStrip = ({ waits, paused, onShow }: FoldProps) => <Strip actions={<Button primary onClick={onShow}>{paused ? 'Show the pause' : 'Show the card'}</Button>}>{waits}</Strip>
+export const FoldedStrip = ({ waits, paused, onShow }: FoldProps) => (
+  <div className={styles.line}><Strip actions={<Button primary onClick={onShow}>{paused ? 'Show the pause' : 'Show the card'}</Button>}>{waits}</Strip></div>
+)
 
 interface FoldButtonProps { folded: boolean; style?: CSSProperties; onFold: () => void }
 
@@ -81,9 +84,11 @@ export function BoardFoot({ state, me, aside, high, news, fold }: FootProps) {
     return box && <div className={styles.foot} style={{ ...fromTop(box), width: undefined, left: undefined, right: width - box[2] }} data-bay>{out && <BayButton />}{fold && <FoldButton {...fold} />}</div>
   }
   const dealt = Boolean(places.at.card)
+  const wide = width - foot.left - foot.right
+  const hinted = !dealt && (places.form === 'laptop' || (places.form === 'side' ? wide >= 380 : height - foot.bottom! - 160 > news)) // a phone with much to read has no room for it
   return (
     <div className={styles.foot} style={foot} data-bay>
-      {!dealt && <BoardHint state={state} />}
+      {hinted && <BoardHint state={state} />}
       <TownBar players={state.players} myId={me.id} />
       {(!dealt || out) && <BayButton />}
       {fold && <FoldButton {...fold} />}

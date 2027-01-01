@@ -30,6 +30,7 @@ import { Decisions } from './Decisions'
 import { EscapeNote } from './EscapeNote'
 import { RollButtons } from './RollButtons'
 import { Stage } from './Stage'
+import styles from './Stage.module.css'
 import { NEWS_SHOWN, TurnNews } from './TurnNews'
 import type { ActionSender } from './useAction'
 import { useCrowded } from './useCrowded'
@@ -88,7 +89,7 @@ export function RollStage({ me, state, act, busy }: Props) {
       {!inPanel && <HiddenLine />}
       {!inPanel && <InvestorNews state={state} me={me} />}
       {onTable && <RowMoney state={state} me={me} />}
-      {onTable && <Runway state={state} me={me} />}
+      {onTable && <div className={styles.apart}><Runway state={state} me={me} /></div>}
       <CallTime state={state} me={me} act={act} busy={busy} />
     </Stage>
   )

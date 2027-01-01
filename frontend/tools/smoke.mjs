@@ -6,8 +6,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { chosenBrowser, launch } from './browsers.mjs'
-import { NAMES } from './names.mjs'
-import { button, isTheirMove, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { NAMES, ON_TABLE } from './names.mjs'
+import { button, isTheirMove, openCorner, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
 const GAME_PATIENCE = 240_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
@@ -68,8 +68,10 @@ async function checkQuestion({ page, state: { card } }) {
 /** The explanation of a figure is as wide as the line the figure is on, not squeezed beneath its label. */
 async function checkExplanation({ page }) {
   const usual = page.viewportSize()
-  await page.setViewportSize({ width: 667, height: 375 })
+  if (ON_TABLE) await page.setViewportSize({ width: 1366, height: 768 }) // a phone with a card out has only what the card is about
+  else await page.setViewportSize({ width: 667, height: 375 })
   await page.getByRole('button', { name: NAMES.shares }).click()
+  await page.setViewportSize({ width: 667, height: 375 })
   const sheet = page.getByRole('dialog')
   const mark = page.getByRole('button', { name: NAMES.cashLeft })
   await sheet.locator(mark).first().click()
@@ -108,11 +110,12 @@ async function checkPause(asker, asked) {
   }
   const inPanel = ({ page: at }) => at.evaluate(() => Boolean(document.activeElement?.closest('section')))
   await page.setViewportSize({ width: 667, height: 375 })
+  await openCorner(asker, NAMES.settings)
   await button(asker, NAMES.settings).click()
   await button(asker, NAMES.pauseGame).click()
   const question = page.getByRole('group', { name: NAMES.aPause })
   await question.waitFor()
-  await page.getByRole('region', { name: NAMES.move }).locator('> div').last().evaluate((box) => box.scrollTo(0, box.scrollHeight))
+  await page.getByRole('region', { name: NAMES.move }).locator(ON_TABLE ? '[data-card] > div' : '> div').last().evaluate((box) => box.scrollTo(0, box.scrollHeight))
   const { y, height } = await question.boundingBox()
   assert(y >= 0 && y + height <= 375, 'A question about a pause is out of sight')
   await press(asked, NAMES.pause)
@@ -200,6 +203,7 @@ async function play(browser, url) {
   let reader = first === ada ? bea : ada
   await checkSheetEdges(reader)
   await checkPause(first, reader)
+  await openCorner(reader, NAMES.help)
   await button(reader, NAMES.help).click()
   const questioned = new Set()
   let told = false

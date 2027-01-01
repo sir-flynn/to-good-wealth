@@ -11,6 +11,7 @@ import { AT_SEA } from '../seats'
 import { ringCount } from '../spaces'
 import { aqualotView, closeView, cramped, defaultView, dreamView, FOV, frame, type Insets, NO_INSETS, type View, viewDirection, wideView } from './framing'
 import { insetsFor, insetsForBay, insetsForClose, insetsForTown, type Screen, tooThinForLabels } from './insets'
+import { placesFor } from '../../ui/table/places'
 
 const CASES: [string, number, number, Insets][] = [
   ['laptop', 1440, 900, { ...NO_INSETS, right: 340, top: 64 }],
@@ -285,4 +286,38 @@ it('has a town above the sheet for somebody who may be reading it, and lower dow
   expect(insetsForTown(insets, 'portrait', true)).toMatchObject({ top: 160, bottom: 200 })
   const sideways = insetsFor('game', 'landscape', 844, 390, false, 340)
   for (const asked of [true, false]) expect(insetsForTown(sideways, 'landscape', asked)).toEqual(sideways)
+})
+
+/** What a table covers, with a card out as high as any or with none. */
+const TABLES = ['1366x768', '1024x768', '960x560', '390x844', '390x664', '360x740', '844x390', '667x375', '768x1024'].flatMap((size) => [{}, { dealt: true }, { dealt: true, need: 420, least: 420 }].map((moment) => [size, moment] as const))
+
+it.each(TABLES)('keeps the space in play in what a table on %s leaves of the board, %o', (size, moment) => {
+  const [width, height] = size.split('x').map(Number)
+  const { clear, form } = placesFor(width, height, moment)
+  const layout = form === 'laptop' ? 'laptop' : form === 'upright' ? 'portrait' : 'landscape'
+  const insets = insetsFor('game', layout, width, height, false, { ...clear, whole: true })
+  const board = height - insets.top - insets.bottom
+  if (board < 60) return // the card has all of it
+  const whole = defaultView(width, height, insets)
+  const close = cramped(width, height, insets)
+  const { position } = tileOf('inner', 3)
+  const view = close ? closeView(whole, position) : whole
+  const framing = frame(view, width, height, close ? insetsForClose(insets, height, 0) : insets)
+  const camera = new PerspectiveCamera(FOV, width / height, 0.5, 3000)
+  camera.position.copy(viewDirection(view)).multiplyScalar(framing.distance)
+  camera.lookAt(0, 0, 0)
+  camera.updateMatrixWorld()
+  const at = new Vector3(...(close ? [0, 0, 0] as const : position)).project(camera)
+  const [x, y] = [((at.x + framing.shiftX + 1) / 2) * width, ((1 - at.y - framing.shiftY) / 2) * height]
+  expect(x).toBeGreaterThan(insets.left)
+  expect(x).toBeLessThan(width - insets.right)
+  expect(y).toBeGreaterThan(insets.top)
+  expect(y).toBeLessThan(height - insets.bottom)
+})
+
+it('adds nothing for lines or a sheet that folds to edges which a table has said', () => {
+  const clear: Insets = { top: 56, right: 0, bottom: 358, left: 0, whole: true }
+  expect(insetsForBay(clear, 'game', 'portrait', 100)).toBe(clear)
+  expect(insetsForTown(clear, 'portrait', true)).toBe(clear)
+  expect(insetsForTown(clear, 'portrait', false)).toEqual(clear)
 })
