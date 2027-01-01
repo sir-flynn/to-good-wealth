@@ -34,7 +34,7 @@ export function RaceChoice({ state, hosting }: { state: GameState; hosting: bool
               />
               <span className={styles.name}>{NAMES[length]}</span>
               <span>{flag} points</span>
-              <span>{hoursOf(minutes)}</span>
+              <span className={styles.time}>{hoursOf(minutes)}</span>
             </label>
           ))}
         </div>

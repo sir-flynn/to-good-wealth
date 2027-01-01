@@ -1,0 +1,7 @@
+/* Never seen: it is measured, so that a sheet keeps clear of a phone's camera. */
+.inner {
+  position: fixed;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
+  visibility: hidden;
+  pointer-events: none;
+}

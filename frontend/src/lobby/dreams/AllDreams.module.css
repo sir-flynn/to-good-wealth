@@ -1,0 +1,100 @@
+.all {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+/* It stays as the others pass beside it. */
+.chosen {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.name {
+  font-size: 21px;
+  line-height: 26px;
+}
+
+.place {
+  margin: 2px 0 6px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.words {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  line-height: 22px;
+}
+
+.words p:not(:has(strong)) {
+  display: block;
+  color: var(--quiet);
+}
+
+/* A phone keeps its name and what it takes at the top, and the words scroll away. */
+@media (orientation: portrait) {
+  .all {
+    --under: 112px;
+
+    display: block;
+  }
+
+  .chosen {
+    display: contents;
+  }
+
+  .picture {
+    display: none;
+  }
+
+  .head {
+    position: sticky;
+    z-index: 1;
+    top: -6px;
+    padding: 6px 0 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--ground);
+  }
+
+  .head p > span {
+    display: inline;
+    font: 700 16px/22px var(--albert);
+  }
+
+  .head p > span:last-child:not(:first-child) {
+    display: block;
+    font-weight: 400;
+  }
+
+  .words {
+    margin-bottom: 16px;
+    border-top: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .all {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 20px;
+  }
+
+  .chosen {
+    position: static;
+  }
+
+  .picture {
+    height: 84px;
+    overflow: hidden;
+  }
+
+  .name {
+    font-size: 17px;
+    line-height: 22px;
+  }
+}

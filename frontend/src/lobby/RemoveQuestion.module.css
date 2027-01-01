@@ -1,0 +1,18 @@
+.question {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.question p {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.question button {
+  flex: 1;
+}

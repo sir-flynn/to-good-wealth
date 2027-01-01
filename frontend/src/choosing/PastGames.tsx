@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { audio } from '../audio'
 import { Button } from '../ui/common/Button'
-import { Dialog } from '../ui/common/Dialog'
+import { Sheet } from '../ui/help/Sheet'
 import text from '../ui/common/text.module.css'
 import { ordinal } from '../ui/logic/moments'
 import { capital } from '../ui/logic/relying'
@@ -25,7 +25,7 @@ export function PastGamesButton({ className }: { className: string }) {
           setOpen(true)
         }}
       >
-        Past games
+        Games on this device
       </button>
       {open && <PastGames onClose={() => setOpen(false)} />}
     </>
@@ -41,9 +41,9 @@ function PastGames({ onClose }: { onClose: () => void }) {
     if (gone) setGames([])
   }
   return (
-    <Dialog title="Past games" onClose={onClose}>
+    <Sheet title="Games on this device" aside onClose={onClose}>
       <PastGamesList games={games} refused={refused} onDelete={onDelete} />
-    </Dialog>
+    </Sheet>
   )
 }
 

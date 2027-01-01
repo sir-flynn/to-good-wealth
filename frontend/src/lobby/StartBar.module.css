@@ -1,53 +1,89 @@
-.bar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.hint {
+  min-height: 22px;
+  margin-bottom: 30px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 .buttons {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .buttons > button {
-  flex: 1 1 auto;
-  min-height: 52px;
-  padding-inline: 12px;
+  flex: 1 1 0;
+  min-height: 58px;
+  padding-inline: 10px;
+  border-width: 2px;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 700;
 }
 
-.hint:empty,
-.waiting:empty {
-  display: none;
+.buttons > .main {
+  font: 400 17px/1.25 var(--krona);
 }
 
-.hint,
-.waiting {
-  color: var(--soft);
-  line-height: 1.4;
+/* Out of reach it is a paper that waits, not a lamp. */
+.buttons > .main[aria-disabled] {
+  border: 2px dashed var(--dusk);
+  background: var(--paper);
+  color: var(--dusk);
 }
 
-.waiting {
-  color: var(--lamplight);
-  font-weight: 600;
+/* A low laptop. */
+@media (orientation: landscape) and (min-width: 960px) and (max-height: 739px) {
+  .hint {
+    margin-bottom: 14px;
+  }
 }
 
-/* On its side a phone has room for little but these, and "Start without Bea" already says who is being waited for. */
-@media (orientation: landscape) and (max-height: 559px) {
-  .said {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+@media (orientation: portrait) {
+  .hint {
+    margin-bottom: 8px;
   }
 
-  .buttons > .without {
-    flex: 1 1 0;
-    font-size: 14px;
+  .hint:empty,
+  .hint:has(.spare) {
+    display: none; /* the two pages say as much */
   }
 
-  .buttons:has(> .without) > :last-child {
+  .buttons {
+    gap: 8px;
+  }
+
+  .buttons > .main:only-child {
+    min-height: 62px;
+    font-size: 19px;
+  }
+}
+
+/* On its side a phone has one line for both. */
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hint {
     flex: 1 1 0;
+    margin: 0;
+    line-height: 19px;
+  }
+
+  .buttons {
+    flex: 1.6 1 0;
+    gap: 8px;
+  }
+
+  .buttons > button {
+    min-height: 48px;
+    font-size: 15px;
+    line-height: 1.15;
+  }
+
+  .buttons > .main {
+    font-size: 15px;
   }
 }

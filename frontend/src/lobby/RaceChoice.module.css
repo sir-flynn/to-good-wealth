@@ -1,70 +1,70 @@
 .race {
-  margin-top: 22px;
+  line-height: 22px;
 }
 
 .heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 8px;
 }
 
 .title {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .guess {
   color: var(--quiet);
-  font-size: 14px;
 }
 
 .lengths {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 
 .length {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 6px 2px 7px 8px;
-  background: var(--plum);
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.4;
+  display: grid;
+  grid-template-columns: 3fr 3fr 4fr;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--mauve);
+  font-weight: 500;
   cursor: pointer;
 }
 
 .length input {
   position: absolute;
-  inset: 0;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
   margin: 0;
   opacity: 0;
-  cursor: pointer;
+  pointer-events: none; /* its label takes the press */
 }
 
 .name {
-  color: var(--plaster);
-  font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.length:hover .name {
-  color: var(--lamplight);
+.time {
+  text-align: right;
+}
+
+.length:hover {
+  background: var(--press);
 }
 
 .length:has(:checked) {
-  background: var(--lamplight);
-  color: var(--dusk);
-}
-
-.length:has(:checked) .name {
-  color: var(--dusk);
+  border-color: var(--button-line);
+  background: var(--button-line);
+  color: var(--ground);
 }
 
 .length:has(:focus-visible) {
-  outline: 2px solid var(--plaster);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -73,12 +73,35 @@
 }
 
 .note {
-  margin-top: 6px;
-  color: var(--soft);
-  font-size: 14px;
-  line-height: 1.4;
+  margin-top: 8px;
+  color: var(--quiet);
 }
 
 .race > label {
-  margin-top: 2px;
+  min-height: 60px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* A low or narrow laptop has them side by side. */
+@media (orientation: landscape) and (min-width: 960px) and (min-height: 560px) and (max-height: 739px), (orientation: landscape) and (min-width: 960px) and (min-height: 560px) and (max-width: 1279px) {
+  .lengths {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .length {
+    display: block;
+    padding: 5px 8px;
+    line-height: 20px;
+  }
+
+  .length > span {
+    display: block;
+    text-align: left;
+  }
+
+  .note {
+    line-height: 20px;
+  }
 }

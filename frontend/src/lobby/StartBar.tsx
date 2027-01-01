@@ -1,8 +1,8 @@
-import { audio } from '../audio'
 import type { GameState, Player } from '../net/protocol'
 import { useGame } from '../net/store'
+import { Button } from '../ui/common/Button'
 import styles from './StartBar.module.css'
-import { MOST_PLAYERS, startAdvice } from './starting'
+import { startAdvice } from './starting'
 import { sendHeldChoices } from './useDraft'
 
 interface Props { state: GameState; me: Player }
@@ -15,46 +15,32 @@ function HostBar({ state }: { state: GameState }) {
   const { may, words, without } = startAdvice(state)
   return (
     <div className={styles.bar}>
-      <p id="start-hint" role="status" className={`${styles.hint} ${without ? styles.said : ''}`}>{words}</p>
+      <p id="start-hint" role="status" className={styles.hint}>{words}</p>
       <div className={styles.buttons}>
-        {state.players.length < MOST_PLAYERS && (
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              audio.play('ui-click')
-              send({ type: 'addBot' })
-            }}
-          >
-            Add a bot
-          </button>
-        )}
         {without && (
-          <button
-            type="button"
-            className={`button ${styles.without}`}
+          <Button
+            cue="ui-confirm"
             onClick={() => {
-              audio.play('ui-confirm')
               sendHeldChoices()
               send({ type: 'start', without: without.ids })
             }}
           >
             Start without {without.name}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="button button-primary"
-          disabled={!may}
+        <Button
+          primary={may}
+          cue="ui-confirm"
+          className={styles.main}
+          aria-disabled={!may || undefined}
           aria-describedby={words ? 'start-hint' : undefined}
           onClick={() => {
-            audio.play('ui-confirm')
             sendHeldChoices()
             send({ type: 'start' })
           }}
         >
           Start the game
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -69,19 +55,19 @@ function GuestBar({ state, me }: Props) {
     : `Waiting for ${host?.name ?? 'the host'} to reconnect. If they don't, someone else becomes host.`
   return (
     <div className={styles.bar}>
-      <p role="status" className={styles.waiting}>{ready && waiting}</p>
+      <p role="status" className={styles.hint}>{ready ? waiting : <span className={styles.spare}>Choose a dream and a piece, then say you are ready.</span>}</p>
       <div className={styles.buttons}>
-        <button
-          type="button"
-          className={`button ${ready ? '' : 'button-primary'}`}
+        <Button
+          primary={!ready}
+          cue={ready ? 'ui-cancel' : 'ui-confirm'}
+          className={styles.main}
           onClick={() => {
-            audio.play(ready ? 'ui-cancel' : 'ui-confirm')
             sendHeldChoices()
             send({ type: 'setReady', ready: !ready })
           }}
         >
           {ready ? 'Not ready yet' : "I'm ready"}
-        </button>
+        </Button>
       </div>
     </div>
   )

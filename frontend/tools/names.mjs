@@ -11,7 +11,7 @@ export const NAMES = {
   dreamTab: 'Your dream',
   aDream: /^Invisible House/,
   shortRace: /^Short/,
-  newHere: /^New here/,
+  newHere: 'Watch the introduction',
   watchAgain: 'Watch again',
   help: 'How to play',
   ofTheHelp: /^(Go and|See the)/,

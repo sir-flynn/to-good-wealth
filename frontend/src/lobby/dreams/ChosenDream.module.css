@@ -1,189 +1,183 @@
 .chosen {
-  grid-area: chosen;
-  position: sticky;
-  z-index: 1;
-  top: -24px; /* the padding of the panel it scrolls in */
   display: grid;
-  grid-template: 'about about' 1fr 'real real' auto 'needs surprise' auto / 1fr auto;
-  gap: 10px 14px;
-  align-items: center;
-  min-height: var(--detail-height);
-  padding: 16px 0 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--dusk);
+  grid-template: 'picture about' minmax(0, 1fr) 'ways about' auto / minmax(0, 1fr) 312px;
+  gap: 12px 28px;
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+}
+
+.picture {
+  grid-area: picture;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.picture > * {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.ways {
+  grid-area: ways;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ways > * {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding-inline: 10px;
+  border-width: 2px;
+  font-weight: 700;
 }
 
 .about {
   grid-area: about;
-  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 24px 4px 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  line-height: 22px;
 }
 
 .name {
-  font-size: 18px;
+  font-size: 24px;
+  line-height: 30px;
   text-wrap: balance;
 }
 
-/* The button keeps to the side of the name, however long that is. */
-.head {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.look {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 12px;
-  font-size: 15px;
-}
-
-.real {
-  grid-area: real;
-  justify-self: start;
-}
-
 .place {
-  color: var(--soft);
-  font-size: 15px;
-}
-
-.blurb {
-  margin-top: 4px;
-  line-height: 1.4;
-}
-
-.needs {
-  grid-area: needs;
+  margin-top: 6px;
   font-weight: 600;
-  line-height: 1.3;
 }
 
-.value {
-  display: block;
-  color: var(--soft);
-  font-weight: 400;
+/* The words give way first, and all of it scrolls only when that is not enough. */
+.words {
+  flex: 0 1 auto;
+  min-height: 44px;
+  margin-top: 10px;
+  overflow-y: auto;
+  color: var(--quiet);
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
 }
 
-.surprise {
-  grid-area: surprise;
-}
-
-/* Where there is little room, the day and what it brings say enough, and leave the other dreams in view. */
-@media (max-height: 899px) {
-  .spare {
-    display: none;
-  }
-}
-
-/* Larger windows show the chosen dream itself, out on the water behind the panels. */
-.picture {
+.day {
   display: none;
 }
 
-/* Phones have no room for that once the page scrolls, so the dream brings its own picture. */
-@media (orientation: portrait) and (max-width: 767px) {
+.terms,
+.brings {
+  flex: none;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.brings h3 {
+  font: 700 16px/22px var(--albert);
+}
+
+.brings p {
+  color: var(--quiet);
+}
+
+@media (orientation: landscape) and (max-width: 1365px) {
   .chosen {
-    top: -26dvh; /* likewise, the terrace showing above the page */
-    grid-template: 'picture needs' auto 'picture surprise' auto 'about about' 1fr / minmax(0, 11fr) minmax(0, 9fr);
-    padding-top: calc(12px + var(--safe-top));
+    grid-template: 'picture about' minmax(0, 1fr) 'ways ways' auto / minmax(0, 1fr) minmax(0, 288px);
+    column-gap: 20px;
   }
 
-  .picture {
-    display: block;
-    grid-area: picture;
-  }
-
-  /* On the picture, as another row would leave too little of the other dreams in view. */
-  .real {
-    grid-area: picture;
-    z-index: 1;
-    align-self: end;
-    justify-self: stretch;
-    padding-inline: 4px;
-    background: var(--dusk);
-    font-size: 15px;
+  .about {
+    padding-right: 10px;
   }
 }
 
-/* On its side a phone is short, so the chosen dream takes a column of its own. */
-@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+/* Narrow laptops: the name of a dream is smaller before the words have to scroll. */
+@media (orientation: landscape) and (max-width: 1099px) {
+  .name {
+    font-size: 21px;
+    line-height: 26px;
+  }
+}
+
+/* Phones have the picture across the top, and what it costs in one line. The rest is with all the other dreams. */
+@media (orientation: portrait), (max-width: 959px), (max-height: 559px) {
   .chosen {
-    top: 50px; /* under the tabs, which stay put too */
-    align-self: start;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    min-height: 0;
-    max-height: calc(100dvh - 72px - var(--safe-bottom));
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--mauve) transparent;
+    gap: 8px;
+    height: auto;
+    padding: 8px;
+  }
+
+  .picture {
+    flex: none;
+    height: 168px;
+  }
+
+  .ways {
+    gap: 8px;
+  }
+
+  .ways > * {
+    min-height: 44px;
+  }
+
+  .about {
+    padding: 4px 12px 0;
+  }
+
+  .name {
+    font-size: 21px;
+    line-height: 26px;
+  }
+
+  .place,
+  .words,
+  .terms p > span + span + span,
+  .brings h3 {
+    display: none;
+  }
+
+  .terms {
+    margin: 2px 0 0;
     padding: 0;
     border: 0;
   }
 
-  .picture {
-    display: block;
-    grid-area: picture;
+  .terms p > span {
+    display: inline;
+    font: 700 16px/22px var(--albert);
   }
 
-  .chosen > * {
-    flex: none;
-  }
-
-  /* What it asks for and the button follow its name, so that only the story can run past the edge. */
-  .about {
-    display: contents;
-  }
-
-  .place,
-  .blurb {
-    order: 2;
-    margin: 0;
-  }
-
-  .real {
-    order: 1;
-  }
-
-  /* No room for its words beside the name, though they are still read out. */
-  .look {
-    min-width: 44px;
-    justify-content: center;
+  .brings {
+    margin-top: 2px;
     padding: 0;
-  }
-
-  .look span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .chosen .picture > * {
-    aspect-ratio: 3.4;
-  }
-
-  .name {
-    font-size: 15px;
-  }
-
-  .place,
-  .blurb,
-  .needs {
-    font-size: 14px;
-    line-height: 1.3;
+    border: 0;
+    line-height: 20px;
   }
 }
 
-/* The shortest screens have no height for it; the grid beside shows the same picture. */
-@media (orientation: landscape) and (max-height: 379px) {
+@media (orientation: portrait) and (max-height: 739px) {
   .picture {
-    display: none;
+    height: 112px;
+  }
+}
+
+/* On its side the picture is at the left of its words, and the other dreams at the right of both. */
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .picture {
+    height: 92px;
+  }
+
+  .name {
+    font-size: 17px;
+    line-height: 22px;
   }
 }

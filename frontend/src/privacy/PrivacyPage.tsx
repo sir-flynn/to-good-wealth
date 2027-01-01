@@ -61,7 +61,7 @@ export function PrivacyPage() {
         <li>which tips for a first game you have been shown, in which game, and whether you turned them off</li>
         <li>
           your last 50 finished games: the date, the length, your place, and how well you chose, as a score, a count and sums for each kind of
-          choice. They name nobody and are never sent to us. “Past games” on the first page shows them, and can delete them.
+          choice. They name nobody and are never sent to us. “Games on this device” on the first page shows them, and can delete them.
         </li>
         <li>the codes and keys to your last few seats, so you can return to a game</li>
         <li>any seat you are giving up, until the server has heard</li>

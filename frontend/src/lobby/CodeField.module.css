@@ -1,0 +1,30 @@
+.boxes {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.boxes > span {
+  display: grid;
+  place-items: center;
+  font: 400 20px/1 var(--krona);
+}
+
+.boxes > span::before {
+  content: attr(data-letter);
+}
+
+.boxes > span + span {
+  border-left: 2px solid var(--line);
+}
+
+/* What is typed shows in the boxes, and a selection still shows here. */
+.code {
+  color: transparent;
+  caret-color: transparent;
+}
+
+.boxes:has(+ :focus) > [data-next] {
+  box-shadow: inset 0 -4px var(--button-line);
+}

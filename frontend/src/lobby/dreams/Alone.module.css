@@ -1,28 +1,26 @@
+/* One strip along the edge, as for everything that is looked at without the table: what it is, how to look, and the way back. */
 .bar {
   position: fixed;
   z-index: 3;
+  right: 0;
   bottom: calc(24px + var(--safe-bottom));
-  left: 50%;
+  left: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 24px;
-  width: max-content;
-  max-width: calc(100vw - 48px - var(--safe-left) - var(--safe-right));
-  padding: 12px 12px 12px 20px;
-  background: var(--dusk);
-  translate: -50% 0;
+  gap: 8px 24px;
+  padding: 10px calc(32px + var(--safe-right)) 10px calc(32px + var(--safe-left));
+  background: var(--plaster);
 }
 
 .words {
   display: grid;
   flex: 1 1 240px;
-  gap: 2px;
+  line-height: 1.35;
 }
 
-.words > span {
-  color: var(--soft);
-  font-size: 14px;
+.words strong {
+  font: 400 18px/1.35 var(--krona);
 }
 
 .ways {
@@ -31,16 +29,10 @@
   gap: 8px;
 }
 
-/* On a phone it lies along the bottom. */
 @media (max-width: 767px), (max-height: 559px) {
   .bar {
-    right: calc(12px + var(--safe-right));
-    bottom: calc(12px + var(--safe-bottom));
-    left: calc(12px + var(--safe-left));
-    width: auto;
-    max-width: none;
-    padding: 10px 10px 10px 16px;
-    translate: none;
+    bottom: var(--safe-bottom);
+    padding-inline: calc(16px + var(--safe-left)) calc(16px + var(--safe-right));
   }
 
   .keys {
@@ -49,10 +41,6 @@
 }
 
 @media (max-width: 767px) {
-  .bar {
-    padding: 12px;
-  }
-
   .ways,
   .ways button {
     flex: 1 1 auto;

@@ -6,11 +6,11 @@
   background: linear-gradient(#d3a0ae, #a878a4 38%, #6a4583 39%, var(--dusk));
 }
 
-/* Where a panel fills one side of a phone, the scene takes the rest, so the terrace is framed in what can be seen. */
-@media (orientation: portrait) and (max-width: 767px) {
+/* Where papers fill a phone, the scene takes the rest, so the terrace is framed in what can be seen. In the lobby nothing of it can, and a small one costs less. */
+@media (orientation: portrait) {
   .backdrop[data-screen='welcome'] {
-    bottom: 625px;
-    min-height: 200px;
+    bottom: 520px;
+    min-height: 120px;
   }
 
   .backdrop[data-screen='lobby']:not([data-whole]) {
@@ -18,9 +18,14 @@
   }
 }
 
-@media (orientation: landscape) and (max-height: 559px) {
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
   .backdrop[data-screen='welcome'] {
-    right: calc(348px + var(--safe-right));
+    bottom: 280px;
+    min-height: 120px;
+  }
+
+  .backdrop[data-screen='lobby']:not([data-whole]) {
+    bottom: 50dvh;
   }
 }
 

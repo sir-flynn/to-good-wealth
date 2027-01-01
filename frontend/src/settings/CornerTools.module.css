@@ -4,3 +4,19 @@
   background: var(--dusk);
   pointer-events: auto;
 }
+
+.open {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: var(--dusk);
+  color: var(--plaster);
+  cursor: pointer;
+}
+
+.open:hover {
+  color: var(--lamplight);
+}
