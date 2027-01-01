@@ -1,9 +1,9 @@
 import { money } from '../../net/money'
 import type { Card } from '../../net/protocol'
+import { CouldAnswer } from '../affairs/CouldAnswer'
 import { aboutThem } from '../logic/aboutThem'
 import { named } from '../logic/relying'
 import styles from './ProblemNote.module.css'
-import { Size } from './Size'
 
 interface Props { card: Card; /** What the player looking at it could pay. */ cash: number; /** The player it came to, when it is not this one. */ watching?: string }
 
@@ -27,17 +27,12 @@ export function ProblemNote({ card: { kind, publicity }, cash, watching }: Props
   const why = `It came to you because ${problem.why}.`
   return (
     <>
-      <p className={styles.from}>
-        <span className={styles.size}><Size size={problem.size} /></span>
+      <p>
         <strong>{named(problem)}.</strong> {watching ? aboutThem(why, watching) : why}
       </p>
       {problem.note && <p className={styles.rule}>{problem.note}</p>}
       {!watching && <p className={styles.rule}>{ruleFor(kind === 'letter' ? 'letter' : 'problem', costs, cash)}</p>}
-      {watching && (
-        <ul className={styles.answers} aria-label="What they can answer">
-          {answers.map((label, i) => <li key={label}><span>{label}</span><span>{costs[i] ? money(costs[i]) : 'Free'}</span></li>)}
-        </ul>
-      )}
+      {watching && <CouldAnswer answers={answers.map((label, i) => ({ label, value: costs[i] ? money(costs[i]) : 'Free' }))} />}
     </>
   )
 }

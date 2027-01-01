@@ -9,16 +9,18 @@ interface Props {
   approach: Approach
   /** The name of the player deciding, for everybody else at the table. */
   watching?: string
+  /** Only what was found out, where the clues stand with the price. */
+  found?: boolean
 }
 
 /** The clues to a stranger's offer and, once the player has decided, what it really was. */
-export function ApproachFacts({ card, approach, watching }: Props) {
+export function ApproachFacts({ card, approach, watching, found }: Props) {
   const { check, reveal } = approach
   if (!reveal) {
     return (
       <>
         {check && <Found title={`The check: ${check.title.toLowerCase()}`} body={check.body} />}
-        <FactList facts={clueFacts(approach)} />
+        {!found && <FactList facts={clueFacts(approach)} />}
       </>
     )
   }

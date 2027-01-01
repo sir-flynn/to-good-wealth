@@ -2,7 +2,6 @@ import { money } from '../../net/money'
 import type { CrazeCard, Player } from '../../net/protocol'
 import text from '../common/text.module.css'
 import { crazeResult, turnsSoFar } from '../logic/craze'
-import { Clock } from './Clock'
 import styles from './CrazeOutcome.module.css'
 import { Ladder } from './Ladder'
 
@@ -21,14 +20,13 @@ export function CrazeOutcome({ face, player, mine }: Props) {
   return (
     <>
       <p className={`${styles.result} ${outcome.doubled || given ? styles.lit : ''}`}>
-        {!spoiled && <Clock minutes={outcome.minutes} size={40} />}
         <strong>{crazeResult(face, player, mine)}</strong>
       </p>
       {!given && <p className={text.quiet}>{answer ? `${who} chose: ${answer.label}.${moved(answer.cash)}` : `${who} did not answer.`}</p>}
       {!mine && <p className={text.quiet}>What {player.name} was told:</p>}
-      <p className={`${text.body} ${styles.told}`}>{outcome.text}</p>
-      {outcome.why && <p className={`${styles.why} ${styles.told}`}>{outcome.why}</p>}
-      {outcome.ending && <p className={`${text.body} ${styles.told}`}>{outcome.ending}</p>}
+      <p className={text.body}>{outcome.text}</p>
+      {outcome.why && <p className={styles.why}>{outcome.why}</p>}
+      {outcome.ending && <p className={text.body}>{outcome.ending}</p>}
       {!spoiled && !given && <Ladder ladder={ladder} minutes={outcome.minutes} />}
       {step === 4 && !given && past.length > 0 && <p className={text.quiet}>{mine ? 'Your' : 'Their'} turns: {turnsSoFar(player.craze)}</p>}
     </>

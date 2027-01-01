@@ -8,5 +8,5 @@ interface Props { card: Card; state: GameState; mine: boolean }
 export function CrazeStage({ card: { craze }, state, mine }: Props) {
   const player = state.players.find(({ id }) => id === state.turnId)
   if (!craze || !player) return null
-  return craze.outcome ? <CrazeOutcome face={craze} player={player} mine={mine} /> : <CrazeFacts face={craze} player={player} mine={mine} />
+  return craze.outcome ? <CrazeOutcome face={craze} player={player} mine={mine} /> : <CrazeFacts face={craze} player={player} />
 }

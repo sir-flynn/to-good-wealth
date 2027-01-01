@@ -84,7 +84,7 @@ describe('a letter', () => {
     const me = player({ ring: 'outer', cash: 100_000 })
     const page = panel(state([me], { card: asked('letter', [320_000, 0]) }), me)
     expect(words(page)).toContain('It may be true or not. A true one that you leave comes back bigger.')
-    expect(words(answer(page, 'Put it right')![2])).toBe('Put it right, £320,000, £220,000 short')
+    expect(words(answer(page, 'Put it right')![2])).toBe('Put it right. £320,000, £220,000 short')
     expect(answer(page, 'Leave it')![1]).not.toContain('aria-disabled')
   })
   it('says what a true one did to a reputation', () => {

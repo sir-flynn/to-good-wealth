@@ -12,7 +12,7 @@
 
 .facts > div {
   padding-left: 10px;
-  border-left: 3px solid var(--mauve);
+  border-left: 3px solid var(--faint);
 }
 
 .facts dt {
@@ -22,7 +22,7 @@
 
 .facts dd {
   margin: 0;
-  color: var(--plaster);
+  color: var(--words);
   line-height: 1.4;
 }
 

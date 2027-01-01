@@ -1,31 +1,30 @@
-import type { CrazeCard, Player } from '../../net/protocol'
+import type { Craze, CrazeCard, Player } from '../../net/protocol'
+import { CouldAnswer } from '../affairs/CouldAnswer'
 import { Explain } from '../common/Explain'
 import text from '../common/text.module.css'
 import { allWorths, ruleFor, timeInHand, turnsSoFar, worthLine } from '../logic/craze'
-import styles from './CrazeFacts.module.css'
 import { Ladder } from './Ladder'
 
-interface Props { face: CrazeCard; player: Player; mine: boolean }
+interface WorthProps { face: CrazeCard; craze: Craze; whose: string; /** With a question mark, for whoever has to decide. */ explained?: boolean }
 
-/** Below the story: the rule or the hint, and where the clock stands. Everybody else is told how long is left too, and what could be answered. */
-export function CrazeFacts({ face, player, mine }: Props) {
+/** What the time in hand is worth or, on the last card, how it came to that. */
+export function CrazeWorth({ face, craze, whose, explained }: WorthProps) {
+  if (face.step === 4) return craze.past.length > 0 && <p>{whose} turns so far: {turnsSoFar(craze)}</p>
+  return <div>{worthLine(face, craze.minutes).split(/ (?=At |For good: )/).map((line, i, { length }) => <p key={line}>{line}{explained && i === length - 1 && <Explain about="each step worth">{allWorths(face)}</Explain>}</p>)}</div>
+}
+
+/** For everybody else, below the story: how long is left, the rule or the hint, the clock, and what could be answered. */
+export function CrazeFacts({ face, player }: { face: CrazeCard; player: Player }) {
   const { craze } = player
   if (!craze) return null
-  const last = face.step === 4
-  const rule = ruleFor(face, mine)
+  const rule = ruleFor(face, false)
   return (
-    <div className={styles.facts}>
-      {!mine && <p className={text.note}>{timeInHand(player, false)}</p>}
-      {rule && <p className={styles.how}>{rule}</p>}
+    <>
+      <p className={text.note}>{timeInHand(player, false)}</p>
+      {rule && <p>{rule}</p>}
       {!craze.spoiled && <Ladder ladder={face.ladder} minutes={craze.minutes} />}
-      {last
-        ? craze.past.length > 0 && <p className={styles.small}>{mine ? 'Your' : 'Their'} turns so far: {turnsSoFar(craze)}</p>
-        : <p className={styles.small}>{worthLine(face, craze.minutes)}<Explain about="each step worth">{allWorths(face)}</Explain></p>}
-      {!mine && (
-        <ul className={styles.choices} aria-label="What they can answer">
-          {face.answers.map(({ label, detail }) => <li key={label}><strong>{label}.</strong> {detail}.</li>)}
-        </ul>
-      )}
-    </div>
+      <CrazeWorth face={face} craze={craze} whose="Their" />
+      <CouldAnswer answers={face.answers.map(({ label, detail }) => ({ label: `${label}.`, value: `${detail}.` }))} />
+    </>
   )
 }

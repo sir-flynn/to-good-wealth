@@ -1,30 +1,34 @@
 .choice {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
-.option.option {
+.bets .option:global(.button.button) {
   flex: 1 1 0;
   min-height: 44px;
-  padding: 4px 6px;
+  min-width: 0;
+  padding: 3px 4px;
+  border-width: 2px;
+  font-size: 16px;
+  line-height: 18px;
 }
 
 .option[aria-pressed='true'] {
-  border-color: var(--plaster);
-  background: var(--plum);
-  box-shadow: inset 0 -3px var(--lamplight);
+  background: var(--press);
+  box-shadow: inset 0 -5px var(--lamplight);
 }
 
 /* Three stakes side by side even on a phone, and the way out as wide as whatever is beside it. */
 .stakes {
   display: flex;
   flex: 1 1 100%;
-  gap: 6px;
+  gap: 8px;
 }
 
-.stakes > button {
-  flex: 1 1 0;
-  padding: 4px 6px;
+.bets .stakes > button:global(.button.button) {
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: 16px;
 }
 
 .number {
@@ -37,17 +41,38 @@
   min-width: 88px;
   min-height: 44px;
   padding: 0 10px;
-  border: 1.5px solid var(--quiet);
+  border: 2px solid var(--button-line);
   border-radius: 0;
-  background: var(--dusk);
-  color: var(--plaster);
+  background: var(--ground);
+  color: var(--words);
   font: inherit;
   font-size: 16px; /* or an iPhone zooms in on it */
 }
 
-@media (max-width: 480px) {
-  .option.option,
-  .stakes > button {
-    font-size: 15px;
-  }
+.bets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-paper]:has([data-brief]) .bets,
+[data-paper]:has([data-brief]) .bets > :last-child > div {
+  gap: 6px;
+}
+
+[data-paper]:has([data-brief]) .bets .stakes > button:global(.button.button) {
+  padding-block: 1px;
+  font-size: 15px;
+  line-height: 18px;
+}
+
+/* On its side: which bet at the left, and how much at the right. */
+:global([data-form='side']) .bets {
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 12px;
+}
+
+:global([data-form='side']) .bets > :last-child {
+  grid-area: 1 / 2 / 3 / 3;
 }

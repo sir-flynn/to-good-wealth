@@ -1,57 +1,41 @@
 .ladder {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
 }
 
 .ladder li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 5px 2px 4px;
-  border-top: 3px solid var(--line);
+  flex: 1 1 0;
+  min-width: fit-content;
+  padding-top: 5px;
+  border-top: 10px solid var(--mauve);
   color: var(--quiet);
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
   white-space: nowrap;
-}
-
-.ladder .passed {
-  border-color: var(--lamplight);
 }
 
 .ladder [aria-current] {
   border-color: var(--lamplight);
-  background: var(--lamplight);
-  color: var(--dusk);
-  font-weight: 600;
+  color: var(--words);
+  font-weight: 700;
 }
 
-/* Where height is short, each dial stands beside its name. */
-@media (max-height: 760px) {
-  .ladder li {
-    flex-direction: row;
-    justify-content: center;
-    gap: 5px;
-    padding-block: 1px;
-  }
-
-  .ladder svg {
-    width: 14px;
-    height: 14px;
-  }
+:global(:is([data-form='upright'], [data-form='side'])) .ladder {
+  gap: 4px;
 }
 
-@media (max-height: 760px) and (max-width: 480px) {
-  .ladder li {
-    gap: 3px;
-    padding-inline: 0;
-    font-size: 12px;
-  }
+:global(:is([data-form='upright'], [data-form='side'])) .ladder li {
+  padding-top: 2px;
+  border-top-width: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
 
-  .ladder svg {
-    width: 12px;
-    height: 12px;
+@media (max-width: 359px) {
+  .ladder.ladder li {
+    min-width: 0;
+    white-space: normal;
   }
 }
