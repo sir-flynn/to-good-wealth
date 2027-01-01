@@ -1,0 +1,22 @@
+.none {
+  padding: 28px 40px;
+}
+
+.log {
+  padding: 24px 40px;
+  columns: 2;
+  column-gap: 40px;
+}
+
+.log li {
+  break-inside: avoid;
+}
+
+:global(dialog:not([data-form='laptop'])) .none,
+:global(dialog:not([data-form='laptop'])) .log {
+  padding: 14px 16px;
+}
+
+:global(dialog[data-form='upright']) .log {
+  columns: 1;
+}

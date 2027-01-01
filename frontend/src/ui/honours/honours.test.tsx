@@ -10,6 +10,7 @@ import { PlayerChip } from '../players/PlayerChip'
 import { PlayerRow } from '../players/PlayerRow'
 import { OfferLetter } from './OfferLetter'
 import { HonourNews } from './HonourNews'
+import { publicPlayer } from '../table/public'
 import { HonourRule } from './HonourRule'
 
 vi.hoisted(() => {
@@ -55,7 +56,7 @@ it('keeps a medal beside somebody honoured, with a title or without, and shows a
   expect(chip({ name: 'Dame Montgomery Fitzwarre', honour: { title: 'Dame', turn: 3 } })).toContain('_packed_')
   expect(chip({ name: 'Sir Mo Winterbotham', honour: { title: 'Sir', turn: 3 } })).not.toContain('_packed_')
   const honoured = player({ honour: { title: 'Sir', turn: 3 } })
-  expect(renderToStaticMarkup(<PlayerRow player={honoured} state={state([honoured])} myId="me" />)).toContain('On the honours list')
+  expect(renderToStaticMarkup(<PlayerRow them={publicPlayer(honoured)} state={state([honoured])} me open={false} onToggle={() => {}} />)).toContain('On the honours list')
 })
 
 it('says what it takes from the figures of the game', () => {

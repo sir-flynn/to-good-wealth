@@ -1,0 +1,124 @@
+.card {
+  padding: 0 20px 18px;
+  border-left: 8px solid var(--own);
+}
+
+.top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 60px;
+  padding: 8px 100px 4px 0; /* beside the way to close it */
+  background: var(--dusk);
+  line-height: 20px;
+}
+
+.top > span {
+  color: var(--quiet);
+}
+
+.halves {
+  display: flex;
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dream {
+  flex: none;
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: 196px;
+  padding: 8px 8px 24px;
+  background: var(--ground);
+  line-height: 22px;
+}
+
+.dream > img {
+  display: block;
+  width: 100%;
+  height: 126px;
+  object-fit: cover;
+}
+
+.dream > h2 {
+  padding: 10px 6px 4px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.dream > p {
+  padding-inline: 6px;
+}
+
+.way {
+  display: block;
+  height: 10px;
+  margin: 18px 6px 0;
+  background: var(--plum);
+}
+
+.way > i {
+  display: block;
+  height: 100%;
+  border-right: 1px solid var(--plum);
+  background: var(--own);
+}
+
+.facts {
+  flex: 1;
+  min-width: 0;
+  line-height: 24px;
+}
+
+.facts > p > span,
+.facts dt {
+  color: var(--quiet);
+}
+
+.facts > p > b {
+  display: block;
+  margin-bottom: 7px;
+  font: 400 21px/26px var(--krona);
+  overflow-wrap: anywhere;
+}
+
+.facts > p > b + span {
+  display: block;
+  margin-top: -7px;
+}
+
+.facts > .covers {
+  color: var(--quiet);
+}
+
+.facts dl {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  line-height: 22px;
+}

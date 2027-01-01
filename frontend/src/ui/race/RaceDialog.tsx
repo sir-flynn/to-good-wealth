@@ -1,18 +1,23 @@
+import type { CSSProperties } from 'react'
 import { useGame } from '../../net/store'
-import type { GameState, Player } from '../../net/protocol'
-import { Dialog } from '../common/Dialog'
-import { Section } from '../common/Section'
+import type { GameState, Player, Score } from '../../net/protocol'
+import { CallTime } from '../closing/CallTime'
 import text from '../common/text.module.css'
+import { mayCallTime } from '../logic/calling'
 import { placeNow, stageNews } from '../logic/closing'
-import { flagWords, nextPoints, secretWords, stillOpen } from '../logic/race'
+import { sourcesOf } from '../logic/points'
+import { flagAt, flagWords, nextPoints, secretWords } from '../logic/race'
 import { LandmarksSection } from '../landmarks/LandmarksSection'
 import { FinalStandings } from '../over/FinalStandings'
 import { Podium } from '../over/Podium'
+import { coversWords } from '../players/them'
+import { Page, Pages, Part, Sheet } from '../players/Sheet'
 import { QuartersSection } from '../quarters/QuartersSection'
-import { Swatch } from '../players/Swatch'
+import { type PublicPlayer, publicPlayer } from '../table/public'
+import { useAction } from '../turn/useAction'
 import { CourseBar } from './CourseBar'
 import { NextPoints } from './NextPoints'
-import { PointsLine } from './PointsLine'
+import { comebackWords } from './comebackWords'
 import styles from './RaceDialog.module.css'
 
 interface Props { state: GameState; me: Player; onClose: () => void }
@@ -20,51 +25,84 @@ interface Props { state: GameState; me: Player; onClose: () => void }
 /** The whole race: who has how many points and from where, what this player's next ones need, and what the flag does. */
 export function RaceDialog({ state, me, onClose }: Props) {
   return (
-    <Dialog title={state.encore ? 'How it ended' : 'The race'} onClose={onClose}>
-      {state.encore ? <div className={styles.ended}><Podium state={state} myId={me.id} /><FinalStandings state={state} myId={me.id} /></div> : <Race state={state} me={me} />}
-    </Dialog>
+    <Sheet title={state.encore ? 'How it ended' : 'The race'} look="flag" onClose={onClose}>
+      {state.encore ? <div className={styles.ended} data-on="dusk"><Podium state={state} myId={me.id} /><FinalStandings state={state} myId={me.id} /></div> : <Race state={state} me={me} onClose={onClose} />}
+    </Sheet>
   )
 }
 
-function Race({ state, me }: Omit<Props, 'onClose'>) {
-  const { scores = [], players, closing } = state
+function Race({ state, me, onClose }: Props) {
   const steps = nextPoints(state, me)
-  const secrets = useGame((game) => game.mine?.secrets) ?? []
   return (
-    <>
-      <p className={closing ? text.note : text.body}>{closing ? stageNews(state, me) : flagWords(state)}</p>
-      <Section title="Everybody's points">
-        <ol className={styles.standings}>
-          {scores.map((score) => {
-            const player = players.find(({ id }) => id === score.playerId)
-            return (
-              <li key={score.playerId}>
-                <p className={styles.who}>
-                  <span className={styles.place}>{placeNow(state, score.playerId).place}</span>
-                  {player && <Swatch colour={player.colour} />}
-                  <strong>{score.name}{score.playerId === me.id && ' (you)'}</strong>
-                  <span className={`${text.figure} ${styles.total}`}>{score.total}</span>
-                </p>
-                {player && <CourseBar state={state} player={player} className={styles.course} />}
-                <PointsLine score={score} />
-                {player && stillOpen(player).map((line) => <p key={line} className={styles.open}>{line}</p>)}
-              </li>
-            )
-          })}
+    <Pages>
+      <Page>
+        <p className={state.closing ? text.note : undefined}>{state.closing ? stageNews(state, me) : flagWords(state)}</p>
+        <Course state={state} myId={me.id} />
+      </Page>
+      <Page>
+        {steps.length > 0 && <Part title="Where your next points are"><NextPoints steps={steps} /></Part>}
+        <QuartersSection state={state} me={me} />
+        <LandmarksSection state={state} />
+        <FinishEarly state={state} me={me} onClose={onClose} />
+        <Secrets />
+      </Page>
+    </Pages>
+  )
+}
+
+/** Everybody on one scale, in the order of their seats, and one flag over them all. */
+function Course({ state, myId }: { state: GameState; myId: string }) {
+  const { scores = [], players, race } = state
+  if (!race || scores.length === 0) return null
+  const seated = players.flatMap((player) => { const score = scores.find(({ playerId }) => playerId === player.id); return score ? [{ score, them: publicPlayer(player) }] : [] })
+  const gone = scores.filter(({ playerId }) => !players.some(({ id }) => id === playerId)).map((score) => ({ score, them: undefined }))
+  const everybody: { score: Score; them?: PublicPlayer }[] = [...seated, ...gone]
+  return (
+    <section aria-label="Everybody's points">
+      <div className={styles.course} style={{ '--flag': flagAt(state) } as CSSProperties}>
+        <p className={styles.flag}><span className={text.hidden}>The flag stands at </span>{race.flag}<i aria-hidden="true" /></p>
+        <ol>
+          {everybody.map(({ score, them }) => (
+            <li key={score.playerId}>
+              <p className={styles.who}><strong>{score.name}{score.playerId === myId && ' (you)'}</strong> <span>{placeNow(state, score.playerId).place}</span></p>
+              <p className={styles.bar}>{them && <CourseBar state={state} player={them} together />}<b>{score.total}</b></p>
+              <p className={styles.from}><From score={score} them={them} me={score.playerId === myId} /></p>
+            </li>
+          ))}
         </ol>
-        <p className={`${text.quiet} ${styles.key}`}><i aria-hidden="true" />Striped points can still be lost. The rest are safe.{players.some(({ ring }) => ring === 'inner') && ' An outline is how near somebody is to leaving The Grind.'}{scores.some(({ inHand = 0 }) => inHand > 0) && ' Points in hand are for quarters, and only count at the end.'}</p>
-      </Section>
-      {steps.length > 0 && <Section title="Where your next points are"><NextPoints steps={steps} /></Section>}
-      <QuartersSection state={state} me={me} />
-      <LandmarksSection state={state} />
-      {secrets.length > 0 && (
-        <Section title="What may come out at the end">
-          <p className={text.body}>Only you can see this. Each of these may cost you points at the end.</p>
-          <ul className={styles.secrets}>
-            {secrets.map((secret, i) => <li key={i}>{secretWords(secret)}</li>)}
-          </ul>
-        </Section>
-      )}
-    </>
+      </div>
+      <p className={styles.key}><i aria-hidden="true" />Striped points can still be lost. The rest are safe.{players.some(({ ring }) => ring === 'inner') && ' An outline is how near somebody is to leaving The Grind.'}{scores.some(({ inHand = 0 }) => inHand > 0) && ' Points in hand are for quarters, and only count at the end.'}</p>
+    </section>
+  )
+}
+
+/** "Freedom 10, Business and property 35", and what somebody may still earn that is on no ladder. */
+function From({ score, them, me }: { score: Score; them?: PublicPlayer; me: boolean }) {
+  const sources = sourcesOf(score).map(({ name, points }) => `${name} ${points}`)
+  const words = [sources.join(', ') || (them?.ring === 'inner' ? '' : 'No points yet'), them?.ring === 'inner' ? coversWords(them, me) : '', ...(them ? comebackWords(them) : [])].filter(Boolean)
+  return <>{words.map((line) => <span key={line}>{line}. </span>)}{(score.inHand ?? 0) > 0 && <span className={styles.hand}>In hand <b>{score.inHand}</b></span>}</>
+}
+
+function FinishEarly({ state, me, onClose }: Props) {
+  const { act, busy } = useAction()
+  const may = mayCallTime(state)
+  if (!may || state.turnId !== me.id || state.phase !== 'roll') return null
+  return (
+    <div className={styles.finish}>
+      <p>{may === 'skip' ? 'Everybody else has gone.' : 'The table can finish before the flag, if everybody agrees.'}</p>
+      <CallTime state={state} me={me} busy={busy} act={(action) => { act(action); onClose() }} />
+    </div>
+  )
+}
+
+/** What may come out at the end, from what only this player is told. */
+function Secrets() {
+  const secrets = useGame(({ mine }) => mine?.secrets) ?? []
+  if (secrets.length === 0) return null
+  return (
+    <Part title="What may come out at the end">
+      <p>Only you can see this. Each of these may cost you points at the end.</p>
+      <ul className={styles.secrets}>{secrets.map((secret, i) => <li key={i}>{secretWords(secret)}</li>)}</ul>
+    </Part>
   )
 }

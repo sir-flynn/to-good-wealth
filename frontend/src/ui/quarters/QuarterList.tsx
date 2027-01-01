@@ -12,8 +12,7 @@ export function QuarterList({ state, me }: { state: GameState; me: Player }) {
         return (
           <li key={quarter.id} className={quarter.runnerId === me.id ? styles.mine : undefined}>
             <strong>{quarter.name}</strong>
-            <span className={styles.mark}>{runner && <Swatch colour={runner.colour} />}</span>
-            <span className={styles.words}>{runnerWords(state, quarter, me.id)} {besideWords(state, quarter, me)}</span>
+            <span className={styles.words}><span className={styles.mark}>{runner && <Swatch colour={runner.colour} />}</span>{runnerWords(state, quarter, me.id)} {besideWords(state, quarter, me)}</span>
           </li>
         )
       })}

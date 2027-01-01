@@ -7,13 +7,13 @@
 }
 
 .sources b {
-  color: var(--plaster);
+  color: var(--words);
 }
 
 /* Quarters bring nothing until the end, so what they would bring stands apart from what is in the total. */
 .sources .hand {
   padding: 0 6px;
-  outline: 1px dashed var(--mauve);
+  outline: 1px dashed var(--faint);
   outline-offset: -1px;
 }
 

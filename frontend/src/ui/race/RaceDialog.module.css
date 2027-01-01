@@ -1,38 +1,133 @@
-.standings {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.course {
+  --total: 56px; /* beside the bars, for the figure */
+
+  position: relative;
+  padding-top: 36px;
 }
 
-.standings li,
-.standings > li {
-  --course: 10px;
+/* One pole through all the bars, behind the words. */
+.course::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: calc((100% - var(--total)) * var(--flag));
+  width: 3px;
+  background: var(--words);
+  translate: -3px;
+  pointer-events: none;
+}
+
+.flag {
+  position: absolute;
+  top: 0;
+  right: calc(100% - (100% - var(--total)) * var(--flag) + 10px);
+  font: 400 18px/24px var(--krona);
+}
+
+.flag > i {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 10px);
+  width: 31px;
+  height: 24px;
+  overflow: hidden;
+  background: var(--lamplight);
+}
+
+/* The notch in its end. */
+.flag > i::after {
+  content: '';
+  position: absolute;
+  top: 3.5px;
+  left: 23.5px;
+  width: 17px;
+  height: 17px;
+  background: var(--ground);
+  rotate: 45deg;
+}
+
+.course ol {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.who > strong,
+.who > span,
+.from {
+  position: relative;
+  z-index: 2;
+}
+
+.who > strong,
+.who > span,
+.from {
+  background: var(--ground);
+}
+
+.from {
+  width: fit-content;
+  min-height: 18px;
 }
 
 .who {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 5px;
+  line-height: 22px;
   overflow-wrap: anywhere;
 }
 
 .who > strong {
+  font-weight: 600;
+}
+
+.who > span,
+.from {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+
+.bar > span {
   flex: 1;
 }
 
-.place {
+.bar > b {
   flex: none;
-  width: 32px;
+  width: var(--total);
+  margin-left: auto;
+  font: 400 18px/20px var(--krona);
+  text-align: right;
+}
+
+/* Quarters bring nothing until the end, so what they would bring stands apart from what is in the total. */
+.hand {
+  padding: 0 6px;
+  outline: 1px dashed var(--faint);
+  outline-offset: -1px;
+  white-space: nowrap;
+}
+
+.key {
+  margin-top: 16px;
   color: var(--quiet);
+  font-size: 14px;
+  line-height: 20px;
 }
 
-.total {
-  font-size: 18px;
-}
-
-.course {
-  margin-bottom: 7px;
+.key i {
+  display: inline-block;
+  width: 27px;
+  height: 12px;
+  margin-right: 8px;
+  background: repeating-linear-gradient(135deg, var(--mauve) 0 3px, var(--dusk) 3px 7px);
+  vertical-align: -1px;
 }
 
 .steps {
@@ -43,51 +138,52 @@
 
 .steps li {
   display: grid;
-  grid-template-columns: 40px 1fr;
+  grid-template-columns: 42px minmax(0, 1fr);
   align-items: baseline;
-  gap: 10px;
-  color: var(--soft);
-  line-height: 1.4;
+  gap: 6px;
+  line-height: 22px;
 }
 
 .figure {
-  color: var(--lamplight);
-  font-size: 18px;
-  text-align: right;
-}
-
-.key {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.key i {
-  flex: none;
-  width: 22px;
-  height: 10px;
-  background: repeating-linear-gradient(115deg, var(--soft) 0 3px, transparent 3px 5px);
-}
-
-.open {
-  margin-top: 3px;
-  color: var(--quiet);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 19px;
 }
 
 .secrets {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 8px;
-  color: var(--soft);
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.finish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-inline: calc(-1 * var(--side, 40px));
+  padding: 20px var(--side, 40px);
+  background: var(--slip);
+  line-height: 22px;
+}
+
+.finish > p {
+  flex: 1 1 180px;
+}
+
+.finish > button {
+  flex: 1 1 150px;
+  min-height: 52px;
+  border-width: 2px;
+  background: var(--ground);
 }
 
 .ended {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-height: 100%;
+  padding: 24px;
+  background: var(--ground);
 }

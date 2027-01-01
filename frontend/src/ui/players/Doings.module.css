@@ -1,0 +1,28 @@
+.doings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.doings:empty {
+  display: none;
+}
+
+.doings > * {
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+.doings > button,
+.doings > div > button {
+  min-height: 52px;
+  border-width: 2px;
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* What there is to send needs the whole width. */
+.doings > :has([aria-expanded='true']) {
+  flex-basis: 100%;
+}

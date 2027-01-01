@@ -2,8 +2,13 @@
   flex: none;
   width: 12px;
   height: 12px;
+  outline: 1px solid var(--swatch-edge, transparent); /* for paper, where a pale piece would be lost */
 }
 
 .edged {
   outline: 1.5px solid var(--dusk);
+}
+
+.none {
+  outline: 0;
 }

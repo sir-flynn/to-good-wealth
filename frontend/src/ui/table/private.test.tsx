@@ -2,8 +2,10 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import type { Player } from '../../net/protocol'
-import { holding, player, stamps } from '../logic/testState'
+import { holding, player, race, score, stamps, state } from '../logic/testState'
 import type { SeatSlip } from '../logic/slips'
+import { PlaceCard } from '../players/PlaceCard'
+import { PlayerRow } from '../players/PlayerRow'
 import { BoardOutline } from './BoardOutline'
 import { placesFor } from './places'
 import { publicPlayer } from './public'
@@ -27,10 +29,14 @@ const marked = {
 const SIZES = [[1366, 768], [1024, 768], [390, 844], [390, 664], [844, 390], [667, 375]] as const
 const slip: SeatSlip = { key: 'a', rank: 'brought', words: 'Gave something back', laptop: 'Gave something back', phone: 'Gave', until: 'round', playerId: 'rafe', turn: 4 }
 
+const table = state([marked], { race: race(), scores: [score('rafe', 'Rafe', { freedom: 10, total: 10, pays: 64_000 })] })
+
 /** All of wave 0 that shows one player to another. Whoever adds to that adds it here. */
 const SEEN: Record<string, (them: ReturnType<typeof publicPlayer>) => ReactNode> = {
   Seat: (them) => <Seat player={them} seat={1} points={60} playing me={false} slip={slip} onOpen={() => {}} />,
   Crew: (them) => <Crew seats={[{ player: them, seat: 1, points: 60, playing: true, me: false }]} onOpen={() => {}} />,
+  PlaceCard: (them) => <PlaceCard them={them} state={table} me={false} />,
+  PlayerRow: (them) => <PlayerRow them={them} state={table} me={false} open onToggle={() => {}} />,
   BoardOutline: (them) => <BoardOutline players={[them]} />,
 }
 
@@ -50,7 +56,7 @@ it('gives the others a copy with nothing in it but what they may read', () => {
 })
 
 /** Every file whose work is to show a player to the others. */
-const SOURCES = import.meta.glob<string>(['./Seat.tsx', './BoardOutline.tsx', './Strip.tsx', './public.ts', '../logic/slips/{seats,flag}.ts'], { query: '?raw', import: 'default', eager: true })
+const SOURCES = import.meta.glob<string>(['./Seat.tsx', './BoardOutline.tsx', './Strip.tsx', './public.ts', '../logic/slips/{seats,flag}.ts', '../players/{PlaceCard,PlayerRow,them}.{ts,tsx}'], { query: '?raw', import: 'default', eager: true })
 
 it.each(Object.entries(SOURCES))('%s never reads what only one player knows, nor a whole player', (path, text) => {
   const code = text.replace(/\/\*[^]*?\*\/|\/\/.*/g, '')
@@ -58,4 +64,4 @@ it.each(Object.entries(SOURCES))('%s never reads what only one player knows, nor
   if (!path.endsWith('public.ts')) expect(code).not.toMatch(/\bPlayer\b(?!\[)/)
 })
 
-it('looks at all six of them', () => { expect(Object.keys(SOURCES)).toHaveLength(6) })
+it('looks at all nine of them', () => { expect(Object.keys(SOURCES)).toHaveLength(9) })

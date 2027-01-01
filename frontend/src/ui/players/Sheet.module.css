@@ -1,0 +1,429 @@
+/* What `ui/table/Opened` is drawn with for the sheets of this piece. It finds the parts of it by where they are: a title, what scrolls, and the way to
+   close it last. Nothing else here knows that. */
+
+.flag,
+.plate,
+.post {
+  --swatch-edge: var(--ink); /* a pale piece on paper */
+}
+
+dialog[data-form][data-tabs]:has(.flag),
+dialog[data-form][data-tabs]:has(.plate),
+dialog[data-form][data-tabs]:has(.post) {
+  --from-left: 40px;
+}
+
+dialog[data-form][data-tabs]:has(.sheet) > div > div:has(> .sheet) {
+  padding: 0;
+}
+
+/* The browser would hang it from the top of the window. On a phone it fills its place. */
+dialog[data-tabs]:not([data-form='laptop']):has(.sheet) {
+  top: auto;
+  height: 100%;
+}
+
+.sheet {
+  min-height: 100%;
+}
+
+/* Or what the browser allows a dialog would be taken off twice. */
+dialog[data-form='laptop'][data-tabs]:has(.sheet) > div {
+  max-height: none;
+}
+
+/* Two pages, with the fold between them. */
+.pages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100%;
+}
+
+.sheet:has(> .pages) {
+  display: grid;
+}
+
+.page {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.page + .page {
+  border-left: 2px solid var(--line);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 28px 40px 26px;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.part:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.heading {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+/* A laptop with room beside the sheet: the pages alone, their tabs at the right and the way to close them by the edge of the table. */
+dialog[data-form][data-tabs='right']:has(.flag, .plate, .post) > div {
+  outline: 0;
+}
+
+dialog[data-form][data-tabs='right']:has(.plate) > div {
+  outline: 10px solid var(--brass);
+}
+
+dialog[data-form][data-tabs='right']:has(.post) > div {
+  outline: 10px solid var(--dusk);
+}
+
+/* The white roofline, which hangs over at the left. */
+dialog[data-form][data-tabs='right']:has(.flag)::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: -28px;
+  height: var(--roofline);
+  background: var(--plaster);
+}
+
+dialog[data-form][data-tabs='right']:has(.flag, .plate, .post) > div > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+dialog[data-form][data-tabs='right']:has(.flag, .plate, .post) > div > button:last-child {
+  position: absolute;
+  bottom: -9px;
+  left: calc(100% + 22px);
+  width: 136px;
+  min-height: 64px;
+  margin: 0;
+  border: 2px solid var(--plaster);
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+dialog[data-form][data-tabs='right'] .sheet > div > [role='tablist'] {
+  position: absolute;
+  top: 36px;
+  left: calc(100% + 10px);
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+  width: 154px;
+  border: 0;
+  background: none;
+}
+
+dialog[data-form][data-tabs='right'] .sheet > div > [role='tablist'] > button {
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  background: var(--plum);
+  color: var(--plaster);
+}
+
+dialog[data-form][data-tabs='right'] .sheet > div > [role='tablist'] > button[aria-selected='true'] {
+  background: var(--ground);
+  color: var(--words);
+}
+
+/* The fold goes down to the foot, however little there is to read. */
+dialog[data-form][data-tabs='right'] .pages {
+  min-height: min(760px, 100vh - 168px);
+}
+
+/* A heading that says what the title says, where that can be seen. */
+dialog[data-form]:not([data-tabs='right']) .titled > h2 {
+  display: none;
+}
+
+/* Everywhere else the title and the tabs stand on a band of dusk, and the way out fills the foot. */
+dialog[data-form]:not([data-tabs='right']):has(.flag, .plate, .post) > div > h1 {
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+dialog[data-form]:not([data-tabs='right']):has(.flag, .plate, .post) > div > button:last-child {
+  border-color: var(--dusk);
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+dialog[data-form][data-tabs]:has(.flag, .plate, .post) > div > button:last-child:hover {
+  background: var(--plum);
+}
+
+dialog[data-form]:not([data-tabs='right']) .sheet > div > [role='tablist'] {
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding-inline: 16px;
+  border: 0;
+  background: var(--dusk);
+}
+
+dialog[data-form]:not([data-tabs='right']) .sheet > div > [role='tablist'] > button {
+  flex: 1 1 auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 0;
+  background: var(--plum);
+  color: var(--plaster);
+  text-align: center;
+}
+
+dialog[data-form]:not([data-tabs='right']) .sheet > div > [role='tablist'] > button[aria-selected='true'] {
+  background: var(--ground);
+  color: var(--words);
+}
+
+.sheet > div > [role='tablist'] > button:focus-visible {
+  outline-color: var(--lamplight);
+  outline-offset: -4px;
+}
+
+.sheet > div > [role='tablist'] > button[aria-selected='true']:focus-visible {
+  outline-color: var(--plum);
+}
+
+.sheet > div > [role='tabpanel'] {
+  padding-top: 0;
+}
+
+/* A smaller laptop. */
+dialog[data-form='laptop'][data-tabs='top']:has(.flag, .plate, .post) > div > button:last-child {
+  align-self: stretch;
+  min-height: 52px;
+  margin: 12px 32px;
+}
+
+dialog[data-form='laptop'][data-tabs='top'] .inner {
+  padding-inline: 32px;
+}
+
+/* A phone held upright has one page under the other. */
+dialog[data-form='upright'][data-tabs] .pages {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+dialog[data-form='upright'][data-tabs] .page + .page {
+  border-left: 0;
+}
+
+dialog[data-form='upright'][data-tabs] .inner {
+  padding: 18px 16px 22px;
+}
+
+dialog[data-form='upright'][data-tabs] .page + .page .inner {
+  padding-top: 0;
+}
+
+dialog[data-tabs]:not([data-form='laptop']) .heading {
+  font-size: 18px;
+}
+
+@media (max-width: 739px) {
+  dialog[data-form='side'][data-tabs] .pages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  dialog[data-form='side'][data-tabs] .page + .page {
+    border-left: 0;
+  }
+}
+
+/* Word that somebody needs this player would stand on the roof of a low sheet. These reach the top, so it comes above the way out. */
+dialog[data-form='upright'][data-tabs]:has(.sheet) > div > div:not(:has(> .sheet)) {
+  position: static;
+}
+
+/* On its side the title, the tabs and the way out stand at the left. */
+dialog[data-form='side'][data-tabs]:has(.flag, .plate, .post) > div {
+  padding-left: 150px;
+  background: var(--dusk);
+}
+
+dialog[data-form='side'][data-tabs]:has(.flag, .plate, .post) > div > h1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  padding: 12px 8px 8px 14px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+dialog[data-form='side'][data-tabs]:has(.flag, .plate, .post) > div > div:has(> .sheet) {
+  background: var(--ground);
+}
+
+dialog[data-form='side'][data-tabs]:has(.flag, .plate, .post) > div > button:last-child {
+  position: absolute;
+  bottom: calc(10px + var(--safe-bottom));
+  left: 10px;
+  width: 130px;
+  margin: 0;
+  border: 2px solid var(--plaster);
+}
+
+dialog[data-form='side'][data-tabs] .sheet > div > [role='tablist'] {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  flex-direction: column;
+  width: 150px;
+  padding: 0;
+}
+
+dialog[data-form='side'][data-tabs] .sheet > div > [role='tablist'] > button {
+  padding-inline: 14px;
+  text-align: left;
+}
+
+dialog[data-form='side'][data-tabs] .inner {
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+/* Everybody: their cards on the table itself. */
+dialog[data-form][data-tabs]:has(.everybody) > div {
+  outline: 0;
+  background: var(--table);
+}
+
+dialog[data-form][data-tabs]:has(.everybody) > div > h1 {
+  padding: 16px 16px 10px;
+  color: var(--plaster);
+}
+
+dialog[data-form][data-tabs]:has(.everybody) > div > div:has(> .everybody) {
+  padding: 2px 8px 10px;
+  scrollbar-color: var(--mauve) transparent;
+}
+
+dialog[data-form][data-tabs]:has(.everybody) > div > button:last-child {
+  align-self: flex-end;
+  width: calc(50% - 12px);
+  min-height: 52px;
+  margin: 0 8px calc(12px + var(--safe-bottom));
+  border: 2px solid var(--plaster);
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+dialog[data-form][data-tabs]:has(.everybody) > div > button:last-child:hover {
+  background: var(--plum);
+}
+
+dialog[data-form][data-tabs]:has(.everybody) > div > button:last-child:focus-visible {
+  outline-color: var(--lamplight);
+}
+
+.everybody .part {
+  padding: 20px 8px;
+}
+
+dialog[data-form='laptop'][data-tabs]:has(.everybody) > div {
+  outline: 10px solid var(--dusk);
+}
+
+dialog[data-form='side'][data-tabs]:has(.everybody) > div {
+  padding-left: 150px;
+}
+
+dialog[data-form='side'][data-tabs]:has(.everybody) > div > h1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  padding: 12px 4px 4px 14px;
+  font-size: 18px;
+}
+
+dialog[data-form='side'][data-tabs]:has(.everybody) > div > div:has(> .everybody) {
+  padding: 8px 8px 8px 0;
+}
+
+dialog[data-form='side'][data-tabs]:has(.everybody) > div > button:last-child {
+  position: absolute;
+  bottom: calc(10px + var(--safe-bottom));
+  left: 10px;
+  width: 130px;
+  min-height: 46px;
+  margin: 0;
+}
+
+/* One place card: as high as what is in it, with a neck up to the card it hangs from. */
+dialog[data-form='laptop'][data-tabs]:has(.place) {
+  bottom: auto;
+  height: auto !important; /* the sheet is given a height where it is laid */
+  max-height: calc(100vh - 104px);
+}
+
+dialog[data-form='laptop'][data-tabs]:has(.place) > div {
+  height: auto;
+  max-height: inherit;
+}
+
+dialog[data-form][data-tabs]:has(.place) > div {
+  outline: 0;
+  background: var(--dusk);
+}
+
+dialog[data-form][data-tabs]:has(.place) > div > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+dialog[data-form][data-tabs]:has(.place) > div > button:last-child {
+  position: absolute;
+  z-index: 2; /* over the line that stays at the top */
+  top: 12px;
+  right: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 0;
+  color: var(--plaster);
+}
+
+dialog[data-form][data-tabs]:has(.place) > div > button:last-child::before {
+  content: '\d7' / '';
+  font: 400 26px/1 var(--albert);
+}
+
+dialog[data-form][data-tabs]:has(.place) > div > button:last-child:hover {
+  background: var(--plum);
+}
+
+dialog[data-form][data-tabs]:has(.place) > div > button:last-child:focus-visible {
+  outline-color: var(--lamplight);
+}

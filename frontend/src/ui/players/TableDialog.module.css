@@ -1,0 +1,52 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flag {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 18px/24px var(--krona);
+}
+
+.flag svg {
+  color: var(--lamplight);
+}
+
+/* Beside the way to close the sheet, at its foot. */
+.race.race {
+  position: absolute;
+  bottom: calc(12px + var(--safe-bottom));
+  left: 8px;
+  width: calc(50% - 12px);
+  min-height: 52px;
+  border: 2px solid var(--plaster);
+  background: var(--dusk);
+}
+
+:global([data-form='side']) .flag {
+  top: 46px;
+  right: auto;
+  left: 14px;
+}
+
+:global([data-form='side']) .race.race {
+  bottom: calc(64px + var(--safe-bottom));
+  left: 10px;
+  width: 130px;
+  min-height: 46px;
+}
+
+/* From the place card down to what hangs under it. */
+.neck {
+  position: absolute;
+  top: -6px;
+  height: 6px;
+  border-left: 8px solid;
+  background: var(--dusk);
+}

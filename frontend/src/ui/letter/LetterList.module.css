@@ -1,15 +1,21 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 12px 0;
+  gap: 6px;
 }
 
 .letter.letter {
-  display: flex;
-  justify-content: flex-start;
   width: 100%;
+  min-height: 54px;
+  justify-content: flex-start;
+  padding: 6px 12px;
+  border-color: var(--line);
   text-align: left;
+}
+
+.letter[aria-current] {
+  border-color: var(--words);
+  background: var(--press);
 }
 
 .title,
@@ -17,8 +23,13 @@
   display: block;
 }
 
+.title {
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
 .about {
-  color: var(--soft);
+  color: var(--quiet);
   font-size: 14px;
   font-weight: 400;
 }
@@ -26,5 +37,18 @@
 .open {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+}
+
+/* A sheet on a sheet, so an edge and no shadow. */
+.open > article {
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: none;
+}
+
+/* Nothing smaller than what can be read, now that it has room. */
+.open.open header :is(strong, span),
+.open.open dl {
+  font-size: 14px;
 }

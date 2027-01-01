@@ -14,10 +14,13 @@ export const MOVED: Partial<Record<SheetTab, PanelName>> = {
   // the picture of the dream
 
   // what the plate says about a name
+  Reputation: 'plate',
 
   // the court
+  'In court': 'court',
 
   // who counts on you
+  'Counting on you': 'counting',
 }
 
 /** The parts of the balance sheet that have something in them for this player. On the table, those that have moved are left out. */
