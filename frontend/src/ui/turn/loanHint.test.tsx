@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import { player, state } from '../logic/testState'
-import { RollStage } from './RollStage'
+import { TheMove } from './testMove'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
@@ -12,7 +12,7 @@ afterEach(() => vi.unstubAllGlobals())
 const me = player({ credit: { score: 500, saved: 0, proven: false, cooling: 0, marks: [] } })
 const turn = (turnNo: number, told: unknown, who = me) => {
   vi.stubGlobal('sessionStorage', { getItem: () => JSON.stringify(told), setItem: () => {} })
-  return renderToStaticMarkup(<RollStage me={who} state={state([who], { phase: 'roll', turnNo })} act={() => {}} busy={false} />)
+  return renderToStaticMarkup(<TheMove me={who} state={state([who], { phase: 'roll', turnNo })} />)
 }
 
 it('introduces loans on one turn of a game, and again in a rematch', () => {

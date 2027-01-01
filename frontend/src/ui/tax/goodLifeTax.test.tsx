@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import type { Abroad, Card, GameState, Hidden, Listing, Player, Residency, Taxes } from '../../net/protocol'
+import type { Abroad, Card, GameState, Mine, Hidden, Listing, Player, Residency, Taxes } from '../../net/protocol'
 import { card, holding, player, state } from '../logic/testState'
 import { Accounts } from '../money/Accounts'
 import { StayChoice } from '../residency/StayChoice'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { CompanyReport } from '../investor/CompanyReport'
 import { AskedAbout } from './HiddenAsked'
 import { NotDeclared } from './HiddenColumn'
-import { HiddenReminder } from './HiddenLine'
+import { piecesOf } from '../logic/slips/homes'
 import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
@@ -23,7 +23,7 @@ const taxes = (patch: Partial<Taxes> = {}): Taxes => ({ free: 3000, rate: 24, lo
 const mill = holding({ id: 'mill', kind: 'business', name: 'A mill', worth: 800_000, mortgage: 0, qty: 1 })
 const me = (patch: Partial<Player> = {}) => player({ ring: 'outer', cash: 500_000, holdings: [mill], taxes: taxes(), outerIncome: 400_000, finances: { passive: 400_000, income: 400_000, expenses: 0, cashflow: 400_000 }, ...patch })
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
-const panel = (it: Card, patch: Partial<GameState> = {}, who = me()) => words(<ActionPanel state={state([who, bea], { card: it, ...patch })} me={who} moving={false} />)
+const panel = (it: Card, patch: Partial<GameState> = {}, who = me()) => words(<TheMove state={state([who, bea], { card: it, ...patch })} me={who} />)
 const accounts = (who: Player) => words(<Accounts state={state([who, bea], { phase: 'roll' })} me={who} act={() => {}} busy={false} />)
 
 describe('selling in The Good Life', () => {
@@ -86,7 +86,7 @@ describe('the balance sheet', () => {
 
 it('reads a letter that wants nothing before the roll', () => {
   const who = me({ taxes: taxes({ news: { title: 'The Ministry has looked, and moved on', body: 'This time it stands.' } }) })
-  expect(words(<ActionPanel state={state([who, bea], { phase: 'roll' })} me={who} moving={false} />)).toContain('This time it stands.')
+  expect(words(<TheMove state={state([who, bea], { phase: 'roll' })} me={who} />)).toContain('This time it stands.')
 })
 
 describe('something the Ministry does not know', () => {
@@ -107,7 +107,8 @@ describe('something the Ministry does not know', () => {
     expect(words(column())).not.toContain('Off your reputation')
   })
   it('is never quite forgotten', () => {
-    expect(words(<HiddenReminder hidden={hidden()} />)).toContain('You can tell it, under Money.')
+    const who = me()
+    expect(piecesOf(state([who], { phase: 'roll' }), who, { hidden: hidden() } as Mine).find(({ name }) => name === 'hidden')?.words).toContain('You can tell it, in your bank book.')
   })
 })
 

@@ -277,6 +277,10 @@ Invite links look like `/play/K7QMR`; older ones, `/?room=K7QMR`, still work.
 stands, what is said, for how long, and what each press leads to. `projector.ts` runs it, `board.ts` lends it the store that everything on
 the board follows, and gives it back, and `shots.ts` places the camera. Nothing it does reaches the server.
 
+It lies on the same table as a game: `Table.tsx` lays the things and the move from `src/ui/table`, without the other players, and `frame.ts` says
+what room the words take and what is left for the picture. A beat has nothing on the table, its `things`, or the `move` as well.
+`npm run table -- "o "` draws every beat at every size and measures it.
+
 What it shows is what the rules do. `backend/internal/game/reel_test.go` plays each moment through the engine and holds `moments.json` to the
 result. After changing a rule, a card or the state's shape, write it again, then read the reel's words against it:
 

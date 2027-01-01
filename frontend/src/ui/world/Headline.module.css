@@ -13,10 +13,13 @@
   font-size: 15px;
   line-height: 20px;
   text-align: left;
+}
+
+button.line {
   cursor: pointer;
 }
 
-.line:hover {
+button.line:hover {
   background-color: var(--press);
 }
 

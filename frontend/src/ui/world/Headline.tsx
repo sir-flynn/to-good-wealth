@@ -20,13 +20,23 @@ interface Props {
   news: string
   /** Before the title. */
   sign?: ReactNode
-  onOpen: () => void
+  /** Left out where it is only to be seen, as in the introduction. */
+  onOpen?: () => void
 }
 
 /** One headline of the newspaper, for as long as it lasts. A press opens the paper. */
 export function Headline({ title, clock, on, paper, news, sign, onOpen }: Props) {
   const key = `tgw-paper-${paper}`
   const [read, setRead] = useState(() => lastRead(key))
+  const inside = (
+    <>
+      {read !== news && <i className={styles.mark} role="img" aria-label="New" />}
+      {sign}
+      <strong className={styles.title}>{title}</strong>
+      <span className={`${styles.clock} ${on ? styles.on : ''}`}>{clock}</span>
+    </>
+  )
+  if (!onOpen) return <p className={styles.line} data-on="paper">{inside}</p>
   return (
     <button
       type="button"
@@ -40,10 +50,7 @@ export function Headline({ title, clock, on, paper, news, sign, onOpen }: Props)
         onOpen()
       }}
     >
-      {read !== news && <i className={styles.mark} role="img" aria-label="New" />}
-      {sign}
-      <strong className={styles.title}>{title}</strong>
-      <span className={`${styles.clock} ${on ? styles.on : ''}`}>{clock}</span>
+      {inside}
     </button>
   )
 }

@@ -1,33 +1,40 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { invitedRoom } from '../net/invite'
 import { knownSessions } from '../net/session'
-import { useCover } from '../scene/useCover'
 import { Button } from '../ui/common/Button'
-import text from '../ui/common/text.module.css'
 import { HelpButton } from '../ui/help/HelpButton'
-import win from '../ui/over/WinScreen.module.css'
+import { PaperCard } from '../ui/table/PaperCard'
+import { placesFor } from '../ui/table/places'
+import { fromFoot, PlacesContext } from '../ui/table/usePlaces'
 import { wayOut } from './address'
 import { closeReel, seatNotYetSought } from './door'
+import { useFrame } from './frame'
 import styles from './Reel.module.css'
 
-/** Stands where the win screen would. */
+/** The last card, which stands where any other would. */
 export function Ending({ onAgain }: { onAgain: () => void }) {
   const [out] = useState(() => wayOut(invitedRoom(), seatNotYetSought() && knownSessions().length > 0))
-  const panel = useRef<HTMLElement>(null)
-  const title = useRef<HTMLHeadingElement>(null)
-  useCover(panel)
-  useEffect(() => title.current?.focus({ preventScroll: true }), [])
+  const { inner: { width, height } } = useFrame()
+  const places = useMemo(() => placesFor(width, height, { dealt: true, story: true }), [width, height])
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => ref.current?.querySelector('h1')?.focus({ preventScroll: true }), [])
   return (
-    <section ref={panel} className={win.screen}>
-      <div className={win.detail}>
-        <h1 ref={title} tabIndex={-1}>Now try it with your own bad decisions.</h1>
-        <p className={text.body}>Free. Two to six players, or just you and some bots. Works on a phone.</p>
+    <PlacesContext value={{ width, height, places }}>
+      <div className={styles.last} data-form={places.form}>
+        <div ref={ref} className={styles.ending} style={fromFoot(places.at.card!, height)}>
+          <PaperCard
+            form="offer" title="Now try it with your own bad decisions."
+            words="Free. Two to six players, or just you and some bots. Works on a phone."
+            answers={
+              <div className={styles.ways}>
+                <Button primary className={styles.out} cue="ui-confirm" onClick={() => closeReel(true)}>{out}</Button>
+                <Button onClick={onAgain}>Watch again</Button>
+                <HelpButton className="button" />
+              </div>
+            }
+          />
+        </div>
       </div>
-      <div className={win.buttons}>
-        <Button primary className={styles.out} cue="ui-confirm" onClick={() => closeReel(true)}>{out}</Button>
-        <Button onClick={onAgain}>Watch again</Button>
-        <HelpButton className="button" />
-      </div>
-    </section>
+    </PlacesContext>
   )
 }

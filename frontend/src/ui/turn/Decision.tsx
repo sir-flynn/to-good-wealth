@@ -3,7 +3,6 @@ import { Button } from '../common/Button'
 import { Mark } from '../table/Slip'
 import { Dealt, type DealtCard } from './Dealt'
 import styles from './Decision.module.css'
-import { InReel } from './InReel'
 import { useSettled } from './settled'
 
 type Inside = ReactNode | ((close: () => void) => ReactNode)
@@ -33,14 +32,13 @@ export function Decision({ name, title, detail, mark, sheet, children, answers, 
   const id = name || given || made
   const open = useSettled(({ deal }) => deal === id)
   useEffect(() => () => { if (useSettled.getState().deal === id) useSettled.setState({ deal: '' }) }, [id]) // or the next of its kind would lie open
-  const inReel = useContext(InReel) !== null
   const close = () => useSettled.setState({ deal: '' })
   const inside = (part: Inside) => (typeof part === 'function' ? part(close) : part)
   return (
     <li>
       <Button className={styles.decision} aria-haspopup="dialog" onClick={() => useSettled.setState({ deal: id })}>
-        {!inReel && (mark ?? <span className={styles.mark}><Mark /></span>)}
-        <span className={styles.told}><span className={styles.title}>{inReel && mark}{title}</span>
+        {mark ?? <span className={styles.mark}><Mark /></span>}
+        <span className={styles.told}><span className={styles.title}>{title}</span>
         <span className={styles.detail}>{detail}</span></span>
       </Button>
       {open && <Dealt {...card} title={sheet} onClose={close} words={inside(children)} answers={inside(answers)} />}

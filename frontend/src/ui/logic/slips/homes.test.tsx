@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GameState, Mine, Player } from '../../../net/protocol'
 import { useGame } from '../../../net/store'
-import { RollStage, WithDice } from '../../turn/RollStage'
+import { TheMove } from '../../turn/testMove'
 import { ground, gift, heard, suit } from '../testLife'
 import { holding, player, race, stamps, state } from '../testState'
 import { type HomeName, HOMES, piecesOf } from './homes'
@@ -30,7 +30,7 @@ const hidden = { things: ['A loft'], tax: 4000, interest: 200, penalty: 800, tot
 const jam = { id: 'JAM', name: 'Jam', about: '', price: 21, reports: [] }
 const happened = (kind: string, ref: string) => [{ seq: 4, kind, playerId: 'bea', otherId: 'me', ref, shot: 1 }] as unknown as GameState['happenings']
 
-/** A turn on which each has something to say, and a few words that the one card of the reel says too. */
+/** A turn on which each has something to say, and a few words of it. */
 const TURNS: Record<HomeName, [me: Player, said: RegExp, game?: Partial<GameState>, mine?: Partial<Mine>]> = {
   suit: [out(), /Bea is taking you to court/, { suits: [suit()] }],
   gift: [out({ gifts: [gift()] }), /A present from Bea/],
@@ -98,10 +98,9 @@ const turnOf = (name: HomeName) => {
 
 describe.each(Object.keys(HOMES) as HomeName[])('%s', (name) => {
   const { me, said, mine, game } = turnOf(name)
-  it('is said on the table as it is in the reel', () => {
+  it('is said on the table', () => {
     Object.assign(begun, { mine })
-    const reel = words(renderToStaticMarkup(<WithDice><RollStage state={game} me={me} act={() => {}} busy={false} /></WithDice>))
-    expect(reel).toMatch(said)
+    expect(words(renderToStaticMarkup(<TheMove state={game} me={me} />))).toMatch(said)
     const piece = piecesOf(game, me, mine).find((each) => each.name === name)
     if (ELSEWHERE[name]) return expect(piece).toBeUndefined()
     expect(piece?.words).toMatch(HOMES[name].mark && !HOMES[name].inside ? /\w/ : said)

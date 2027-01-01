@@ -61,11 +61,9 @@ export function shotFor(name: ShotName, { width, height, insets }: Frame): Shot 
   const tall = height > width
   const up = (wide: number, phone: number) => (tall ? phone : wide)
   const on = (view: View, seconds: number, more: Partial<Shot> = {}): Shot => ({ view, insets, seconds, ...more })
-  /** Behind a card known to be a short one. */
-  const behind = (most: number): Insets => ({ ...insets, bottom: Math.min(insets.bottom, most) })
   const display = { headroom: height * SKY, fireworks: overTheHorizon(width, height, insets) }
   switch (name) {
-    case 'castle': return on(dreamView(CASTLE, 'alpine-winter'), 2.8, { creep: 0.012, insets: behind(350) })
+    case 'castle': return on(dreamView(CASTLE, 'alpine-winter'), 2.8, { creep: 0.012 })
     case 'start': return on(lookAt([...spaces('inner', 13, 17), ...dice], 20, up(30, 50)), 2.6)
     case 'deal': return on(around('inner', 17, 1.7, 24, up(24, 46)), 2, { creep: 0.018 })
     case 'stall': return on(around('inner', 19, 1.9, 6, up(24, 46)), 2, { follow: true, creep: 0.014 })
@@ -75,8 +73,9 @@ export function shotFor(name: ShotName, { width, height, insets }: Frame): Shot 
       const whole = defaultView(width, height, insets)
       return tall ? on(whole, 3.2) : on({ ...whole, elevation: LOW }, 3.2, display) // looking down, the dark water nearby is the best place for them
     }
-    case 'dinner': return on(lookAt([...spaces('outer', 1, 3), ...globe], -14, up(22, 42)), 2.6, { creep: 0.01, insets: behind(350) })
-    case 'front': return on(lookAt([...spaces('outer', 23, 28), ...castle], up(62, 82), up(13, 22)), 2.4, { creep: 0.03, insets: behind(270) }) // along the row, with the castle at the end of it
-    case 'bay': return on(lookAt([...terrace, ...castle], -20, up(15, 17), { sink: up(0.9, 0.35) }), 4.2, { creep: 0.004, ...display })
+    case 'dinner': return on(lookAt([...spaces('outer', 1, 3), ...globe], -14, up(22, 42)), 2.6, { creep: 0.01 })
+    case 'front': return on(lookAt([...spaces('outer', 23, 28), ...castle], up(62, 82), up(13, 22)), 2.4, { creep: 0.03 }) // along the row, with the castle at the end of it
+    // seen so low from nearer by, a wide window finds no one distance that fits, and the bay would be a speck in some of them
+    case 'bay': return on(lookAt([...terrace, ...castle], -20, up(15, 17), { sink: up(0.9, 0.35), nearest: up(30, 5) }), 4.2, { creep: 0.004, ...display })
   }
 }

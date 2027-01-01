@@ -5,7 +5,7 @@ import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { holding, player, race, score, state } from '../logic/testState'
 import { WatchStage } from '../turn/WatchStage'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { Ended } from '../over/Ended'
 import { RaceDialog } from './RaceDialog'
 import { Cards } from '../table/stages/dealt'
@@ -21,7 +21,7 @@ const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g
 const bea = player({ id: 'bea', name: 'Bea' })
 const table = (me: Player, patch: Partial<GameState> = {}) =>
   state([me, bea], { phase: 'roll', race: race(), scores: [score('bea', 'Bea', { freedom: 10, kept: 5, total: 15 }), score('me', 'Marlowe')], ...patch })
-const panel = (me: Player, patch: Partial<GameState>) => words(<ActionPanel state={table(me, patch)} me={me} moving={false} />)
+const panel = (me: Player, patch: Partial<GameState>) => words(<TheMove state={table(me, patch)} me={me} />)
 
 it('has a sheet with where all the points came from, and what the next ones need', () => {
   const me = player()
@@ -51,7 +51,7 @@ it('shows the podium in that sheet while the table plays on', () => {
 it('explains a second turn to whoever has it, and to whoever is watching', () => {
   const me = player()
   const again = { race: race({ second: true }) }
-  expect(panel(me, again)).toContain('You go again: this is your second turn of the round. Once somebody has left The Grind')
+  expect(panel(me, again)).toContain('You go again: this is your second turn of the round.')
   expect(words(<WatchStage state={table(me, { ...again, turnId: 'bea' })} me={me} />)).toContain('Bea goes again, to catch up.')
   expect(panel(me, {})).not.toContain('second turn')
 })

@@ -16,7 +16,7 @@ import { Crew, Seat } from './Seat'
 import { Seats } from './Seats'
 import { FORMS } from './forms'
 import { PlacesContext } from './usePlaces'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { WatchCard } from '../turn/WatchCard'
 import { WatchStage } from '../turn/WatchStage'
 import { Cards } from './stages/dealt'
@@ -106,7 +106,7 @@ const nothing = { act: () => {}, busy: false }
 const DOORS: Record<string, (now: GameState) => ReactNode> = {
   'the card itself': (now) => <OnTable card={now.card!} state={now} me={player()} {...nothing} />,
   WatchStage: (now) => <WatchStage state={{ ...now, phase: 'roll' }} me={player()} />,
-  ActionPanel: (now) => <ActionPanel state={now} me={player()} moving={false} />,
+  'the move': (now) => <TheMove state={now} me={player()} />,
 }
 
 it.each([false, true].flatMap((here) => Object.entries(DOORS).map(([name, show]) => [name, here, show] as const)))('%s says of a letter of somebody else only that it came, with the cards here: %s', async (_, here, show) => {

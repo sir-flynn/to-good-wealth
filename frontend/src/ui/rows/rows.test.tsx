@@ -6,12 +6,12 @@ import { rowCues } from '../../audio/director/rows'
 import { announcement } from '../logic/announcement'
 import { answerPrice, billWords, rowClock } from '../logic/rows'
 import { card, player, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { PENNANTS } from './pennants'
 import { RowDialog } from './RowDialog'
 import { RowLine } from './RowLine'
 import { RowMoney } from './RowMoney'
-import { RowNews } from './RowNews'
+import { piecesOf } from '../logic/slips/homes'
 import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
@@ -34,7 +34,7 @@ const offer: RowCard = { rowId: 'row-9', step: 'contract', answers: [{ label: 'S
 const me = player({ ring: 'outer', cash: 90, contract })
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
 const panel = (face: RowCard, patch = {}, who: Player = me) =>
-  markup(<ActionPanel state={state([who, bea], { row: row(), card: card({ kind: 'row', title: 'A matter', body: 'The form is printed.', taken: Boolean(face.outcome), row: face }), ...patch })} me={who} moving={false} />)
+  markup(<TheMove state={state([who, bea], { row: row(), card: card({ kind: 'row', title: 'A matter', body: 'The form is printed.', taken: Boolean(face.outcome), row: face }), ...patch })} me={who} />)
 
 describe('the line that is always in view', () => {
   it('names the row and says when there will be news', () => {
@@ -117,15 +117,15 @@ it('stands beside the money, and stops promising a payment once the papers have 
 
 it('tells a player what came of it for them, and nobody else', () => {
   const over = row({ phase: 'over', came: true, body: 'There is a tax.', lines: [{ playerId: 'me', answer: 'Carry on', text: 'The tax lasted a year.', cost: 800_000 }] })
-  const now = state([me, bea], { row: over })
-  expect(words(markup(<RowNews state={now} me={me} row={over} />))).toBe('In the papers. There is a tax. The tax lasted a year. It cost £800,000 in all.')
-  expect(words(markup(<RowNews state={now} me={bea} row={over} />))).toBe('In the papers. There is a tax.')
-  expect(words(markup(<RowNews state={state([me], { row: row() })} me={me} row={row()} />))).toContain('You signed, so expect a notice.')
+  const told = (who: Player, shown: Row) => piecesOf(state([me, bea], { phase: 'roll', turnId: who.id, row: shown }), who, null).find(({ name }) => name === 'row')?.words
+  expect(told(me, over)).toBe('In the papers. There is a tax. The tax lasted a year. It cost £800,000 in all.')
+  expect(told(bea, over)).toBe('In the papers. There is a tax.')
+  expect(told(me, row())).toContain('You signed, so expect a notice.')
 })
 
 it('tells whoever signed that the last lap has ended it, though nothing was in the papers', () => {
   const over = row({ phase: 'over', body: 'The last lap came before Quorrow had anything to say.', lines: [{ playerId: 'me', cost: 0 }] })
-  const roll = (who: Player) => words(markup(<ActionPanel state={state([me, bea], { phase: 'roll', turnId: who.id, row: over, closing: { left: 1, total: 2 } })} me={who} moving={false} />))
+  const roll = (who: Player) => words(markup(<TheMove state={state([me, bea], { phase: 'roll', turnId: who.id, row: over, closing: { left: 1, total: 2 } })} me={who} />))
   expect(roll(me)).toContain('The last lap came before Quorrow had anything to say. Marmalade for Quorrow is over, and you keep what it paid.')
   expect(roll(bea)).not.toContain('Quorrow')
 })

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, expect, it, vi } from 'vitest'
 import type { GameState, Player } from '../../net/protocol'
 import { holding, player, race, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { Opening } from './Opening'
 import { Cards } from '../table/stages/dealt'
 
@@ -17,7 +17,7 @@ const me = player({ profession: 'Electrician' })
 const bea = player({ id: 'bea', name: 'Bea' })
 const words = (table: GameState, who: Player, read: boolean | null = false) =>
   renderToStaticMarkup(
-    <Opening value={read === null ? null : { read, carryOn: () => {} }}><ActionPanel state={table} me={who} moving={false} /></Opening>,
+    <Opening value={read === null ? null : { read, carryOn: () => {} }}><TheMove state={table} me={who} /></Opening>,
   ).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 it('begins with the job, the pay, the dream and who goes first', () => {

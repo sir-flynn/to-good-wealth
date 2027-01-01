@@ -5,7 +5,7 @@ import type { GameState, Player } from '../../net/protocol'
 import { card, player, race, score, stamps, state } from '../logic/testState'
 import { Flag } from '../table/Corner'
 import { Seats } from '../table/Seats'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
@@ -32,7 +32,7 @@ const game = (me: Player, patch: Partial<GameState> = {}) =>
     ],
     ...patch,
   })
-const panel = (now: GameState, me: Player) => read(<ActionPanel state={now} me={me} moving={false} />)
+const panel = (now: GameState, me: Player) => read(<TheMove state={now} me={me} />)
 
 it('tells the buyer they won it, then the new goal, what still counts and how long there is', () => {
   const page = panel(game(saver), buyer)
@@ -72,13 +72,13 @@ it('offers only what the turns they have left can bring', () => {
 it('waits for them after the card has gone, and even through the next roll', () => {
   const later = game(saver, { phase: 'roll', turnId: 'me', turnNo: 2, card: null, waiting: [] })
   expect(panel(later, saver)).toContain('Bea won their dream')
-  expect(panel({ ...later, turnNo: 9 }, saver)).toContain('Your turn')
+  expect(panel({ ...later, turnNo: 9 }, saver)).toContain('Roll the dice')
 })
 
 it('tells somebody who bought a reserved dream before their roll, and then lets them roll', () => {
   const now = game(saver, { phase: 'roll', turnNo: 1, card: null, waiting: [] })
   expect(panel(now, buyer)).toContain('You won your dream')
-  expect(panel({ ...now, turnNo: 3 }, buyer)).toContain('Your turn')
+  expect(panel({ ...now, turnNo: 3 }, buyer)).toContain('Roll the dice')
 })
 
 it('keeps the points of everybody, the flag and the time left in view all game', () => {

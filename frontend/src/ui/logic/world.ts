@@ -33,12 +33,6 @@ export function worldEffect(world: World, state: GameState, me: Player): string 
   return `${when} ${outside ? `Until it ends, ${cut(state, me)}.` : 'It will cost you one bill of 5% of your salary.'}`
 }
 
-/** The first sentence of what is in the papers, and the rest of it. */
-export function headlineOf({ body }: World): [string, string] {
-  const end = body.indexOf('. ') + 1
-  return end ? [body.slice(0, end), body.slice(end)] : [body, '']
-}
-
 /** What it has cost somebody so far, and what being ready did for them. */
 export function worldCost({ lines, phase }: World, id: string): string | null {
   const line = lines.find(({ playerId }) => playerId === id)

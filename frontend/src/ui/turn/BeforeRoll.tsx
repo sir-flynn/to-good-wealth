@@ -21,7 +21,7 @@ import styles from './BeforeRoll.module.css'
 import { Decisions } from './Decisions'
 import { First, useFirst } from './First'
 import { LetterSlip } from './LetterSlip'
-import { CASE_FIRST } from './RollButtons'
+import { CASE_FIRST } from './caseFirst'
 import type { ActionSender } from './useAction'
 import { WhatIsNew } from './WhatIsNew'
 

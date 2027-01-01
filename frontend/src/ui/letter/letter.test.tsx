@@ -8,11 +8,11 @@ import { card, player, state } from '../logic/testState'
 import { gistOf, referenceOf, sumsOf } from '../logic/letters'
 import { AskedAbout } from '../tax/HiddenAsked'
 import { Cards } from '../table/stages/dealt'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { EnvelopeMark } from './EnvelopeMark'
 import { Letter } from './Letter'
 import { OldLetter } from './LetterList'
-import { LetterNews } from './LetterNews'
+import { LetterSlip } from '../turn/LetterSlip'
 import { AllLetters } from './LettersPanel'
 import { Stamp } from './Seal'
 
@@ -27,7 +27,7 @@ const html = (node: ReactNode) => renderToStaticMarkup(node)
 const words = (node: ReactNode) => html(node).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim()
 const me = player()
 const bea = player({ id: 'bea', name: 'Bea' })
-const panel = (it: Card, patch: Partial<GameState> = {}) => <ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />
+const panel = (it: Card, patch: Partial<GameState> = {}) => <TheMove state={state([me, bea], { card: it, ...patch })} me={me} />
 const LONG = ', which is a long story'.repeat(10)
 const HEAD = 'Department of Things You Meant to Open'
 const SEAL = 'MINISTRY OF BROWN ENVELOPES'
@@ -115,8 +115,8 @@ it('the private question says the same on the table as in the list', () => {
 
 describe('news from the Ministry', () => {
   it('says what matters beside a way to open it', () => {
-    const page = words(<LetterNews to="Bea" news={{ title: 'A thicker brown envelope', body: `The Ministry has a new shelf${LONG}. That is £300 more. It sounds sorry.` }} />)
-    expect(page).toBe('A thicker brown envelope That is £300 more. Open it')
+    const page = words(<LetterSlip to="Bea" news={{ title: 'A thicker brown envelope', body: `The Ministry has a new shelf${LONG}. That is £300 more. It sounds sorry.` }} />)
+    expect(page).toBe('A thicker brown envelope That is £300 more.')
   })
   it('keeps every sum and date, whole', () => {
     expect(gistOf(`You owe the £10.50, and £3 in interest. The adviser has moved${LONG}. Your reputation goes down by 4.`)).toBe('You owe the £10.50, and £3 in interest. Your reputation goes down by 4.')

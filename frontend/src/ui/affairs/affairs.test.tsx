@@ -5,7 +5,7 @@ import type { Card, GameState, Player } from '../../net/protocol'
 import { covers, placesFor, winOf } from '../logic/casino'
 import { casino, mending } from '../logic/testLife'
 import { card, dream, holding, player, stamps, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { Cards } from '../table/stages/dealt'
 
 // The layouts ask the browser about its window as soon as they load.
@@ -19,7 +19,7 @@ const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g,
 const markup = (node: ReactNode) => renderToStaticMarkup(node)
 const out = (patch: Partial<Player> = {}) => player({ ring: 'outer', cash: 900_000, outerIncome: 200_000, ...patch })
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer' })
-const panel = (it: Card, me = out(), patch: Partial<GameState> = {}) => markup(<ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />)
+const panel = (it: Card, me = out(), patch: Partial<GameState> = {}) => markup(<TheMove state={state([me, bea], { card: it, ...patch })} me={me} />)
 const watching = { turnId: 'bea', waiting: ['bea'] }
 
 describe('a card of The Good Life', () => {
@@ -161,7 +161,7 @@ describe('reserving a dream', () => {
     expect(read).not.toContain('You won your dream')
   })
   it('lets it be bought from anywhere once the rest is there', () => {
-    const roll = (me: Player) => words(markup(<ActionPanel state={state([me], { phase: 'roll', dreams: [dream] })} me={me} moving={false} />))
+    const roll = (me: Player) => words(markup(<TheMove state={state([me], { phase: 'roll', dreams: [dream] })} me={me} />))
     const ready = at({ pos: 9, reserved: 700_000, cash: 6_300_000, stamps: stamps(8) })
     expect(roll(ready)).toContain('Buy Starbonne? You have the stamps, and the £6,300,000 still to pay.')
     expect(roll({ ...ready, cash: 6_299_999 })).not.toContain('Buy Starbonne?')

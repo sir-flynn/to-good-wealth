@@ -12,17 +12,19 @@ import { InterestRates } from './rates/InterestRates'
 import { StayChoice } from './residency/StayChoice'
 import { Noticed } from './romance/Noticed'
 import { PartnerChoice } from './romance/PartnerChoice'
-import { ActionPanel } from './turn/ActionPanel'
+import { TheMove } from './turn/testMove'
 import { announcement } from './logic/announcement'
 import { missedKey, stayKey, useSettled } from './turn/settled'
 import { Cards } from './table/stages/dealt'
+import { onTop, slipsFor } from './logic/slips'
+import { Welcome } from './turn/First'
 
 // The layouts ask the browser about its window as soon as they load.
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
 
-beforeAll(Cards.fetch) // which a game does as it opens
+beforeAll(async () => { await Promise.all([Cards.fetch(), Welcome.fetch()]) }) // which a game does as it opens
 
 const bea = player({ id: 'bea', name: 'Bea', ring: 'outer', cash: 90_000 })
 const me = player()
@@ -75,7 +77,7 @@ describe('the win screen', () => {
 })
 
 describe('the current move', () => {
-  const panel = (now: GameState, moving = false) => read(<ActionPanel state={now} me={me} moving={moving} />)
+  const panel = (now: GameState, moving = false) => read(<TheMove state={now} me={me} moving={moving} />)
   const lastRoll = { seq: 1, playerId: 'me', dice: [4], ring: 'inner' as const, from: 0, to: 4 }
 
   it('keeps the result back until the dice have landed', () => {
@@ -95,20 +97,20 @@ describe('the current move', () => {
   it('brings a quote for cover before the roll', () => {
     const quote = { plan: 'p', name: 'The Full House', about: '', print: '', for: 'a repair at home', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
     const quoted = player({ insurance: { quote, policies: [], past: [] } })
-    const page = read(<ActionPanel state={state([quoted], { phase: 'roll' })} me={quoted} moving={false} />)
+    const page = read(<TheMove state={state([quoted], { phase: 'roll' })} me={quoted} />)
     expect(page).toContain('Before you roll, you can settle: Insurance offer: The Full House £45 a month cover, until you roll.')
   })
   it('offers a choice of dice for this turn alone', () => {
     const giver = player({ boostTurns: 1 })
-    const page = read(<ActionPanel state={state([giver], { phase: 'roll' })} me={giver} moving={false} />)
+    const page = read(<TheMove state={state([giver], { phase: 'roll' })} me={giver} />)
     expect(page).toContain('Choose how many to roll.')
     expect(page).not.toContain('more turn')
   })
   it('welcomes a player to The Good Life on that turn only', () => {
     const out = player({ ring: 'outer', escapedTurn: 7, outerIncome: 400_000 })
-    const page = (turnNo: number) => read(<ActionPanel state={state([out], { phase: 'roll', turnNo })} me={out} moving={false} />)
-    expect(page(7)).toContain('Every payday now pays you £400,000')
-    expect(page(8)).toContain('Your turn')
+    const page = (turnNo: number) => read(<TheMove state={state([out], { phase: 'roll', turnNo })} me={out} />)
+    expect(page(7)).toMatch(/Welcome to The Good Life.*Each payday.*£400,000/)
+    expect(page(8)).toContain('Roll the dice')
     expect(page(8)).not.toContain('Welcome')
   })
 })
@@ -116,7 +118,7 @@ describe('the current move', () => {
 describe('coming back after dropping out', () => {
   const missed = { turns: 2, offers: ['Wobbly Shelf Co', 'A flat'], before: 12_000, after: 9400 }
   const panel = (who: Player, patch: Partial<GameState> = {}, others = [bea]) =>
-    read(<ActionPanel state={state([who, ...others], { phase: 'roll', ...patch })} me={who} moving={false} />)
+    read(<TheMove state={state([who, ...others], { phase: 'roll', ...patch })} me={who} />)
 
   it('says what was done for a player while they were away', () => {
     const page = panel(player({ missed }))
@@ -162,11 +164,11 @@ describe('coming back after dropping out', () => {
 
 describe('extra dice', () => {
   const giver = player({ id: 'bea', name: 'Bea', boostTurns: 1 })
-  const page = (who: Player, myself: Player) => read(<ActionPanel state={state([giver, me], { phase: 'roll', turnId: who.id })} me={myself} moving={false} />)
+  const page = (who: Player, myself: Player) => read(<TheMove state={state([giver, me], { phase: 'roll', turnId: who.id })} me={myself} />)
 
   it('say where they came from, to everybody', () => {
     for (const reader of [giver, me]) expect(page(giver, reader)).toContain('Extra dice this turn, for giving to a good cause.')
-    expect(page(giver, giver)).toMatch(/Your turn Extra dice/) // first, so that no other advice can push it out of sight
+    expect(page(giver, giver)).toMatch(/^ *Extra dice/) // first, so that no other advice can push it out of sight
   })
 })
 
@@ -204,15 +206,16 @@ describe('interest rates', () => {
   })
   it('say what a change does to the player before anything else about the turn', () => {
     const last = { id: 'd', from: 30, to: 40, title: '', body: '' }
-    const page = read(<ActionPanel state={state([owner], { phase: 'roll', rates: { ...rates, offer: false, decisionIn: 4, last } })} me={owner} moving={false} />)
-    expect(page).toMatch(/Your turn Your payments go up £\d+ a month. The bank's rate went up to 4%. Roll to move/)
+    const game = state([owner], { phase: 'roll', rates: { ...rates, offer: false, decisionIn: 4, last } })
+    expect(read(<TheMove state={game} me={owner} />)).toMatch(/Your payments go up £\d+ a month. The bank's rate went up to 4%./)
+    expect(onTop(slipsFor(game, owner, null).book)?.slip.key).toBe('rates')
   })
   it('has nothing to sell once deals have closed, or to someone who owes nothing', () => {
     expect(show({ offer: false })).toContain('Next fixed deals In 12 rounds')
     expect(show({}, player())).not.toContain('Fix at')
   })
   it('comes up at the start of a turn only while there is a deal to take', () => {
-    const turn = (offer: boolean) => read(<ActionPanel state={state([owner], { phase: 'roll', rates: { ...rates, offer } })} me={owner} moving={false} />)
+    const turn = (offer: boolean) => read(<TheMove state={state([owner], { phase: 'roll', rates: { ...rates, offer } })} me={owner} />)
     expect(turn(true)).toContain('Fix your rate?')
     expect(turn(false)).not.toContain('Fix your rate?')
   })
@@ -262,7 +265,7 @@ describe('cards', () => {
     for (const words of ['4 nights at £400', 'Move in, £1,600 a month', 'You pay £1,600 now, and £1,600 again every payday', 'Go home']) expect(offer).toContain(words)
     const turn = (months: { text: string }[]) => {
       const guest = player({ residency: { ...residency, months, spent: 1600 } })
-      return read(<ActionPanel state={state([guest], { phase: 'roll' })} me={guest} moving={false} />)
+      return read(<TheMove state={state([guest], { phase: 'roll' })} me={guest} />)
     }
     expect(turn([])).toContain('Your first month is paid for.')
     expect(turn([])).not.toContain('check out')
@@ -294,7 +297,7 @@ describe('cards', () => {
     for (const words of ['Sam mends coats.', '£900 came in', 'See them again', 'Leave it there']) expect(met).toContain(words)
     const turn = (patch: Partial<Player>) => {
       const who = player({ partner: sam, style: 'recluse', ...patch })
-      return read(<ActionPanel state={state([who], { phase: 'roll', turnNo: 5 })} me={who} moving={false} />)
+      return read(<TheMove state={state([who], { phase: 'roll', turnNo: 5 })} me={who} />)
     }
     expect(turn({})).toContain('You are seeing Sam, a vet 1 thing noticed. Marry, part or wait.')
     const opened = read(<PartnerChoice state={state([me], { phase: 'roll' })} me={player({ style: 'recluse' })} partner={sam} {...idle} />)

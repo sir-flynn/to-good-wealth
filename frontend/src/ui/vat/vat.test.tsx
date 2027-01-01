@@ -8,7 +8,7 @@ import { card, player, state } from '../logic/testState'
 import { paydayCost } from '../logic/runway'
 import { vatStanding } from '../logic/vat'
 import { Statement } from '../money/Statement'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { Cards } from '../table/stages/dealt'
 
 vi.hoisted(() => {
@@ -21,8 +21,8 @@ const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g,
 const markup = (node: ReactNode) => renderToStaticMarkup(node)
 const vat = (patch: Partial<VAT> = {}): VAT => ({ turnover: 71_000, line: 90_000, trades: [], ...patch })
 const bea = player({ id: 'bea', name: 'Bea' })
-const panel = (it: Card, me = player(), patch: Partial<GameState> = {}) => words(markup(<ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />))
-const roll = (me: Player) => words(markup(<ActionPanel state={state([me, bea], { phase: 'roll' })} me={me} moving={false} />))
+const panel = (it: Card, me = player(), patch: Partial<GameState> = {}) => words(markup(<TheMove state={state([me, bea], { card: it, ...patch })} me={me} />))
+const roll = (me: Player) => words(markup(<TheMove state={state([me, bea], { phase: 'roll' })} me={me} />))
 const money = (me: Player) => markup(<Statement state={state([me, bea], { phase: 'roll' })} me={me} onClose={() => {}} />)
 
 describe('the gauge', () => {

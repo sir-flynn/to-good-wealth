@@ -5,7 +5,7 @@ import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
 import { ground, heard, suit } from '../logic/testLife'
 import { player, state } from '../logic/testState'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 import { CourtRecord } from './CourtRecord'
 import { GroundsChoice } from './GroundsChoice'
 import { SuitChoice } from './SuitChoice'
@@ -23,7 +23,7 @@ const idle = { act: () => {}, busy: false }
 const out = (patch: Partial<Player> = {}) => player({ ring: 'outer', cash: 900_000, ...patch })
 const bea = out({ id: 'bea', name: 'Bea' })
 const now = (me: Player, patch: Partial<GameState> = {}, other = bea) => state([me, other], { phase: 'roll', ...patch })
-const panel = (game: GameState) => words(<ActionPanel state={game} me={game.players[0]} moving={false} />)
+const panel = (game: GameState) => words(<TheMove state={game} me={game.players[0]} />)
 
 /** A page rendered to a string sees only what a store began with. */
 const keep = (mine: Mine | null) => Object.assign(useGame.getInitialState(), { mine })
@@ -100,7 +100,7 @@ describe('how a case ended', () => {
     const mine = panel(now(out(), { suits: [over] }))
     expect(mine).toContain('You lost in court to Bea, over cheap building work next door.')
     expect(mine).toContain('You pay Bea £162,500. Your name goes down by 3.')
-    const theirs = words(<ActionPanel state={{ ...now(out(), { suits: [over] }), turnId: 'bea' }} me={bea} moving={false} />)
+    const theirs = words(<TheMove state={{ ...now(out(), { suits: [over] }), turnId: 'bea' }} me={bea} />)
     expect(theirs).toContain('You won in court against Marlowe')
     expect(theirs).toContain('Marlowe pays you £162,500. Your name goes up by 2.')
   })

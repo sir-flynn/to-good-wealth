@@ -10,7 +10,7 @@ import { repayHint } from '../logic/hints'
 import { card, player, state } from '../logic/testState'
 import { Statement } from '../money/Statement'
 import { Cards } from '../table/stages/dealt'
-import { ActionPanel } from '../turn/ActionPanel'
+import { TheMove } from '../turn/testMove'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -24,8 +24,8 @@ const ministry = (patch: Partial<Ministry> = {}): Ministry => ({ untaxed: 3000, 
 const late: LateReturn = { tax: 1000, fines: 100, interest: 0, monthly: 189, next: 970, left: 3 }
 const figures: TaxReturn = { untaxed: 6000, free: 1000, rate: 20, tax: 1000, pot: 200, monthly: 137, fine: 100 }
 const bea = player({ id: 'bea', name: 'Bea' })
-const panel = (it: Card, me = player(), patch: Partial<GameState> = {}) => markup(<ActionPanel state={state([me, bea], { card: it, ...patch })} me={me} moving={false} />)
-const roll = (me: Player) => markup(<ActionPanel state={state([me, bea], { phase: 'roll' })} me={me} moving={false} />)
+const panel = (it: Card, me = player(), patch: Partial<GameState> = {}) => markup(<TheMove state={state([me, bea], { card: it, ...patch })} me={me} />)
+const roll = (me: Player) => markup(<TheMove state={state([me, bea], { phase: 'roll' })} me={me} />)
 const money = (me: Player, patch: Partial<GameState> = {}) => markup(<Statement state={state([me, bea], { phase: 'roll', ...patch })} me={me} onClose={() => {}} />)
 const asked = (patch: Partial<Card> = {}) => card({
   kind: 'tax', from: 'ministry', title: 'Your return is due', body: 'It has enclosed a form.', return: figures,

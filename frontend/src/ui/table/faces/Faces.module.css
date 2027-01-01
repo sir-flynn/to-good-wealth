@@ -594,6 +594,15 @@
   white-space: nowrap;
 }
 
+/* Its name is a long one, and has to stand beside it on the narrowest phone. */
+.plate.line.line {
+  gap: 4px;
+}
+
+.plate.line.line .figure {
+  font-size: 15px;
+}
+
 .keys.line.line {
   padding: 0;
 }

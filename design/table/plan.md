@@ -212,3 +212,8 @@ With fewer people: 0, A, H, I, J, K, M, then B, E, L, C, D, N, F, G. After A the
 - **A part of the page that is fetched by itself is made with `partOf`** (`src/part.ts`). Fetched beforehand, it is drawn without a gap. The end of a game is one now, and has a line of its own in `budget.mjs`.
 - **Measured and looked at in one place:** `npm run table` draws the whole game as well, as it has the plugin for the maps.
 - **Who was counted on by whom is no longer on anybody else's card**, and `WhoCounts` has gone: no drawing has it, and it is not among the public facts. How long fifteen minutes of fame last is.
+
+## 14. What the film changed
+- **Nothing is left of the old frame.** The film has a `Table`, `Thing`s, `MoveCard` and `Throw` like a game. `ui/layouts`, `ActionPanel`, `RollStage`, `InReel` and all that only they drew have gone. `ActionPanel.module.css` stays, as `MoveCard` and `MoveParts` use it.
+- **A thing and a headline without `onOpen` are only to be seen**, and are no buttons.
+- **Tests that want the whole of a move** draw `TheMove` from `ui/turn/testMove.tsx`: the move, the dice, and the whole words of every slip.

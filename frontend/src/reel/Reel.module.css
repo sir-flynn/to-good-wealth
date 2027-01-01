@@ -1,4 +1,4 @@
-/* Only the picture, the card and the buttons take presses. */
+/* Only the picture, the table and the buttons take presses. */
 .reel {
   position: fixed;
   inset: 0;
@@ -70,9 +70,38 @@
   transform-origin: left;
 }
 
-.controls {
+.controls,
+.tools,
+.pace,
+.quiet {
   display: flex;
+}
+
+.controls {
+  gap: 8px;
+}
+
+.tools,
+.controls :global(.button) {
   background: var(--dusk);
+}
+
+.controls :global(.button) {
+  min-height: 44px;
+}
+
+.pace,
+.quiet {
+  gap: 8px;
+}
+
+/* There for a keyboard or a screen reader, and seen only while one is on it. */
+.quiet:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* A line at a time, on a strip of dusk that keeps it readable at any hour. */
@@ -92,7 +121,12 @@
   animation: speak 0.35s ease-out;
 }
 
+/* The words of an upright phone take more than the place cards of a game, so its table begins lower. */
 .table {
+  --safe-top: calc(env(safe-area-inset-top, 0px) + var(--head));
+
+  position: absolute;
+  inset: 0;
   transition: opacity 0.35s, translate 0.35s ease-out, visibility 0.35s;
 }
 
@@ -102,55 +136,100 @@
   visibility: hidden;
 }
 
-/* No taller than its card, so that the picture above can still be pressed. */
-.reel[data-layout='laptop'] .table {
-  top: auto;
-  max-height: calc(100% - 108px);
-}
-
-/* It takes the presses that its card and money do not, so that none falls through to the picture. */
-.table[data-out='true'] {
-  pointer-events: auto;
+/* As high as the card, or else as the place of the dice. */
+.move {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
 }
 
 .card {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-.card > section {
-  min-height: 0;
-}
-
 /* The button to press asks for it, or all of them where the choice is the point, and the one the reel presses itself gives way. */
-.card[data-live='first'] :global(.button):first-child,
-.card[data-live='all'] :global(.button) {
+.table[data-live='first'] .card :global(.button):first-child,
+.table[data-live='all'] .card :global(.button) {
   animation: ask 1.5s 1.2s ease-in-out infinite;
 }
 
-.card[data-pressing='first'] :global(.button):first-child,
-.card[data-pressing='last'] :global(.button):last-child {
+.table[data-pressing='first'] .card :global(.button):first-child,
+.table[data-pressing='last'] .card :global(.button):last-child {
   scale: 0.95;
-  border-color: var(--plaster);
-  background: var(--plaster);
-  color: var(--dusk);
+  border-color: var(--plum);
+  background: var(--plum);
+  color: var(--plaster);
   animation: none;
 }
 
-.card[data-pressing='first'] :global(.button):first-child > * {
+.table[data-pressing] .card :global(.button) > * {
   color: inherit;
 }
 
-.sheet {
+/* Where a game has it: under the corner, or across a phone, and there clear of the words. */
+.headline {
+  position: absolute;
+  top: 98px;
+  right: 32px;
+  width: 304px;
+}
+
+.reel[data-form='upright'] .headline {
+  top: 76px;
+  right: 0;
+  width: 100%;
+}
+
+.reel[data-form='side'] .headline {
+  top: 76px;
+  right: 12px;
+}
+
+/* Just above the dice. */
+.nudge {
   position: absolute;
   right: 0;
-  bottom: 0;
-  left: 0;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  padding: 6px 14px;
+  background: var(--lamplight);
+  color: var(--dusk);
+  font-size: 16px;
+  font-weight: 600;
+  animation: speak 0.35s 1.2s ease-out backwards;
+}
+
+.last {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.ending {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ways > * {
+  flex: 1 1 0;
 }
 
 /* The way on has a line to itself. */
-.reel section .out {
+.ways .out {
   flex: 1 0 100%;
 }
 
@@ -167,170 +246,86 @@
   font-size: 15px;
 }
 
-.pace,
-.quiet {
-  position: absolute;
-  bottom: calc(24px + var(--safe-bottom));
-  left: calc(32px + var(--safe-left));
-  display: flex;
-  gap: 8px;
+.reel[data-form='upright'] .top {
+  top: calc(10px + var(--safe-top));
+  right: 12px;
+  left: 12px;
+  gap: 6px;
 }
 
-.pace button,
-.quiet button {
-  background: var(--dusk);
+.reel[data-form='upright'] .words {
+  top: calc(76px + var(--safe-top));
+  left: 12px;
+  max-width: calc(100% - 24px);
+  font-size: clamp(18px, 5.6vw, 34px);
 }
 
-/* Just above the card, or beside one that fills the height of the window. */
-.nudge {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 10px);
-  width: max-content;
-  padding: 6px 14px;
-  background: var(--lamplight);
-  color: var(--dusk);
-  font-size: 16px;
-  font-weight: 600;
-  animation: speak 0.35s 1.2s ease-out backwards;
-}
-
-/* There for a keyboard or a screen reader, and seen only while one is on it. */
-.quiet:not(:focus-within) {
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-@media (orientation: portrait) {
-  .top {
-    top: calc(10px + var(--safe-top));
-    right: 12px;
-    left: 12px;
-    gap: 6px;
-  }
-
-  .words {
-    top: calc(76px + var(--safe-top));
-    left: 12px;
-    max-width: calc(100% - 24px);
-    font-size: clamp(18px, 5.6vw, 34px);
-  }
-
-  .words span {
-    padding-inline: 10px;
-  }
-
-  .nudge {
-    right: 12px;
-  }
-}
-
-/* The card scrolls before it covers the picture. See insets.ts. */
-@media (orientation: portrait) and (max-width: 767px) {
-  .reel .sheet {
-    max-height: min(480px, 60dvh);
-  }
-
-  .reel .long {
-    max-height: 74dvh;
-  }
-}
-
-@media (orientation: portrait) and (max-width: 767px) {
-  .pace,
-  .quiet {
-    top: calc(20px + var(--safe-top));
-    bottom: auto;
-    left: 12px;
-  }
-}
-
-@media (orientation: portrait) and (min-width: 768px) {
-  .sheet {
-    left: auto;
-  }
-}
-
-.reel[data-layout='laptop'] .long {
-  width: min(38vw, 480px);
-}
-
-/* A phone on its side: the card has the right of the window, from top to bottom, and more of it for a long story. */
-.reel[data-layout='landscape'] {
-  --column: 320px;
-}
-
-.reel[data-layout='landscape']:has(.long) {
-  --column: min(56vw, 480px);
-}
-
-.reel[data-layout='landscape'] .long {
-  width: calc(var(--column) + var(--safe-right));
-}
-
-.reel[data-layout='landscape'] .top {
-  right: calc(var(--column) + 12px + var(--safe-right));
-  left: calc(12px + var(--safe-left));
-  gap: 4px;
-  top: calc(8px + var(--safe-top));
-}
-
-.reel[data-layout='landscape'] .top[data-over='true'] {
-  right: calc(12px + var(--safe-right));
-}
-
-/* Along the bottom, where the pause button does not take half the line. */
-.reel[data-layout='landscape'] .words {
-  top: auto;
-  bottom: calc(10px + var(--safe-bottom));
-  left: calc(12px + var(--safe-left));
-  max-width: calc(100% - var(--column) - 36px - var(--safe-right));
-  font-size: 19px;
-}
-
-.reel[data-layout='landscape'] .words span {
+.reel:is([data-form='upright'], [data-form='side']) .words span {
   padding-inline: 10px;
 }
 
-/* Below the buttons, and clear of the words however many lines they take. */
-.reel[data-layout='landscape'] .hint {
-  top: calc(74px + var(--safe-top));
-  bottom: auto;
-  left: calc(12px + var(--safe-left));
-  max-width: calc(100% - 24px);
-  margin: 0;
-}
+/* With the bars of its browser. */
+@media (orientation: portrait) and (max-height: 699px) {
+  .reel[data-form='upright'] .top {
+    gap: 2px;
+  }
 
-.reel[data-layout='landscape'] .nudge {
-  right: calc(100% + 32px);
-  bottom: calc(76px + var(--safe-bottom));
-}
-
-@media (max-width: 640px) {
-  .reel[data-layout='landscape'] .nudge {
-    top: calc(74px + var(--safe-top));
-    bottom: auto;
+  .reel[data-form='upright'] .words {
+    top: calc(66px + var(--safe-top));
+    font-size: clamp(16px, 4.8vw, 30px);
+    line-height: 1.4;
   }
 }
 
-.reel[data-layout='landscape'] :is(.pace, .quiet) {
-  top: calc(20px + var(--safe-top));
-  bottom: auto;
+/* What only repeats the figures above it makes way for the words there. */
+.table[data-low] .card :global([data-paper]) :is(details, dl dd + dd) {
+  display: none;
+}
+
+/* All three answers to a deal in one line, on the narrowest. */
+@media (max-width: 359px) {
+  .table[data-low] .card :global(.button) {
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 15px;
+    line-height: 18px;
+  }
+
+  .table[data-low] .card :global([data-paper] h1) {
+    font-size: 17px;
+    line-height: 22px;
+  }
+}
+
+/* Of the two kinds of deal, their names and pictures say enough there. */
+@media (max-width: 359px) {
+  .table[data-low] .card :global(.button) > span:nth-child(3) {
+    display: none;
+  }
+}
+
+/* On the edge of the dice, which there fill the width, with the things right above them. */
+.reel[data-form='upright'] .nudge {
+  bottom: 100%;
+  padding: 1px 12px;
+  background: var(--plaster);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+/* On its side there is a card below them and no height to spare, so they share a line with the buttons. */
+.reel[data-form='side'] .top {
+  top: calc(6px + var(--safe-top));
+  right: calc(12px + var(--safe-right));
   left: calc(12px + var(--safe-left));
+  gap: 4px;
 }
 
-.reel[data-layout='landscape'] .table > section {
-  flex: none;
-}
-
-.reel[data-layout='landscape'] .card {
-  flex: 1;
-}
-
-.reel[data-layout='landscape'] .card > section {
-  flex: 1;
+.reel[data-form='side'] .words {
+  top: calc(13px + var(--safe-top));
+  left: calc(12px + var(--safe-left));
+  max-width: calc(100% - 288px - var(--safe-left) - var(--safe-right));
+  font-size: 18px;
 }
 
 @keyframes fade {
@@ -354,7 +349,7 @@
   .reel,
   .words span,
   .nudge,
-  .card[data-live] :global(.button):global(.button) {
+  .table[data-live] .card :global(.button):global(.button) {
     animation: none;
   }
 
