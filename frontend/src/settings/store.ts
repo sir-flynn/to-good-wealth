@@ -13,6 +13,8 @@ interface Settings extends Choices {
   shownQuality: Level
   /** Below 1 only when even Low is too slow; see LowResolution. */
   renderScale: number
+  /** The player has said whether anything may move. Until then the system is asked each time, and what it says is not kept. */
+  choseMotion: boolean
   set(patch: Partial<Choices>): void
 }
 
@@ -45,13 +47,16 @@ export const useSettings = create<Settings>()(
       drawnQuality: activeFor(defaults.quality),
       shownQuality: activeFor(defaults.quality),
       renderScale: 1,
-      set: (patch) => set(patch.quality ? { ...patch, activeQuality: activeFor(patch.quality) } : patch),
+      choseMotion: false,
+      set: (patch) => set({ ...patch, ...(patch.quality && { activeQuality: activeFor(patch.quality) }), ...(patch.reducedMotion !== undefined && { choseMotion: true }) }),
     }),
     {
       name: 'tgw-settings',
-      partialize: ({ activeQuality: _active, drawnQuality: _drawn, shownQuality: _shown, renderScale: _scale, set: _set, ...choices }) => choices,
+      partialize: ({ activeQuality: _active, drawnQuality: _drawn, shownQuality: _shown, renderScale: _scale, set: _set, reducedMotion, choseMotion, ...choices }) => ({ ...choices, ...(choseMotion && { reducedMotion, choseMotion }) }),
       merge: (saved, current) => {
-        const merged = { ...current, ...(saved as Partial<Choices> | undefined) }
+        const { reducedMotion, choseMotion, ...kept } = (saved ?? {}) as Partial<Choices & Pick<Settings, 'choseMotion'>>
+        const chose = choseMotion || reducedMotion === true // for everybody who had never chosen, older versions kept a false
+        const merged = { ...current, ...kept, ...(chose && { reducedMotion, choseMotion: true }) }
         const level = activeFor(merged.quality)
         return { ...merged, townVisits: knownVisits(merged.townVisits), activeQuality: level, drawnQuality: level, shownQuality: level }
       },
