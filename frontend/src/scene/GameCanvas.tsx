@@ -15,6 +15,7 @@ import type { Screen } from './camera/insets'
 import { board } from './cardDone'
 import { Celebrations } from './celebrations/Celebrations'
 import { shadowsFor } from './change/look'
+import { deleteOnlyLinked } from './deleteLinked'
 import { Dice } from './dice/Dice'
 import styles from './GameCanvas.module.css'
 import { Honours } from './honours/Honours'
@@ -51,6 +52,7 @@ const CAMERA = { fov: FOV, near: 0.5, far: 3000, position: [-8, 10, 18] as [numb
 
 const meetCard = ({ gl }: RootState) => {
   reportOnlyFailures(gl)
+  deleteOnlyLinked(gl)
   board.gl = gl
 }
 

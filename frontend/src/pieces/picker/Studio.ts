@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { PieceId } from '../../net/protocol'
 import { castingSide } from '../../scene/change/castingSide'
 import { board, cardDone } from '../../scene/cardDone'
+import { deleteOnlyLinked } from '../../scene/deleteLinked'
 import { oneAtATime } from '../../scene/pace/backlog'
 import { nextTask } from '../../scene/compile'
 import { rehearse } from '../../scene/rehearse'
@@ -88,6 +89,7 @@ export class Studio {
   private constructor(renderer: WebGLRenderer) {
     this.renderer = renderer
     reportOnlyFailures(renderer)
+    deleteOnlyLinked(renderer)
     this.renderer.setSize(LARGEST, LARGEST, false)
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.shadowMap.enabled = true
