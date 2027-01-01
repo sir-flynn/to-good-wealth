@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { judging, measured, whenJudgedAgain } from '../scene/pace/FrameTimes'
 import { Load } from '../scene/pace/Load'
 import { useDots } from '../scene/stage/thrift'
-import { dotsOf, sidesFor } from './fewerDots'
+import { dotsOf, sidesFor, whenForgotten } from './fewerDots'
 import type { Level } from './levels'
 import { qualityOf } from './quality'
 import { RenderScale } from './renderScale'
@@ -15,6 +15,7 @@ const HEARD_WITHIN = 600
 
 // Outlives any one stay on Low, so coming back to it resumes at the scale that worked.
 const scale = new RenderScale()
+whenForgotten(() => scale.forget()) // also while another level is shown
 
 /**
  * Mounted inside the Canvas: lowers the resolution while pictures come too slowly, whether the level was chosen or is automatic. Low may go below one dot
@@ -38,9 +39,14 @@ function WatchBoard({ level }: { level: Level }) {
   useEffect(() => {
     const tell = () => useDots.setState({ kept: dots.side, settling: dots.room && slow.current !== false })
     tell()
-    const stop = whenJudgedAgain(() => load.stop())
+    const stops = [whenJudgedAgain(() => load.stop()), whenForgotten(() => {
+      load.forget()
+      slow.current = null
+      silent.current = 0
+      tell()
+    })]
     return () => {
-      stop()
+      for (const stop of stops) stop()
       load.stop()
       useDots.setState({ kept: 1, settling: false })
     }
@@ -65,10 +71,11 @@ function WatchBoard({ level }: { level: Level }) {
 
 function Watch() {
   useEffect(() => {
-    useSettings.setState({ renderScale: scale.value })
-    const stop = whenJudgedAgain(() => scale.pause())
+    const tell = () => useSettings.setState({ renderScale: scale.value })
+    tell()
+    const stops = [whenJudgedAgain(() => scale.pause()), whenForgotten(tell)]
     return () => {
-      stop()
+      for (const stop of stops) stop()
       useSettings.setState({ renderScale: 1 })
     }
   }, [])

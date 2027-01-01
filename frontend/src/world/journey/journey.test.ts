@@ -1,7 +1,9 @@
 import { Quaternion, Vector3, type WebGLRenderer } from 'three'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetDots } from '../../settings/fewerDots'
 import { emptyGlobe, emptyOuting, seatedCamera } from './fixtures'
 import { type BoardSide, Journey } from './journey'
+import { atOnce } from './pieces'
 import { boardAt, JOIN, type Outing, type Showings } from './outing'
 import type { Stage } from './schedule'
 
@@ -147,6 +149,17 @@ describe('for somebody who wants less movement', () => {
     expect(pictures(1).length).toBeGreaterThan(55)
   })
 
+  it('draws a picture that rests anew once every dot has come back', () => {
+    still = true
+    journey.welcome(outing)
+    run(() => journey.stage === 'there')
+    pictures(3)
+    forgetDots()
+    expect(pictures(0.5).length).toBeGreaterThan(25)
+    expect(pictures(4).length).toBeLessThan(120)
+    journey.end()
+  })
+
   it('draws every picture for everybody else, with a clock that runs', () => {
     journey.welcome(outing)
     run(() => journey.stage === 'there')
@@ -258,6 +271,88 @@ describe('with a cliff behind somebody who has turned round', () => {
       expect(y, `${z}`).toBeGreaterThan(cliff(x, z))
     }
     expect(Math.max(...jumps())).toBeLessThan(0.2)
+  })
+
+  describe('on a slow processor', () => {
+    let clock: number
+    beforeEach(() => {
+      clock = 0
+      vi.spyOn(performance, 'now').mockImplementation(() => clock)
+      const ground = (x: number, z: number) => { clock += 0.01; return cliff(x, z) } // as long in all as beside a wall at the heaviest place, at a quarter of the speed
+      Object.assign(journey['looker']!, { ground })
+      run(() => !journey.moving)
+    })
+    afterEach(() => { vi.restoreAllMocks() })
+    const picture = () => {
+      const before = clock
+      journey.step(STEP)
+      const took = clock - before
+      journey.draw(gl, STEP, () => {})
+      return took
+    }
+
+    it('works out the way home a little in each picture, and comes to the same way', () => {
+      const before = clock
+      const { back, path } = atOnce(journey['wayHome']())
+      expect(back).toBeGreaterThan(0)
+      expect(clock - before).toBeGreaterThan(40)
+      const stood = shown.at(-1)!.look
+      journey.goHome()
+      const took: number[] = []
+      while (journey['turning']) {
+        took.push(picture())
+        if (journey['turning'] && !journey['turning']['turning']) expect(shown.at(-1)!.look.eye.distanceTo(stood.eye)).toBeLessThan(0.1) // nobody sees anything of it
+        expect([journey.stage, journey.moving]).toEqual(['home', true])
+      }
+      expect(Math.max(...took)).toBeLessThan(4)
+      expect(journey['path']!.span).toBe(path.span)
+      for (const share of [0, 0.3, 0.8, 0.95, 1]) expect(journey['path']!.at(share)).toEqual(path.at(share))
+      expect(took.length * STEP + run(() => journey.done)).toBeCloseTo(8, 0)
+    })
+
+    it.each(['as it is worked out', 'as they turn round'])('finds the way anew when the phone is turned %s, and goes through nothing', when => {
+      journey.goHome()
+      picture()
+      if (when === 'as they turn round') while (!journey['turning']!['turning']) picture()
+      for (let i = 0; i < 20; i++) picture()
+      expect(journey['turning']).not.toBeNull()
+      shown.length = 0
+      Object.assign(gl.domElement, { width: 900, height: 1440 })
+      journey.resize()
+      run(() => journey.done)
+      for (const { look } of shown) expect(look.lens.aspect).toBe(0.625)
+      Object.assign(gl.domElement, { width: 1440, height: 900 })
+      for (const { look } of shown.filter(({ look }) => look.left < 9000)) {
+        const { x, y, z } = look.eye.clone().add(look.at)
+        expect(y, `${z}`).toBeGreaterThan(cliff(x, z))
+      }
+      expect(Math.max(...jumps())).toBeLessThan(0.2)
+    })
+
+    it('is home soon for somebody who is called, or skips the way, while it is worked out', () => {
+      journey.goHome()
+      picture()
+      journey.goHome(1.5)
+      expect(run(() => journey.done)).toBeLessThan(2.4)
+    })
+
+    it('needs no way at all for somebody who skips it', () => {
+      journey.goHome()
+      picture()
+      const before = clock
+      journey.arrive()
+      expect(run(() => journey.done, 1)).toBeLessThan(0.6)
+      expect(clock - before).toBeLessThan(4)
+    })
+
+    it('leaves the board as it was when it ends in the middle of the work', () => {
+      journey.goHome()
+      picture()
+      journey.dropped()
+      journey.end()
+      expect(journey.done).toBe(true)
+      expect(board.camera.position.toArray()).toEqual([-8, 8, 20])
+    })
   })
 
   it('is home in time when it is called, and may skip the turn with the way', () => {

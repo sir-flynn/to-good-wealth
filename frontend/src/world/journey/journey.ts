@@ -2,13 +2,15 @@ import { type PerspectiveCamera, Quaternion, type Vector3, type WebGLRenderer } 
 import type { GlobeParts } from '../../scene/globe/boardGlobe'
 import type { Act } from '../../scene/stage/stage'
 import { type Shown, Showing } from '../../scene/stage/Showing'
+import { whenForgotten } from '../../settings/fewerDots'
 import { type Spot, toPlace } from '../planet/axes'
 import { setLens } from '../planet/planet'
 import type { View } from '../places/kit/view'
 import { Looker, turnedBy } from './hand'
 import { type BoardLook, boardAt, type Outing } from './outing'
-import { turnBack, Turning } from './leaving'
-import { type Looking, type Path, plotPath, shown, type Sight, sightOf } from './path'
+import { Leaving, wayHome } from './leaving'
+import { type Looking, type Path, plotInPieces, shown, type Sight, sightOf } from './path'
+import { atOnce, type Pieces } from './pieces'
 import { Schedule, type Stage, WAY_S } from './schedule'
 import { keepStill } from './still'
 
@@ -70,8 +72,8 @@ export class Journey implements Act {
   private looker: Looker | null = null
   private door: View | null = null
   private letGo: (() => void) | null = null
-  /** Turns away from what stands behind somebody who is about to go home. */
-  private turning: Turning | null = null
+  /** Somebody who is about to go home, and turns away from what stands behind them. */
+  private turning: Leaving | null = null
   private look: Looking | null = null
   private told: Stage | null = null
   /** Somebody is in a hurry: the next picture is the last of the way, and is kept to fade into where it goes. */
@@ -112,7 +114,8 @@ export class Journey implements Act {
     this.door = place.viewOf('door', this.aspect)
     const looker = new Looker(this.door, place.hand, place.groundAt)
     this.looker = looker
-    this.letGo = turnedBy(this.needs.canvas, looker, () => this.stage === 'there')
+    const letGo = [turnedBy(this.needs.canvas, looker, () => this.stage === 'there'), whenForgotten(() => { this.unchanged = 0 })] // or a picture that rests would stay as soft as it is
+    this.letGo = () => { for (const each of letGo) each() }
     this.resize()
   }
 
@@ -125,14 +128,15 @@ export class Journey implements Act {
     this.unchanged = 0
     const door = this.outing.place.viewOf('door', this.aspect)
     if (door !== this.door) this.looker.face(this.door = door) // the phone was turned, and the place has another spot for that
-    this.plot()
+    this.path = atOnce(this.wayFrom(this.looker.sight()))
+    this.turning?.again(this.wayHome())
   }
 
-  private plot() { this.path = this.wayFrom(this.looker!.sight()) }
+  private wayHome() { return wayHome(this.looker!, sight => this.wayFrom(sight)) }
 
-  private wayFrom(sight: ReturnType<Looker['sight']>): Path {
+  private wayFrom(sight: ReturnType<Looker['sight']>): Pieces<Path> {
     const { board } = this.needs
-    return plotPath({ centre: board.centre, radius: board.radius, site: this.turnTo.clone().multiply(this.toPlace.clone().invert()) }, this.seat, sight, this.aspect, this.looker!.clearAt)
+    return plotInPieces({ centre: board.centre, radius: board.radius, site: this.turnTo.clone().multiply(this.toPlace.clone().invert()) }, this.seat, sight, this.aspect, this.looker!.clearAt)
   }
 
   step(delta: number) {
@@ -218,7 +222,8 @@ export class Journey implements Act {
     }
     if (this.hurried) {
       this.hurried = false
-      if (this.turning) this.setOff()
+      if (this.turning) this.schedule.goHome() // the way itself is not needed any more
+      this.turning = null
       this.endBlend()
       this.blend = { still: keepStill(gl), left: BLEND_S }
       this.schedule.arrive()
@@ -252,21 +257,17 @@ export class Journey implements Act {
   goHome(seconds = WAY_S) {
     if (this.turning) return this.turning.hurry(seconds)
     if (this.stage === 'there') {
-      const back = turnBack(this.looker!, sight => this.wayFrom(sight))
-      if (back) {
-        this.turning = new Turning(this.looker!, back, seconds)
-        return
-      }
-      this.plot() // from wherever the hand has taken it
+      this.turning = new Leaving(this.looker!, this.wayHome(), seconds) // from wherever the hand has taken it
+      return
     }
     this.schedule.goHome(seconds)
   }
 
   /** The camera stands clear of what was behind it. */
   private setOff() {
-    const seconds = this.turning!.end()
+    const { path, seconds } = this.turning!.end()
     this.turning = null
-    this.plot()
+    this.path = path
     this.schedule.goHome(seconds)
   }
 

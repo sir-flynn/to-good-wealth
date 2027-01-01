@@ -4,7 +4,7 @@ const WINDOW_MS = 2000
 const TOO_SLOW_MS = 40
 const STALL_MS = 1000
 
-/** The last resort on Low: draws fewer pixels until the machine keeps up. It never climbs back, so it cannot flicker. */
+/** The last resort on Low: draws fewer pixels until the machine keeps up. It never climbs back by itself, so it cannot flicker. */
 export class RenderScale {
   private step = 0
   private waited = 0
@@ -18,6 +18,12 @@ export class RenderScale {
   /** Forget the half-measured window, and settle again first. */
   pause() {
     this.waited = this.spent = this.frames = 0
+  }
+
+  /** Every pixel again, for a player who has asked. */
+  forget() {
+    this.step = 0
+    this.pause()
   }
 
   /** Feed one frame; true when the scale has just changed. */

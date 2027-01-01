@@ -2,7 +2,7 @@ import { Color, PerspectiveCamera, Vector3, type WebGLRenderer } from 'three'
 import { Load } from '../../scene/pace/Load'
 import { LikeScreen } from '../../scene/stage/likeScreen'
 import { Showing } from '../../scene/stage/Showing'
-import { type FewerDots, sidesFor } from '../../settings/fewerDots'
+import { type FewerDots, sidesFor, whenForgotten } from '../../settings/fewerDots'
 import { EARTH } from '../globe/enamel'
 import type { MapEntry } from '../maps/catalogue'
 import type { LoadedMap } from '../maps/upload'
@@ -151,6 +151,12 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     rested = atRest
   }
 
+  /** The player has asked for every dot again. */
+  const stopHearing = whenForgotten(() => {
+    load.forget()
+    fit()
+  })
+
   /** Draws one picture onto the canvas, or where nobody sees it. */
   function draw(now: Showings, unseen = false) {
     const { left } = now.look
@@ -213,6 +219,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
       await Promise.all(compiled)
     },
     dispose() {
+      stopHearing()
       load.stop()
       cuts.dispose()
       planet.dispose()

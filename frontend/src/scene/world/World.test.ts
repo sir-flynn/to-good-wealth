@@ -1,6 +1,7 @@
 import { PerspectiveCamera, type WebGLRenderer } from 'three'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useGame } from '../../net/store'
+import { forgetDots } from '../../settings/fewerDots'
 import { useSettings } from '../../settings/store'
 import { useDots } from '../stage/thrift'
 import { player, state } from '../../ui/logic/testState'
@@ -405,6 +406,11 @@ it('makes places as plain as a phone has them, and as sharp, once the board is t
   await wait(0.1)
   await went()
   expect(made).toHaveLength(2)
+  await wait(121)
+  expect(await went()).toBe('phone') // as it goes on for as long as nobody says otherwise
+  forgetDots()
+  await wait(121)
+  expect(await went()).toBe('medium')
   useSettings.setState({ drawnQuality: 'low' })
   screen.render({ screen: 'game' })
   await wait(0.1)

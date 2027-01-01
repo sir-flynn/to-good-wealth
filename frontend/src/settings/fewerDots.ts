@@ -12,7 +12,7 @@ export function sidesFor(ratio: number): number[] {
 
 /**
  * Lets go of dots, a few at a time, for as long as pictures come too slowly, and never takes them back: a picture that wavers is worse than one that is
- * a little softer. What was let go of is kept for as long as the page is open.
+ * a little softer. What was let go of is kept for as long as the page is open, unless the player asks for a level.
  */
 export class FewerDots {
   private step = 0
@@ -35,6 +35,13 @@ export class FewerDots {
     this.step = this.wanted === Infinity ? 0 : sides.reduce((best, side, i) => (off(side) < off(sides[best]) ? i : best), 0)
   }
 
+  /** Has every dot again, as if nothing had ever been too slow. */
+  forget() {
+    this.step = 0
+    this.wanted = Infinity
+    this.changedAt = -Infinity
+  }
+
   /** Hears whether the last pictures were too slow, and says whether the size has changed. */
   hear(slow: boolean, now: number): boolean {
     if (!slow || !this.room || now - this.changedAt < APART_MS) return false
@@ -46,6 +53,25 @@ export class FewerDots {
 }
 
 const all = new Map<string, FewerDots>()
+const holders = new Set<() => void>()
+let forgotten = 0
+
+/** Only for a choice of the player: every dot comes back, and whoever draws with them is told at once. */
+export function forgetDots() {
+  forgotten++
+  for (const dots of all.values()) dots.forget()
+  for (const tell of holders) tell()
+}
+
+/** How often that has happened. */
+export const timesForgotten = () => forgotten
+
+/** Calls back whenever every dot has come back. Returns how to stop. */
+export function whenForgotten(tell: () => void): () => void {
+  holders.add(tell)
+  return () => { holders.delete(tell) }
+}
+
 /** What was found out for the board or a place at one level, each by itself, since they ask for very different work. */
 export function dotsOf(what: string, sides: readonly number[]): FewerDots {
   const found = all.get(what)
