@@ -1,7 +1,5 @@
 # table-f: the beginnings
 
-**A draft: Check has not finished yet. It becomes `table-f.md` when it has.**
-
 Branch `claude/table-f`, from `origin/claude/table` at `9d88c6a0`.
 
 ## Done
@@ -56,11 +54,13 @@ Ugly but whole: at 320 wide the crew takes two rows; at 960 by 560 the race has 
 
 Here, all passed: `npm run typecheck`, `npm test` (3,333), `npm run build`, `npm run budget`, `npm run table -- --keys` (358 pictures, the base's too), the owners for F, `world:guard`, `smoke`, `smoke:bots` on all three screens and `smoke:phones`, in Chromium. The smokes ran before the last commits, which changed only how the lobby is fetched and the styles of narrow phones on their side. The server was not touched.
 
-Check is still running on `e12d0733`.
+**Check on `e8d0b39d`, the last commit but for this report: every job passes but `TestEveryOtherRace`** ([run](https://github.com/sir-flynn/to-good-wealth/actions/runs/53079602001)), which was known: 80.4% and 81.1% for the two races of two without the running start, as before. The games in Chromium, Firefox and WebKit, the journeys and the towns are among those that pass.
+
+The run before found one fault of F's: `npm run resize` opened the settings by the exact name *Settings*, and under 1280 wide they have sound and help in their name now. The tool, which no piece owns, looks for the beginning of the name instead. What it tests is as it was.
 
 Changed tests: `keptGames.test.tsx` asks for *Games on this device* in place of *Past games*, which is the drawing's name. `NAMES.newHere` is *Watch the introduction*. No test was weakened or skipped and no limit raised.
 
 ## Left
 
-- The pictures of phones and laptops in Check's artifacts are those of the tools. Nothing was seen on a real phone or with a real screen reader.
+- The pictures of all sizes are in Check's artifacts, `pictures-chromium`, in `table`, and those of the real game beside them. They are kept for three days. Nothing was seen on a real phone or with a real screen reader.
 - Movement and dealing the place cards one by one are P's.
