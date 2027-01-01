@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useMemo } from 'react'
+import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useMemo } from 'react'
 import { IconButton } from '../common/IconButton'
 import { LOST } from '../common/Notices'
 import { useDialog } from '../common/useDialog'
@@ -14,24 +14,33 @@ export interface DealtCard { title: string; form?: PaperForm; emblem?: ReactNode
 const SEATS = 64 // what stays in view above it on an upright phone
 
 /** A card that a player has asked for, where any card is dealt. Closing it, by its corner, a press beside it or Escape, answers nothing. */
-export function Dealt({ title, form = 'offer', emblem, words, figures, answers, onClose }: DealtCard & { onClose: () => void }) {
-  const { dialog, close, lost } = useDialog(onClose)
+export function Dealt(props: DealtCard & { onClose: () => void }) {
+  const { dialog, close, lost } = useDialog(props.onClose)
+  const { ref } = dialog
+  useEffect(() => ref.current?.querySelector('h1')?.focus({ preventScroll: true }), [ref])
+  return <Card {...props} dialog={dialog} close={close} lost={lost} />
+}
+
+/** One that came by itself. It lies there as any card does: all that is round it stays in reach, and it takes the keyboard from nobody. */
+export const Lying = (props: DealtCard & { onClose: () => void }) => <Card {...props} dialog={{ open: true }} close={props.onClose} />
+
+interface CardProps extends DealtCard { dialog: ComponentProps<'dialog'>; close: () => void; lost?: boolean }
+
+function Card({ title, form = 'offer', emblem, words, figures, answers, dialog, close, lost }: CardProps) {
   const { width, height } = useWindow()
   const places = useMemo(() => placesFor(width, height, { dealt: true, story: true }), [width, height])
   const { form: size, at } = places
   const [left, top, right, foot] = at.card!
   const box: Box = [left, size === 'upright' ? SEATS : top, right, foot]
-  const { ref } = dialog
-  useEffect(() => ref.current?.querySelector('h1')?.focus({ preventScroll: true }), [ref])
   return (
     <PlacesContext value={{ width, height, places }}>
-      <dialog {...dialog} className={styles.dealt} data-form={size} data-on="dusk" style={{ ...overWindow(box, { width, height }), top: 'auto', '--high': `${box[3] - box[1]}px` } as CSSProperties} aria-label={title}>
+      <dialog {...dialog} className={styles.dealt} data-form={size} data-lying={dialog.open || undefined} data-on="dusk" style={{ ...overWindow(box, { width, height }), top: 'auto', '--high': `${box[3] - box[1]}px` } as CSSProperties} aria-label={title}>
         {lost && <p role="alert" className={styles.lost}>{LOST}</p>}
         <div className={styles.card}>
           <PaperCard form={form} title={title} emblem={size !== 'side' && emblem} words={words} figures={figures} answers={answers} />
           <div className={styles.close} data-on="paper"><IconButton icon="close" label="Close" onClick={close} /></div>
         </div>
-        <TurnBar onClose={close} />
+        {!dialog.open && <TurnBar onClose={close} />}
       </dialog>
     </PlacesContext>
   )

@@ -27,7 +27,7 @@ function InGame({ press }: { press?: string }) {
     useGuide.setState({ open: false, at: null, asked: false })
   })
   useEffect(() => {
-    if (press) [...document.querySelectorAll<HTMLElement>('#current-move button')].find(({ textContent }) => textContent?.trim().startsWith(press))?.click()
+    if (press && !document.querySelector('dialog[open]')) [...document.querySelectorAll<HTMLElement>('#current-move button')].find(({ textContent }) => textContent?.trim().startsWith(press))?.click()
   }, [press])
   return <Hud />
 }

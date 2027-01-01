@@ -13,6 +13,23 @@
   pointer-events: auto;
 }
 
+/* Over the things that it lies on. */
+:global(#current-move):has(.dealt) {
+  z-index: 2;
+}
+
+/* What one that came by itself lies on is out of reach under it: the dice, the other slips, the button for the bay and, but in a wide window, the last thing. */
+:global(#current-move):has(.dealt[data-lying]) :global(button):not(dialog *),
+:global(main):has(.dealt[data-lying]) > :global([data-bay]) {
+  visibility: hidden;
+}
+
+@media (max-width: 1610px) {
+  :global(main):has(.dealt[data-lying]) :global([data-thing]):last-of-type {
+    visibility: hidden;
+  }
+}
+
 /* The board stays as it is beside it. */
 .dealt::backdrop {
   background: transparent;

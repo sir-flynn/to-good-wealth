@@ -93,3 +93,7 @@ it('leaves it on its slip on a phone, where it would lie over the bank book', ()
   expect(html).toContain('While you were away')
   expect(html).not.toContain('<dialog')
 })
+
+it('lets a card that came by itself take nothing else out of reach', () => {
+  expect(turn(player({ missed })).html).toMatch(/<dialog open=""/)
+})
