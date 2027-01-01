@@ -37,8 +37,9 @@ function turnedOver({ width, height, dots }: Dots): Dots {
 
 /** Makes a place a piece at a time, whenever the next is asked for, so that only one painting is ever held. */
 export function* makePieces({ build, middle, near, far, paint, plan, stood }: Making, site: Site, detail: PlaceDetail, penFor: (width: number, height: number) => Pen): Generator<Piece> {
+  const model = arrange(build(site, detail), middle) // first, as what it builds says where a camera may go
   if (stood) yield { kind: 'stood', stood }
-  yield { kind: 'model', model: arrange(build(site, detail), middle) }
+  yield { kind: 'model', model }
   const sheet = penFor(SHEET.width, SHEET.height)
   drawLeaves(sheet)
   yield { kind: 'leaves', sheet: turnedOver(read(sheet, 0, SHEET.width, SHEET.height)) }

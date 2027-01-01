@@ -1,7 +1,7 @@
 // Whether a text has the outlines of real places in it, or a list of where they are, however it is written down: see guard.mjs.
 // What it still misses, because our own models, icons and tables look the same: a place in few points (under 24 of small numbers, under 8 of
 // large ones, under 48 in all as short outlines), under eight numbers in degrees, a path of under 24 points or of curves, and anything in a
-// file that is not text, such as a picture.
+// file that is not text, such as a picture. `copiedIn` asks more of the places built by hand.
 // Every pattern here is short and has one way only to match, so that no text can make the check slow.
 
 /** What the makers of maps write, and hardly anybody else. */
@@ -114,4 +114,52 @@ export function outlineIn(raw, { places = false, drawn = false } = {}) {
   if (!places && isTable(raw)) return 'rows of a table'
   if ([...raw.matchAll(ENCODED)].some(([, letters]) => isEncoded(letters.replaceAll('\\\\', '\\').replace(/`$/, '')))) return 'an encoded line'
   return hasShape(text, places, drawn) || hasShape(plainly(uncommented(raw)), places, drawn) || ''
+}
+
+/** A literal spot as a place built by hand gives one: `at: [12, -3]`, or the middle of an `oval([12, -3]`. */
+const SPOT = /(?:\bat["']? ?: ?|\boval\( ?)\[ ?(-?[\d.]{1,24}) ?, ?(-?[\d.]{1,24}) ?[,\]]/g
+/**
+ * So many spots in one list, or in one file, are more than anybody sets down by hand: an honest place has some forty lamps or trees in a row at
+ * the most, and works out the rest. An outline of a building has far fewer, and is told by its corners.
+ */
+const [IN_A_LIST, IN_A_FILE, SQUARE_TURNS] = [60, 240, 8]
+/** Letters that say nothing, as numbers look when they are packed. */
+const PACKED_TEXT = /(["'`])([\w+/=-]{24,}?)\1/g
+const MOST_PACKED = 300
+
+/** Whether a list ends between two of its things: a bracket closes that was not opened there. */
+function ends(between) {
+  let deep = 0
+  for (const letter of between) {
+    if (letter === '[') deep++
+    else if (letter === ']' && --deep < 0) return true
+  }
+  return false
+}
+
+/** How often a line through some spots turns squarely, as walls do and a row of lamps, a grove or a curve does not. */
+const squareTurns = (spots) => spots.filter(([x, y], i) => {
+  const [before, after] = [spots[i - 1], spots[i + 1]]
+  if (!before || !after) return false
+  const [[a, b], [c, d]] = [[x - before[0], y - before[1]], [after[0] - x, after[1] - y]]
+  const long = Math.hypot(a, b) * Math.hypot(c, d)
+  return long > 0 && Math.abs(a * c + b * d) < long * 0.06
+}).length
+
+/** What gives a file of a place built by hand away as one that was copied from a map, or nothing. On top of all that `outlineIn` finds. */
+export function copiedIn(raw) {
+  const text = uncommented(raw).replace(/\s+/g, ' ')
+  const found = [...text.matchAll(SPOT)]
+  const lists = runs(found, text, () => true).flat().reduce((all, each) => {
+    const last = all.at(-1)?.at(-1)
+    // from behind the last number of one spot, whose own bracket is still open if more follows in it
+    const between = last && text.slice(last.index + last[0].length, each.index)
+    if (last && !ends(last[0].endsWith(']') ? between : between.slice(between.indexOf(']') + 1))) all.at(-1).push(each)
+    else all.push([each])
+    return all
+  }, []).map((list) => list.map(([, a, b]) => [+a, +b]))
+  if (found.length > IN_A_FILE || lists.some((list) => list.length > IN_A_LIST)) return 'many spots set down one by one'
+  if (lists.some((list) => squareTurns(list) >= Math.max(SQUARE_TURNS, list.length * 0.6))) return 'the corners of a building set down one by one'
+  const packed = [...text.matchAll(PACKED_TEXT)].filter(([, , letters]) => /\d/.test(letters) && /[a-z]/.test(letters) && /[A-Z]/.test(letters))
+  return packed.reduce((sum, [, , letters]) => sum + letters.length, 0) > MOST_PACKED ? 'packed numbers' : ''
 }

@@ -50,15 +50,16 @@ export async function rehearse(gl: WebGLRenderer, outing: Outing, { board, signa
   const { place } = outing
   const { width, height } = gl.domElement
   const seat = sightOf(board.camera)
-  const looker = new Looker(place.door, place.hand, place.groundAt)
-  looker.aspect = width / height
+  const aspect = width / height
+  const looker = new Looker(place.viewOf('door', aspect), place.hand, place.groundAt)
+  looker.aspect = aspect
   const site = shown(board.camera.position, board.centre)
-  const path = plotPath({ centre: board.centre, radius: board.radius, site }, seat, looker.sight(), looker.aspect)
+  const path = plotPath({ centre: board.centre, radius: board.radius, site }, seat, looker.sight(), looker.aspect, looker.clearAt)
   for (const share of REHEARSED) {
     await breathe()
     signal.throwIfAborted()
     const before = gl.getRenderTarget()
-    outing.draw({ look: path.at(share), seconds: 0, moving: true, board: board.look(), drawBoard() {} }, true)
+    outing.draw({ look: path.at(share), seconds: 0, clock: 0, moving: true, board: board.look(), drawBoard() {} }, true)
     gl.setRenderTarget(before)
   }
 }

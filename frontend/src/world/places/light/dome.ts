@@ -26,6 +26,7 @@ export function createDome(radius: number) {
     hang() {
       const dome = new Mesh(shape, material)
       dome.name = 'sky'
+      dome.renderOrder = 4 // after all that hides it: see assemble.ts
       return dome
     },
     light({ top, mid, low, cloud, sun, from, cloudy }: Light) {

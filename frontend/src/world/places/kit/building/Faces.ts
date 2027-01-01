@@ -55,8 +55,8 @@ export class Faces {
     return bag
   }
 
-  /** Four corners anticlockwise from outside, bottom left first; `metres` gives their places on the surface. */
-  quad(finish: string, a: Point, b: Point, c: Point, d: Point, colour: string, metres?: readonly Spot[]) {
+  /** Four corners anticlockwise from outside, bottom left first; `metres` gives their places on the surface, and `round` the way each faces where the surface is curved. */
+  quad(finish: string, a: Point, b: Point, c: Point, d: Point, colour: string, metres?: readonly Spot[], round?: readonly Point[]) {
     const bag = this.bag(finish)
     const n = unit(cross(sub(b, a), sub(d, a)))
     if (!Number.isFinite(n[0]) || n.every((value) => value === 0)) return
@@ -67,7 +67,7 @@ export class Faces {
     const corners = [a, b, c, d]
     for (const i of [0, 1, 2, 0, 2, 3]) {
       bag.position.push(...corners[i])
-      bag.normal.push(...n)
+      bag.normal.push(...(round ? round[i] : n))
       bag.metres.push(...m[i])
       bag.color.push(...rgb(colour))
     }

@@ -4,12 +4,12 @@ import { packMap } from '../pack.mjs'
 import { drawClosest } from './closest.mjs'
 import { mendClouds } from './clouds.mjs'
 import { chartedSea } from './drawing.mjs'
-import { estatesAbout, treesOf, withoutHouses, withoutPonds } from './estates.mjs'
+import { estatesAbout, estatesOn, treesOf, withoutHouses, withoutPonds } from './estates.mjs'
 import { pictureFaults } from './faults.mjs'
 import { LIGHT, crisp, greys, picture, reader, smaller } from './fields.mjs'
 import { dotsOn, whereOn } from './gather.mjs'
 import { gradeNear, gradeWide, raiseWoods, spareLamps } from './grade.mjs'
-import { homesAbout } from './homes.mjs'
+import { homesAbout, homesOn, withoutHomes } from './homes.mjs'
 import { LEVELS, MOST, SIZE } from './levels.mjs'
 import { sortOut } from './osm.mjs'
 import { reliefOf } from './relief.mjs'
@@ -40,15 +40,17 @@ async function around(file, map, size) {
 }
 
 /**
- * Everything a map shows, before any of it is squeezed: light, water, lamps and metres for each dot. `homes` are the private homes that
- * stand on it, and `estates` the places on an estate that is drawn with care.
+ * Everything a map shows, before any of it is squeezed: light, water, lamps and metres for each dot. `homes` are the private homes, on it
+ * or not, and `estates` the places on an estate that is drawn with care.
  */
 export async function draw(map, { from, up, homes = [], estates = [], cloudy, mend, size = SIZE }) {
   const { id, level, half } = map
   const { colour, height, lights, osm, canopy } = from
-  if (mend) mendClouds({ colour, cover: from.cover, size })
-  const near = homesAbout(map, homes)
-  const quiet = level > 3 ? estatesAbout(map, estates) : [] // on a wider map a dot is as wide as a neighbourhood
+  const dots = size / 2 / half
+  const spoilt = homesAbout(map, map.spoilt ?? []).map(([x, z, metres]) => [(x + half) * dots, (z + half) * dots, metres * dots])
+  if (mend) mendClouds({ colour, cover: from.cover, size, spoilt })
+  const near = homesAbout(map, homesOn(map, homes))
+  const quiet = estatesAbout(map, estatesOn(map, estates))
   const cover = level > 3 ? withoutPonds(from.cover, { size, half, homes: near, estates: quiet }) : from.cover
   const faults = level > 1 ? pictureFaults({ id, colour, height, cover, size, cloudy }) : []
   const credits = ['blue-marble', 'black-marble', ...from.surveys]
@@ -61,12 +63,12 @@ export async function draw(map, { from, up, homes = [], estates = [], cloudy, me
     credits.push(TILES[from.source].credit)
     if (level > 4) crisp(colour, size, level === 6 ? 1.5 : 0.8, level === 6 ? 2 : 1)
     if (cover) credits.push('worldcover')
-    else credits.push('natural-earth')
-    graded = gradeNear({ level, half, colour, height, cover, charted: cover ? null : await chartedSea(map, size), lights, up: await around(up, map, size), size, cloudy: mend, homes: level > 4 ? near : [], estates: quiet })
+    if (level === 2 || !cover) credits.push('natural-earth')
+    graded = gradeNear({ level, half, colour, height, cover, charted: level === 2 || !cover ? await chartedSea(map, size) : null, lights, up: await around(up, map, size), size, cloudy: mend, homes: near, estates: quiet })
   }
   if (level === 5) raiseWoods({ ...graded, height, cover, metres: 9, half, homes: near, estates: quiet })
   if (level === 6) {
-    const told = osm && withoutHouses(osm, estates)
+    const told = osm && withoutHouses(withoutHomes(osm, homes), estates)
     const found = told ? sortOut(told, map) : null
     const trees = found ? treesOf(canopy, map, { size, step: (2 * half) / size, sites: estates, osm: told, lines: found.lines }) : canopy
     if (found) credits.push('openstreetmap')

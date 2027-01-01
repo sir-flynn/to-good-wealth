@@ -16,10 +16,17 @@ import { asThePlaceDraws, withShadows } from './gl'
 import { createFinishes } from './kit/finishes'
 import type { NearMap, Nearest } from './kit/finishes/earth'
 import type { Ground } from './kit/land/survey'
-import type { View } from './kit/view'
+import { type View, viewFor } from './kit/view'
+import { createCorners } from './light/corners'
 import { createHalo } from './light/halo'
 import { lightPlace } from './light/light'
-import type { Mood } from './light/moods'
+import { createMirror, mirrorsIn } from './light/mirror'
+import { drawPicture } from './light/picture'
+import type { Light, Mood } from './light/moods'
+import { createThicket } from './light/sight'
+import { aboutBuilt } from './built/about'
+import { shownOf } from './built/shown'
+import { lightOf } from './light/hours'
 import { aboutOf, introduce } from './plain/about'
 import type { Heights } from './plain/relief'
 import { TOLD } from './plain/told'
@@ -67,8 +74,10 @@ export interface Going {
   left: number
   /** Metres of the camera above the place's ground floor. */
   height: number
-  /** A clock that never stops, for water and the flag. Hold it still for somebody who wants less movement. */
+  /** A clock that never stops, for trees that come and go as the camera moves. */
   seconds: number
+  /** Another for water, horses and flags. It is held still for somebody who wants less movement. The same as the first unless given. */
+  clock?: number
   moving: boolean
 }
 
@@ -78,10 +87,14 @@ export interface Place {
   /** Its sky alone, for a camera at its middle, to go behind the planet while the camera is still high. */
   readonly sky: Scene
   readonly exposure: number
+  /** The light of its own evening, for the planet round it to match. */
+  readonly evening: Light
   /** Its lit windows as they are seen from far above. */
   readonly front: Front
   readonly door: View
   readonly views: Record<string, View>
+  /** One of them as it suits a picture so many times as wide as high. */
+  viewOf(name: string, aspect: number): View
   readonly hand: Hand
   /** Metres above the ground floor. */
   readonly groundAt: Ground
@@ -98,8 +111,8 @@ export interface Place {
   readonly halo: Object3D
   /** If all of it were in the picture: close to, and from the air. */
   readonly triangles: { whole: number; afar: number }
-  /** On the graphics card, its shadows and paintings with it but not the maps. */
-  readonly bytes: { shapes: number; pictures: number; shadows: number }
+  /** On the graphics card, its shadows and paintings with it but not the maps. `drawn` is what it draws into before a picture: its mirrors, and the depths and shade of its corners, which grow with the picture. */
+  readonly bytes: { shapes: number; pictures: number; drawn: number; shadows: number }
   dispose(): void
 }
 
@@ -134,12 +147,15 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     const near = nearest(entries, maps, lies)
     const byHand = Object.hasOwn(places, id)
     let about = byHand ? places[id] : null
+    const shown = byHand ? null : await shownOf(id)
+    signal.throwIfAborted()
     /** The nearest two maps know the hills better than a survey does. */
     const relief = byHand ? undefined : [1, 2].map((back): Heights => {
       const i = entries.length - back
       const { data, width, height } = maps[i].land.image as { data: Float32Array; width: number; height: number }
       return { data, width, height, half: entries[i].half, lie: lies[i] }
     })
+    const told = Object.hasOwn(TOLD, id) ? TOLD[id] : undefined
     const hanger = createHanger(gl, breathe)
     let model, leaves: ReturnType<typeof leafTexture> | undefined
     const paintings: Partial<Record<'near' | 'far', Painting>> = {}
@@ -147,7 +163,7 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
       await hanger.prepare()
       for await (const piece of piecesOf({ id: about?.like ?? id, site, look, relief, detail }, signal)) {
         await rest()
-        if (piece.kind === 'stood') about = aboutOf(id, piece.stood)
+        if (piece.kind === 'stood') about = shown ? aboutBuilt(id, shown, piece.stood) : aboutOf(id, piece.stood)
         else if (piece.kind === 'model') model = piece.model
         else if (piece.kind === 'leaves') leaves = keep(leafTexture(piece.sheet))
         else {
@@ -161,7 +177,11 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     if (!about || !model || !leaves || !paintings.near || !paintings.far) throw new Error('The place is not whole')
     await rest()
 
-    const finishes = keep(createFinishes(leaves, near, { near: paintings.near.picture, far: paintings.far.picture, nearSquare: about.near, farSquare: about.far, middle: about.paintingMiddle }))
+    const corners = shown && detail.corners ? keep(createCorners()) : null
+    const mirror = shown && detail.mirror && about.mirror !== undefined ? keep(createMirror(detail.mirror, about.mirror / METRES)) : null
+    const finishes = keep(createFinishes(leaves, near, { near: paintings.near.picture, far: paintings.far.picture, nearSquare: about.near, farSquare: about.far, middle: about.paintingMiddle }, {
+      town: shown?.town ?? told?.town, water: shown?.water ?? told?.water, finishes: shown?.finishes, ...(shown && { rich: { washes: shown.washes ?? [], corners }, open: !detail.shadows }), mirror: mirror?.reflection,
+    }))
     await rest()
     const assembled = keep(assemble(model, finishes, about.turn))
     await rest()
@@ -172,7 +192,9 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     assembled.group.add(halo.halo)
     scene.add(assembled.group)
     await rest()
-    const lights = keep(lightPlace(gl, scene, METRES, about, detail.shadows))
+    const { air } = about
+    const pools = shown ? about.pools.slice(0, detail.pools) : about.pools
+    const lights = keep(lightPlace(gl, scene, METRES, { ...about, pools }, detail.shadows, { of: (mood) => lightOf(air, spot.lat, mood), haze: air?.haze }))
     await lights.prepare(mood)
     await rest()
     let light = lights.light(mood)
@@ -182,16 +204,17 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
 
     const drawn = <T>(work: () => T) => asThePlaceDraws(gl, light.exposure, Boolean(detail.shadows), work)
     const aside = keep(new LikeScreen(1, 1))
-    /** Draws where nobody sees it, so that the card has everything to hand. */
-    const drawAside = (camera: Camera, what = scene) => {
+    const onto = ({ target }: LikeScreen, work: () => void) => {
       const before = gl.getRenderTarget()
-      gl.setRenderTarget(aside.target)
+      gl.setRenderTarget(target)
       try {
-        gl.render(what, camera)
+        work()
       } finally {
         gl.setRenderTarget(before)
       }
     }
+    /** Draws where nobody sees it, so that the card has everything to hand. */
+    const drawAside = (camera: Camera, what = scene) => onto(aside, () => gl.render(what, camera))
     const drawShadows = () => {
       lights.sun.shadow.needsUpdate = true // three.js forgets it after each time
       const board = gl.shadowMap.type
@@ -200,7 +223,7 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
       away.updateMatrixWorld()
       drawn(() => withShadows(gl, board, () => drawAside(away)))
     }
-    await warm({ gl, scene, sky: lights.sky, meshes: assembled.meshes, halo: halo.halo, drawn, drawAside, drawShadows: detail.shadows ? drawShadows : null, rest })
+    await warm({ gl, scene, sky: lights.sky, meshes: assembled.meshes, halo: halo.halo, drawn, drawAside, drawShadows: detail.shadows ? drawShadows : null, ready: corners && (() => drawn(() => corners.ready(gl, scene))), rest })
     await rest()
     // from the air once, for the plainer shapes
     const above = new PerspectiveCamera(50, 1, 1, 2600)
@@ -208,30 +231,52 @@ export async function createPlace(gl: WebGLRenderer, { id, site, entries, maps, 
     above.lookAt(0, 0, 0)
     above.updateMatrixWorld()
     assembled.thin(2000, 0, detail)
-    drawn(() => drawAside(above))
+    const lakes = mirrorsIn(assembled.meshes)
+    const draw = (camera: Camera, left: number) => drawPicture(gl, { scene, meshes: assembled.meshes, others: [halo.halo, ...lights.dome], corners, mirror, lakes }, camera, left)
+    drawn(() => onto(aside, () => draw(above, 2000)))
     await rest()
+    // and from where somebody arrives, with all that a picture from near by has
+    if (corners || mirror || lakes.length) {
+      const { eye, at, fov } = about.door
+      const there = new PerspectiveCamera(fov, 1, 0.1, 2600)
+      there.position.copy(eye).divideScalar(METRES)
+      there.lookAt(at.x / METRES, at.y / METRES, at.z / METRES)
+      there.updateMatrixWorld()
+      assembled.thin(0, 1, detail)
+      drawn(() => onto(aside, () => draw(there, 0)))
+      await rest()
+    }
 
     const pictures = pictureBytes(leaves.image.width, leaves.image.height, 'rgba') + paintings.near.bytes + paintings.far.bytes
     let calm = 1
     let before: number | null = null
     let ground: Ground | null = null
-    const { front, door, views, hand, groundOf } = about
+    const { front, door, views, upright = {}, hand, groundOf } = about
+    const spots = [...Object.values(views), ...Object.values(upright)]
+    let [away, passed] = [1, 0]
+    const thicket = createThicket(assembled.meshes, spots, METRES)
     return {
-      scene, sky: lights.sky, front, door, views, hand, halo: halo.halo, triangles: assembled.triangles,
-      bytes: { shapes: assembled.bytes, pictures, shadows: detail.shadows ? pictureBytes(detail.shadows, detail.shadows, 'rgba', false) * 2 : 0 },
+      scene, sky: lights.sky, front, door, views, viewOf: (name, aspect) => viewFor(views, upright, name, aspect), hand, halo: halo.halo, triangles: assembled.triangles,
+      get bytes() { return { shapes: assembled.bytes, pictures, drawn: (mirror?.bytes ?? 0) + (corners?.bytes ?? 0) + finishes.bytes, shadows: detail.shadows ? pictureBytes(detail.shadows, detail.shadows, 'rgba', false) * 2 : 0 } },
       get exposure() { return light.exposure },
+      evening: lightOf(air, spot.lat, 'dusk'),
       groundAt: (x, z) => (ground ??= groundOf(site))(x, z),
       clip: (left) => [Math.max(0.1, Math.min(12, left * 0.002)), 2600],
-      show({ left, height, seconds, moving }) {
+      show({ left, height, seconds, clock = seconds, moving }) {
         const since = before === null ? 0 : Math.max(0, seconds - before)
         before = seconds
+        away = left
+        passed = since
         calm = Math.min(1, Math.max(0, calm + (moving ? -1 : 1) * since / WOODS_S))
         assembled.thin(left, calm, detail)
-        halo.show(left, light.lit === 1)
+        halo.show(left, light.lit > 0.5)
         lights.haze(height)
-        finishes.time(seconds)
+        finishes.time(clock)
       },
-      draw(camera) { drawn(() => gl.render(scene, camera)) },
+      draw(camera) {
+        thicket.look(camera, away, passed)
+        drawn(() => draw(camera, away))
+      },
       drawSky(camera) { drawn(() => gl.render(lights.sky, camera)) },
       light(next) {
         light = lights.light(next)
@@ -259,13 +304,15 @@ interface Warming {
   drawAside(camera: Camera, what?: Scene): void
   /** Null where there are none. */
   drawShadows: (() => void) | null
+  /** Has made whatever else is drawn before a picture. */
+  ready: (() => Promise<void>) | null
   rest(): Promise<void>
 }
 
 const bytesOf = ({ geometry }: Mesh) => Object.values(geometry.attributes).reduce((sum, { array }) => sum + array.byteLength, 0)
 
 /** Prepares every shader, and then hands every shape to the card, a few at a time. */
-async function warm({ gl, scene, sky, meshes, halo, drawn, drawAside, drawShadows, rest }: Warming) {
+async function warm({ gl, scene, sky, meshes, halo, drawn, drawAside, drawShadows, ready, rest }: Warming) {
   const camera = new PerspectiveCamera(50, 1, 0.1, 2600)
   const waits: Promise<unknown>[] = []
   const known = new Set<string>()
@@ -278,6 +325,7 @@ async function warm({ gl, scene, sky, meshes, halo, drawn, drawAside, drawShadow
     waits.push(drawn(() => gl.compileAsync(thing, camera, scene)))
     await rest()
   }
+  if (ready) waits.push(ready())
   await Promise.all(waits)
   // three looks up what each shader takes when it first draws with it, and waits for the card to tell
   for (const program of [...gl.info.programs ?? []]) {

@@ -10,7 +10,7 @@ import { calm, gradeNear, ground, raiseWoods, saltIn, spareLamps } from './grade
 import { listFaults, mapsFor, readSites } from './list.mjs'
 import { pictureYear } from './levels.mjs'
 import { HOSTS, bringLarge, get } from './net.mjs'
-import { aboutMap, heightOf, heightTold, sortOut, trimmed } from './osm.mjs'
+import { aboutMap, heightOf, heightTold, offered, plainTags, sortOut, trimmed } from './osm.mjs'
 import { inside, isBare } from './homes.mjs'
 import { crownsIn, gridLines, groundAbout, makeSite } from './site.mjs'
 import { surveysIn } from './tiles.mjs'
@@ -116,6 +116,16 @@ it('keeps no names, addresses or notes from OpenStreetMap', () => {
   expect(heightOf({ building: 'church' })).toMatchObject({ ridge: 14, guess: 1 })
 })
 
+it('passes on no words but those it knows, even from what was taken before it chose them', () => {
+  const line = [[0, 0], [0, 0.001], [0.001, 0.001], [0, 0]]
+  const tags = { building: 'Dunroamin House', service: 'dunroamin', amenity: 'the old rectory', width: 'narrow', 'building:levels': '2;1', height: "12'6", 'roof:shape': 'gabled;hipped' }
+  const kept = { building: 'yes', 'building:levels': '2;1', height: "12'6", 'roof:shape': 'gabled;hipped' }
+  expect(offered({ things: [{ id: 'way/1', tags, line }] }).elements[0].tags).toEqual(kept)
+  expect(sortOut({ things: [{ id: 'way/1', tags, line }] }, { lat: 0, lng: 0, turn: 0 }).buildings[0].tags).toEqual(kept)
+  expect(plainTags({ highway: 'Dunroamin Drive', golf: 'dunroamin', natural: 'dunroamin', barrier: 'hedge' })).toEqual({ highway: 'yes', golf: 'yes', barrier: 'hedge' })
+  expect(plainTags({ building: 'retail;residential', highway: 'footway', layer: '-1', intermittent: 'yes' })).toEqual({ building: 'retail;residential', highway: 'footway', layer: '-1', intermittent: 'yes' })
+})
+
 it('tells a tower or an arch from the building it belongs to', () => {
   // the Balmoral: nine storeys, and the height of its clock
   expect(heightOf({ building: 'hotel', height: '75.0', 'building:levels': '9' })).toMatchObject({ ridge: 40.5, guess: 1 })
@@ -199,6 +209,28 @@ it('takes the light of the level round it at the rim, and shows a lagoon lighter
   expect(at(200)[0]).toBeLessThan(at(200)[1] / 3)
   const hazy = gradeNear({ level: 5, half: 12_500, colour, height: level(0), cover, up, size: SIZE, cloudy: true })
   expect(hazy.out[(100 * SIZE + 200) * 3 + 1]).toBeCloseTo(0.05, 3)
+})
+
+it('shows a great lake as a lake from far off, however deep its bed, and the sea as the sea', () => {
+  const up = { colour: (_x, _y, k) => [0.02, 0.05, 0.12][k], water: () => 1, lamp: () => 0 }
+  const cover = Uint8Array.from({ length: SIZE * SIZE }, (_, i) => (i % SIZE > 180 || i % SIZE < 60 ? KIND.water : KIND.grass))
+  const charted = Uint8Array.from({ length: SIZE * SIZE }, (_, i) => (i % SIZE > 180 ? 255 : 0))
+  const colour = new Uint8Array(SIZE * SIZE * 3).fill(90)
+  const { out, water } = gradeNear({ level: 2, half: 800_000, colour, height: level(-170), cover, charted, lights: new Uint8Array(SIZE * SIZE * 3), up, size: SIZE })
+  const at = (x) => [...out.subarray((100 * SIZE + x) * 3, (100 * SIZE + x) * 3 + 3)]
+  expect([30, 120, 220].map((x) => Math.round(water[100 * SIZE + x]))).toEqual([1, 0, 1])
+  expect(at(220)[2]).toBeCloseTo(0.12, 3)
+  expect(at(30)[2]).toBeCloseTo(0.042, 3)
+})
+
+it('paints over ground that came out spoilt, and nothing else', () => {
+  const cover = new Uint8Array(SIZE * SIZE).fill(KIND.crops)
+  const inside = (i) => Math.hypot((i % SIZE) - 60, Math.floor(i / SIZE) - 60) < 15
+  const colour = Uint8Array.from({ length: SIZE * SIZE * 3 }, (_, i) => (inside(Math.floor(i / 3)) ? [2, 5, 251] : [90, 95, 50])[i % 3])
+  mendClouds({ colour, cover, size: SIZE, spoilt: [[60, 60, 30]] })
+  const at = (x, y) => [...colour.subarray((y * SIZE + x) * 3, (y * SIZE + x) * 3 + 3)]
+  expect(at(200, 200)).toEqual([90, 95, 50])
+  for (const [k, value] of [90, 95, 50].entries()) expect(Math.abs(at(60, 60)[k] - value)).toBeLessThan(4)
 })
 
 it('holds bright sand back from white, in order, and leaves snow and woods alone', () => {

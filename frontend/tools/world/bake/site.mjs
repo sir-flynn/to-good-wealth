@@ -116,8 +116,8 @@ export function makeSite(site, { maps, layers, surveys, osm, crowns, homes = [],
   const ground = groundAbout(site, layers)
   const datum = round(ground.height(0, 0))
   const near = homesAbout(about, homes)
-  const kept = osm && withoutHouses(osm, estates)
-  const found = kept && withoutHomes(sortOut(kept, about), near)
+  const kept = osm && withoutHouses(withoutHomes(osm, homes), estates)
+  const found = kept && sortOut(kept, about)
   const within = (line, reach, from = 0) => {
     for (let i = from; i < line.length; i += 2) if (Math.hypot(line[i], line[i + 1]) < reach) return true
     return false

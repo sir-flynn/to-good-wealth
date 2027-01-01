@@ -79,7 +79,9 @@ Map detail follows the device, not the level: a laptop on Medium gets the approv
 | Planet target | 5 | 5 | 23 | 39 |
 | Shapes and small pictures | 10 | 25 | 25 | 25 |
 | **World in all** | **about 135** | **about 240** | **about 260** | **about 335** |
-| **Limit** | **140** | **260** | **280** | **350** |
+| **Limit** | **140** | **260** | **280** | **420** ¹ |
+
+¹ It was 350, which reckoned the shadow at 38 MB. A card keeps a colour beside each depth, so a picture of shadows of 3,072 dots takes 76, and every place at Ultra was over without anything of its own. The owner's side made it 420.
 
 This is on top of the board. Its own smoothed target at 1440 x 900 is already 73 MB at one dot a point and 164 MB at one and a half. Low has the phone's limit.
 

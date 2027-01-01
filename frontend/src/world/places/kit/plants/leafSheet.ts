@@ -3,7 +3,7 @@ import type { Pen } from '../land/plan'
 
 const CELL = 256
 export const COLUMNS = 4
-export const ROWS = 2
+export const ROWS = 3
 export const SHEET = { width: COLUMNS * CELL, height: ROWS * CELL }
 /** Where each drawing lies on the sheet, counted along its rows. */
 export const SPRAY = 0
@@ -14,6 +14,13 @@ export const FLOWER = 4
 export const DENSE = 5
 export const BARK = 6
 export const LAUREL = 7
+/** Hundreds of small leaves, and the same without a gap, for crowns of few sprays: those keep small leaves however large a spray is. */
+export const MANY = 8
+export const THICK = 9
+/** A bough of an evergreen that hangs, full to its edges. */
+export const BOUGH = 10
+/** Plain oval leaves, broad and glossy, one over another: a magnolia, a camellia, a rubber tree. */
+export const OVAL = 11
 
 const FULL = 6.283
 
@@ -32,11 +39,12 @@ export function drawLeaves(pen: Pen) {
     pen.restore()
   }
 
-  function leaf(x: number, y: number, turn: number, long: number, wide: number, shade: number, maple = false) {
+  function leaf(x: number, y: number, turn: number, long: number, wide: number, shade: number, maple = false, green = false) {
     pen.save()
     pen.translate(x, y)
     pen.rotate(turn)
-    pen.fillStyle = grey(shade, (random() - 0.5) * 0.16)
+    const warm = (random() - 0.5) * 0.16
+    pen.fillStyle = green ? `rgb(${shade * 0.5 | 0},${shade * 0.9 | 0},${shade * 0.34 | 0})` : grey(shade, warm)
     pen.beginPath()
     if (maple) {
       for (let i = 0; i < 11; i++) {
@@ -51,7 +59,7 @@ export function drawLeaves(pen: Pen) {
     }
     pen.closePath()
     pen.fill()
-    pen.strokeStyle = grey(shade * 1.22)
+    pen.strokeStyle = green ? pen.fillStyle : grey(shade * 1.22)
     pen.lineWidth = 1.2
     pen.beginPath()
     pen.moveTo(0, 0)
@@ -91,23 +99,28 @@ export function drawLeaves(pen: Pen) {
     }
   }
 
+  /** Many small heads of several tones, thickest in the middle, with green between and under them. The green keeps its own colour whatever the flowers have: see growing.ts. */
   function flowers() {
-    for (let i = 0; i < 17; i++) leaf((random() - 0.5) * 150, (random() - 0.5) * 150, random() * 6.3, 44, 14, 88 + random() * 40)
-    for (let i = 0; i < 15; i++) {
-      const a = random() * 6.3
-      const d = Math.sqrt(random()) * 92
-      const [x, y, size] = [Math.cos(a) * d, Math.sin(a) * d, 15 + random() * 9]
+    const spot = (reach: number) => {
+      const [a, d] = [random() * FULL, Math.sqrt(random()) * reach]
+      return [Math.cos(a) * d, Math.sin(a) * d] as const
+    }
+    for (let i = 0; i < 64; i++) leaf(...spot(104), random() * 6.3, 20 + random() * 16, 7, 92 + random() * 74, false, true)
+    for (let i = 0; i < 62; i++) {
+      const [x, y] = spot(112)
+      const [size, tone, a] = [5.5 + random() * 4.5, 166 + random() * 84, random() * 6.3]
       for (let petal = 0; petal < 5; petal++) {
         const t = petal / 5 * FULL + a
-        pen.fillStyle = grey(212 + random() * 40, 0.1)
+        pen.fillStyle = grey(tone + random() * 20 - 10, 0.06)
         pen.beginPath()
-        pen.arc(x + Math.cos(t) * size * 0.62, y + Math.sin(t) * size * 0.62, size * 0.62, 0, 7)
+        pen.arc(x + Math.cos(t) * size * 0.66, y + Math.sin(t) * size * 0.66, size * 0.58, 0, 7)
         pen.fill()
       }
-      pen.fillStyle = '#ffe27a'
+      pen.fillStyle = grey(tone * 0.66, 0.14)
       pen.beginPath()
-      pen.arc(x, y, size * 0.26, 0, 7)
+      pen.arc(x, y, size * 0.3, 0, 7)
       pen.fill()
+      if (i % 4 === 0) leaf(...spot(100), random() * 6.3, 18 + random() * 10, 6, 110 + random() * 60, false, true)
     }
   }
 
@@ -140,4 +153,51 @@ export function drawLeaves(pen: Pen) {
   cell(FLOWER, flowers)
   cell(DENSE, dense)
   cell(BARK, bark)
+  cell(MANY, () => {
+    for (let i = 0; i < 560; i++) {
+      const [a, d] = [random() * FULL, Math.sqrt(random())]
+      // ragged, so that no crown has the edge of a coin
+      const reach = 92 + 15 * Math.sin(a * 3 + 1) + 9 * Math.sin(a * 7)
+      leaf(Math.cos(a) * d * reach, Math.sin(a) * d * reach, a + (random() - 0.5) * 2.4, 17 + random() * 7, 5.4, 108 + i / 560 * 96 + random() * 40)
+    }
+  })
+  cell(THICK, () => {
+    pen.fillStyle = grey(104)
+    pen.fillRect(-128, -128, CELL, CELL)
+    for (let i = 0; i < 1500; i++) leaf((random() - 0.5) * 280, (random() - 0.5) * 280, random() * FULL, 15, 5, 92 + i / 1500 * 96 + random() * 40)
+  })
+  cell(BOUGH, () => { // its root is at the bottom
+    for (let i = 0; i < 260; i++) {
+      const up = i / 260
+      const side = (random() - 0.5) * 2
+      const wide = 118 * Math.sin(Math.min(1, (1 - up) * 1.5 + 0.06) * Math.PI / 2) * Math.min(1, up * 4 + 0.25)
+      pen.strokeStyle = grey(96 + random() * 104, -0.04)
+      pen.lineWidth = 3 + random() * 2.5
+      pen.lineCap = 'round'
+      const [x, y] = [side * wide * 0.8, 122 - up * 226]
+      pen.beginPath()
+      pen.moveTo(x * 0.55, y + 16)
+      pen.lineTo(x, y - 10 - random() * 8)
+      pen.stroke()
+    }
+  })
+  cell(OVAL, () => {
+    for (let i = 0; i < 96; i++) {
+      const [a, d] = [random() * FULL, Math.sqrt(random()) * 92]
+      const [x, y, turn, long, wide] = [Math.cos(a) * d, Math.sin(a) * d, random() * FULL, 17 + random() * 7, 7.5 + random() * 2.5]
+      const shade = 84 + i / 96 * 84 + random() * 44
+      pen.save()
+      pen.translate(x, y)
+      pen.rotate(turn)
+      pen.fillStyle = grey(shade, (random() - 0.5) * 0.1)
+      pen.beginPath()
+      pen.ellipse(0, 0, long, wide, 0, 0, 7)
+      pen.fill()
+      pen.fillStyle = grey(shade * 1.28) // where the sky lies on it
+      pen.beginPath()
+      pen.ellipse(long * 0.1, -wide * 0.36, long * 0.62, wide * 0.3, 0.08, 0, 7)
+      pen.fill()
+      pen.restore()
+    }
+  })
 }

@@ -1,4 +1,5 @@
-// Paints over the clouds that are left in the pictures from space of a few wet islands. Only for maps that ask for it in sites.json.
+// Paints over the clouds that are left in the pictures from space of a few wet islands, and over ground that came out spoilt. Only for maps
+// that ask for it in sites.json.
 import { KIND } from './cover.mjs'
 import { blur, reader, smaller, soft } from './fields.mjs'
 
@@ -14,9 +15,15 @@ export function cloudOn({ colour, cover, size }) {
   return Float32Array.from(blur(out, size, 1, Math.max(1, Math.round(size / 512))), (value) => soft(0.04, 0.35, value))
 }
 
-/** Puts in place of cloud the colour that the same kind of ground has near by, or else anywhere on the map. Changes `colour`. */
-export function mendClouds({ colour, cover, size }) {
+/**
+ * Puts in place of cloud the colour that the same kind of ground has near by, or else anywhere on the map. Changes `colour`. `spoilt` are
+ * circles of dots, [x, y, across], where the picture itself is at fault: black, or a colour that no ground has.
+ */
+export function mendClouds({ colour, cover, size, spoilt = [] }) {
   const cloud = cloudOn({ colour, cover, size })
+  for (const [x, y, across] of spoilt) for (let i = 0; i < cloud.length; i++) {
+    cloud[i] = Math.max(cloud[i], 1 - soft(across * 0.85, across, Math.hypot((i % size) + 0.5 - x, Math.floor(i / size) + 0.5 - y)))
+  }
   const few = Math.min(128, size)
   const k = size / few
   for (const kind of new Set(cover)) {

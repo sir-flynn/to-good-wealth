@@ -3,7 +3,7 @@
 import { fromEarth } from '../../../src/world/maps/where.ts'
 import { KIND } from './cover.mjs'
 import { blur } from './fields.mjs'
-import { HUSH, hushed, inside, metresTo } from './homes.mjs'
+import { hushed, inside, metresTo, outOf } from './homes.mjs'
 
 /** Metres from our own invented house to the nearest real building, at the least. */
 export const APART = 100
@@ -24,6 +24,8 @@ export const estatesAbout = (spot, sites) => sites.flatMap(({ estate }) => estat
   const [x, up] = fromEarth({ turn: 0, ...spot }, lat, lng)
   return [x, -up, metres]
 })
+/** The sites whose estate a map, or a place's own pack, has to keep quiet about. On the widest three a dot is as wide as a neighbourhood. */
+export const estatesOn = ({ level, half, ...spot }, sites) => (level <= 3 ? [] : sites.filter((site) => estatesAbout(spot, [site]).some(([x, z, metres]) => Math.hypot(x, z) < half * Math.SQRT2 + metres)))
 export const inEstate = (circles, x, z) => circles.some(([cx, cz, reach]) => Math.hypot(cx - x, cz - z) < reach)
 
 const flatAbout = (spot, line) => line.flatMap(([lat, lng]) => {
@@ -144,13 +146,14 @@ const COARSE = 150
 
 /**
  * How thick the woods stand at each dot of a map where a survey of them may not be told: 0 to 1 all over the `estates`, evened out so widely
- * that no one clearing can be read in it, and one number for all the ground about a private home. -1 is where the survey itself may be used.
+ * that no one clearing can be read in it, and one number for all the ground about a private home, which passes
+ * into `own`, the woods as they are, beyond it. -1 is where the survey itself may be used.
  * `trees` is 1 or 0 for each dot. Gives null for a map with neither on it.
  */
-export function quietShare(trees, { size, half, homes = [], estates = [] }) {
+export function quietShare(trees, { size, half, homes = [], estates = [], own = trees }) {
   const step = (2 * half) / size
   const reach = half * Math.SQRT2
-  const near = homes.filter(([x, z]) => Math.hypot(x, z) < reach + HUSH)
+  const near = homes.filter(([x, z, metres]) => Math.hypot(x, z) < reach + metres * 2)
   const circles = estates.filter(([x, z, metres]) => Math.hypot(x, z) < reach + metres)
   if (!near.length && !circles.length) return null
   const spot = (i) => [((i % size) + 0.5) * step - half, (Math.floor(i / size) + 0.5) * step - half]
@@ -158,16 +161,21 @@ export function quietShare(trees, { size, half, homes = [], estates = [] }) {
   const out = Float32Array.from(trees, (_, i) => (even && inEstate(circles, ...spot(i)) ? even[i] : -1))
   const about = near.map((home) => {
     const dots = []
-    for (let i = 0; i < out.length; i++) if (hushed([home], ...spot(i))) dots.push(i)
-    return { dots, share: dots.reduce((sum, i) => sum + trees[i], 0) / dots.length }
+    const edge = []
+    for (let i = 0; i < out.length; i++) {
+      if (hushed([home], ...spot(i))) dots.push(i)
+      else if (outOf([home], ...spot(i)) < 1) edge.push(i)
+    }
+    return { home, dots, edge, share: dots.length ? dots.reduce((sum, i) => sum + trees[i], 0) / dots.length : null }
   })
+  for (const { home, edge, share } of about) if (share !== null) for (const i of edge) if (out[i] < 0) out[i] = share + (own[i] - share) * outOf([home], ...spot(i))
   for (const { dots, share } of about) for (const i of dots) out[i] = share
   return out
 }
 
 /** The survey of the ground without the small ponds on an estate or about a private home, as each may be in a garden. Gives a new list. */
 export function withoutPonds(cover, { size, half, homes = [], estates = [] }) {
-  const circles = [...estates, ...homes.map(([x, z]) => [x, z, HUSH])]
+  const circles = [...estates, ...homes]
   if (!cover || !circles.length) return cover
   const step = (2 * half) / size
   const least = Math.max(POND / step ** 2, 4) // a single dot of a wide map says nothing of how large its pond is

@@ -8,6 +8,7 @@ export async function* piecesOf(wanted: Exclude<Ask, 'next'>, signal: AbortSigna
   signal.throwIfAborted()
   const worker = start()
   const ask = (message: Ask) => new Promise<Answer>((resolve, reject) => {
+    signal.throwIfAborted() // it may have been given up while the last piece was dealt with
     const settle = <T>(finish: (value: T) => void) => (value: T) => {
       signal.removeEventListener('abort', abort)
       finish(value)
@@ -16,6 +17,7 @@ export async function* piecesOf(wanted: Exclude<Ask, 'next'>, signal: AbortSigna
     signal.addEventListener('abort', abort, { once: true })
     worker.onmessage = ({ data }: MessageEvent<Answer>) => settle(resolve)(data)
     worker.onerror = () => settle(reject)(new Error('The worker stopped.'))
+    worker.onmessageerror = () => settle(reject)(new Error('The worker sent something that cannot be read.'))
     worker.postMessage(message)
   })
   try {

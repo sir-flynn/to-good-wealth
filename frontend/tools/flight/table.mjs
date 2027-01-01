@@ -134,4 +134,24 @@ export async function goThere(person, to) {
   }
   throw new Error(`${person.name} was called home three times and never arrived`)
 }
+
+/**
+ * Goes there and sets off for home at leisure. The same clock may run out between the arrival and the press of the button, which then goes before it can
+ * be pressed, or as it is: whoever waited for it would wait for ever. So it is pressed only while it is there, and if the clock was first they go again.
+ */
+export async function leaveAtLeisure(person) {
+  for (let trip = 1; trip <= 3; trip++) {
+    await goThere(person)
+    let pressed = false
+    const end = await until(async () => {
+      if (await atTheBoard(person)) return 'called home'
+      const back = button(person, 'Back to the board')
+      if (!pressed) pressed = await back.isVisible() && await back.click({ timeout: 2000 }).then(() => true, () => false)
+      return pressed && await button(person, 'Skip to the board').isVisible() && 'on the way'
+    }, 'the way home, or the board again', PATIENCE)
+    if (end === 'on the way') return
+    console.log(`  ${person.name} was called home from the place, on trip ${trip}`)
+  }
+  throw new Error(`${person.name} was called home from the place three times`)
+}
 export const home = (person) => until(() => atTheBoard(person), 'the board', PATIENCE)

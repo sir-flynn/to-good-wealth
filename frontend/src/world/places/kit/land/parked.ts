@@ -89,3 +89,26 @@ export function parkCars({ areas, lines }: Pick<Site, 'areas' | 'lines'>, ground
   }
   return spots.map(([x, z, turn]) => ({ at: [x, ground(x, z), z], turn, colour: new Color(PAINTS[Math.floor(random() * PAINTS.length)]) }))
 }
+
+/** Cars left along the kerbs of streets nearby, on either side, with gaps. Never near a corner, where streets meet. */
+export function kerbCars(lines: Site['lines'], ground: Ground, random: Random, within: number, share = 0.42): Stand[] {
+  const spots: Stand[] = []
+  const [LONG, CORNER, WIDTH] = [6.4, 9, 6]
+  const corners = lines.flatMap(([, , ...line]) => [[line[0], line[1]], [line[line.length - 2], line[line.length - 1]]])
+  for (const [wide, , ...line] of lines) {
+    if (wide < WIDTH) continue
+    for (let i = 0; i + 3 < line.length; i += 2) {
+      const [ax, az, bx, bz] = line.slice(i, i + 4)
+      const long = Math.hypot(bx - ax, bz - az)
+      const [p, q] = [(bx - ax) / long, (bz - az) / long]
+      for (const side of [-1, 1]) for (let s = CORNER; s < long - CORNER; s += LONG) {
+        const out = side * (wide / 2 - 1.05)
+        const [x, z] = [ax + p * s - q * out, az + q * s + p * out]
+        if (random() > share || Math.hypot(x, z) > within || corners.some(([u, v]) => Math.hypot(u - x, v - z) < CORNER)) continue
+        if (spots.some(({ at }) => Math.hypot(at[0] - x, at[2] - z) < 5)) continue
+        spots.push({ at: [x, ground(x, z) + 0.02, z], turn: Math.atan2(p, q) + (side < 0 ? Math.PI : 0), colour: new Color(PAINTS[Math.floor(random() * PAINTS.length)]) })
+      }
+    }
+  }
+  return spots
+}

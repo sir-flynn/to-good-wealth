@@ -63,12 +63,20 @@ export function shelfIn(root) {
     },
     /** A finished file by what it is, such as "petra-4-fine". */
     find,
-    /** Puts a finished file in place of the one before it. */
-    finish(file) {
+    /** Whether a finished file is there and was made from what `mark` stands for: see made.mjs. */
+    isFrom(what, mark) {
+      const path = find(what)
+      return Boolean(path) && existsSync(`${path}.for`) && readFileSync(`${path}.for`, 'utf8') === mark
+    },
+    /** Puts a finished file in place of the one before it, with the mark of what it was made from beside it. */
+    finish(file, mark) {
       const { name, bytes } = named(file)
+      const path = join(made, name)
       const before = find(name.slice(0, -21))
-      put(join(made, name), bytes)
-      if (before && before !== join(made, name)) rmSync(before)
+      if (before) rmSync(`${before}.for`, { force: true })
+      put(path, bytes)
+      if (before && before !== path) rmSync(before)
+      if (mark) put(`${path}.for`, mark)
       return { name, bytes: bytes.length }
     },
   }

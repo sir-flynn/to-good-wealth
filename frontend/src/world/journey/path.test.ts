@@ -100,3 +100,54 @@ it('reads and sets a lens the same way', () => {
   expect(x).toBeCloseTo(seen.x)
   expect(y).toBeCloseTo(seen.y)
 })
+
+it('climbs over a house right behind the door, gently, and goes its usual way where nothing stands', () => {
+  const street = looking(new Vector3(0, 2, 30), new Vector3(0, 8, 0), 50)
+  /** A row of houses 20 m high, from so many metres behind the camera on. */
+  const row = (behind: number) => (_: number, z: number) => (z > 30 + behind && z < 70 ? 20 : 0)
+  const plain = plotPath(ball(), seat, street, WIDE / TALL)
+  const level = plotPath(ball(), seat, street, WIDE / TALL, () => -1e6)
+  for (const share of POINTS) expect(level.at(share).eye.distanceTo(plain.at(share).eye)).toBe(0)
+  for (const behind of [5, 8, 25]) {
+    const over = row(behind)
+    const way = plotPath(ball(), seat, street, WIDE / TALL, over)
+    const near = Array.from({ length: 400 }, (_, i) => way.at(1 - i * 0.01 / way.span))
+    for (const { eye, at } of near) expect(eye.y + at.y, `${behind} m behind, ${eye.z.toFixed(1)}`).toBeGreaterThan(over(0, eye.z - 1))
+    expect(way.at(1).eye.clone().add(street.at).distanceTo(street.position)).toBeLessThan(1e-3)
+    expect(way.at(0).eye.distanceTo(plain.at(0).eye)).toBe(0)
+    for (const at of near) expect(Math.abs(new Euler().setFromQuaternion(at.turn, 'YXZ').z)).toBeLessThan(1e-6)
+    near.slice(1).forEach((at, i) => expect(at.elevation - near[i].elevation, `${behind} m behind`).toBeLessThan(6.5))
+  }
+})
+
+it('takes its time over coming down at the very end, where a house stands right behind the door', () => {
+  const street = looking(new Vector3(0, 2, 30), new Vector3(0, 8, 0), 50)
+  for (const behind of [2, 3, 5]) {
+    const way = plotPath(ball(), seat, street, WIDE / TALL, (_, z) => (z > 30 + behind && z < 70 ? 20 : 0))
+    const steps = Array.from({ length: 500 }, (_, i) => way.at(1 - i * 0.01 / way.span))
+    steps.slice(1).forEach((at, i) => {
+      expect(at.left, `${behind} m behind`).toBeGreaterThan(steps[i].left)
+      expect(Math.abs(at.elevation - steps[i].elevation), `${behind} m behind, ${at.left.toFixed(1)} m to go`).toBeLessThan(0.6) // some hundred degrees a second in the game
+    })
+  }
+})
+
+it('takes the way that goes through least where a tower behind the door can be cleared by none, and says how much that is', () => {
+  const street = looking(new Vector3(0, 2, 30), new Vector3(0, 8, 0), 50)
+  const fly = (over: (x: number, z: number) => number) => plotPath(ball(), seat, street, WIDE / TALL, over)
+  const house = (_: number, z: number) => (z > 35 && z < 70 ? 20 : 0)
+  expect(fly(house).through(house)).toBe(0)
+  expect(plotPath(ball(), seat, street, WIDE / TALL).through(house)).toBeGreaterThan(20) // who is lifted over nothing goes through it
+  // so high that no way of 64 degrees or less clears it, near by and further off
+  for (const [from, to, high] of [[38, 50, 900], [60, 64, 2000], [300, 340, 9000]]) {
+    const tower = (x: number, z: number) => (Math.abs(x) < 400 && z > from && z < to ? high : 0)
+    const way = fly(tower)
+    const metres = way.through(tower)
+    expect(metres, `${from}`).toBeGreaterThan(0)
+    // going up early or late, no other goes through less of it: the steepest there is meets its thickness and little more
+    expect(metres, `${from}`).toBeLessThan((to - from) * 3.5)
+    const steps = Array.from({ length: 400 }, (_, i) => way.at(1 - i * 0.01 / way.span).elevation)
+    expect(Math.max(...steps)).toBeLessThanOrEqual(85)
+    expect(way.at(1).eye.clone().add(street.at).distanceTo(street.position)).toBeLessThan(1e-3)
+  }
+})

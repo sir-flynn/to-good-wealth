@@ -4,6 +4,7 @@ import type { Act } from '../../scene/stage/stage'
 import { type Shown, Showing } from '../../scene/stage/Showing'
 import { type Spot, toPlace } from '../planet/axes'
 import { setLens } from '../planet/planet'
+import type { View } from '../places/kit/view'
 import { Looker, turnedBy } from './hand'
 import { type BoardLook, boardAt, type Outing } from './outing'
 import { type Looking, type Path, plotPath, shown, type Sight, sightOf } from './path'
@@ -25,6 +26,8 @@ const EVERY = 3
  */
 const KEEP_WARM_S = 1.5
 const WARM_AT_LEAST_S = 5
+/** Where nothing is to move, the last picture stays once the hand has been still for this long and every tree has come back. */
+const RESTS_S = 1.5
 
 /** What a journey may do with the board. The page gives it, and takes it back at the end. */
 export interface BoardSide {
@@ -38,6 +41,8 @@ export interface BoardSide {
   /** How far the sky is towards dusk, for this player alone, and how much of the pins shows. */
   evening(share: number): void
   pins(share: number): void
+  /** Whether this player has asked for less movement: then water, horses and flags stand still as well. */
+  still(): boolean
   /** Whether the sea takes a new reflection in the next picture, and whether the shadows are drawn anew. */
   refresh(reflection: boolean, shadows: boolean): void
 }
@@ -62,6 +67,7 @@ export class Journey implements Act {
   private outing: Outing | null = null
   private path: Path | null = null
   private looker: Looker | null = null
+  private door: View | null = null
   private letGo: (() => void) | null = null
   private look: Looking | null = null
   private told: Stage | null = null
@@ -70,6 +76,10 @@ export class Journey implements Act {
   private blend: { still: Shown & { dispose(): void }; left: number } | null = null
   private boardPictures = 0
   private seconds = 0
+  /** What water, horses, flags and a crowd go by. It is not wound for somebody who wants less movement. */
+  private clock = 0
+  /** Seconds for which nothing at all has changed in the picture of the place. */
+  private unchanged = 0
   private restless = 0
   private lost = false
   private sinceBoard = 0
@@ -95,8 +105,9 @@ export class Journey implements Act {
   /** The place has been made ready, and the camera may leave the board. */
   welcome(outing: Outing) {
     this.outing = outing
-    const { door, hand, groundAt } = outing.place
-    const looker = new Looker(door, hand, groundAt)
+    const { place } = outing
+    this.door = place.viewOf('door', this.aspect)
+    const looker = new Looker(this.door, place.hand, place.groundAt)
     this.looker = looker
     this.letGo = turnedBy(this.needs.canvas, looker, () => this.stage === 'there')
     this.resize()
@@ -108,12 +119,15 @@ export class Journey implements Act {
     const { width, height } = this.gl.domElement
     this.outing.setSize(width, height)
     this.looker.aspect = this.aspect
+    this.unchanged = 0
+    const door = this.outing.place.viewOf('door', this.aspect)
+    if (door !== this.door) this.looker.face(this.door = door) // the phone was turned, and the place has another spot for that
     this.plot()
   }
 
   private plot() {
     const { board } = this.needs
-    this.path = plotPath({ centre: board.centre, radius: board.radius, site: this.turnTo.clone().multiply(this.toPlace.clone().invert()) }, this.seat, this.looker!.sight(), this.aspect)
+    this.path = plotPath({ centre: board.centre, radius: board.radius, site: this.turnTo.clone().multiply(this.toPlace.clone().invert()) }, this.seat, this.looker!.sight(), this.aspect, this.looker!.clearAt)
   }
 
   step(delta: number) {
@@ -121,6 +135,7 @@ export class Journey implements Act {
     const before = this.stage
     const step = Math.min(delta, LONGEST_STEP_S)
     this.seconds += step
+    if (!board.still()) this.clock += step
     if (!this.hurried) schedule.step(step, this.outing !== null && this.path !== null)
     if (this.blend && (this.blend.left -= step) <= 0) this.endBlend()
     board.evening(schedule.evening)
@@ -129,6 +144,7 @@ export class Journey implements Act {
     if (before === 'turning' || !this.path) board.globe.turning.quaternion.slerpQuaternions(this.turnFrom, this.turnTo, schedule.turned)
     this.look = this.path && schedule.share > 0 && this.stage !== 'there' ? this.path.at(schedule.share) : null
     if (this.stage === 'there') this.look = this.lookingFromHere()
+    this.unchanged = this.stage === 'there' && board.still() && !this.moving ? this.unchanged + step : 0
     this.standOverBoard()
     if (this.stage !== this.told) this.needs.onStage((this.told = this.stage))
   }
@@ -180,10 +196,11 @@ export class Journey implements Act {
 
   draw(gl: WebGLRenderer, delta: number, drawBoard: (delta: number) => void) {
     const { look, outing, needs: { board: { globe, look: boardLook } } } = this
-    if (this.stage === 'there') this.keepWarm(delta, drawBoard)
+    const warmed = this.stage === 'there' && this.keepWarm(delta, drawBoard)
+    if (this.unchanged > RESTS_S && !warmed) return // the canvas keeps what it shows
     if (look && outing) {
       outing.draw({
-        look, seconds: this.seconds, moving: this.moving, board: boardLook(),
+        look, seconds: this.seconds, clock: this.clock, moving: this.moving, board: boardLook(),
         drawBoard: ball => {
           globe.ball.visible = ball
           drawBoard(delta)
@@ -201,15 +218,17 @@ export class Journey implements Act {
     } else if (this.blend) this.showing.lay(gl, this.blend.still, Math.min(1, this.blend.left / BLEND_S))
   }
 
-  private keepWarm(delta: number, drawBoard: (delta: number) => void) {
+  /** Returns whether the board now lies on the canvas, so that the place has to go over it. */
+  private keepWarm(delta: number, drawBoard: (delta: number) => void): boolean {
     this.sinceBoard += delta
-    if (this.sinceBoard < (this.moving ? WARM_AT_LEAST_S : KEEP_WARM_S)) return
+    if (this.sinceBoard < (this.moving ? WARM_AT_LEAST_S : KEEP_WARM_S)) return false
     this.sinceBoard = 0
     const { camera, centre, globe } = this.needs.board
     this.seatAgain()
     globe.fit(camera.position.distanceTo(centre))
     globe.ball.visible = true
     drawBoard(0)
+    return true
   }
 
   /** Is where it is going at once, by a short change of picture. */

@@ -2,11 +2,12 @@
 // The land is the invented one, lent to a place that has been built, and everything is drawn on the processor. It proves that the way there and
 // back is made whole, that the game goes on meanwhile, what brings somebody home, and that nothing is fetched by whoever does not want it.
 //   --page <folder>   a page already built with maps of a built place
+//   --place <id>      flies to another place than Gleneagles, such as town-hall, on the same invented land
 //   --keep <folder>   saves pictures of the panels on a laptop and on a phone, upright and on its side
 //   --only <names>    some of the parts below, such as whole,again: whole, called, again, hidden, cut, failing, spared and without
 // TELL=1 says how long each stretch took, how many pictures were drawn in it, and what the page did meanwhile.
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -17,7 +18,6 @@ import { openCorner } from './player.mjs'
 import { buildPage, sleep, startServer, until, workFolder } from './serve.mjs'
 import { lendLand } from './world/lend.mjs'
 
-const PLACE = { name: 'The Gleneagles Hotel', placeId: 'the-gleneagles-hotel', category: 'hotel' }
 const PATIENCE = 60_000
 const AWAY_PATIENCE = 300_000 // a flight takes 23 seconds of its own time, and each picture of it far longer than it should
 const SIZES = { laptop: { width: 1366, height: 768 }, upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } }
@@ -27,7 +27,12 @@ const NO_CREDITS = /not connected with|©|licen[cs]e|credits/i
 /** Small, since every dot of a flight is drawn on the processor. */
 const SMALL = { width: 360, height: 240 }
 const { SMOKE_ANGLE: angle = 'swiftshader' } = process.env
-const { values: { page: built, keep, only } } = parseArgs({ options: { page: { type: 'string' }, keep: { type: 'string' }, only: { type: 'string' } } })
+const { values: { page: built, keep, only, place: placeId } } = parseArgs({ options: { page: { type: 'string' }, keep: { type: 'string' }, only: { type: 'string' }, place: { type: 'string', default: 'the-gleneagles-hotel' } } })
+const content = (name) => JSON.parse(readFileSync(new URL(`../../backend/internal/game/content/${name}.json`, import.meta.url), 'utf8'))
+const listed = [...content('places'), ...content('dreams')].find(({ id }) => id === placeId)
+assert(listed, `There is no place called "${placeId}"`)
+/** The stamp of it in a passport, which sends somebody there. */
+const PLACE = { name: listed.name, placeId, category: listed.category ?? 'hotel' }
 
 const button = ({ page }, name) => page.getByRole('button', { name })
 const away = ({ page }) => page.getByRole('complementary', { name: NAMES.away })

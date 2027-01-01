@@ -40,15 +40,60 @@ export function thingBy(id, { elements }) {
   return { lat: middle('lat'), lng: middle('lon'), tags: Object.fromEntries(Object.entries(found.tags).filter(([key]) => /^((alt|official|old)_)?name(:|$)/.test(key))) }
 }
 
-/** The only tags that are kept, and none of them is a name, an address or a note. */
-const TAGS = ['highway', 'natural', 'landuse', 'leisure', 'golf', 'waterway', 'water', 'aeroway', 'man_made', 'amenity', 'place', 'building', 'barrier', 'height', 'building:levels', 'roof:shape', 'roof:levels', 'tunnel', 'service', 'width', 'layer', 'location', 'intermittent']
+/** Besides WORDS, the only tags that are kept. None of them all is a name, an address or a note. */
+const NUMBERS = ['height', 'building:levels', 'roof:levels', 'width', 'layer']
+/**
+ * Every value that is kept of the others. What people write there is free text, and now and then the name of a house, so whatever is not one
+ * of these words is not passed on, however plain it looks.
+ */
+const WORDS = Object.fromEntries(Object.entries({
+  highway: `footway service residential cycleway steps primary path unclassified tertiary pedestrian trunk secondary track corridor trunk_link primary_link
+    motorway motorway_link living_street construction proposed platform tertiary_link secondary_link busway bridleway elevator bus_guideway raceway road`,
+  natural: 'tree wood scrub water grassland bare_rock wetland heath beach coastline sand reef glacier shrubbery',
+  landuse: 'grass residential forest recreation_ground farmland meadow cemetery orchard vineyard quarry military commercial retail industrial brownfield religious',
+  leisure: 'garden pitch swimming_pool park sports_centre fitness_centre golf_course marina bandstand slipway sports_hall nature_reserve common stadium playground',
+  golf: 'bunker tee green fairway hole cartpath rough path water_hazard lateral_water_hazard driving_range clubhouse',
+  waterway: 'stream canal river riverbank dock weir dam',
+  water: 'pond basin river canal wastewater lake reservoir lock reflecting_pool harbour stream moat pool fountain',
+  aeroway: 'taxiway apron hangar terminal runway aerodrome',
+  man_made: 'pier breakwater quay storage_tank silo tower bridge chimney gasometer water_tower lighthouse windmill watermill observatory',
+  amenity: `parking place_of_worship restaurant pub cafe community_centre shelter theatre fountain library school bank clinic police arts_centre courthouse
+    university hospital college kindergarten townhall fire_station marketplace post_office conference_centre cinema bus_station`,
+  place: 'square neighbourhood city_block islet island village',
+  building: `yes house apartments residential garage detached semidetached_house retail commercial terrace shed office industrial roof allotment_house school
+    university service garages church hotel dormitory warehouse static_caravan carport hospital construction train_station greenhouse public college hut tent
+    civic houseboat government kiosk stilt_house farm_auxiliary kindergarten guardhouse pavilion pub no bungalow chapel mews parking transportation
+    sports_centre castle toilets ruins stadium bridge flats tower container data_center bunker grandstand barn stable fire_station viaduct cabin storage_tank
+    silo shelter clinic conservatory mosque outbuilding museum supermarket cathedral hangar boathouse military temple theatre glasshouse substation synagogue
+    gatehouse depot bank ship farm barracks library sports_hall religious community_centre monastery shrine villa minaret chimney water_tower cooling_tower`,
+  barrier: 'fence hedge wall kerb retaining_wall block gate',
+  'roof:shape': 'gabled flat hipped gambrel skillion double_saltbox half-hipped pyramidal quadruple_saltbox side_hipped saltbox mansard many round side_half-hipped butterfly dome onion sawtooth cone',
+  tunnel: 'building_passage yes culvert covered passage no flooded',
+  service: 'driveway parking_aisle alley emergency_access drive-through',
+  location: 'outdoor underground roof indoor surface overground',
+  intermittent: 'yes no',
+}).map(([name, words]) => [name, new Set(words.split(/\s+/))]))
+
+/** What is kept of a thing's tags. A building, a street or a part of a golf course stays one if it is of no kind we know. */
+export function plainTags(tags) {
+  const kept = {}
+  for (const name of [...Object.keys(WORDS), ...NUMBERS]) {
+    const value = String(tags[name] ?? '').slice(0, 24)
+    if (!value) continue
+    if (WORDS[name] ? value.split(/[;,]/).every((word) => WORDS[name].has(word)) : /^-?[\d.,:;'" -]+(m|ft|feet)?$/.test(value)) kept[name] = value
+    else if (/^(building|highway|golf)$/.test(name)) kept[name] = 'yes'
+    else if (name === 'tunnel') kept[name] = 'covered' // nobody sees what is in one of any kind
+  }
+  return kept
+}
+
 export function trimmed({ osm3s, elements }) {
   const line = (geometry) => geometry.filter(Boolean).map(({ lat, lon }) => [lat, lon])
   return {
     read: osm3s?.timestamp_osm_base?.slice(0, 10),
     things: elements.map(({ type, id, tags = {}, geometry, members, lat, lon }) => ({
       id: `${type}/${id}`,
-      tags: Object.fromEntries(TAGS.filter((name) => tags[name]).map((name) => [name, String(tags[name]).slice(0, 24)])),
+      tags: plainTags(tags),
       ...(geometry ? { line: line(geometry) } : members ? { rings: ringsOf(members, line) } : { line: [[lat, lon]] }),
     })),
   }
@@ -114,7 +159,8 @@ export function sortOut({ things }, spot) {
     return [x, -up]
   })
   const out = { buildings: [], water: [], areas: {}, lines: [], hedges: [], trees: [], coast: [], streams: [] }
-  for (const { id, tags, line, rings } of things) {
+  for (const { id, tags: given, line, rings } of things) {
+    const tags = plainTags(given)
     const outlines = (rings ?? [{ role: 'outer', ring: line }]).map(({ role, ring }) => ({ role, ring: flat(ring) })).filter(({ ring }) => ring.length)
     if (!outlines.length) continue
     const whole = outlines[0].ring
@@ -178,7 +224,7 @@ export function heightOf(tags, usual = 7, side = Infinity) {
 }
 
 /** What was done to the data of OpenStreetMap before anything was drawn from it, for whoever has it from us. */
-const CHANGES = 'Only what lies about one place was taken, and of its tags only those that the maps draw by: no names, addresses or notes. The ways that make one outline were joined end to end.'
+const CHANGES = 'Only what lies about one place was taken, and of its tags only those that the maps draw by, and of what they say only numbers and a list of plain words: no names, addresses or notes. The ways that make one outline were joined end to end.'
 
 const OF_AN_ESTATE = 'Of a private estate only the streets, the golf course, the club courts, the water and the wide open ground were taken: its houses, gardens and woods were left out.'
 
@@ -187,7 +233,7 @@ export function offered({ read, things, leftOut }) {
   const at = ([lat, lon]) => ({ lat, lon })
   const elements = things.filter(({ line, rings }) => line?.length || rings?.length).map(({ id, tags, line, rings }) => {
     const [type, number] = id.split('/')
-    const thing = { type, id: Number(number), tags }
+    const thing = { type, id: Number(number), tags: plainTags(tags) } // again, as some were taken before the words were chosen
     if (rings) return { ...thing, members: rings.map(({ role, ring }) => ({ type: 'way', role, geometry: ring.map(at) })) }
     return type === 'node' ? { ...thing, ...at(line[0]) } : { ...thing, geometry: line.map(at) }
   })

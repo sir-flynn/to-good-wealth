@@ -3,7 +3,9 @@ export const SIZE = 2048
 
 /**
  * Metres from the middle to an edge, the finest tiles worth fetching for it, how steep a slope it holds, and its packing. The coarse grid
- * of heights counts in steps, and the picture of slopes takes up what they leave out: larger ones cost nothing that can be seen.
+ * of heights counts in steps, and the picture of slopes takes up what they leave out: larger ones cost little. In
+ * the Alps, with the steps and packing below, 99 dots in 100 lie within 28, 6.5, 1.4 and 0.12 metres of the ground on levels 3 to 6, a seventh of
+ * a dot's own width or less. With steps a quarter to a half as large, and less packing, it was 19, 4.8, 1.0 and 0.09.
  */
 export const LEVELS = {
   1: { half: 3_200_000, steep: 14, height: 6, lights: 5, step: 24, quality: { colour: 62, relief: 38 } },

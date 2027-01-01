@@ -6,7 +6,7 @@ import { AFLOAT, type OursKind, TOLD } from './told'
 import { apart, type Look } from './view'
 
 /** Buildings of ours that need level ground, and how far round the spot, for each metre of what is seen. */
-const PADS: Partial<Record<OursKind, number>> = { villa: 0.42, estate: 0.55, cabin: 0.6, barn: 0.6, jet: 0.62 }
+const PADS: Partial<Record<OursKind, number>> = { villa: 0.42, estate: 0.55, cabin: 0.6, barn: 0.6, jet: 0.62, chalet: 0.24, institute: 0.6, park: 0.6 }
 /** How far from its walls the ground is let down to the place's own door, and over how many metres it then climbs again. */
 const [APRON, CLIMB] = [9, 20]
 /** The lagoon under rooms that stand in the water. */

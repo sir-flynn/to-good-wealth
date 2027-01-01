@@ -35,6 +35,10 @@ export interface Part {
   wood?: boolean
   casts?: boolean
   receives?: boolean
+  /** Left out of water that is a true mirror, where nobody would miss it: what is small, far from the water, or hidden by what stands before it. */
+  unmirrored?: boolean
+  /** Darkens no corner, though its finish would: see `loose` in finishes/patch.ts. */
+  loose?: boolean
 }
 
 /** Everything that stands at a place, before the graphics card has any of it. */
@@ -72,7 +76,7 @@ export function ballOf({ ball: [x, y, z, radius] }: Shape, { count, matrices }: 
     high.max(at)
   }
   const middle = low.add(high).multiplyScalar(0.5)
-  return [...middle.toArray(), Math.max(0, ...middles.map((each) => each.at.distanceTo(middle) + each.radius))]
+  return [...middle.toArray(), middles.reduce((most, each) => Math.max(most, each.at.distanceTo(middle) + each.radius), 0)] // a wood may have more of them than a function takes
 }
 
 export type Placing = Omit<Part, 'shape' | 'ball' | 'crowd'>
@@ -98,6 +102,13 @@ export class Collector {
     if (!stands.length) return
     const crowd = crowdOf(stands)
     this.model.parts.push({ ...about, shape, crowd, ball: ballOf(this.model.shapes[shape], crowd) })
+  }
+
+  /** Whatever is laid meanwhile is left out of water that is a true mirror. */
+  unmirrored(lay: () => void) {
+    const before = this.model.parts.length
+    lay()
+    for (const part of this.model.parts.slice(before)) part.unmirrored = true
   }
 }
 

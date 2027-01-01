@@ -1,9 +1,10 @@
 import { Vector3 } from 'three'
+import { leaning } from '../../journey/path'
 import type { Site } from '../../maps/site'
 import type { Spot } from '../kit/building/Faces'
-import { groundOf, readSurvey } from '../kit/land/survey'
+import { type Ground, groundOf, readSurvey } from '../kit/land/survey'
 import { inside } from './level'
-import { type Building, sortBuildings } from './read'
+import { type Building, readBuildings, sortBuildings } from './read'
 import { across, CELL, REACH, skylineOf, type Stood } from './skyline'
 import type { OursKind, Told } from './told'
 
@@ -53,11 +54,22 @@ function roofsOf(buildings: readonly Building[]): Float32Array {
   return roofs
 }
 
+/** Whether the last of the way through the air, as `plotPath` leads it to an eye `up` degrees over the place, is above the ground. */
+function airy(ground: Ground, foot: number, away: number, look: number, up: number): boolean {
+  for (let times = 1; times < 24; times *= 1.15) {
+    const { x, y, z } = leaning(Math.log(away * times), Math.log(away), { azimuth: -look, elevation: up }).multiplyScalar(away * times)
+    if (foot + y < ground(x, z) + 2) return false
+  }
+  return true
+}
+
 /** Where somebody arrives and what stands there. */
-export function standing(site: Site, told: Told, { look = 0, width = 60 }: Look = {}) {
+export function standing(site: Site, told: Told, { look = 0, width = 60 }: Look = {}, made = false) {
   const survey = readSurvey(site)
   const ground = groundOf(survey)
-  const { own, others } = sortBuildings(site, told, width)
+  const sorted = made ? { own: null, others: readBuildings(site) } : sortBuildings(site, told, width)
+  // the houses near a home are not drawn, so nothing may show that they are there, such as a camera that climbs over them
+  const { own, others } = told.home ? { own: null, others: [] } : sorted
   /** From the place towards whoever arrives. */
   const way: Spot = [-Math.sin(look * RAD), Math.cos(look * RAD)]
   const tall = own?.ridge ?? Math.min(14, width * 0.2)
@@ -68,6 +80,8 @@ export function standing(site: Site, told: Told, { look = 0, width = 60 }: Look 
   const at = new Vector3(0, (own?.base ?? ground(0, 0)) + (told.style === 'spire' || told.style === 'tiers' ? away * 0.2 : tall * 0.42), 0)
   const over = skylineOf(ground, roofsOf(others))
   let eye = new Vector3()
+  let low: Vector3 | null = null
+  let clear = false
   for (let up = LOWEST; up <= HIGHEST; up += 1.5) {
     const flat = away * Math.cos(up * RAD)
     eye = new Vector3(way[0] * flat, at.y + away * Math.sin(up * RAD), way[1] * flat)
@@ -78,11 +92,15 @@ export function standing(site: Site, told: Told, { look = 0, width = 60 }: Look 
       if (x * way[0] + z * way[1] < front + 1.5) break // from here on it is the place itself
       free = eye.y + (at.y - eye.y) * share > over(x, z) + 0.8
     }
-    if (free) break
+    if (!free) continue
+    low ??= eye
+    clear = airy(ground, at.y, away, look, up)
+    if (clear) break
   }
+  if (!clear && low) eye = low // the hill cannot be helped, and `clear` says so
   eye.y = Math.max(eye.y, over(eye.x, eye.z) + 2.5)
   const turn = -look * RAD
   const stood: Stood = { eye: eye.toArray(), at: at.toArray(), fov: LENS, way, turn, front, tall, width, survey, roofs: roofsOf(own ? [own, ...others] : others) }
-  return { ground, own, others, way, turn, eye, width, stood }
+  return { ground, own, others, way, turn, eye, width, stood, /** Whether the way in is above the ground from the air to here. */ clear }
 }
 export type Standing = ReturnType<typeof standing>

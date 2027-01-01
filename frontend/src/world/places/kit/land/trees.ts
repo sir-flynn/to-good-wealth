@@ -1,5 +1,6 @@
 import { Color } from 'three'
-import type { Tree } from '../plants/crowns'
+import { type Kind, NATURE } from '../plants/kinds'
+import { type Sort, sortFor, tinted } from './planting'
 import type { Stand } from '../parts'
 import type { Random } from '../random'
 import type { Ground } from './survey'
@@ -8,7 +9,7 @@ import type { Ground } from './survey'
 export interface Found { x: number; z: number; y: number; h: number; r: number }
 /** Close to the building, near it, and far off. */
 export type Ring = 2 | 1 | 0
-export interface Grove { kind: Tree | 'laurel'; ring: Ring; stands: Stand[] }
+export interface Grove { kind: Kind; ring: Ring; stands: Stand[]; /** As plainly as on the smallest screens, whatever the level. */ sketched?: true }
 
 export interface Wood {
   random: Random
@@ -18,6 +19,8 @@ export interface Wood {
   share: number
   /** How many of the taller trees are firs, 0 to 1, where that is known of the country. Without it their shape and spot say. */
   firs?: number
+  /** The kinds that grow there, in place of firs and broad ones. */
+  mix?: readonly Sort[]
   /** Where trees stand close by, besides round the middle. */
   close(tree: Found): boolean
   /** No tree is planted here, because something made by hand stands there or the survey took a wall for one. */
@@ -49,10 +52,12 @@ function tint(kind: Grove['kind'], random: Random): Color {
   return new Color(0.78 + t * 0.42, g, b)
 }
 
+type Mixed = Found & { colour?: Color }
+
 /** Plants every crown the survey found, as tall and as wide as it is. */
-export function plantTrees(list: Int16Array, ground: Ground, { random, middle, share, firs, close, bare, bank }: Wood): Grove[] {
-  const groves = new Map<string, { kind: Grove['kind']; ring: Ring; trees: Found[] }>()
-  const put = (kind: Grove['kind'], ring: Ring, tree: Found) => {
+export function plantTrees(list: Int16Array, ground: Ground, { random, middle, share, firs, mix, close, bare, bank }: Wood): Grove[] {
+  const groves = new Map<string, { kind: Grove['kind']; ring: Ring; trees: Mixed[] }>()
+  const put = (kind: Grove['kind'], ring: Ring, tree: Mixed) => {
     const key = `${kind}${ring}`
     const grove = groves.get(key) ?? { kind, ring, trees: [] }
     grove.trees.push(tree)
@@ -68,14 +73,23 @@ export function plantTrees(list: Int16Array, ground: Ground, { random, middle, s
       for (const shrub of shrubs) put('laurel', 2, shrub)
       continue
     }
+    const ring = far < CLOSE || close(tree) ? 2 : far < NEAR ? 1 : 0
+    if (mix) {
+      const { kind, tint: of } = sortFor(mix, h, random)
+      const { wide, most } = NATURE[kind]
+      const high = Math.min(h, most)
+      // as wide as the survey has it, but never out of all proportion to its kind
+      put(kind, ring, { ...tree, h: high, r: Math.min(high * wide * 1.5, Math.max(high * wide * 0.8, r)), colour: tinted(random, of) })
+      continue
+    }
     if (firs === undefined && h > 9 && far > 240 && alone(list, i)) continue
     const kind = h < 3.6 ? 'bush' : firs !== undefined ? (random() < firs ? 'fir' : 'broad') : h / r > 5.4 || (h > 15 && z < -40 && random() < 0.8) || (h > 17 && random() < 0.5) ? 'fir' : 'broad'
     const fir = kind === 'fir'
-    put(kind, far < CLOSE || close(tree) ? 2 : far < NEAR ? 1 : 0, { ...tree, r: Math.max(r * (fir ? 1 : 1.12), h * (fir ? 0.21 : 0.36)) })
+    put(kind, ring, { ...tree, r: Math.max(r * (fir ? 1 : 1.12), h * (fir ? 0.21 : 0.36)) })
   }
   return [...groves.values()].map(({ kind, ring, trees }) => ({
-    kind, ring, stands: trees.map(({ x, y, z, h, r }): Stand => ({
-      at: [x, Math.min(y, ground(x, z)) - 0.1, z], turn: random() * 6.3, size: [r, h, r], colour: tint(kind, random),
+    kind, ring, stands: trees.map(({ x, y, z, h, r, colour }): Stand => ({
+      at: [x, Math.min(y, ground(x, z)) - 0.1, z], turn: random() * 6.3, size: [r, h, r], colour: colour ?? tint(kind, random),
     })),
   }))
 }

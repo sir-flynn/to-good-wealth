@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { PARTS, weigh } from './budget.mjs'
+import { MAKERS, PARTS, weigh, weighMakers, weighPlaces } from './budget.mjs'
 
 const KB = 1024
 const [board, world, towns, finish, table] = PARTS
@@ -120,4 +120,76 @@ it('weighs the first page whole, with its styles and what it imports', () => {
   expect(problem).toBeNull()
   write('assets/react.js', 115)
   expect(problems()).toEqual([expect.stringMatching(/^The first page: .* over/)])
+})
+
+/** The folder of a place, and what a build makes of it. */
+function place(id, { size, page = 1, imports = [], built = true }) {
+  manifest['_worker_assets/worker.js'] ??= { src: 'src/world/places/load/placeWorker.ts', file: 'assets/worker.js', isWorker: true }
+  for (const name of ['making', 'shown']) put(`src/world/places/built/${id}/${name}.ts`, '')
+  if (!built) return
+  write(`assets/making-${id}.js`, size)
+  write(`assets/shown-${id}.js`, page)
+  manifest[`_worker_assets/making-${id}.js`] = { src: `src/world/places/built/${id}/making.ts`, file: `assets/making-${id}.js`, isWorker: true, imports: ['_worker_assets/worker.js', ...imports] }
+  manifest[`src/world/places/built/${id}/shown.ts`] = { file: `assets/shown-${id}.js`, isDynamicEntry: true, imports: ['index.html'] }
+}
+const places = () => {
+  put('.vite/manifest.json', JSON.stringify(manifest))
+  return weighPlaces(folder, undefined, folder)
+}
+
+it('weighs all that is fetched for the heaviest place, but not what its worker has already, and names it', () => {
+  expect(places()).toEqual([])
+  write('assets/kit.js', 30)
+  write('assets/trees.js', 15)
+  manifest['_worker_assets/worker.js'] = { src: 'src/world/places/load/placeWorker.ts', file: 'assets/worker.js', isWorker: true, imports: ['_worker_assets/kit.js'] }
+  manifest['_worker_assets/kit.js'] = { file: 'assets/kit.js', isWorker: true }
+  manifest['_worker_assets/trees.js'] = { file: 'assets/trees.js', isWorker: true, imports: ['_worker_assets/kit.js'] }
+  place('cove', { size: 20, page: 3 })
+  place('hill', { size: 18, imports: ['_worker_assets/trees.js'] })
+  const [page, made] = places()
+  expect([page.name, Math.round(page.bytes / KB), page.problem]).toEqual([expect.stringMatching(/the heaviest of 2 is cove/), 3, null])
+  expect([made.name, Math.round(made.bytes / KB), made.problem]).toEqual([expect.stringMatching(/the heaviest of 2 is hill/), 33, null])
+  write('assets/trees.js', 25)
+  expect(places()[1].problem).toMatch(/^3\.\d KB over the limit$/)
+})
+
+it('counts what a worker imports with whatever brings the worker', () => {
+  write('assets/maker.js', 10)
+  write('assets/kit.js', 40)
+  write('assets/later.js', 40)
+  manifest['_worker_assets/maker.js'] = { file: 'assets/maker.js', isWorker: true, imports: ['_worker_assets/kit.js'], dynamicImports: ['_worker_assets/later.js'] }
+  for (const name of ['kit', 'later']) manifest[`_worker_assets/${name}.js`] = { file: `assets/${name}.js`, isWorker: true }
+  part(world, { size: 20 })
+  part({ from: world.from[1] }, { size: 1 })
+  const before = look().find(({ name }) => name === 'The world').bytes
+  manifest[world.from[0]].assets = ['assets/maker.js']
+  expect(Math.round((look().find(({ name }) => name === 'The world').bytes - before) / KB)).toBe(50)
+})
+
+it('fails when it cannot find what a folder was built into', () => {
+  place('cove', { size: 20 })
+  place('hill', { built: false })
+  expect(places().map(({ problem }) => problem)).toEqual(['nothing of it was found for hill', 'nothing of it was found for hill'])
+})
+
+it('counts what the worker fetches by itself before it makes a place, each on a line of its own', () => {
+  const made = () => {
+    put('.vite/manifest.json', JSON.stringify(manifest))
+    return weighMakers(folder, undefined, folder)
+  }
+  expect(made()).toEqual([]) // none is there
+  const [land, hotel] = MAKERS
+  manifest['_worker_assets/worker.js'] = { src: 'src/world/places/load/placeWorker.ts', file: 'assets/worker.js', isWorker: true, imports: ['_worker_assets/kit.js'] }
+  for (const [name, size, imports = []] of [['kit', 30], ['trees', 12], ['land', 20, ['_worker_assets/kit.js', '_worker_assets/trees.js']]]) {
+    write(`assets/${name}.js`, size)
+    manifest[`_worker_assets/${name}.js`] = { file: `assets/${name}.js`, isWorker: true, imports }
+  }
+  manifest['_worker_assets/land.js'].src = land.file
+  for (const { file } of MAKERS) put(file, '')
+  const [first, second] = made()
+  expect([first.name, Math.round(first.bytes / KB), first.problem]).toEqual([land.name, 32, null])
+  expect([second.name, second.problem]).toEqual([hotel.name, 'it was not found'])
+  write('assets/trees.js', 20)
+  expect(made()[0].problem).toMatch(/^\d\.\d KB over the limit$/)
+  expect(weighPlaces(folder, undefined, folder)).toEqual([])
 })

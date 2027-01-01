@@ -1,5 +1,5 @@
 import { Quaternion, Vector3, type WebGLRenderer } from 'three'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { emptyGlobe, emptyOuting, seatedCamera } from './fixtures'
 import { type BoardSide, Journey } from './journey'
 import { boardAt, JOIN, type Outing, type Showings } from './outing'
@@ -19,15 +19,17 @@ let outing: Outing
 let stages: Stage[]
 let journey: Journey
 let boardPictures: number
+let still: boolean
 
 beforeEach(() => {
   board = {
     camera: seatedCamera(), centre: CENTRE, radius: 0.65, globe: { ...emptyGlobe(), fit: vi.fn() },
-    look: () => ({ exposure: 1.8, finish: { contrast: 0.55, cinema: false }, keyFrom: new Vector3(0, 1, 0) }), evening: vi.fn(), pins: vi.fn(), refresh: vi.fn(),
+    look: () => ({ exposure: 1.8, finish: { contrast: 0.55, cinema: false }, keyFrom: new Vector3(0, 1, 0) }), evening: vi.fn(), pins: vi.fn(), refresh: vi.fn(), still: () => still,
   } as unknown as typeof board
   shown = []
   stages = []
   boardPictures = 0
+  still = false
   laid.length = 0
   outing = emptyOuting(shown)
   const canvas = Object.assign(new EventTarget(), { clientHeight: 900 }) as unknown as HTMLCanvasElement
@@ -106,6 +108,52 @@ it('has the board drawn now and then behind a place, so that the way home does n
   }
   expect(boardPictures).toBeGreaterThanOrEqual(5)
   expect(boardPictures).toBeLessThan(10)
+})
+
+describe('for somebody who wants less movement', () => {
+  const pictures = (seconds: number) => {
+    const before = shown.length
+    for (let t = 0; t < seconds; t += STEP) {
+      journey.step(STEP)
+      journey.draw(gl, STEP, () => { boardPictures++ })
+    }
+    return shown.slice(before)
+  }
+
+  it('holds the water, the horses and the crowd still, and draws the place again only for something else', () => {
+    still = true
+    journey.welcome(outing)
+    run(() => journey.stage === 'there')
+    expect(new Set(shown.map(({ clock }) => clock))).toEqual(new Set([0]))
+    expect(shown.at(-1)!.seconds).toBeGreaterThan(5) // trees still come and go with the camera
+    pictures(2)
+    boardPictures = 0
+    const quiet = pictures(9).length
+    expect(quiet).toBe(boardPictures) // only where the board was drawn under it, so that the card forgets neither
+    expect(quiet).toBeLessThan(8)
+
+    outing.place.viewOf = () => ({ eye: new Vector3(10, 3, 90), at: new Vector3(0, 10, 0), fov: 60 }) // the phone is turned
+    journey.resize()
+    expect(pictures(0.5).length).toBeGreaterThan(25)
+    pictures(2)
+    still = false
+    const again = pictures(1)
+    expect(again.length).toBeGreaterThan(55)
+    expect(again.at(-1)!.clock).toBeGreaterThan(0.9)
+    still = true
+    pictures(3)
+    expect(shown.at(-1)!.clock).toBeCloseTo(again.at(-1)!.clock)
+    journey.goHome()
+    expect(pictures(1).length).toBeGreaterThan(55)
+  })
+
+  it('draws every picture for everybody else, with a clock that runs', () => {
+    journey.welcome(outing)
+    run(() => journey.stage === 'there')
+    const seen = pictures(5)
+    expect(seen.length).toBeGreaterThan(295)
+    expect(seen.at(-1)!.clock - seen[0].clock).toBeCloseTo(5, 1)
+  })
 })
 
 it('goes home from wherever it is when it is called, without a jump', () => {

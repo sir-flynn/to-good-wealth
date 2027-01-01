@@ -17,6 +17,20 @@ const MOST_IN_AN_ARCHIVE = 1_000_000_000
 const SHA = /^[0-9a-f]{64}$/
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
+/** Archives that were never published, and may not be: they have a private home closer than the list has it now or elsewhere, or ground left out about it in another shape. */
+export const WITHDRAWN = {
+  'world-places-1.tar': ['2d29723903f5bb466eb6e7fd271bb0e270e24dc7e01c5485ca6bd2d1049bc084', 'ce521ec9242e987025048de985e90d82f344cf444532d2179b6293a853608763', '3f428811606682f6386797dbfbd6ce8a9987703181833924851e0c08ae50aead'],
+  'world-places-2.tar': ['7b73092265b6c27b2dbb3e76f13688dff9f3bfbd6f89549b9cd4781a20730bd5'],
+  'world-places-3.tar': ['4e3d02d92a8aae99a758c744922331f1ff6e04a2ae9130df654dfaec3515379c'],
+  'world-dreams-31-1.tar': ['20d6ade0faceffedf591d1cb9f3cefa1ada2bbb4a1a3a0a7fdb41aac102bbbeb'],
+  'world-dreams-31-2.tar': ['e7f9cf04d2b10f270ea7c368ebbd0504b6ba112be7d8747f21f260983783de1e'],
+  'world-dreams-31-3.tar': ['81fc1bb1e0b288c85da41154e4585ffcd5a0bf413d532dea825660293904bd09'],
+  'world-dreams-33-1.tar': ['1540a713dad9ec4f6e6191740af68aec69d41c008fd51a6f6a798f681d2ade8b'],
+  'world-dreams-33-2.tar': ['fbf46940f12007d81c7286cd8bd29174b2f2641cb777d8cf4f1e24f79c7fe3b2'],
+}
+/** By what is in them too, as a file can be given any name. */
+const WITHDRAWN_SHA = new Set(Object.values(WITHDRAWN).flat())
+
 export const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex')
 /** The name a file goes by: what it is, then the beginning of its hash, so that a changed file has a new address. */
 export const nameOf = (what, bytes) => `${what}-${hashOf(bytes).slice(0, 16)}.bin`
@@ -42,6 +56,7 @@ export function checkLock(lock) {
   }
   const seen = new Set()
   for (const { name, bytes, sha256, address, files, extracts = [] } of lock.archives) {
+    if (Object.hasOwn(WITHDRAWN, name) || WITHDRAWN_SHA.has(sha256)) throw new Error(`"${name}" tells too closely where a private home is, and must not be used: bring back the newer list`)
     if (!(bytes > 0 && bytes <= MOST_IN_AN_ARCHIVE) || !SHA.test(sha256)) throw new Error(`"${name}" has no proper size or hash`)
     if (address !== null && !isPublished(name, address)) throw new Error(`"${name}" has no proper address`)
     for (const from of extracts) if (!from.address?.startsWith('https://') || !SHA.test(from.sha256)) throw new Error(`"${name}" does not say properly which extracts it was made from`)

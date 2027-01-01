@@ -53,8 +53,10 @@ Thumbs.db
 audio/raw/
 audio/final/
 
-# Names that must not appear on the board or in the repository
+# Names and positions that must not appear on the board or in the repository
 private-places.txt
+homes-private.md
+quiet-round-homes.json
 
 # Archives of the world's maps, and surveys
 world-*.tar

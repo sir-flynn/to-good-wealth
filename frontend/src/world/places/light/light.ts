@@ -2,7 +2,7 @@ import { Color, DirectionalLight, Fog, HemisphereLight, PointLight, Scene, Vecto
 import type { PlaceDetail } from '../detail'
 import { createDome } from './dome'
 import { hazeAt } from './haze'
-import { type Light, type Mood, MOODS } from './moods'
+import type { Light, Mood } from './moods'
 import { createReflector } from './reflections'
 
 /** A lamp strong enough to light the walls round it: where it hangs, its power, and its reach in metres. */
@@ -16,6 +16,9 @@ export interface Lit {
   pools: readonly Pool[]
 }
 
+/** How it is lit at each mood, and how thick its haze is beside the usual. */
+export interface Shining { of: (mood: Mood) => Light; haze?: number }
+
 const DOME = 20_000
 /** Where no shadows are drawn, sun and sky reach into every corner. They are let down until the whole is as bright as it should be. */
 const WITHOUT_SHADOWS = { sun: 0.7, sky: 0.88 }
@@ -26,7 +29,7 @@ const AWAY = 420
  * Lights a scene in which one unit is `metres` metres, and hangs its sky. `sky` is the same sky by itself, for a camera at its middle, to
  * go behind the planet.
  */
-export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, place: Lit, shadows: PlaceDetail['shadows']) {
+export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, place: Lit, shadows: PlaceDetail['shadows'], { of, haze = 1 }: Shining) {
   const unit = 1 / metres
   const share = shadows ? { sun: 1, sky: 1 } : WITHOUT_SHADOWS
   const dome = createDome(DOME * unit)
@@ -53,17 +56,18 @@ export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, plac
   })
   const fog = new Fog(0)
   scene.fog = fog
-  scene.add(dome.hang(), sun, sun.target, above, ...pools.map(({ lamp }) => lamp))
+  const overhead = dome.hang()
+  scene.add(overhead, sun, sun.target, above, ...pools.map(({ lamp }) => lamp))
   const reflector = createReflector(gl)
   const kept = new Map<Mood, WebGLRenderTarget>()
 
   return {
-    sky, sun,
+    sky, sun, dome: [overhead],
     /** To be waited for before the first light. */
-    prepare: (mood: Mood) => reflector.prepare(MOODS[mood]),
+    prepare: (mood: Mood) => reflector.prepare(of(mood)),
     /** Never in the middle of a journey: it makes the reflections, and the shadows have to be drawn again. */
     light(mood: Mood): Light {
-      const light = MOODS[mood]
+      const light = of(mood)
       dome.light(light)
       const reflections = kept.get(mood) ?? reflector.of(light)
       kept.set(mood, reflections)
@@ -82,8 +86,8 @@ export function lightPlace(gl: WebGLRenderer, scene: Scene, metres: number, plac
     },
     haze(height: number) {
       const [from, whole] = hazeAt(height)
-      fog.near = from * unit
-      fog.far = whole * unit
+      fog.near = from / haze * unit
+      fog.far = whole / haze ** 0.6 * unit
     },
     dispose() {
       dome.dispose()

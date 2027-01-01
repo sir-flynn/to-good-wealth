@@ -16,7 +16,7 @@ export function seatedCamera() {
 
 export function emptyOuting(shown: Showings[] = [], more: Partial<Outing> = {}) {
   return {
-    place: { door: { eye: new Vector3(24, 3.4, 131), at: new Vector3(-6, 14, 55), fov: 48 }, hand: { round: [-180, 180], up: [1, 60], away: [20, 400], within: [[-90, 0, -90], [90, 30, 90]], above: 2 }, groundAt: () => 0 },
+    place: { viewOf: () => ({ eye: new Vector3(24, 3.4, 131), at: new Vector3(-6, 14, 55), fov: 48 }), hand: { round: [-180, 180], up: [1, 60], away: [20, 400], within: [[-90, 0, -90], [90, 30, 90]], above: 2 }, groundAt: () => 0 },
     setSize() {}, awake: () => true, dispose() {},
     draw(now: Showings) {
       shown.push(now)

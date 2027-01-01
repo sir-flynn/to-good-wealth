@@ -36,7 +36,7 @@ export function aboutOf(id: string, { eye, at, fov, way, turn, front, tall, widt
     views: { door, side: from(62, 24, away * 1.15), other: from(-58, 20, away * 1.15), above: from(20, 48, away * 3.2), hills: from(8, 17, away * 5) },
     hand: { round: [round - 165, round + 165], up: [afloat ? 3 : 4, 72], away: [Math.max(12, away * 0.45), 900], within: [[-reach, door.at.y - 8, -reach], [reach, door.at.y + 25, reach]], above: 2.2 },
     middle: [0, 0], shadowReach: 185,
-    pools: [lit(front + 6, -width * 0.12, 24 + width * 0.3), lit(front + 6, width * 0.14, 20 + width * 0.25)],
+    pools: [lit(front + 6, -width * 0.12, 12 + width * 0.15), lit(front + 6, width * 0.14, 10 + width * 0.125)],
     groundOf: () => skyline,
   }
 }

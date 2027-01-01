@@ -6,9 +6,11 @@
 //   node tools/world/bake/bake.mjs pins --to <folder>         says which sites are not where OpenStreetMap has what they are named for
 //   node tools/world/bake/bake.mjs gather --to <folder> [site ...]   fetches: mostly waiting, so it may run beside other work
 //   node tools/world/bake/bake.mjs make --to <folder> [site ...]     makes maps and site packs from what was gathered
+//   node tools/world/bake/bake.mjs stale --to <folder> [site ...]    says what make would make again, and why where something is lacking
 //   node tools/world/bake/bake.mjs archive --to <folder> --name world-<region>-<n>.tar [--instead <the one before>] [site ...]
 // `--also` is a folder of tiles to read from first, `--standing` a folder of finished maps to build on, `--hidden` the private list, `--instead` an
-// archive that the new one takes the place of. An archive needs the list, or `--no-hidden-list` from somebody who knows that there is none.
+// archive that the new one takes the place of. `--homes` is the private file of where the private homes
+// really are: see quiet.mjs. An archive needs both. `--no-hidden-list` is for somebody who knows that there is no list, and `--names-only` for one whose list says of no place where it is.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -18,22 +20,25 @@ import { extractFile } from '../extract.mjs'
 import { APPROVED } from '../sources.mjs'
 import { named, writeArchive } from '../pack.mjs'
 import { offered } from './osm.mjs'
-import { plotFaults, withoutHouses } from './estates.mjs'
+import { withoutHouses } from './estates.mjs'
 import { creditFaults, pinFaults } from './faults.mjs'
 import { gather, outlinedFor } from './gather.mjs'
 import { clearOf, isBare } from './homes.mjs'
-import { listFaults, mapsFor, pins, readHidden, readSites, writeSites } from './list.mjs'
+import { listFaults, mapsFor, pins, readHidden, readSites, toldOfHidden, writeSites } from './list.mjs'
+import { mapJob, siteJob } from './made.mjs'
 import { planMaps } from './plan.mjs'
+import { builtAbout, checkHomes, quietRound } from './quiet.mjs'
 import { shelfIn, spotOf } from './shelf.mjs'
 import { weightFaults } from './weigh.mjs'
 import { folderFor } from './where-to.mjs'
 
 const { positionals: [what, ...ids], values } = parseArgs({
   allowPositionals: true,
-  options: { to: { type: 'string' }, also: { type: 'string' }, hidden: { type: 'string' }, standing: { type: 'string' }, name: { type: 'string' }, instead: { type: 'string' }, 'no-hidden-list': { type: 'boolean' }, again: { type: 'boolean' }, dry: { type: 'boolean' } },
+  options: { to: { type: 'string' }, also: { type: 'string' }, hidden: { type: 'string' }, homes: { type: 'string' }, standing: { type: 'string' }, name: { type: 'string' }, instead: { type: 'string' }, 'no-hidden-list': { type: 'boolean' }, 'names-only': { type: 'boolean' }, again: { type: 'boolean' }, dry: { type: 'boolean' } },
 })
 const list = readSites()
-const homes = list.sites.filter(isBare)
+/** The quiet ground about the private homes. */
+const homes = quietRound(list.sites)
 const estates = list.sites.filter(({ estate }) => estate)
 const hidden = orStop(() => readHidden(values.hidden))
 const chosen = ids.length ? ids.map((id) => list.sites.find((site) => site.id === id) ?? stop(`There is no "${id}" in sites.json`)) : list.sites
@@ -89,6 +94,17 @@ const standing = values.standing ? orStop(() => readdirSync(resolve(values.stand
 const standingPath = (what) => {
   const name = standing.find((each) => each.startsWith(`${what}-`))
   return name && join(resolve(values.standing), name)
+}
+
+async function homesAreRight() {
+  const built = new Map()
+  // how little there is to choose from about a home is for whoever bakes, and for no log that others can read
+  if (!process.env.CI) for (const site of list.sites.filter(isBare)) {
+    const map = mapsFor(site, list.maps)[4]
+    const work = shelfOf().of(map.id, spotOf(map), { still: true })
+    if (work.has('cover')) built.set(site.id, builtAbout(site, map, await work.numbers('cover', Uint8Array)))
+  }
+  orStop(() => checkHomes(values.homes, { sites: list.sites, maps: mapsOf(chosen), built: ({ id }) => built.get(id) ?? null, say: console.log }))
 }
 
 /** Some places lie in maps that were made elsewhere. Without those, nothing nearer can take its light from them. */
@@ -158,59 +174,63 @@ async function gatherAll() {
   })
 }
 
-/** Whether a finished file is of the thing as the list has it now. */
-const isStill = (path, wanted) => {
-  if (!path) return false
-  const { told } = open(readFileSync(path))
-  return Object.entries(wanted).every(([key, value]) => JSON.stringify(told[key]) === JSON.stringify(value))
-}
-
 async function makeAll() {
   ready()
+  if (values.homes !== undefined) await homesAreRight()
   const { make } = await import('./make.mjs')
   const { makeSite } = await import('./site.mjs')
   const shelf = shelfOf()
-  const upFor = ({ within }) => readFileSync(shelf.find(`${within}-fine`) ?? standingPath(`${within}-fine`) ?? lacking(within))
-  for (const map of mapsOf(chosen)) {
-    const { id, half, lat, lng, turn } = map
-    if (!values.again && ['fine', 'light'].every((detail) => isStill(shelf.find(`${id}-${detail}`), { half, lat, lng, turn }))) continue
-    await each(id, async () => {
-      const from = await gather(map, { shelf, sites: nearest(map), picture: map.picture, still: true })
-      const { files, faults } = await make(map, { from, up: map.within ? upFor(map) : null, homes, estates, cloudy: map.cloudy, mend: map.mend })
-      if (faults.length) throw new Error(faults.join('; '))
-      return Object.values(files).map((file) => `${Math.round(shelf.finish(file).bytes / 1000)} KB`).join(' and ')
-    })
+  for (const map of mapsOf(chosen)) await each(map.id, async () => {
+    const { options, mark } = await jobOf(map, shelf)
+    if (!values.again && namesOf(map).every((name) => shelf.isFrom(name, mark))) return ''
+    const { files, faults } = await make(map, options)
+    if (faults.length) throw new Error(faults.join('; '))
+    return Object.values(files).map((file) => `${Math.round(shelf.finish(file, mark).bytes / 1000)} KB`).join(' and ')
+  })
+  for (const site of chosen) await each(site.id, async () => {
+    const { options, mark } = await siteJobOf(site, shelf)
+    if (!values.again && shelf.isFrom(`${site.id}-site`, mark)) return ''
+    return `a pack of ${Math.round(shelf.finish(makeSite(site, options), mark).bytes / 1000)} KB`
+  })
+}
+const namesOf = ({ id }) => [`${id}-fine`, `${id}-light`]
+/** Says what make would make again, and makes nothing. What lies within a stale map is stale too, as it takes its light from that. */
+async function stale() {
+  ready()
+  const shelf = shelfOf()
+  const found = new Map()
+  const look = async (id, names, job, within) => {
+    if (found.has(within)) return found.set(id, `lies within ${within}`)
+    try {
+      const { mark } = await job()
+      if (!names.every((name) => shelf.isFrom(name, mark))) found.set(id, 'is made from something that has changed, or not made')
+    } catch (error) {
+      found.set(id, error.message)
+    }
   }
-  for (const site of chosen) {
-    const six = mapsFor(site, list.maps)
-    const maps = six.map(({ id }) => id)
-    const { lat, lng, look, width } = site
-    if (!values.again && isStill(shelf.find(`${site.id}-site`), { lat, lng, look, width, maps: ['world', ...maps] })) continue
-    await each(site.id, async () => {
-      const still = { still: true }
-      const layers = []
-      const surveys = new Set()
-      for (const map of six.slice(3).reverse()) {
-        const work = shelf.of(map.id, spotOf(map), still)
-        layers.push({ map, height: await work.numbers('height', Float32Array), cover: await work.numbers('cover', Uint8Array) })
-        for (const survey of await work.words('surveys')) surveys.add(survey)
-      }
-      const osm = isBare(site) ? null : await shelf.of(six[5].id, outlinedFor(six[5], nearest(six[5])), still).words('osm')
-      const crowns = isBare(site) ? null : await shelf.of(site.id, spotOf(site), still).numbers('crowns', Uint8Array)
-      const misplaced = osm ? plotFaults(site, osm) : []
-      if (misplaced.length) throw new Error(misplaced.join('; '))
-      const { bytes } = shelf.finish(makeSite(site, { maps, layers, surveys: [...surveys].sort(), osm, crowns, homes, estates }))
-      return `a pack of ${Math.round(bytes / 1000)} KB`
-    })
-  }
+  const own = mapsOf(chosen)
+  for (const map of own) await look(map.id, namesOf(map), () => jobOf(map, shelf), map.within)
+  for (const site of chosen) await look(`${site.id}-site`, [`${site.id}-site`], () => siteJobOf(site, shelf))
+  console.log([...[...found].map(([id, why]) => `${id}: ${why}`), `${found.size} of ${own.length + chosen.length} would be made again`].join('\n'))
+}
+/** What a map, or a place's own pack, would be made with today, and the mark of it. */
+const jobOf = (map, shelf) => mapJob(map, { shelf, sites: nearest(map), homes, estates, up: map.within ? readFileSync(shelf.find(`${map.within}-fine`) ?? standingPath(`${map.within}-fine`) ?? lacking(map.within)) : null })
+const siteJobOf = (site, shelf) => {
+  const six = mapsFor(site, list.maps)
+  return siteJob(site, { shelf, six, sites: nearest(six[5]), homes, estates })
 }
 function lacking(id) {
   throw new Error(`${id} is not made yet`)
 }
 
+/** Degrees at which the camera falls rather than flies. */
+const PLUNGE = 82
 async function archive() {
   if (values.hidden === undefined && !values['no-hidden-list']) stop('Name the private list with --hidden, or say with --no-hidden-list that there is none')
+  if (hidden.length) console.log(toldOfHidden(hidden))
+  if (hidden.length && !values['names-only'] && !hidden.some(({ lat }) => Number.isFinite(lat))) stop('No entry of the private list says where it is, so a place beside one would not be noticed. Add positions, or say with --names-only that there are none')
   ready()
+  await homesAreRight()
   const { cameFrom } = await import('./extracts.mjs')
   const shelf = shelfOf()
   const pathOf = (what_) => shelf.find(what_) ?? standingPath(what_) ?? stop(`${what_} is not made yet`)
@@ -225,6 +245,17 @@ async function archive() {
     faults.push(...creditFaults(told, { plain: plain.has(told.id) }))
     return named(file)
   })
+  // one that was made before a private home was added near it, or before anything else about it changed, would not go with the rest
+  const check = async (id, names, job) => {
+    try {
+      const { mark } = await job()
+      faults.push(...names.filter((name) => !shelf.isFrom(name, mark)).map((name) => `${name} was made before something changed that it is made from, such as a private home near it: run "make" again`))
+    } catch (error) {
+      faults.push(`${id}: ${error.message}`)
+    }
+  }
+  for (const map of own) await check(map.id, namesOf(map), () => jobOf(map, shelf))
+  for (const site of chosen) await check(site.id, [`${site.id}-site`], () => siteJobOf(site, shelf))
   if (faults.length) stop(faults.join('\n'))
   // beside the maps, as its licence asks, all that was taken from OpenStreetMap for each nearest one and the places on it, less what they leave out near a private home
   for (const map of own.filter(({ level, plain: bare }) => level === 6 && !bare)) {
@@ -232,6 +263,16 @@ async function archive() {
     files.push(extractFile(map.id.replace(/-6$/, ''), offered(withoutHouses(from, estates)), [map.id, ...chosen.filter(({ on }) => on === map.id).map(({ id }) => id)], clearOf(homes)))
   }
   const extracts = [...new Set(chosen.flatMap(({ extract }) => extract ?? []))].sort().map((region) => cameFrom(region, shelf))
+  const { wayTo } = await import('./clearway.mjs')
+  const fine = (map) => readFileSync(pathOf(`${map}-fine`))
+  const blocked = []
+  for (const site of chosen) {
+    const { hill, built, steep } = await wayTo(site, readFileSync(pathOf(`${site.id}-site`)), mapsFor(site, list.maps).slice(-2).reverse().map(({ id }) => fine(id)))
+    if (hill) blocked.push(`${site.id}: whoever arrives would come in through ${Math.ceil(hill)} m of a hill. Look at it from another side, or move its door`)
+    if (steep > PLUNGE) console.log(`${site.id}: whoever arrives comes down at ${Math.round(steep)} degrees, as the land stands close behind them`)
+    if (built) console.log(`${site.id}: whoever arrives comes in through ${Math.ceil(built)} m of what is built there, as no way leads clear over it`)
+  }
+  if (blocked.length) stop(blocked.join('\n'))
   const known = readLock().sources // those keep the day on which they were read
   const today = new Date().toISOString().slice(0, 10)
   const read = Object.fromEntries(files.flatMap(({ sources }) => sources).filter((id) => !known[id]).map((id) => [id, today]))
@@ -239,7 +280,7 @@ async function archive() {
   console.log(`${name}: ${files.length} files, ${bytes} bytes, ${sha256}`)
 }
 
-const jobs = { plan, ready, bring, outlines, pins: checkPins, gather: gatherAll, make: makeAll, archive }
+const jobs = { plan, ready, bring, outlines, pins: checkPins, gather: gatherAll, make: makeAll, stale, archive }
 if (!jobs[what]) stop(`Say what to do: ${Object.keys(jobs).join(', ')}`)
 if (what !== 'plan') {
   const faults = listFaults(list, { hidden })

@@ -2,7 +2,7 @@
 import { drawn, penFor } from './drawing.mjs'
 import { LIGHT, clamp, hills, soft } from './fields.mjs'
 import { inEstate } from './estates.mjs'
-import { hushed, withoutHomes } from './homes.mjs'
+import { hushed } from './homes.mjs'
 
 const COLOUR = {
   village: ['#5d7a3b', 0.12], field: ['#7c8a45', 0.12], course: ['#6e7a39', 0.3], park: ['#5f7a37', 0.4], heath: ['#6d5b4a', 0.2], rough: ['#6e7139', 0.6], vines: ['#5f6f35', 0.35], scrub: ['#5d6232', 0.35], wood: ['#3a4526', 0.5],
@@ -14,14 +14,14 @@ const ROOFED = 0.5 // the picture from space keeps half of each roof's own colou
 const TREE = [0x3a, 0x46, 0x26].map((value) => LIGHT[value])
 
 /**
- * Changes `out`, `water`, `lamp` and `height` in place. `found` is what sortOut gives, about the map's own middle, or null where
+ * Changes `out`, `water`, `lamp` and `height` in place. `found` is what sortOut gives, about the map's own middle and without what is near a private home, or null where
  * nothing may be drawn; `canopy` the height of the trees at each dot, or null; `homes` the private homes, as metres from the middle,
  * and `estates` the circles where every street is lit alike, as no house may say where the lamps are.
  */
 export async function drawClosest({ size, half, out, water, lamp, height, found, canopy, homes = [], estates = [] }) {
   const step = (2 * half) / size
   const { k, points } = penFor(size, half)
-  const plan = found && await drawPlan({ found: withoutHomes(found, homes), size, k, points, estates })
+  const plan = found && await drawPlan({ found, size, k, points, estates })
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const i = y * size + x
     const o = i * 3

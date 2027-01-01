@@ -119,8 +119,11 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 ```sh
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
-npm run world:guard    # fails if map or survey data has got into git; -- --since origin/main looks into every commit since then too; "git config core.hooksPath .githooks" has it run before every push
+npm run world:guard    # fails if map or survey data has got into git; -- --since origin/main looks into every commit since then too; "git config core.hooksPath .githooks" has it run before every push, and "git config tgw.unsaid <file>" looks there for names of your own that are never said
+npm run world:folders  # reads the folders of the places built by hand before anything runs them; npm test begins with it
+npm run world:studio -- top-table    # draws one of them with no map at all; docs/PLACES.md says how to build one
 npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it, -- --views <dir> of every place, -- --draw only draws every one, or a few on the invented land with --maps world/test
+npm run world:shaders  # has a card make every shader of every place built by hand, at Low and High, and fails on any word of complaint
 npm run world:journeys # has a journey begin by itself in a real game on the invented land, and brings people home; -- --keep <dir> saves pictures of the panels
 npm run world:flight   # flies from a real game to a place and home, ten times, on this machine's graphics card; -- --loss, -- --times, -- --scenes, -- --place
 ```
@@ -145,6 +148,7 @@ npm run world:flight   # flies from a real game to a place and home, ten times, 
   that nothing is ever swapped for something finer. Its shaders are the approved ones. Look at any change beside the approved pictures.
 - **`src/world/journey`** is the way there and back. `path` is the camera, `schedule` the time, `outing` what is drawn where, and `journey` puts them
   together as an act on the stage. The place stays on one line across the picture and the distance shrinks by the same factor each second.
+  What stands on the way, such as a house right behind whoever arrives, lifts the camera over it, both ways (`liftOver`).
 - **`src/scene/world`** is the board's side of it. `World.tsx` lends the camera, the globe and the stage, and has them all back however a journey
   ends. `WorldPanels` is what the page says. Only the player who flies sees it, nothing is sent to the server, and `needed.ts` says when the table
   calls them back. A place is listed, and a dream says "See where it is", as soon as its maps are in the build.

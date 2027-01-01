@@ -1,6 +1,6 @@
 // Fails when the code that comes with the first page, the board, the world, the towns or the table has grown past its limit: npm run budget [folder of a build]
 // The build needs its list of files, which npm run build -- --manifest writes. A release is built without it.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -30,15 +30,21 @@ export const PARTS = [
   { name: 'The first page', from: PAGE, most: PAGE_WAS + 8 * KB },
 ]
 
-/** Everything that comes with a part before any of it can run: what it imports, its styles and its workers. What a worker fetches later is not in it. */
+const HERE = fileURLToPath(new URL('..', import.meta.url))
+const readManifest = (build) => JSON.parse(readFileSync(join(build, '.vite/manifest.json'), 'utf8'))
+const sizeOf = (build, files) => files.reduce((sum, file) => sum + gzipSync(readFileSync(join(build, file)), { level: 9 }).length, 0)
+
+/** Everything that comes with a part before any of it can run: what it imports, its styles and its workers. What a worker fetches later is not in it: see MAKERS. */
 function filesOf(manifest, ...from) {
   const files = new Set()
   const seen = new Set()
+  const workers = new Map(Object.entries(manifest).filter(([, { isWorker }]) => isWorker).map(([key, { file }]) => [file, key]))
   const walk = (key) => {
     if (seen.has(key)) return
     seen.add(key)
     const { file, css = [], assets = [], imports = [] } = manifest[key]
     for (const name of [file, ...css, ...assets]) if (/\.(js|css)$/.test(name)) files.add(name)
+    for (const name of assets) if (workers.has(name)) walk(workers.get(name)) // what a worker imports comes with it
     imports.forEach(walk)
   }
   from.forEach(walk)
@@ -46,27 +52,75 @@ function filesOf(manifest, ...from) {
 }
 
 /** What each part of a build adds to what is already there when it is fetched, and what is wrong with it, if anything. */
-export function weigh(build, parts = PARTS, source = fileURLToPath(new URL('..', import.meta.url))) {
-  const manifest = JSON.parse(readFileSync(join(build, '.vite/manifest.json'), 'utf8'))
+export function weigh(build, parts = PARTS, source = HERE) {
+  const manifest = readManifest(build)
   const already = filesOf(manifest, PAGE)
-  const sizeOf = (files) => [...files].reduce((sum, file) => sum + gzipSync(readFileSync(join(build, file)), { level: 9 }).length, 0)
   const held = (name, bytes, most) => [{ name, bytes, most, problem: bytes > most ? `${inKB(bytes - most)} over the limit` : null }]
   return parts.flatMap(({ name, from, most }) => {
-    if (from === PAGE) return held(name, sizeOf(filesOf(manifest, PAGE)), most) // all of it, as nothing was there before
+    if (from === PAGE) return held(name, sizeOf(build, [...filesOf(manifest, PAGE)]), most) // all of it, as nothing was there before
     const made = [from].flat().filter((file) => existsSync(join(source, file)))
     if (!made.length) return []
     const within = made.find((file) => !manifest[file]?.isDynamicEntry)
     if (within) return [{ name, bytes: 0, most, problem: `${within} is not a download of its own, so it comes with something else` }]
     const own = [...filesOf(manifest, ...made)].filter((file) => !already.has(file))
     for (const file of own) already.add(file) // the board is there before the world and the towns are asked for
-    return held(name, sizeOf(own), most)
+    return held(name, sizeOf(build, own), most)
+  })
+}
+
+/** Where a file is listed. What only a worker fetches is under the name of the file that it is written to. */
+const keysOf = (manifest) => new Map(Object.entries(manifest).map(([key, { src }]) => [src ?? key, key]))
+
+const BUILT = 'src/world/places/built'
+const WORKER = 'src/world/places/load/placeWorker.ts'
+/**
+ * What a place built by hand may add, gzipped: what the page needs of it beyond the world, and what its worker does beyond the worker itself.
+ * Nobody fetches either but for that place.
+ */
+export const PLACES = [
+  { name: 'what the page needs', file: 'shown.ts', after: [PAGE, BOARD, ...PARTS[1].from], most: 8 * KB },
+  { name: 'what is built', file: 'making.ts', after: [WORKER], most: 40 * KB },
+]
+
+/** What the worker fetches by itself before it makes a place, which would else be counted nowhere: each at what it weighed on 1 January 2027, and a tenth more. */
+export const MAKERS = [
+  { name: 'What makes any place on its land', file: 'src/world/places/plain/making.ts', was: 32.1 },
+  { name: 'The hotel at Gleneagles', file: 'src/world/places/gleneagles/making.ts', was: 26.7 },
+].map(({ was, ...each }) => ({ ...each, most: was * KB * 1.1 }))
+
+/** What each of those adds to the worker. */
+export function weighMakers(build, makers = MAKERS, source = HERE) {
+  const manifest = readManifest(build)
+  const keys = keysOf(manifest)
+  const already = filesOf(manifest, ...[WORKER].map((each) => keys.get(each)).filter(Boolean))
+  return makers.filter(({ file }) => existsSync(join(source, file))).map(({ name, file, most }) => {
+    const key = keys.get(file)
+    const bytes = key ? sizeOf(build, [...filesOf(manifest, key)].filter((each) => !already.has(each))) : 0
+    return { name, bytes, most, problem: !key ? 'it was not found' : bytes > most ? `${inKB(bytes - most)} over the limit` : null }
+  })
+}
+
+/** The heaviest of all the places built by hand, of either kind, with all that is fetched for it. Each of their folders has to be found. */
+export function weighPlaces(build, kinds = PLACES, source = HERE) {
+  const manifest = readManifest(build)
+  const keys = keysOf(manifest)
+  const ids = existsSync(join(source, BUILT)) ? readdirSync(join(source, BUILT), { withFileTypes: true }).filter((each) => each.isDirectory()).map(({ name }) => name) : []
+  return !ids.length ? [] : kinds.map(({ name, file, after, most }) => {
+    const found = ids.map((id) => ({ id, key: keys.get(`${BUILT}/${id}/${file}`) }))
+    const lost = found.filter(({ key }) => !key).map(({ id }) => id)
+    const already = filesOf(manifest, ...after.map((each) => keys.get(each)).filter(Boolean))
+    const weights = found.filter(({ key }) => key).map(({ id, key }) => ({ id, bytes: sizeOf(build, [...filesOf(manifest, key)].filter((each) => !already.has(each))) }))
+    const { id, bytes } = weights.reduce((most, each) => (each.bytes > most.bytes ? each : most), { id: 'none', bytes: 0 })
+    const problem = lost.length ? `nothing of it was found for ${lost.join(', ')}` : bytes > most ? `${inKB(bytes - most)} over the limit` : null
+    return { name: `Of any one place, ${name} (the heaviest of ${weights.length} is ${id})`, bytes, most, problem }
   })
 }
 
 const inKB = (bytes) => `${(bytes / KB).toFixed(1)} KB`
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const found = weigh(resolve(process.argv[2] ?? 'dist'))
+  const build = resolve(process.argv[2] ?? 'dist')
+  const found = [...weigh(build), ...weighMakers(build), ...weighPlaces(build)]
   for (const { name, bytes, most, problem } of found) console.log(`${name}: ${inKB(bytes)} gzipped, of ${inKB(most)}${problem ? `: ${problem}` : ''}`)
   if (found.some(({ problem }) => problem)) process.exitCode = 1
 }

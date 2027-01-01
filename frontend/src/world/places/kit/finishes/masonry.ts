@@ -1,13 +1,5 @@
-import { DoubleSide, MeshStandardMaterial, type MeshStandardMaterialParameters } from 'three'
-import { finish, NOISE } from './patch'
-
-interface Drawn { extra?: string; pixels?: string }
-
-const drawn = (name: string, about: MeshStandardMaterialParameters, { extra = '', pixels = '' }: Drawn = {}) =>
-  finish(name, new MeshStandardMaterial({ vertexColors: true, metalness: 0, ...about }), {
-    vertex: { '#include <common>': '#include <common>\nvarying vec2 vM;attribute vec2 metres;', '#include <begin_vertex>': '#include <begin_vertex>\nvM=metres;' },
-    fragment: { '#include <common>': `#include <common>\nvarying vec2 vM;${NOISE}${extra}`, '#include <color_fragment>': `#include <color_fragment>\n${pixels}` },
-  })
+import { DoubleSide } from 'three'
+import { drawn } from './drawn'
 
 /** Roughcast: grey chips of stone thrown on lime, streaked under the sills by a century of rain. */
 export const harl = () => drawn('harl', { roughness: 0.97 }, {

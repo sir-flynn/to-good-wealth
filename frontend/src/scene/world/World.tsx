@@ -83,6 +83,7 @@ export function World({ screen }: { screen: Screen }) {
     look: () => ({ exposure: gl.toneMappingExposure, finish: gradeIn(finishes(latest.current), latest.current.lighting), keyFrom: sky.keyFrom }),
     evening: share => { evening.share = share },
     pins: share => { boardGlobe.marks = share },
+    still: () => useSettings.getState().reducedMotion,
     refresh(reflection, shadows) {
       thrift.reflection = reflection
       gl.shadowMap.autoUpdate = false

@@ -18,18 +18,27 @@ function check(file, lock) {
   return told
 }
 
-/** Everything the page may know of a file before it asks for it. */
-export function listWorld(folder, lock) {
+/** What a file says it is, by its name: a place, or a map at one detail. */
+const SITE = /^(.+)-site-[0-9a-f]{16}\.bin$/
+const MAP = /^(.+)-(?:fine|light)-[0-9a-f]{16}\.bin$/
+
+/** Everything the page may know of a file before it asks for it. `only` are the ids of the places that are wanted, where no others are to be looked at: each brings the maps that it lists, whoever they are called after. */
+export function listWorld(folder, lock, only) {
   const maps = []
   const sites = []
-  const names = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.bin')).sort() : []
-  for (const name of names) {
+  const all = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.bin')).sort() : []
+  const read = (name) => {
     const bytes = readFileSync(join(folder, name))
     const { kind, id, detail, level, half, lat, lng, turn, steep, maps: within, look, width, sources } = check({ name, bytes }, lock)
     const about = { id, file: name, bytes: bytes.length, lat, lng, turn, sources, extract: extractOf(name, lock) }
     if (kind === 'map') maps.push({ ...about, detail, level, half, steep })
     else sites.push({ ...about, maps: within, look, width })
   }
+  if (only) {
+    all.filter((name) => only.includes(SITE.exec(name)?.[1])).forEach(read)
+    const wanted = new Set(sites.flatMap(({ maps: within }) => within))
+    all.filter((name) => wanted.has(MAP.exec(name)?.[1])).forEach(read)
+  } else all.forEach(read)
   const used = new Set([...maps, ...sites].flatMap(({ sources }) => sources))
   const credits = Object.fromEntries([...used].sort().map((id) => {
     const source = lock.sources[id]
@@ -40,8 +49,11 @@ export function listWorld(folder, lock) {
   return { maps, sites, credits }
 }
 
-/** @param {{ folder?: string }} [options] WORLD_DIR stands in for the usual folder, .world. */
-export function world({ folder = resolve(process.env.WORLD_DIR || HERE) } = {}) {
+/** The maps that a place lists and that are not there at a detail, by their ids. */
+export const missingFrom = ({ maps, sites }, id, detail) => (sites.find((site) => site.id === id)?.maps ?? []).filter((name) => !maps.some((map) => map.id === name && map.detail === detail))
+
+/** @param {{ folder?: string, only?: string[] }} [options] WORLD_DIR stands in for the usual folder, .world. */
+export function world({ folder = resolve(process.env.WORLD_DIR || HERE), only } = {}) {
   let out
   return {
     name: 'world-files',
@@ -51,7 +63,7 @@ export function world({ folder = resolve(process.env.WORLD_DIR || HERE) } = {}) 
     resolveId: (id) => ([NAME, THERE].includes(id) ? `\0${id}` : undefined),
     load(id) {
       if (id !== `\0${NAME}` && id !== `\0${THERE}`) return
-      const list = listWorld(folder, readLock())
+      const list = listWorld(folder, readLock(), only)
       const whole = (detail) => list.maps.some((map) => map.level === 0 && map.detail === detail)
       const trial = list.maps.length > 0 && Object.keys(list.credits).every((source) => source === 'invented')
       return `export default ${JSON.stringify(id.endsWith(NAME) ? list : { fine: whole('fine'), light: whole('light'), trial })}`

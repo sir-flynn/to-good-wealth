@@ -126,7 +126,7 @@ it('raises the woods with no clearing that can be read, on an estate or about a 
     return height
   }
   const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length
-  for (const [rest, metres] of [[{ estates: [[0, 0, 1000]] }, 1000], [{ homes: [[0, 0]] }, HUSH]]) {
+  for (const [rest, metres] of [[{ estates: [[0, 0, 1000]] }, 1000], [{ homes: [[0, 0, HUSH]] }, HUSH]]) {
     const [whole, holed, single, open] = [raised(wood, rest), raised(gardens, rest), raised(one, rest), raised(gardens)]
     /** How much lower the gardens stand than the ground between them, as a share of how high the woods stand. */
     const pit = (height) => {
@@ -142,6 +142,19 @@ it('raises the woods with no clearing that can be read, on an estate or about a 
   }
 })
 
+it('brings the woods back round quiet ground as the map raises them, without the trees of a street', () => {
+  const map = { size: 256, half: 1562.5 }
+  const n = map.size ** 2
+  // one tree to every sixty-four dots: none of them is a wood, so nothing may stand there once the quiet ground has ended
+  const cover = Uint8Array.from({ length: n }, (_, i) => (i % map.size % 8 === 0 && Math.floor(i / map.size) % 8 === 0 ? KIND.trees : KIND.built))
+  const height = new Float32Array(n)
+  raiseWoods({ out: new Float32Array(n * 3), water: new Float32Array(n), height, cover, metres: 9, half: map.half, homes: [[0, 0, HUSH]] })
+  const metresAt = (i) => Math.hypot(((i % map.size) + 0.5) * (2 * map.half / map.size) - map.half, (Math.floor(i / map.size) + 0.5) * (2 * map.half / map.size) - map.half)
+  const edge = Array.from(height.keys()).filter((i) => metresAt(i) > HUSH * 1.3 && metresAt(i) < HUSH * 1.39)
+  expect(edge.filter((i) => cover[i] === KIND.trees).length).toBeGreaterThan(5)
+  expect(edge.reduce((most, i) => Math.max(most, height[i]), 0)).toBeLessThan(0.2)
+})
+
 it('takes no small pond from the survey of the ground, on an estate or about a private home', () => {
   const map = { size: 256, half: 1000 }
   const cover = new Uint8Array(map.size ** 2).fill(KIND.trees)
@@ -154,7 +167,7 @@ it('takes no small pond from the survey of the ground, on an estate or about a p
     return [128 * 256 + 128, 100 * 256 + 100, 5 * 256 + 5].map((i) => left[i] === KIND.water)
   }
   expect(wet({ estates: [[0, 0, 700]] })).toEqual([false, true, true])
-  expect(wet({ homes: [[0, 0]] })).toEqual([false, true, true])
+  expect(wet({ homes: [[0, 0, HUSH]] })).toEqual([false, true, true])
   expect(wet({})).toEqual([true, true, true])
 })
 

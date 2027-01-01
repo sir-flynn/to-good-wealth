@@ -1,7 +1,6 @@
 // What must be right about a picture or a place before anything is made of it. Each gives back what is wrong, in words.
 import { KIND } from './cover.mjs'
 import { fromEarth } from '../../../src/world/maps/where.ts'
-import { HUSH } from './homes.mjs'
 
 /** The share of a picture's squares, 32 by 32 dots, for which something is true. */
 function shareOfSquares(size, test) {
@@ -60,11 +59,13 @@ const TOLD_OF_A_HOME = ['id', 'grade', 'lat', 'lng', 'look', 'width', 'home', 'o
 export const HOME_WIDTH = 60
 /** On an estate that is drawn with care, as well: the part of OpenStreetMap it is in, and circles that hold every house of it. */
 const TOLD_OF_AN_ESTATE = [...TOLD_OF_A_HOME, 'extract', 'estate']
-/** Placed more closely than a hundred metres. */
-const closer = ({ lat, lng }) => decimals(lat) > 3 || decimals(lng) > 3
+/** Two decimals, which is a kilometre, are all that is told of where a private home is. Even a third would pick out a street. */
+const closer = ({ lat, lng }, most = 2) => decimals(lat) > most || decimals(lng) > most
+/** Metres from where the list has a private home within which everything else is told as roughly. */
+const ABOUT = 2000
 
 /** A map round a private home may not give away more closely where it is than the home's own entry does. */
-export const mapFaults = (map, homes) => (closer(map) && homes.some((home) => metresApart(home, map) < HUSH) ? [`${map.id} has its middle too closely on a private home`] : [])
+export const mapFaults = (map, homes) => (closer(map) && homes.some((home) => map.id.startsWith(`${home.id}-`) || metresApart(home, map) < ABOUT) ? [`${map.id} has its middle too closely on a private home`] : [])
 
 /** An estate is a few rough circles, so that not even the list of places has its real edge. */
 function estateFaults(site) {
@@ -88,7 +89,8 @@ export function siteFaults(site, { hidden = [] } = {}) {
   if (!(look >= 0 && look < 360) || !(width >= 5 && width <= 500)) found.push(`${id} does not say which way it is looked at, or how wide it is`)
   if (home) {
     // the owner's decision: these stand where they stand, and nothing more is told of them
-    if (closer(site)) found.push(`${id} is a private home, and is placed more closely than a hundred metres`)
+    // but on an estate the spot is no home's: plotFaults wants it on the golf course, and there is no such spot with two decimals
+    if (closer(site, site.estate ? 3 : 2)) found.push(`${id} is a private home, and is placed more closely than a kilometre`)
     const more = Object.keys(site).filter((key) => !(site.estate ? TOLD_OF_AN_ESTATE : TOLD_OF_A_HOME).includes(key))
     if (more.length) found.push(`${id} is a private home, and tells its ${more.join(' and its ')}`)
     if (width !== HOME_WIDTH) found.push(`${id} is a private home, and its width is not the ${HOME_WIDTH} metres that every one is given`)
@@ -101,6 +103,33 @@ export function siteFaults(site, { hidden = [] } = {}) {
     if (!home && Number.isFinite(each.lat) && metresApart(site, each) < 300) found.push(`${id} is beside a place on the private list`)
   }
   return found
+}
+
+/** How many letters have to be added, taken out or changed to make one word of another. */
+function lettersApart(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    row = next
+  }
+  return row[b.length]
+}
+/** A short name is a few letters from many others that have nothing to do with it. */
+const LONG = 8
+/** Whether a name is all but one that is on the private list. */
+const nearlyIs = (mine, secret) => mine.length >= LONG && secret.length >= LONG && lettersApart(mine, secret) <= 3
+
+/**
+ * What the game says of a place, `{ id, name, location, blurb }`, held against the private list. `named` is for the private homes, whose invented names
+ * the owner has chosen knowing what they sound like: of those only a name that is really on the list is refused.
+ */
+export function toldFaults({ id, ...told }, { hidden = [], named = false } = {}) {
+  const words = [id, told.name, told.location, told.blurb].filter(Boolean).map(bare)
+  return hidden.some(({ name }) => {
+    const secret = bare(name ?? '')
+    return secret && (words.some((mine) => mine.includes(secret)) || (!named && words.slice(0, 2).some((mine) => nearlyIs(mine, secret))))
+  }) ? [`The game tells of ${id} in words that are on the private list, or nearly`] : []
 }
 
 const plain = (text) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

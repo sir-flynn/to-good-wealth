@@ -5,6 +5,9 @@ const DOT = { squeezed: 1, rgba: 4, rg: 2, one: 1, float: 4 }
 export const pictureBytes = (width: number, height: number, kind: keyof typeof DOT, copies = true) =>
   Math.round(width * height * DOT[kind] * (copies ? 4 / 3 : 1))
 
+/** What is drawn into, with a depth for each dot unless it has none, and as much again for every sample that its edges are smoothed from. */
+export const targetBytes = ({ width, height, samples, depthBuffer }: { width: number; height: number; samples: number; depthBuffer: boolean }) => width * height * DOT.rgba * (1 + samples) * (depthBuffer ? 2 : 1)
+
 type Size = readonly [width: number, height: number]
 export interface MapSizes { colour: Size; relief: Size; land: Size; cloud?: Size }
 

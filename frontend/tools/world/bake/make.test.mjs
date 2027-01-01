@@ -11,6 +11,7 @@ import { creditFaults } from './faults.mjs'
 import { chance } from './fields.mjs'
 import { gather, outlinedFor } from './gather.mjs'
 import { LEVELS } from './levels.mjs'
+import { mapJob, markOf, recipeFiles, siteJob } from './made.mjs'
 import { make } from './make.mjs'
 import { HOSTS } from './net.mjs'
 import { sharp } from './sharp.mjs'
@@ -202,3 +203,80 @@ test('refuses a map whose pictures came blank', async () => {
   const { faults } = await make(map, { from, up: readFileSync(shelf.find('isle-3-fine')), size: SIZE })
   expect(faults.join()).toContain('blank')
 }, 60_000)
+
+/** What a map shows of lamps within so many metres of a spot, brightest first, out of 255. */
+async function lampsBy(file, half, [x, up], reach) {
+  const { data, info } = await sharp(open(file).part.get('lights')).removeAlpha().extractChannel(0).raw().toBuffer({ resolveWithObject: true })
+  const step = (2 * half) / info.width
+  return [...data].filter((_, i) => Math.hypot((i % info.width + 0.5) * step - half - x, half - (Math.floor(i / info.width) + 0.5) * step - up) < reach).sort((a, b) => b - a)
+}
+
+test('leaves no lamp of a building near a private home on a finished map, nor one that a nearer map has from a wider', async () => {
+  const [lat, lng] = toEarth(PLACE, 500, 0)
+  const home = { lat, lng }
+  const wide = readFileSync(shelf.find('isle-2-fine'))
+  const chain = async (homes) => {
+    const brightest = []
+    let up = wide
+    // smaller squares than usual, so that a dot is much smaller than the quiet about a home even in so small a picture
+    for (const [level, half] of [[3, 6000], [4, 5000], [5, 4000], [6, 3125]]) {
+      const n = SIZE * SIZE
+      const from = { source: 'sentinel2016', surveys: ['heights-usgs'], colour: new Uint8Array(n * 3).fill(120), height: new Float32Array(n).fill(300), cover: new Uint8Array(n).fill(KIND.built), lights: level === 3 ? Uint8Array.from({ length: n * 3 }, (_, i) => [200, 170, 60][i % 3]) : null }
+      const { files } = await make({ ...PLACE, id: `home-${level}`, level, half }, { from, up, homes, size: SIZE, cloudy: 1 })
+      up = files.fine
+      brightest.push((await lampsBy(up, half, [500, 0], 350))[0])
+    }
+    return brightest
+  }
+  const [lit, quiet] = [await chain([]), await chain([home])]
+  lit.forEach((value, i) => {
+    expect(value).toBeGreaterThan(100)
+    expect(quiet[i]).toBeLessThan(value / 2)
+  })
+  expect(Math.max(...quiet.slice(1))).toBeLessThan(50) // what is left is the wide glow, less and less of it
+}, 60_000)
+
+test('takes no finished map or place for one of today once a private home is added near it, or anything it was made from is another', async () => {
+  await shelf.of(nearest.id, outlinedFor(nearest, [SITE])).words('osm', () => ({ things: [outline('way/1', 20)] }))
+  const about = { shelf, sites: [SITE], size: SIZE, up: readFileSync(shelf.find('isle-5-fine')), homes: [], estates: [] }
+  const today = async (map = nearest, more = {}) => shelf.isFrom('isle-6-fine', (await mapJob(map, { ...about, ...more })).mark)
+  expect(await today()).toBe(false) // the one made above was not marked at all
+  const { options, mark } = await mapJob(nearest, about)
+  const { files } = await make(nearest, options)
+  shelf.finish(files.fine, mark)
+  expect(await today()).toBe(true)
+  const [lat, lng] = toEarth(PLACE, 1500, 1500)
+  const home = { lat, lng }
+  expect(await today(nearest, { homes: [home] })).toBe(false)
+  expect(await today(nearest, { homes: [{ lat: 60, lng: 10 }] })).toBe(true) // far away
+  const manor = { ...PLACE, id: 'manor', home: true, estate: [{ lat, lng, metres: 400 }] }
+  expect(await today(nearest, { estates: [manor] })).toBe(false)
+  expect(await today(nearest, { estates: [{ ...manor, estate: [{ lat: 60, lng: 10, metres: 400 }] }] })).toBe(true)
+  expect(await today({ ...nearest, mend: true })).toBe(false)
+  expect(await today(nearest, { up: readFileSync(shelf.find('isle-4-fine')) })).toBe(false)
+  expect(markOf(1)).not.toBe(markOf(2))
+  shelf.finish(files.fine) // without its mark
+  expect(await today()).toBe(false)
+
+  await shelf.of(SITE.id, spotOf(SITE)).numbers('crowns', Uint8Array, async () => null)
+  const site = async (more = {}, homes = []) => (await siteJob({ ...SITE, ...more }, { shelf, six, sites: [SITE], homes, estates: [] })).mark
+  const first = await site()
+  expect(await site()).toBe(first)
+  const [beyond, past] = toEarth(PLACE, 1700, 1700)
+  expect(await site({}, [{ lat: beyond, lng: past }])).toBe(first) // beyond all that a pack holds
+  const [beside, by] = toEarth(PLACE, 900, 900)
+  expect([await site({}, [{ lat: beside, lng: by }]), await site({ usual: 9 }), await site({ look: 91 })]).not.toContain(first)
+}, 60_000)
+
+it('counts every file that has a say in how a map looks', () => {
+  const files = recipeFiles()
+  const seen = new Set()
+  const follow = (name) => {
+    if (seen.has(name)) return
+    seen.add(name)
+    for (const [, next] of readFileSync(new URL(name, import.meta.url), 'utf8').matchAll(/^import .* from '(\.\/.*)'$/gm)) if (!/(faults|net|pieces|shelf)\.mjs$/.test(next)) follow(next)
+  }
+  for (const name of ['./make.mjs', './site.mjs']) follow(name)
+  expect([...seen].filter((name) => !files.includes(name))).toEqual([])
+  expect(seen.size).toBeGreaterThan(12)
+})

@@ -1,7 +1,7 @@
-import { Color, ConeGeometry, IcosahedronGeometry, OctahedronGeometry, Vector3 } from 'three'
+import { type BufferGeometry, Color, ConeGeometry, IcosahedronGeometry, OctahedronGeometry, Vector3 } from 'three'
 import { chance, type Random } from '../random'
 import type { Shape } from '../shape'
-import { BARK, DENSE, FIR, LAUREL, LOOSE, SPRAY } from './leafSheet'
+import { BARK, BOUGH, COLUMNS, DENSE, LAUREL, LOOSE, MANY, ROWS, SPRAY, THICK } from './leafSheet'
 import { Plant } from './Plant'
 
 export type Tree = 'broad' | 'fir' | 'bush'
@@ -19,6 +19,10 @@ export interface Leaves {
   core?: number | 'block'
   /** The colour of the top. */
   tip?: string
+  /** A crown of few sprays: its core is as light as they are, with leaves as small, and none of them stands out past it. */
+  few?: boolean
+  /** How uneven the core is, 0 to 1, so that it never shows as a ball between the leaves. */
+  rough?: number
 }
 
 const colour = (hex: string) => new Color(hex)
@@ -26,8 +30,20 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const [V, N, F, SPARE] = Array.from({ length: 4 }, () => new Vector3())
 const TONE = new Color()
 
+/** Draws the corners of a ball in by chance, each the same for every face it belongs to. */
+function uneven(body: BufferGeometry, [x, y, z]: readonly [number, number, number], rough: number) {
+  const { position } = body.attributes
+  const whole = (value: number) => Math.round(value * 1000)
+  for (let i = 0; i < position.count; i++) {
+    V.fromBufferAttribute(position, i)
+    const own = Math.abs(Math.sin(whole(V.x) * 12.9898 + whole(V.y) * 78.233 + whole(V.z) * 37.719) * 43758.5453) % 1
+    V.sub(SPARE.set(x, y, z)).multiplyScalar(1 - rough * own).add(SPARE)
+    position.setXYZ(i, V.x, V.y, V.z)
+  }
+}
+
 /** Sprays over lobes. The core is the same lobes, smaller and darker. */
-export function leaves(plant: Plant, random: Random, lobes: readonly Lobe[], count: number, size: number, cells: readonly number[], dark: string, light: string, tall: number, { inner = 0.8, loose = 0.75, core = 1, tip }: Leaves = {}) {
+export function leaves(plant: Plant, random: Random, lobes: readonly Lobe[], count: number, size: number, cells: readonly number[], dark: string, light: string, tall: number, { inner = 0.8, loose = 0.75, core = 1, tip, few = false, rough = 0 }: Leaves = {}) {
   const wild = (reach: number) => (random() - 0.5) * reach
   const [d, l, end] = [colour(dark), colour(light), tip ? colour(tip) : null]
   const top = Math.max(...lobes.map(([, y, , , up]) => y + up))
@@ -39,13 +55,16 @@ export function leaves(plant: Plant, random: Random, lobes: readonly Lobe[], cou
     const falls = (p: Vector3) => N.set((p.x - x) / r, (p.y - y) / h + 0.35, (p.z - z) / r).add(SPARE.set(p.x, (p.y - (top + base) / 2) / tall, p.z).multiplyScalar(0.5)).normalize()
     const within = (p: Vector3) => lobes.some(([X, Y, Z, R, H], j) => j !== o && ((p.x - X) / R) ** 2 + ((p.y - Y) / H) ** 2 + ((p.z - Z) / R) ** 2 < 0.62)
     const body = (core === 'block' ? new OctahedronGeometry(1) : new IcosahedronGeometry(1, core)).scale(r * inner, h * inner, r * inner).translate(x, y, z)
-    plant.solid(body, DENSE, (p) => TONE.copy(d).lerp(l, 0.32 * Math.max(0, (p.y - base) / (top - base))), falls)
+    if (rough) uneven(body, [x, y, z], rough)
+    plant.solid(body, few ? THICK : DENSE, (p) => TONE.copy(d).lerp(l, (few ? 0.1 : rough ? 0.2 : 0) + (few ? 0.66 : 0.32) * Math.max(0, (p.y - base) / (top - base))), falls)
     const many = Math.round(count * areas[o] / all)
+    const some = () => size * (0.75 + random() * 0.55)
     for (let i = 0; i < many; i++) {
       const t = 1 - 2 * (i + 0.5) / many
       const a = i * 2.39996 + o
       const s = Math.sqrt(1 - t * t)
-      const k = 0.86 + random() * 0.2
+      const first = few ? some() : 0
+      const k = few ? Math.min(0.95, 1.1 - first * 0.34 / r) : 0.86 + random() * 0.2
       V.set(x + Math.cos(a) * s * r * k, y + t * h * k, z + Math.sin(a) * s * r * k)
       if (V.y < base + 0.02 * tall || within(V)) continue
       const up = (V.y - base) / (top - base)
@@ -53,7 +72,7 @@ export function leaves(plant: Plant, random: Random, lobes: readonly Lobe[], cou
       F.copy(N).add(SPARE.set(wild(loose * 2), wild(loose * 2), wild(loose * 2)))
       TONE.copy(d).lerp(l, clamp(0.18 + up * 0.7 + wild(0.4)))
       if (end) TONE.lerp(end, clamp((up - 0.36) * 1.9 + wild(0.7)))
-      const w = size * (0.75 + random() * 0.55)
+      const w = first || some()
       plant.spray(V, F, N, w, w, random() * 6.3, cells[Math.floor(random() * cells.length)], TONE)
     }
   })
@@ -76,45 +95,46 @@ export function crown(kind: Tree, finesse: Finesse): Shape {
   const random = runFor(kind.length, finesse)
   if (kind === 'fir') return fir(plant, random, finesse)
   if (kind === 'bush') {
-    if (finesse === 'sketch') leaves(plant, random, [[0, 0.42, 0, 0.8, 0.46]], 6, 1.1, [SPRAY], '#263514', '#6d7f3a', 1, { inner: 0.85, core: 'block' })
-    else leaves(plant, random, BUSH, finesse > 1 ? 130 : 26, finesse > 1 ? 0.4 : 0.8, [SPRAY, LOOSE], '#263514', '#6d7f3a', 1, { inner: 0.8, core: finesse > 1 ? 1 : 0 })
+    if (finesse === 'sketch') leaves(plant, random, [[0, 0.42, 0, 0.8, 0.46]], 7, 0.95, [MANY], '#2b3b17', '#6d7f3a', 1, { inner: 0.85, core: 'block', few: true })
+    else if (finesse === 2) leaves(plant, random, BUSH, 130, 0.4, [SPRAY, LOOSE], '#263514', '#6d7f3a', 1, { inner: 0.8, core: 1 })
+    else leaves(plant, random, BUSH, 30, 0.62, [MANY], '#2b3b17', '#6d7f3a', 1, { inner: 0.82, core: 0, loose: 0.55, few: true })
     return plant.build(1)
   }
   const tall = 2.3
   if (finesse === 2) {
-    leaves(plant, random, BROAD, 400, 0.34, [SPRAY, LOOSE, LOOSE], '#2a3a14', '#7f8f44', tall, { inner: 0.76 })
+    leaves(plant, random, BROAD, 400, 0.34, [SPRAY, LOOSE, LOOSE], '#2a3a14', '#7f8f44', tall, { inner: 0.76, rough: 0.2 })
     plant.trunk(0.09, 0.055, 1.1, colour(TRUNK), BARK, 7)
   } else if (finesse === 1) {
-    leaves(plant, random, BROAD.slice(0, 5), 64, 0.72, [SPRAY], '#2a3a14', '#7b8b42', tall, { inner: 0.84, core: 0 })
-    plant.trunk(0.09, 0.06, 0.8, colour(TRUNK), BARK, 5)
-  } else if (finesse === 0) leaves(plant, random, [WHOLE], 13, 1.25, [SPRAY], '#26350f', '#6d7e3a', tall, { inner: 0.82, core: 0 })
-  else leaves(plant, random, [WHOLE], 8, 1.55, [SPRAY], '#26350f', '#6d7e3a', tall, { inner: 0.85, core: 'block' })
+    leaves(plant, random, BROAD, 92, 0.58, [MANY], '#2f4018', '#7f8f44', tall, { inner: 0.83, core: 0, loose: 0.6, few: true })
+    plant.trunk(0.085, 0.06, 0.95, colour(TRUNK), BARK, 5)
+  } else if (finesse === 0) leaves(plant, random, [WHOLE], 14, 1.05, [MANY], '#2b3b14', '#6d7e3a', tall, { inner: 0.82, core: 0, few: true })
+  else leaves(plant, random, [WHOLE], 9, 1.3, [MANY], '#2b3b14', '#6d7e3a', tall, { inner: 0.82, core: 'block', few: true })
   return plant.build(tall)
 }
 
 /** Rows of boughs about a dark cone, each with its root at the stem and its tip hanging. */
 function fir(plant: Plant, random: Random, finesse: Finesse): Shape {
   const wild = (reach: number) => (random() - 0.5) * reach
-  const [d, l] = [colour('#1b2c1a'), colour('#58743f')]
+  const [d, l] = [colour('#1d312b'), colour('#5f8064')]
   const near = finesse === 1 || finesse === 2
-  plant.solid(new ConeGeometry(near ? 0.5 : 0.8, 4.5, near ? 7 : 6, 1, true).translate(0, 2.65, 0), DENSE, (p) => TONE.copy(d).multiplyScalar(0.8 + 0.1 * p.y))
-  const [rows, round] = finesse === 'sketch' ? [3, 3] : [[6, 5], [9, 7], [15, 10]][finesse]
+  plant.solid(new ConeGeometry(near ? 0.5 : 0.78, 4.5, near ? 7 : 6, 1, true).translate(0, 2.72, 0), THICK, (p) => TONE.copy(d).multiplyScalar(0.8 + 0.1 * p.y))
+  const [rows, round] = finesse === 'sketch' ? [4, 3] : [[6, 5], [11, 7], [17, 10]][finesse]
   for (let j = 0; j < rows; j++) for (let i = 0; i < round; i++) {
     const t = j / (rows - 1)
-    const y = 0.6 + t * 4.0 + wild(0.12)
-    const long = (1.12 - t * 0.98) * (0.85 + random() * 0.3)
+    const y = 0.6 + t * (near ? 4.05 : 3.1) + wild(0.12)
+    const long = (1.12 - t * (near ? 0.86 : 0.7)) * (0.88 + random() * 0.24)
     const a = (i + j * 0.5 + wild(0.5)) / round * 6.283
     const [dx, dz] = [Math.sin(a), Math.cos(a)]
-    const droop = 0.35 - t * 0.5 + wild(0.2)
-    const root = new Vector3(dx * 0.02, y, dz * 0.02)
+    const droop = 0.72 - t * 0.3 + wild(0.2)
+    const root = new Vector3(dx * 0.02, y + 0.12, dz * 0.02)
     N.set(dx * 0.8, 0.62, dz * 0.8).normalize()
     TONE.copy(d).lerp(l, Math.min(1, 0.25 + random() * 0.55 + t * 0.2))
     const out = new Vector3(dx, -droop, dz).normalize()
-    const beside = new Vector3(dz, wild(0.5), -dx)
-    const w = long * (near ? 0.85 : 1.3)
+    const beside = new Vector3(dz, wild(0.3), -dx)
+    const w = long * (near ? 1.05 : 1.45)
     for (const [p, q] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
-      V.copy(root).addScaledVector(beside, p * w / 2).addScaledVector(out, q * long * 1.02)
-      plant.corner(V, N, TONE, (FIR + (p > 0 ? 0.99 : 0.01)) / 4, q ? 0.995 : 0.505)
+      V.copy(root).addScaledVector(beside, p * w / 2).addScaledVector(out, q * long * 1.06)
+      plant.corner(V, N, TONE, (BOUGH % COLUMNS + (p > 0 ? 0.99 : 0.01)) / COLUMNS, 1 - (Math.floor(BOUGH / COLUMNS) + (q ? 0.01 : 0.99)) / ROWS)
     }
   }
   if (finesse !== 'sketch') plant.trunk(0.09, 0.07, 0.8, colour('#6d5140'), BARK, finesse === 2 ? 7 : 5)

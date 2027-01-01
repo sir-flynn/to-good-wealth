@@ -14,12 +14,25 @@ export function patch(source: string, changes: Record<string, string>): string {
 /** Adds to the shader three.js writes for a material. The name keeps two finishes from sharing one shader. */
 export function finish<T extends Material>(name: string, material: T, { vertex = {}, fragment = {}, uniforms = {} }: Change): T {
   material.name = name
+  material.userData.uniforms = uniforms
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = patch(shader.vertexShader, vertex)
     shader.fragmentShader = patch(shader.fragmentShader, fragment)
   }
   material.customProgramCacheKey = () => `place ${name}`
+  return material
+}
+
+/** Marks a finish that is seen through or blows about, though three.js takes it for solid: it darkens no corner. What is `transparent` needs no mark. */
+export function loose<T extends Material>(material: T): T {
+  material.userData.loose = true
+  return material
+}
+
+/** Marks a finish of the ground or the water, which lies under all the rest: it is drawn last, so that nothing is worked out where something stands on it. */
+export function under<T extends Material>(material: T): T {
+  material.userData.under = true
   return material
 }
 

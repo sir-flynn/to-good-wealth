@@ -4,8 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, expect, it } from 'vitest'
+import { readLock } from '../check.mjs'
+import { mapFile, siteFile } from '../fixtures.mjs'
 import { creditFaults } from './faults.mjs'
-import { readHidden } from './list.mjs'
+import { outlinedFor } from './gather.mjs'
+import { isBare } from './homes.mjs'
+import { mapsFor, readHidden, readSites, toldOfHidden } from './list.mjs'
+import { mapJob, siteJob } from './made.mjs'
 import { bringLarge, get } from './net.mjs'
 import { readExtract } from './pbf.mjs'
 import { shelfIn, spotOf } from './shelf.mjs'
@@ -47,14 +52,70 @@ it('stops at a private list that is not there or is empty', () => {
   expect(() => readHidden(path)).toThrow('empty')
   writeFileSync(path, 'The Inn\nA House, 1.5, -2.5\n')
   expect(readHidden(path)).toMatchObject([{ name: 'The Inn' }, { name: 'A House', lat: 1.5, lng: -2.5 }])
+  expect(toldOfHidden(readHidden(path))).toBe('The private list has 2 entries, and 1 of them say where they are. The other 1 are only looked for by name: a place beside one is not noticed.')
+  expect(toldOfHidden([{ name: 'A House', lat: 1.5, lng: -2.5 }])).not.toContain('other')
+})
+
+it('stops at a position on the private list that it cannot read, and says only which line', () => {
+  const path = join(work, 'misplaced.txt')
+  for (const wrong of ['1.5 -2.5', '1.5, -2.5 W', '1.5, -2.5, 9', '1,5; -2,5', '1.5', '91.5, 2.5', '1.5.5, 2.5']) {
+    writeFileSync(path, `The Inn\nDunroamin, ${wrong}\n`)
+    expect(() => readHidden(path), wrong).toThrow(/^Line 2 of the private list has a position that cannot be read/)
+  }
+  writeFileSync(path, ' , 1.5, -2.5\n')
+  expect(() => readHidden(path)).toThrow('Line 1')
+  writeFileSync(path, 'The Inn, 12 High Street\nNo. 5\n')
+  expect(readHidden(path)).toHaveLength(2)
 })
 
 const bake = (...words) => spawnSync(process.execPath, [join(HERE, 'bake.mjs'), ...words], { encoding: 'utf8' })
 it('makes no archive until it is told of the private list, or that there is none', () => {
   expect(bake('archive', '--to', work).stderr).toContain('--no-hidden-list')
   expect(bake('archive', '--to', work, '--hidden', join(work, 'mistyped.txt')).stderr).toContain('not where you say')
-  expect(bake('archive', '--to', work, '--no-hidden-list', 'seven-wonders').stderr).toContain('is not made yet')
+  const names = join(work, 'names.txt')
+  writeFileSync(names, 'Dunroamin Towers\n')
+  expect(bake('archive', '--to', work, '--hidden', names, 'seven-wonders').stderr).toContain('No entry of the private list says where it is')
+  for (const list of [['--hidden', names, '--names-only'], ['--no-hidden-list']]) expect(bake('archive', '--to', work, ...list, 'seven-wonders').stderr).toContain('is not made yet')
+  expect(bake('archive', '--to', work, '--no-hidden-list', '--standing', work, 'vegas-modest').stderr).toContain('name the private file of where they really are')
 })
+
+it('puts nothing in an archive that was made from anything else than would be used now', async () => {
+  const folder = join(work, 'finished')
+  const shelf = shelfIn(folder)
+  const { sites, maps } = readSites()
+  const site = sites.find(({ id }) => id === 'seven-wonders')
+  const six = mapsFor(site, maps)
+  const sources = ['heights-usgs', 'sentinel-2-2016', 'black-marble', 'worldcover', 'openstreetmap']
+  const few = async () => Uint8Array.of(1, 2)
+  for (const map of six) {
+    const here = shelf.of(map.id, spotOf(map))
+    for (const name of ['colour-marble', 'colour-sentinel2016', 'colour-sentinel2017', 'lights', 'cover', 'canopy']) await here.numbers(name, Uint8Array, few)
+    await here.numbers('height', Float32Array, async () => Float32Array.of(1))
+    await here.words('surveys', () => ['heights-usgs'])
+  }
+  await shelf.of(six[5].id, outlinedFor(six[5], [site])).words('osm', () => ({ things: [] }))
+  await shelf.of(site.id, spotOf(site)).numbers('crowns', Uint8Array, few)
+  const about = { shelf, sites: [site], homes: sites.filter(isBare), estates: sites.filter(({ estate }) => estate) }
+  const finish = async (marked) => {
+    let up = null
+    for (const map of six) {
+      const { mark } = await mapJob(map, { ...about, up })
+      const [fine, light] = ['fine', 'light'].map((detail) => mapFile({ ...map, detail, sources }))
+      for (const file of [fine, light]) shelf.finish(file, marked && mark)
+      up = fine
+    }
+    shelf.finish(siteFile({ id: site.id, sources }), marked && (await siteJob(site, { ...about, six })).mark)
+  }
+  const told = () => bake('archive', '--to', folder, '--no-hidden-list', site.id).stderr
+  await finish(false)
+  expect(told().match(/\S+ was made before something changed/g)).toHaveLength(13)
+  await finish(true)
+  expect(told()).not.toContain('was made before')
+  expect(told()).toContain('jordan') // it comes as far as asking which download that was
+  await shelf.of(six[4].id, '').numbers('cover', Uint8Array, async () => Uint8Array.of(3)) // gathered anew
+  await shelf.of(six[4].id, spotOf(six[4])).numbers('cover', Uint8Array, async () => Uint8Array.of(3))
+  expect(told().match(/\S+ was made before/g).map((line) => line.split(' ')[0])).toEqual([`${six[4].id}-fine`, `${six[4].id}-light`, `${site.id}-site`])
+}, 60_000)
 
 it('says at once which places need maps that were made elsewhere', () => {
   const { status, stderr } = bake('ready', 'fairway-tour', 'seven-wonders')
@@ -129,5 +190,15 @@ it('misses each credit that a finished map or place cannot do without', () => {
 it('stops at a place that is more to download than any may be', () => {
   const six = [1, 2, 3, 4, 5, 6].map((level) => ({ id: `isle-${level}` }))
   expect(weightFaults({ id: 'isle' }, six, () => Math.floor(PLACE.light / 7))).toEqual([])
-  expect(weightFaults({ id: 'isle' }, six, (name) => (name.endsWith('fine') ? PLACE.fine / 5 : 1)).join()).toContain('isle takes 8.5 MB in fine maps')
+  expect(weightFaults({ id: 'isle' }, six, (name) => (name.endsWith('fine') ? 1_700_000 : 1)).join()).toContain('isle takes 10.2 MB in fine maps')
+})
+
+it('sets that limit just above the heaviest place there is, so that none grows unnoticed', () => {
+  const sizes = new Map(readLock().archives.flatMap(({ files }) => files).map(({ name, bytes }) => [name.replace(/-[0-9a-f]{16}\.bin$/, ''), bytes]))
+  const { sites, maps } = readSites()
+  for (const [detail, most] of Object.entries(PLACE)) {
+    const weights = sites.map((site) => mapsFor(site, maps).reduce((sum, { id }) => sum + sizes.get(`${id}-${detail}`), sizes.get(`${site.id}-site`)))
+    expect(Math.max(...weights)).toBeLessThanOrEqual(most)
+    expect(most).toBeLessThan(Math.max(...weights) * 1.04)
+  }
 })

@@ -10,7 +10,8 @@ import { type Found, plantTrees, type Wood } from '../kit/land/trees'
 import { buildVillage } from '../kit/land/village'
 import { layWater } from '../kit/land/water'
 import { Collector, type Frame, type Model, type Spare } from '../kit/parts'
-import { crown, type Finesse, laurel, type Tree } from '../kit/plants/crowns'
+import { type Finesse, laurel } from '../kit/plants/crowns'
+import { grow, type Kind } from '../kit/plants/kinds'
 import { chance, type Random } from '../kit/random'
 import { toBuilding, toMap } from './axes'
 import { FLAG, saltire } from './flag'
@@ -61,10 +62,10 @@ const wood = (share: number): Wood => ({
   },
 })
 
-function shapeOfTree(to: Collector, kind: Tree | 'laurel', finesse: Finesse) {
+function shapeOfTree(to: Collector, kind: Kind, finesse: Finesse) {
   if (kind === 'laurel' && finesse === 2) return to.shape('laurel', laurel)
   const tree = kind === 'laurel' ? 'bush' : kind
-  return to.shape(`${tree} ${finesse}`, () => crown(tree, finesse))
+  return to.shape(`${tree} ${finesse}`, () => grow(tree, finesse))
 }
 
 function land(to: Collector, site: Site, survey: Survey, detail: PlaceDetail) {

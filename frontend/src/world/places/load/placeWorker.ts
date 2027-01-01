@@ -1,5 +1,6 @@
 import type { Site } from '../../maps/site'
 import type { Making } from '../about'
+import { madeOf } from '../built/made'
 import type { PlaceDetail } from '../detail'
 import type { Heights } from '../plain/relief'
 import type { Look } from '../plain/view'
@@ -12,7 +13,7 @@ export type Answer = { piece: Piece } | { done: true } | { problem: string }
 
 /** What a place is made with is fetched when somebody goes there: a place built by hand needs nothing of the others, and they nothing of it. */
 async function makingFor({ id, site, look, relief }: Exclude<Ask, 'next'>): Promise<Making> {
-  const making = id === 'the-gleneagles-hotel' ? (await import('../gleneagles/making')).making : (await import('../plain/making')).makingOf(id, site, look, relief)
+  const making = id === 'the-gleneagles-hotel' ? (await import('../gleneagles/making')).making : (await import('../plain/making')).makingOf(id, site, look, relief, await madeOf(id))
   if (!making) throw new Error(`Nobody has built "${id}"`)
   return making
 }

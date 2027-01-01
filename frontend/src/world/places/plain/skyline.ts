@@ -15,7 +15,7 @@ export const across = 2 * REACH / CELL + 1
 
 type Three = readonly [x: number, y: number, z: number]
 /** What the page needs to know of it, small and plain enough to be sent from the worker. */
-export interface Stood { eye: Three; at: Three; fov: number; way: Spot; turn: number; front: number; tall: number; width: number; survey: Survey; roofs: Float32Array }
+export interface Stood { eye: Three; at: Three; fov: number; way: Spot; turn: number; front: number; tall: number; width: number; survey: Survey; roofs: Float32Array; /** The square that is painted finely, where it is not the usual one. */ near?: Square }
 
 /** The height of the ground or of the roof over it, smooth enough to carry a camera across a town. */
 export function skylineOf(ground: Ground, roofs: Float32Array): Ground {

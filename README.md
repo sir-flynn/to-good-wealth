@@ -120,7 +120,7 @@ If the phone cannot connect, let port 8080 through the computer's firewall.
 | [`frontend/`](frontend/README.md) | React and three.js. Every building, boat and playing piece is modelled in code |
 | [`backend/`](backend/README.md) | One Go program that holds the rules, the bots and every game in memory |
 | [`infra/`](infra/README.md) | The AWS hosting behind [togoodwealth.com](https://togoodwealth.com), as CloudFormation. The reasons are in [docs/HOSTING.md](docs/HOSTING.md) |
-| [`docs/`](docs) | [Rules](docs/RULES.md) and [design direction](docs/DESIGN.md) |
+| [`docs/`](docs) | [Rules](docs/RULES.md), [design direction](docs/DESIGN.md), and [how to build a place](docs/PLACES.md) |
 
 The balance is tested by bots: they play 600 whole games at each table size, and the test fails if any price of dream wins too often.
 

@@ -4,7 +4,7 @@ import { PLACES } from '../places'
 export const NOT_CONNECTED = 'This game is not connected with or approved by this place.'
 /** The same of all of them, beside the credits for the maps. */
 export const NONE_CONNECTED = 'This game is not connected with or approved by any of the real places in it.'
-export const HOMES_INVENTED = 'Where a dream is a private home, the house is invented. Only the land and its picture from the air are real.'
+export const HOMES_INVENTED = 'Where a dream is a private home, the house is invented, on ground that is only somewhere near or at a spot that we made up. The land and its picture from the air are real, and all that is built on it is made up. At Queensdown House the land is made up too, as far as about two miles off, and so are the city, the sea and the mountains in the distance at Starbonne and Vegas Modest.'
 
 const known = new Set(PLACES.map(({ id }) => id))
 const says = /\bnot connected with\b/i

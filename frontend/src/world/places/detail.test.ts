@@ -4,7 +4,7 @@ import { testSite } from './fixtures'
 import { buildModel } from './gleneagles/model'
 import { type Model, trianglesOf } from './kit/parts'
 
-/** Counted on this invented land when the model was the same as the approved one, vertex for vertex, on the real land. */
+/** Counted on this invented land when the model was the same as the approved one, vertex for vertex, on the real land. Its trees and its finishes have changed since. */
 const APPROVED = 178_188
 const names = Object.keys(DETAILS) as DetailName[]
 const models = {} as Record<DetailName, Model>
@@ -40,7 +40,7 @@ it('lets nothing give way that may not', () => {
   }
 })
 
-it('leaves Ultra exactly as it was approved, and High but for the size of its shadows', () => {
+it('leaves nothing out at Ultra, and at High only some of the size of its shadows and what Ultra alone carries', () => {
   expect(DETAILS.ultra).toBe(WHOLE)
-  expect(DETAILS.high).toEqual({ ...WHOLE, shadows: 2048 })
+  expect(DETAILS.high).toEqual({ ...WHOLE, shadows: 2048, pools: 4, mirror: false })
 })

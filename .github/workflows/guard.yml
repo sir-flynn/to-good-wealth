@@ -1,7 +1,7 @@
 name: Guard the maps
 
 # Maps of real places have licences of their own and never go into git. Every branch is looked at, because every branch is public.
-# This says so after the event: .githooks/pre-push stops it before.
+# This says so after the event: .githooks/pre-push stops it before. It looks at every push, whatever that changed, and never stops for a newer one.
 on: push
 
 permissions:
@@ -10,13 +10,19 @@ permissions:
 jobs:
   maps:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # what was taken out again can still be fetched, so every commit is looked at
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
-      - run: node frontend/tools/world/guard.mjs
+      # On main those are the commits that have just come, and if the one before them cannot be found this fails. On a branch they are all that
+      # main has not got, and it only warns of old positions of private homes.
+      - run: node frontend/tools/world/guard.mjs --since "$SINCE" $ONTO
+        env:
+          SINCE: ${{ github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
+          ONTO: ${{ github.ref == 'refs/heads/main' && '--onto-main' || '' }}

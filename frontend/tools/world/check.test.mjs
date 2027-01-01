@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { checkArchive, checkLock, hashOf, nameOf, readLock } from './check.mjs'
+import { WITHDRAWN, checkArchive, checkLock, hashOf, nameOf, readLock } from './check.mjs'
 import { bring, download } from './fetch.mjs'
 import { mapFile, place } from './fixtures.mjs'
 import { named, writeArchive } from './pack.mjs'
@@ -32,6 +32,23 @@ it('takes an archive that is what the list says', () => {
 it('packs the same archive from the same files, whenever it is made', () => {
   expect(archive().sha256).toBe(archive(place(), 'isle.tar').sha256)
   expect(lockNow().archives).toHaveLength(1)
+})
+
+it.each(Object.entries(WITHDRAWN))('refuses %s, which was taken back, under its own name and under any other', (name, sums) => {
+  archive()
+  const other = lockNow()
+  other.archives[0].name = name
+  expect(() => checkLock(other)).toThrow('must not be used')
+  expect(sums.length).toBeGreaterThan(0)
+  for (const sha256 of sums) {
+    const lock = lockNow()
+    lock.archives[0].sha256 = sha256
+    expect(() => checkLock(lock)).toThrow('must not be used')
+  }
+})
+
+it('still lists an archive of the dreams that was not taken back', () => {
+  expect(readLock().archives.some(({ name }) => name.startsWith('world-dreams-'))).toBe(true)
 })
 
 it('refuses an archive of the wrong size, and one with the wrong hash', () => {

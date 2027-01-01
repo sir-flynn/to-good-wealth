@@ -45,6 +45,8 @@ export interface Showings {
   look: Looking
   /** Runs on for as long as the page is open. */
   seconds: number
+  /** The same for water and flags, which stand still while it does. */
+  clock: number
   moving: boolean
   board: BoardLook
   /** Puts the board on the canvas, seen from its own camera, with the ball or without it. */
@@ -76,7 +78,7 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
 
   function aimPlanet({ look, board }: Showings, overBoard: boolean) {
     const { left, at, eye, turn, lens, site } = look
-    lightPlanet(planet.uniforms, left, Math.max(3, at.y + eye.y), 'dusk', key.copy(board.keyFrom).applyQuaternion(site.clone().invert()).normalize())
+    lightPlanet(planet.uniforms, left, Math.max(3, at.y + eye.y), place.evening, key.copy(board.keyFrom).applyQuaternion(site.clone().invert()).normalize())
     planet.uniforms.uMade.value = board.exposure
     planet.uniforms.uContrast.value = board.finish.contrast
     planet.uniforms.uCinema.value = board.finish.cinema ? 1 : 0
@@ -103,9 +105,9 @@ export function createOuting(gl: WebGLRenderer, { spot, entries, maps, place, co
     camera.updateMatrixWorld()
   }
 
-  function drawPlace({ look, seconds, moving }: Showings) {
+  function drawPlace({ look, seconds, clock, moving }: Showings) {
     stand(look)
-    place.show({ left: look.left, height: Math.max(3, look.at.y + look.eye.y), seconds, moving })
+    place.show({ left: look.left, height: Math.max(3, look.at.y + look.eye.y), seconds, clock, moving })
     gl.setRenderTarget(picture.target)
     place.draw(camera)
   }

@@ -3,7 +3,7 @@
 import { KIND } from './cover.mjs'
 import { inEstate, quietShare } from './estates.mjs'
 import { LIGHT, blur, clamp, hills, reader, smaller, soft } from './fields.mjs'
-import { hushed } from './homes.mjs'
+import { outOf } from './homes.mjs'
 
 const ICE = [LIGHT[226], LIGHT[233], LIGHT[240]]
 const LAKE = [0.011, 0.022, 0.042]
@@ -52,7 +52,11 @@ export function gradeWide({ colour, lights, charted, size, latitude }) {
     if (water[i] <= 0.5) continue
     const lat = Math.abs(latitude(i % size, Math.floor(i / size)))
     const ice = lat > 72 ? soft(72, 82, lat) : 0
-    sea(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]).forEach((value, k) => { out[i * 3 + k] = value + (ICE[k] - value) * ice })
+    const inland = 1 - soft(5, 70, charted[i])
+    sea(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]).forEach((open, k) => {
+      const value = open + (LAKE[k] - open) * inland // a lake is as dark here as on the levels within
+      out[i * 3 + k] = value + (ICE[k] - value) * ice
+    })
     water[i] *= 1 - ice
   }
   return { out, water, lamp }
@@ -112,9 +116,9 @@ const EVEN = 0.1
 /**
  * Levels 2 to 6. `up` reads the level round this one at a dot of this one: up.colour(x, y, k), up.water(x, y), up.lamp(x, y).
  * `cloudy` says that pale water may be cloud, and not a lagoon.
- * `cover` is what the ground is covered with, where it is known, and `charted` the drawn coast for the wider levels.
- * `homes` are private homes, in metres from the middle: no lamp tells of a building near one. All over `estates` the light is even, and as
- * strong as it is about there on the level round this one, which may not have been even itself.
+ * `cover` is what the ground is covered with, where it is known, and `charted` the drawn coast for level 2, which tells a great lake from the sea.
+ * `homes` are private homes, in metres from the middle: no lamp tells of a building near one, only of the glow round it. All over `estates` the
+ * light is even, and as strong as it is about there on the level round this one, which may not have been even itself.
  */
 export function gradeNear({ level, half, colour, height, cover, charted, lights, up, size, cloudy = false, homes = [], estates = [] }) {
   const n = size * size
@@ -150,7 +154,7 @@ export function gradeNear({ level, half, colour, height, cover, charted, lights,
     const grey = soft(66, 120, most) * (1 - soft(0.16, 0.34, (most - Math.min(r, g, b)) / (most + 1)))
     const [X, Z] = [metresAt(x), metresAt(y)]
     const even = inEstate(estates, X, Z)
-    const town = hushed(homes, X, Z) ? 0 : even ? EVEN : (cover ? (cover[i] === KIND.built ? 0.35 + 0.65 * grey : 0) : grey) * (1 - water[i])
+    const town = (even ? EVEN : (cover ? (cover[i] === KIND.built ? 0.35 + 0.65 * grey : 0) : grey) * (1 - water[i])) * outOf(homes, X, Z)
     const far = even ? sum / count : farAt(x, y)
     lamp[i] = far * (level < 3 ? 1 : level === 3 ? 0.42 + 1.1 * town : 0.3 + 1.6 * town)
   }
@@ -176,7 +180,13 @@ function findWater({ level, colour, height, cover, charted, step, size }) {
     if (charted && charted[i] > 128 && height[i] < 5 && !(g > r * 1.1 && g > b * 1.12)) raw[i] = 1
   }
   const water = blur(raw, size, 1, 1).map((value) => soft(0.42, 0.68, value))
-  return { water, salt: level < 3 ? Float32Array.from(water, (value) => (value > 0 ? 1 : 0)) : saltIn(water, height, size, shoreOn((step * size) / 2)) }
+  return { water, salt: level < 3 ? seaIn(water, charted, size) : saltIn(water, height, size, shoreOn((step * size) / 2)) }
+}
+
+/** On a wide map the drawn coast says what is sea. The beds of some great lakes lie lower than it, so heights would not do. Without a coast all water is. */
+function seaIn(water, charted, size) {
+  const open = charted && blur(Float32Array.from(charted, (value) => value / 255), size, 1, 3)
+  return Float32Array.from(water, (value, i) => (value > 0 ? (open ? soft(0.05, 0.3, open[i]) : 1) : 0))
 }
 
 /** Salt water is what is low and wide, and whatever wide water joins it, as old surveys show a shore at low tide as standing metres high. */
@@ -249,9 +259,10 @@ export function raiseWoods({ out, water, height, cover, metres, half, homes = []
   const trees = Float32Array.from(height, (_, i) => (cover ? (cover[i] === KIND.trees ? 1 : 0) : 1 - soft(0.05, 0.1, out[i * 3 + 1])))
   const size = Math.sqrt(height.length)
   const round = blur(trees, size, 1, 1)
-  const quiet = quietShare(trees, { size, half, homes, estates })
+  const own = Float32Array.from(trees, (tree, i) => tree * soft(0.35, 0.75, round[i]))
+  const quiet = quietShare(trees, { size, half, homes, estates, own })
   for (let i = 0; i < height.length; i++) {
-    const wood = quiet?.[i] >= 0 ? quiet[i] : trees[i] * soft(0.35, 0.75, round[i])
+    const wood = quiet?.[i] >= 0 ? quiet[i] : own[i]
     height[i] += wood * (1 - water[i]) * metres * (0.6 + 0.8 * hills((i % size) / 2.3, Math.floor(i / size) / 2.3))
   }
 }

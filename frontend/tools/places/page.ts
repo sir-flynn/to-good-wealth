@@ -18,6 +18,7 @@ const wait = document.querySelector<HTMLElement>('#wait')!
 const field = <T extends HTMLElement>(name: string) => controls.elements.namedItem(name) as unknown as T
 const gl = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true })
 gl.shadowMap.enabled = true
+gl.info.autoReset = false // what comes before a picture, for its corners and its water, counts as well
 const camera = new PerspectiveCamera()
 
 const broken: string[] = []
@@ -81,6 +82,7 @@ function draw(pose: Pose, { moving = false, halo = true }: Look = {}) {
   stand(camera, pose, place.clip(pose.left), canvas.width, canvas.height)
   place.show({ left: pose.left, height: Math.max(3, pose.eye[1]), seconds: clock ?? seconds, moving })
   if (!halo) place.halo.visible = false
+  gl.info.reset()
   place.draw(camera)
   return { triangles: gl.info.render.triangles, calls: gl.info.render.calls }
 }

@@ -1,3 +1,16 @@
 #!/bin/sh
-# Stops a push while map or survey data is in git, for this repository is public. Turned on once in each clone: git config core.hooksPath .githooks
-exec node "$(git rev-parse --show-toplevel)/frontend/tools/world/guard.mjs"
+# Stops a push while map or survey data is in git, or in a commit that is not on main yet, for this repository is public. So does a commit about to be
+# pushed that puts a private home more closely than a kilometre. On main it also stops for commits that had one elsewhere. Turned on once in each clone: git config core.hooksPath .githooks
+guard="$(git rev-parse --show-toplevel)/frontend/tools/world/guard.mjs"
+remote=${1:-origin}
+# git tells of each branch: its name here, its last commit, its name there, and the commit it is at there, of noughts alone where there is none
+while read -r _ last name before; do
+  case "$last" in *[!0]*) ;; *) continue ;; esac # it is taken away
+  since=origin/main
+  onto=
+  if [ "$name" = refs/heads/main ]; then
+    onto=--onto-main
+    case "$before" in *[!0]*) since=$before ;; esac
+  fi
+  node "$guard" --since "$since" --to "$last" --remote "$remote" $onto </dev/null || exit 1
+done

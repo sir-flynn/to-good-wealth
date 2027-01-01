@@ -148,6 +148,82 @@ function barn(k: Kit): Lamp[] {
   return [lamp(-9, 3, 2.4), lamp(-1, 3, 2.4), lamp(10, 2, -2), lamp(10, 2, 2)]
 }
 
+/** A tall timber house on a stone foot, its gable to the valley and a balcony at each floor. */
+function chalet(k: Kit): Lamp[] {
+  const [at, LARCH, ROOF] = [[-10, -9, 10, 6], '#8a5f3e', '#6d655f']
+  block(k, at, 0, 3.4, '#b5a58c', { finish: 'rubble', bay: 3.3, wide: 0.5, type: GLAZING.timber, foot: 5 })
+  block(k, at, 3.4, 9.6, LARCH, { finish: 'white', bay: 3.3, storeys: 2, wide: 0.5, type: GLAZING.timber, foot: 0 })
+  crossGable(k, [-12, -9, 12, 7.4], 8.9, 15.4, ROOF, LARCH, 'slate', 'white')
+  k.tri('white', [12, 8.9, -9], [-12, 8.9, -9], [0, 15.3, -9], LARCH)
+  for (const y of [3.4, 6.5]) {
+    k.box('white', [-10.4, y - 0.2, 6], [10.4, y, 7.9], '#6f4c33', '')
+    k.box('white', [-10.4, y + 0.95, 7.75], [10.4, y + 1.08, 7.9], DARK)
+    for (let u = -10.3; u <= 10.3; u += 1.03) k.box('white', [u - 0.07, y, 7.78], [u + 0.07, y + 0.95, 7.87], DARK)
+  }
+  for (const u of [-10.2, 10.2]) k.box('white', [u - 0.16, 0, 7.5], [u + 0.16, 9.2, 7.82], DARK)
+  chimney(k, 6, -4, 10, 16.6)
+  k.box('rubble', [-15.5, -0.6, -4], [-11, 1.7, 2], '#a07b58')
+  return [lamp(-3.2, 2.5, 6.4), lamp(3.2, 2.5, 6.4), lamp(-9.4, 5.6, 6.5), lamp(9.4, 5.6, 6.5)]
+}
+
+/** Long glazed laboratories either side of a lit hall, with a green court before them. */
+function institute(k: Kit): Lamp[] {
+  const slab = ([u0, v0, u1, v1]: readonly number[], y: number) => k.box('white', [u0 - 1, y, v0 - 1], [u1 + 1, y + 0.5, v1 + 1], '#d8c9ac', '')
+  for (const side of [-1, 1]) {
+    const long = side < 0 ? [-38, -16, -7, -2] : [7, -16, 38, -2]
+    const wing = side < 0 ? [-38, -2, -25, 20] : [25, -2, 38, 20]
+    block(k, long, 0, 15.6, HONEY, { bay: 3.1, storeys: 4, wide: 0.78, type: GLAZING.modern })
+    block(k, wing, 0, 11.7, PALE, { bay: 3.1, storeys: 3, wide: 0.7, type: GLAZING.modern })
+    slab(long, 15.6)
+    slab(wing, 11.7)
+    k.box('lead', [Math.min(side * 12, side * 32), 16.1, -13], [Math.max(side * 12, side * 32), 18.4, -6], '#8a7f72', '')
+    k.box('hedge', [Math.min(side * 4, side * 22), -0.4, 2], [Math.max(side * 4, side * 22), 0.5, 18], '#6f8c43')
+  }
+  const hall = [-7, -13, 7, 1]
+  block(k, hall, 0, 17.4, PALE, { bay: 2.4, storeys: 4, wide: 0.9, type: GLAZING.modern })
+  slab(hall, 17.4)
+  k.box('white', [-5, 3.6, 1], [5, 3.95, 5.4], '#e6dcc6', '')
+  for (const u of [-4.5, 4.5]) k.lathe('iron', u, 5, [[0.1, 0], [0.1, 3.6]], '#2e2a26', 8)
+  return [lamp(-4, 3, 2.4), lamp(4, 3, 2.4), ...[-22, -13, 13, 22].map((u) => lamp(u, 2.8, -1.5)), lamp(-3, 1, 17), lamp(3, 1, 17)]
+}
+
+/** A new park: gates, lawns with flowers along their walks, and a bandstand in the middle. */
+function park(k: Kit): Lamp[] {
+  const lamps: Lamp[] = []
+  const path = (u0: number, v0: number, u1: number, v1: number) => k.box('stone', [u0, -1, v0], [u1, 0.06, v1], '#c7b595', '')
+  path(-2.6, 6, 2.6, 34)
+  path(-36, -2, -6, 2)
+  path(6, -2, 36, 2)
+  path(-2.6, -34, 2.6, -6)
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    // flowers along the walks, and a low hedge round each lawn
+    for (let i = 0; i < 9; i++) k.box('hedge', [a * (9 + i * 2.9) - 1.2, -0.3, b * 3.6 - 0.7], [a * (9 + i * 2.9) + 1.2, 0.45, b * 3.6 + 0.7], ['#b5506a', '#d9a13f', '#8f6aa8'][i % 3])
+    for (let i = 0; i < 7; i++) k.box('hedge', [a * 4.2 - 0.7, -0.3, b * (11 + i * 2.9) - 1.2], [a * 4.2 + 0.7, 0.45, b * (11 + i * 2.9) + 1.2], ['#d9a13f', '#b5506a', '#8f6aa8'][i % 3])
+    k.box('hedge', [Math.min(a * 5, a * 36), -0.5, b * 34 - 0.5], [Math.max(a * 5, a * 36), 1, b * 34 + 0.5], '#4f6b35')
+    k.box('hedge', [a * 36 - 0.5, -0.5, Math.min(b * 4, b * 34)], [a * 36 + 0.5, 1, Math.max(b * 4, b * 34)], '#4f6b35')
+    k.box('white', [a * 16 - 1, 0.35, b * 5.6 - 0.3], [a * 16 + 1, 0.5, b * 5.6 + 0.3], TIMBER)
+  }
+  // the bandstand
+  k.lathe('stone', 0, 0, [[6.4, -1], [6.4, 0.25], [5.4, 0.3], [5.4, 0.9], [0, 0.9]], '#cbb892', 16)
+  for (let i = 0; i < 8; i++) {
+    const [u, v] = [Math.cos((i + 0.5) / 8 * Math.PI * 2) * 4.6, Math.sin((i + 0.5) / 8 * Math.PI * 2) * 4.6]
+    k.lathe('iron', u, v, [[0.16, 0.9], [0.08, 1.2], [0.08, 4], [0.2, 4.2]], '#2f4a3c', 8)
+  }
+  k.lathe('lead', 0, 0, [[4.4, 4.1], [5.5, 4.1], [5.6, 4.3], [3.4, 5.3], [1.1, 6.1], [0.3, 6.9], [0.3, 7.6], [0, 8]], '#4f7a68', 16)
+  lamps.push(lamp(0, 3.7, 0), lamp(-3, 3.5, 3.4), lamp(3, 3.5, 3.4))
+  // the gates, and lamps along the way from them
+  for (const side of [-1, 1]) {
+    k.box('stone', [side * 4 - 0.7, -0.5, 33.3], [side * 4 + 0.7, 3.6, 34.7], HONEY)
+    k.box('stone', [side * 4 - 0.9, 3.6, 33.1], [side * 4 + 0.9, 3.9, 34.9], '#cbb892')
+    lamps.push(lamp(side * 4, 4.4, 34))
+    for (const v of [12, 22]) {
+      k.lathe('iron', side * 3, v, [[0.14, 0], [0.06, 0.5], [0.05, 3], [0.14, 3.1]], '#2a2a2a', 6)
+      lamps.push(lamp(side * 3, 3.3, v))
+    }
+  }
+  return lamps
+}
+
 /** A boat's hull from its stern at -long/2 to its bow, its deck at `deck`. Returns how wide it is at a share of its length. */
 function hull(k: Kit, long: number, beam: number, deck: number, colour: string, { v = 0, sheer = 0.25, waist = '#7a5236' } = {}) {
   const STEPS = 14
@@ -346,5 +422,8 @@ export function buildOurs(kind: OursKind, k: Kit, ground: Ground, sea: number, r
     case 'pavilions': return pavilions(k, sea)
     case 'camp': return camp(k, ground)
     case 'jet': return jet(k)
+    case 'chalet': return chalet(k)
+    case 'institute': return institute(k)
+    case 'park': return park(k)
   }
 }

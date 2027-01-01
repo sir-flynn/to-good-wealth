@@ -39,8 +39,8 @@ export async function gather(map, { shelf, tiles, ask, sites = [], picture, size
   const from = { source, colour: await lay(`colour-${source}`, source, zoom ?? 5), height: await lay('height', 'height', height) }
   from.surveys = await here.words('surveys', () => tiles.surveys(height, scatter()))
   from.lights = lights ? await lay('lights', 'lights', lights) : null
-  // the widest two are drawn from the coast and the picture; reading a survey for them would mean most of a continent
-  from.cover = level >= 3 ? await here.numbers('cover', Uint8Array, () => coverOn({ size, metres: (2 * half) / size, where, ask })) : null
+  // the widest is drawn from the coast and the picture alone
+  from.cover = level >= 2 ? await here.numbers('cover', Uint8Array, () => coverOn({ size, metres: (2 * half) / size, where, ask })) : null
   if (level === 6 && !map.plain) {
     from.osm = await shelf.of(id, outlinedFor(map, sites), { still }).words('osm', () => { throw new Error('has no outlines yet, or a place has been added or moved: run "outlines" first') })
     let survey

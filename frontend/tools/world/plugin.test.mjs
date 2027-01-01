@@ -7,7 +7,7 @@ import { build } from 'vite'
 import { hashOf, readLock } from './check.mjs'
 import { mapFile, place, siteFile } from './fixtures.mjs'
 import { named } from './pack.mjs'
-import { listWorld, world } from './plugin.mjs'
+import { listWorld, missingFrom, world } from './plugin.mjs'
 
 const CATALOGUE = fileURLToPath(new URL('../../src/world/maps/catalogue.ts', import.meta.url))
 vi.setConfig({ testTimeout: 30_000 }) // each builds a page or two
@@ -44,7 +44,7 @@ it('lists what is there, and puts it beside the page once the old page has been 
 })
 
 it('tells the page where the OpenStreetMap data behind a file is, as the list of archives has it', () => {
-  const files = [siteFile({ outlines: 'openstreetmap' })].map(named)
+  const files = [siteFile({ sources: ['openstreetmap'] })].map(named)
   put(files)
   const list = files.map(({ name, bytes, sources }) => ({ name, sources, sha256: hashOf(bytes) }))
   const extracts = (address) => listWorld(maps, { ...readLock(), archives: [{ address, files: list }] }).sites.map(({ extract }) => extract)
@@ -92,4 +92,17 @@ it('will not build with a map that has been changed', async () => {
 it('will not list a map whose source nobody has described', () => {
   put(place())
   expect(() => listWorld(maps, { sources: {}, archives: [] })).toThrow('does not describe')
+})
+
+it('brings a place the maps that it borrows from a neighbour, and says which of them are missing', () => {
+  const site = named(siteFile({ id: 'cove', maps: ['world', 'bay-1', 'cove-2'] }))
+  const [whole, borrowed, own, stranger] = [{ level: 0 }, { id: 'bay-1' }, { id: 'cove-2', level: 2 }, { id: 'hill-1' }].map((about) => named(mapFile(about)))
+  put([site, whole, borrowed, own, stranger, named(siteFile({ id: 'cove-2', maps: ['hill-1'] }))])
+  const list = listWorld(maps, readLock(), ['cove'])
+  expect(list.sites.map(({ id, maps: within }) => [id, within])).toEqual([['cove', ['world', 'bay-1', 'cove-2']]])
+  expect(list.maps.map(({ id }) => id).sort()).toEqual(['bay-1', 'cove-2', 'world'])
+  expect(missingFrom(list, 'cove', 'fine')).toEqual([])
+  expect(missingFrom(list, 'cove', 'light')).toEqual(['world', 'bay-1', 'cove-2'])
+  rmSync(join(maps, borrowed.name))
+  expect(missingFrom(listWorld(maps, readLock(), ['cove']), 'cove', 'fine')).toEqual(['bay-1'])
 })

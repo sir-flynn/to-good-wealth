@@ -17,6 +17,10 @@ const LINE_PX = 30
 /** A picture narrower than this is seen from further back, and through a wider lens. */
 const USUAL_ASPECT = 1.3
 const WIDEST = 68
+/** Metres kept over the ground on the way there and home. */
+const OVER_GROUND = 5
+/** Spots on the way to what is looked at where roofs are looked for. */
+const ALONG = 32
 
 interface Pose { at: Vector3; round: number; up: number; away: number }
 const turnTo = (from: number, to: number) => from + ((((to - from) % 360) + 540) % 360) - 180
@@ -31,13 +35,20 @@ function poseOf({ eye, at }: Pick<View, 'eye' | 'at'>): Pose {
 export class Looker {
   private readonly now: Pose
   private readonly goal: Pose
-  private readonly fov: number
+  private fov: number
   private readonly camera = new PerspectiveCamera()
   aspect = 1
 
   constructor(view: View, private readonly hand: Hand, private readonly ground: Ground) {
     this.now = poseOf(view)
     this.goal = poseOf(view)
+    this.fov = view.fov
+  }
+
+  /** Begins again from another view. */
+  face(view: View) {
+    Object.assign(this.now, poseOf(view))
+    Object.assign(this.goal, poseOf(view))
     this.fov = view.fov
   }
 
@@ -71,12 +82,31 @@ export class Looker {
     return left > CALM
   }
 
+  /** How high a camera on its way is kept over a spot: clear of a roof, and of the ground where there is none. */
+  clearAt = (x: number, z: number): number => this.hand.over?.roofAt(x, z) ?? this.ground(x, z) + OVER_GROUND
+
+  /** How high a camera has to stand there to see what it looks at over the roofs between them. */
+  private overRoofs(at: Vector3, { x, y, z }: Vector3): number {
+    const { over } = this.hand
+    if (!over) return y
+    const far = Math.hypot(x - at.x, z - at.z)
+    let high = y
+    for (let k = 1; k <= ALONG; k++) {
+      const t = k / ALONG
+      if (far * t < over.beyond) continue
+      const roof = over.roofAt(lerp(at.x, x, t), lerp(at.z, z, t))
+      if (roof !== null) high = Math.max(high, at.y + (roof - at.y) / t)
+    }
+    return high
+  }
+
   sight(): Sight & { at: Vector3 } {
     const { now: { at, round, up, away }, camera } = this
     const narrow = Math.max(1, USUAL_ASPECT / this.aspect)
-    const reach = away * narrow ** 0.12
+    const reach = Math.min(away * narrow ** 0.12, this.hand.most?.(round) ?? Infinity)
     camera.position.set(Math.sin(round * RAD) * Math.cos(up * RAD), Math.sin(up * RAD), Math.cos(round * RAD) * Math.cos(up * RAD)).multiplyScalar(reach).add(at)
     camera.position.y = Math.max(camera.position.y, this.ground(camera.position.x, camera.position.z) + this.hand.above)
+    camera.position.y = this.overRoofs(at, camera.position)
     camera.lookAt(at)
     return { position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: Math.min(WIDEST, this.fov * narrow ** 0.62), shift: [0, 0], at: at.clone() }
   }

@@ -4,15 +4,19 @@ import { wall, Walls } from './Walls'
 /** How far a moulding stands out, and at what height, from its foot up. */
 export type Profile = readonly (readonly [out: number, y: number])[]
 
-export interface Cornice { closed?: boolean; /** Sides without the row of small blocks. */ skip?: readonly number[] }
+export interface Cornice { closed?: boolean; /** What it is made of, and its colours, where it is not of the usual brown stone. */ finish?: string; colour?: string; gutter?: string; /** Sides without the row of small blocks. */ skip?: readonly number[] }
 export interface Parapet {
   closed?: boolean
   /** A pierced finish, or null for solid stone. */
-  style?: 'pierced' | 'baluster' | null
+  style?: 'pierced' | 'baluster' | 'turned' | null
   h?: number
   colour?: string
   piers?: boolean
   inward?: number
+  /** What its solid parts are made of. */
+  finish?: string
+  /** Whether it can be seen from behind, as from a roof or a camera over it. Always, but for the brown stone of Gleneagles, which was approved without. */
+  back?: boolean
 }
 
 /** Moves the points of an outline outwards, or inwards for less than nothing, keeping its corners true. */
@@ -67,9 +71,9 @@ export class Kit extends Walls {
   }
 
   /** The block cornice below the slates: a bed mould, a row of small blocks, and a white gutter. */
-  cornice(outline: readonly Spot[], y: number, { closed = true, skip = [] }: Cornice = {}) {
-    this.sweep('stone', outline, [[0, y - 0.55], [0.1, y - 0.5], [0.1, y - 0.3], [0.42, y - 0.2], [0.46, y]], DRESSED, closed)
-    this.sweep('white', outline, [[0.44, y], [0.6, y + 0.05], [0.6, y + 0.2], [0.1, y + 0.22]], '#d9d8d2', closed)
+  cornice(outline: readonly Spot[], y: number, { closed = true, skip = [], finish = 'stone', colour = DRESSED, gutter = '#d9d8d2' }: Cornice = {}) {
+    this.sweep(finish, outline, [[0, y - 0.55], [0.1, y - 0.5], [0.1, y - 0.3], [0.42, y - 0.2], [0.46, y]], colour, closed)
+    this.sweep('white', outline, [[0.44, y], [0.6, y + 0.05], [0.6, y + 0.2], [0.1, y + 0.22]], gutter, closed)
     if (!this.fine) return
     const n = outline.length
     for (let i = 0; i < (closed ? n : n - 1); i++) {
@@ -78,17 +82,17 @@ export class Kit extends Walls {
       const count = Math.floor((W.length - 0.2) / TEETH)
       for (let k = 0; k < count; k++) {
         const s = (W.length - (count - 1) * TEETH) / 2 + k * TEETH
-        this.face('stone', W, s - 0.1, s + 0.1, y - 0.46, y - 0.27, 0.3, BLOCK)
-        this.quad('stone', W.at(s + 0.1, y - 0.46, 0.1), W.at(s - 0.1, y - 0.46, 0.1), W.at(s - 0.1, y - 0.46, 0.3), W.at(s + 0.1, y - 0.46, 0.3), '#7d705b')
+        this.face(finish, W, s - 0.1, s + 0.1, y - 0.46, y - 0.27, 0.3, finish === 'stone' ? BLOCK : colour)
+        this.quad(finish, W.at(s + 0.1, y - 0.46, 0.1), W.at(s - 0.1, y - 0.46, 0.1), W.at(s - 0.1, y - 0.46, 0.3), W.at(s + 0.1, y - 0.46, 0.3), '#7d705b')
       }
     }
   }
 
   /** A stone parapet, solid or pierced. */
-  parapet(outline: readonly Spot[], y: number, { closed = false, style = 'pierced', h = 0.95, colour = '#94876d', piers = true, inward = 0 }: Parapet = {}) {
+  parapet(outline: readonly Spot[], y: number, { closed = false, style = 'pierced', h = 0.95, colour = '#94876d', piers = true, inward = 0, finish = 'stone', back = finish !== 'stone' }: Parapet = {}) {
     const p = inward ? offset(outline, -inward, closed) : outline
-    this.sweep('stone', p, [[0.05, y], [0.05, y + 0.14]], colour, closed)
-    this.sweep('stone', p, [[-0.17, y + h - 0.16], [0.09, y + h - 0.16], [0.09, y + h], [-0.2, y + h], [-0.2, y + h - 0.16]], colour, closed)
+    this.sweep(finish, p, [[0.05, y], [0.05, y + 0.14]], colour, closed)
+    this.sweep(finish, p, [[-0.17, y + h - 0.16], [0.09, y + h - 0.16], [0.09, y + h], [-0.2, y + h], [-0.2, y + h - 0.16]], colour, closed)
     const n = p.length
     const deep = style === 'pierced' ? 0.72 : 0.78
     let run = 0
@@ -96,15 +100,20 @@ export class Kit extends Walls {
       const W = wall(p[i], p[(i + 1) % n])
       const from = piers ? 0 : run
       run += W.length
-      const plate = (out: number) => this.quad(style ?? 'stone', W.at(W.length, y + 0.14, out), W.at(0, y + 0.14, out), W.at(0, y + h - 0.16, out), W.at(W.length, y + h - 0.16, out), colour,
+      const plate = (out: number) => this.quad(style ?? finish, W.at(W.length, y + 0.14, out), W.at(0, y + 0.14, out), W.at(0, y + h - 0.16, out), W.at(W.length, y + h - 0.16, out), colour,
         [[from + W.length, 0], [from, 0], [from, deep], [from + W.length, deep]])
       plate(0)
       if (style) plate(-0.14)
-      if (piers) this.block('stone', W, -0.16, 0.22, y, y + h + 0.03, -0.24, 0.1, colour, 'b')
+      if (back) {
+        const behind = (y0: number, y1: number) => this.quad(finish, W.at(0, y0, -0.17), W.at(W.length, y0, -0.17), W.at(W.length, y1, -0.17), W.at(0, y1, -0.17), colour)
+        behind(y - 0.02, style ? y + 0.14 : y + h - 0.16)
+        if (piers) this.quad(finish, W.at(-0.16, y, -0.24), W.at(0.22, y, -0.24), W.at(0.22, y + h + 0.03, -0.24), W.at(-0.16, y + h + 0.03, -0.24), colour)
+      }
+      if (piers) this.block(finish, W, -0.16, 0.22, y, y + h + 0.03, -0.24, 0.1, colour, 'b')
     }
     if (piers && !closed) {
       const W = wall(p[n - 2], p[n - 1])
-      this.block('stone', W, W.length - 0.22, W.length + 0.16, y, y + h + 0.03, -0.24, 0.1, colour, 'b')
+      this.block(finish, W, W.length - 0.22, W.length + 0.16, y, y + h + 0.03, -0.24, 0.1, colour, 'b')
     }
   }
 }

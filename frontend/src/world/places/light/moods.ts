@@ -15,8 +15,8 @@ export interface Light {
   sky: number
   ground: string
   fog: string
-  /** 1 when the lamps are on. */
-  lit: 0 | 1
+  /** 1 when the lamps are on, and less while it is still light. */
+  lit: number
   exposure: number
   /** The sky as windows show it. */
   window: string

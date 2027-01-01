@@ -13,7 +13,7 @@ export interface Wall {
   along(place: number): number
 }
 
-/** Outside is on the right of the way from a to b, which is the outside of outlines drawn clockwise as seen from above. */
+/** Outside is on the left of the way from a to b, which is the outside of outlines drawn clockwise as seen from above. */
 export function wall(a: Spot, b: Spot): Wall {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1])
   const way: Spot = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
@@ -38,6 +38,8 @@ export interface Glazing {
   ny?: number
   type?: number
   floor?: number
+  /** No lamp ever burns behind it. */
+  dark?: boolean
 }
 
 export interface Opening extends Glazing {
@@ -52,6 +54,8 @@ export interface Opening extends Glazing {
   reveal?: string
 }
 
+/** What stands for a floor without lamps. */
+const UNLIT = 9
 const TRIM = '#b7a585'
 const REVEAL = '#a8987c'
 
@@ -59,6 +63,8 @@ const REVEAL = '#a8987c'
 export class Walls extends Faces {
   /** False leaves out the sills, heads and other small mouldings that nobody can make out on the smallest screens. */
   fine = true
+  /** What sills, heads and the depth of windows are made of, for a building that is not of brown stone. */
+  trim = { finish: 'stone', colour: TRIM, reveal: REVEAL }
 
   /** Part of a wall's face, `out` in front of it. */
   face(finish: string, W: Wall, s0: number, s1: number, y0: number, y1: number, out: number, colour: string) {
@@ -75,7 +81,7 @@ export class Walls extends Faces {
   }
 
   /** The glazed part of a window. Each has a number of its own, which settles whether it is lit, and its blinds and curtains. */
-  pane(W: Wall, s0: number, s1: number, y0: number, y1: number, out: number, { nx = 3, ny = 4, type = GLAZING.sashes, floor = 0 }: Glazing = {}) {
+  pane(W: Wall, s0: number, s1: number, y0: number, y1: number, out: number, { nx = 3, ny = 4, type = GLAZING.sashes, floor = 0, dark = false }: Glazing = {}) {
     const bag = this.bag('window')
     const corners = [W.at(s1, y0, out), W.at(s0, y0, out), W.at(s0, y1, out), W.at(s1, y1, out)]
     const across = [[0, 0], [1, 0], [1, 1], [0, 1]]
@@ -87,19 +93,20 @@ export class Walls extends Faces {
       bag.color.push(1, 1, 1)
       bag.uv.push(...across[i])
       bag.pane.push(s1 - s0, y1 - y0, nx, ny)
-      bag.kind.push(own, floor, type)
+      bag.kind.push(own, dark ? UNLIT : floor, type)
     }
   }
 
   /** A window opening: its reveals, glazing and sill. The wall round it is left to `front`. */
-  opening(W: Wall, { s, w, y0, y1, recess = 0.17, sill = true, head = false, reveal = REVEAL, ...glazing }: Opening, out = 0) {
+  opening(W: Wall, { s, w, y0, y1, recess = 0.17, sill = true, head = false, reveal = this.trim.reveal, ...glazing }: Opening, out = 0) {
     const [a, b, back] = [s - w / 2, s + w / 2, out - recess]
     this.pane(W, a, b, y0, y1, back, glazing)
-    this.quad('stone', W.at(a, y0, back), W.at(a, y0, out), W.at(a, y1, out), W.at(a, y1, back), reveal)
-    this.quad('stone', W.at(b, y0, out), W.at(b, y0, back), W.at(b, y1, back), W.at(b, y1, out), reveal)
-    this.quad('stone', W.at(b, y1, back), W.at(a, y1, back), W.at(a, y1, out), W.at(b, y1, out), reveal)
-    if (sill && this.fine) this.block('stone', W, a - 0.12, b + 0.12, y0 - 0.16, y0, out - 0.05, out + 0.09, TRIM)
-    if (head && this.fine) this.block('stone', W, a - 0.14, b + 0.14, y1 + 0.02, y1 + 0.17, out, out + 0.08, TRIM, 'b')
+    const { finish, colour } = this.trim
+    this.quad(finish, W.at(a, y0, back), W.at(a, y0, out), W.at(a, y1, out), W.at(a, y1, back), reveal)
+    this.quad(finish, W.at(b, y0, out), W.at(b, y0, back), W.at(b, y1, back), W.at(b, y1, out), reveal)
+    this.quad(finish, W.at(b, y1, back), W.at(a, y1, back), W.at(a, y1, out), W.at(b, y1, out), reveal)
+    if (sill && this.fine) this.block(finish, W, a - 0.12, b + 0.12, y0 - 0.16, y0, out - 0.05, out + 0.09, colour)
+    if (head && this.fine) this.block(finish, W, a - 0.14, b + 0.14, y1 + 0.02, y1 + 0.17, out, out + 0.08, colour, 'b')
   }
 
   /** A wall with openings cut through it, in level bands so that no opening is ever covered. */

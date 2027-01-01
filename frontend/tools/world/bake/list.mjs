@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { fromEarth, mayShare } from '../../../src/world/maps/where.ts'
-import { mapFaults, siteFaults } from './faults.mjs'
+import { mapFaults, siteFaults, toldFaults } from './faults.mjs'
 import { isBare } from './homes.mjs'
 import { LEVELS } from './levels.mjs'
 
@@ -10,7 +10,7 @@ export const SITES = fileURLToPath(new URL('../../../world/sites.json', import.m
 const GAME = new URL('../../../../backend/internal/game/content/', import.meta.url)
 
 /** Every place the game knows, with the pin it has on the small globe. */
-export const pins = () => ['dreams', 'places'].flatMap((kind) => JSON.parse(readFileSync(new URL(`${kind}.json`, GAME), 'utf8')).map(({ id, name, lat, lng }) => ({ id, name, lat, lng, kind })))
+export const pins = () => ['dreams', 'places'].flatMap((kind) => JSON.parse(readFileSync(new URL(`${kind}.json`, GAME), 'utf8')).map(({ id, name, location, blurb, lat, lng }) => ({ id, name, location, blurb, lat, lng, kind })))
 
 export function readSites(path = SITES) {
   const { sites, maps, unsettled = [] } = JSON.parse(readFileSync(path, 'utf8'))
@@ -23,16 +23,25 @@ export function writeSites({ sites, maps, unsettled }, path = SITES) {
   writeFileSync(path, `{\n  "unsettled": ${JSON.stringify(unsettled).replaceAll(',', ', ')},\n  "sites": [\n${lines(sites)}\n  ],\n  "maps": [\n${lines(maps.map(short))}\n  ]\n}\n`)
 }
 
-/** Reads the private list: a name to a line, or a name, a latitude and a longitude with commas between. A list that was asked for and is not there, or is empty, stops everything. */
+/** Reads the private list: a name to a line, or a name, a latitude and a longitude with commas between. A list that was asked for and is not there, or is empty, or has a position that cannot be read, stops everything. */
 export function readHidden(path) {
   if (path === undefined) return []
   if (!existsSync(path)) throw new Error('The private list is not where you say')
   const lines = readFileSync(path, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean)
   if (!lines.length) throw new Error('The private list is empty')
-  return lines.map((line) => {
-    const [, name, lat, lng] = /^(.*?)(?:,\s*(-?[\d.]+),\s*(-?[\d.]+))?$/.exec(line)
-    return { name, lat: lat === undefined ? NaN : Number(lat), lng: lng === undefined ? NaN : Number(lng) }
+  return lines.map((line, i) => {
+    const [, name, lat, lng] = /^(.*?)(?:,\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?))?$/.exec(line)
+    // told by its number alone, as what is on the list is told to nobody
+    const placed = lat !== undefined
+    if (/\d\.\d|°|\d,\d+\D+\d+,\d+\D*$/.test(name) || (placed && (!name.trim() || Math.abs(lat) > 90 || Math.abs(lng) > 180))) throw new Error(`Line ${i + 1} of the private list has a position that cannot be read. Write a name, a latitude and a longitude, with commas between`)
+    return { name, lat: placed ? Number(lat) : NaN, lng: placed ? Number(lng) : NaN }
   })
+}
+
+/** How much the private list can guard, without a word of what is on it. */
+export function toldOfHidden(hidden) {
+  const placed = hidden.filter(({ lat }) => Number.isFinite(lat)).length
+  return `The private list has ${hidden.length} entries, and ${placed} of them say where they are. ${placed < hidden.length ? `The other ${hidden.length - placed} are only looked for by name: a place beside one is not noticed.` : ''}`.trim()
 }
 
 /** The six maps a site lies in, widest first: its nearest, which the plan chose, and each one round another. */
@@ -51,12 +60,15 @@ export function mapsFor(site, maps) {
 
 /** About this near to where the small globe has a private home whose real spot nobody has settled, no nearest map is made: it might show the home. */
 const UNSURE = 15_000
+/** The dreams of private homes whose invented names the owner has seen beside the private list, one by one. Any other, a new one too, is refused for a name that is nearly on it. */
+const SOUNDS_LIKE = new Set(['grandvenor-house', 'invisible-house', 'starbonne', 'vegas-modest'])
 /** Metres from a private home to its pin on the small globe, at the most. The pin has two decimals. */
 const PIN = 1000
 
 export function listFaults({ sites, maps, unsettled = [] }, { hidden, known = pins() } = {}) {
   const homes = sites.filter(({ home }) => home)
-  const found = [...sites.flatMap((site) => siteFaults(site, { hidden })), ...maps.flatMap((map) => mapFaults(map, homes))]
+  // the other places are inns and clubs that go by their real names, as the owner decided, so only the dreams are read for private ones
+  const found = [...sites.flatMap((site) => siteFaults(site, { hidden })), ...maps.flatMap((map) => mapFaults(map, homes)), ...known.filter(({ kind }) => kind !== 'places').flatMap((each) => toldFaults(each, { hidden, named: SOUNDS_LIKE.has(each.id) }))]
   // its own name is not looked up anywhere, so this is all that would tell of a pin left behind
   for (const home of homes) {
     const pin = known.find(({ id }) => id === home.id)

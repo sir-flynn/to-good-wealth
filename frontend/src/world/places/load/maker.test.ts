@@ -9,7 +9,7 @@ import type { Answer, Ask } from './placeWorker'
 function setUp(...answers: Answer[]) {
   const sent: Ask[] = []
   const worker = {
-    onmessage: null as ((event: { data: Answer }) => void) | null, onerror: null as (() => void) | null, terminate: vi.fn(),
+    onmessage: null as ((event: { data: Answer }) => void) | null, onerror: null as (() => void) | null, onmessageerror: null as (() => void) | null, terminate: vi.fn(),
     postMessage(message: Ask) {
       sent.push(message)
       const next = answers.shift()
@@ -42,6 +42,23 @@ it('notices a worker that falls over', async () => {
   const next = pieces.next()
   worker.onerror?.()
   await expect(next).rejects.toThrow('stopped')
+  expect(worker.terminate).toHaveBeenCalled()
+})
+
+it('notices an answer that cannot be read', async () => {
+  const { pieces, worker } = setUp()
+  const next = pieces.next()
+  worker.onmessageerror?.()
+  await expect(next).rejects.toThrow('cannot be read')
+  expect(worker.terminate).toHaveBeenCalled()
+})
+
+it('asks for nothing more once it was given up while the last piece was dealt with', async () => {
+  const { pieces, worker, sent, stop } = setUp({ piece: strip(0) }, { piece: strip(1) })
+  await pieces.next()
+  stop.abort(new Error('changed my mind'))
+  await expect(pieces.next()).rejects.toThrow('changed my mind')
+  expect(sent).toHaveLength(1)
   expect(worker.terminate).toHaveBeenCalled()
 })
 

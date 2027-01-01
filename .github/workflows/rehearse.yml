@@ -18,9 +18,9 @@ on:
 permissions:
   contents: read
 
-# A newer push makes the older run pointless.
+# A newer push makes the older run pointless, but not on main, where every run has a group of its own.
 concurrency:
-  group: rehearse-${{ github.ref }}
+  group: rehearse-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:

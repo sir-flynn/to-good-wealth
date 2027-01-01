@@ -12,9 +12,9 @@ on:
 permissions:
   contents: read
 
-# A newer push makes the older run pointless.
+# A newer push makes the older run pointless, but not on main: each of its commits is looked at, so every run there has a group of its own.
 concurrency:
-  group: check-${{ github.event_name }}-${{ github.ref }}
+  group: check-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -125,6 +125,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm ci --ignore-scripts --no-audit --no-fund # so that the tests bake a whole invented place too
         working-directory: frontend/tools/world/bake
+      - run: npm run world:folders # what is in a place's folder runs with full rights, so it is read before anything runs it
       - run: npm test
       - run: node ../design/table/owners.mjs . # every file that the table changes has one owner, and a piece changes only its own
         env:
@@ -133,9 +134,10 @@ jobs:
       # Maps of real places have licences of their own, and never go into git, nor into any commit that is not on main yet: what is taken out
       # again can still be fetched. On main itself those are the commits that have just come. On any other branch a newer push cancels the run of an
       # older one, so what has just come is not enough there.
-      - run: npm run world:guard -- --since "$SINCE"
+      - run: npm run world:guard -- --since "$SINCE" $ONTO
         env:
           SINCE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
+          ONTO: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && '--onto-main' || '' }} # on a branch it only warns of old positions of private homes
       - run: npm run build -- --manifest # checks the types first
       - run: npm run budget # the board stays as quick to fetch as it was, and the world comes by itself
 
@@ -171,10 +173,40 @@ jobs:
         if: ${{ !cancelled() }} # a fault in the step above must not hide one here
       - run: npm run world:places -- --draw --maps world/test --levels low,high # every finish of a drawn place, off the middle of its map
         if: ${{ !cancelled() }}
+      - run: npm run world:studio -- top-table --level low,medium --moods dusk # whoever builds a place sees it, without a graphics card too
+        if: ${{ !cancelled() }}
       - run: npm run towns:engines # every browser works out the same towns
         if: ${{ !cancelled() }}
       - run: npm run towns:table # both towns of a table of two are there, which the game itself would go on without
         if: ${{ !cancelled() }}
+
+  # Every shader of every place built by hand is made by a card and drawn with, in two halves, as each place takes some seconds without a real one.
+  shaders:
+    name: shaders (${{ matrix.part }})
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # each half says something of its own
+      matrix:
+        part: [1/2, 2/2]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run world:shaders -- --part "$PART"
+        env:
+          PART: ${{ matrix.part }}
 
   # A journey begins by itself, comes home whole, and gives way to the table. Apart from the rest, since every picture of a flight is drawn on the
   # processor.

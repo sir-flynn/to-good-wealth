@@ -4,6 +4,7 @@ import type { Pen, Square } from './kit/land/plan'
 import type { Ground } from './kit/land/survey'
 import type { Model } from './kit/parts'
 import type { View } from './kit/view'
+import type { Air } from './light/hours'
 import type { Lit } from './light/light'
 import type { Stood } from './plain/skyline'
 import type { Front } from '../planet/planet'
@@ -17,6 +18,10 @@ export interface Hand {
   within: readonly [low: readonly [x: number, y: number, z: number], high: readonly [x: number, y: number, z: number]]
   /** It stays this far above the ground. */
   above: number
+  /** The farthest it may stand towards so many degrees round, where that is less than elsewhere: what it cannot be brought to, it cannot be seen from. */
+  most?(round: number): number
+  /** Roofs, where there are any, that it rises above until it sees over them: farther than this from what it looks at, as that has a roof itself. */
+  over?: { roofAt(x: number, z: number): number | null; beyond: number }
 }
 
 /** The part of a place the page needs. */
@@ -31,7 +36,13 @@ export interface About extends Lit {
   /** Where a journey ends. */
   door: View
   views: Record<string, View>
+  /** Those of them that are composed anew for a screen held upright. */
+  upright?: Record<string, View>
   hand: Hand
+  /** Its own light, for a place built by hand on the ground of its pack. Others have the usual dusk. */
+  air?: Air
+  /** Metres above nought of the water that mirrors it. */
+  mirror?: number
   /** How the building stands against the map, in radians. */
   turn: number
   /** The two paintings of its ground, and the spot about which they give way to the maps. */

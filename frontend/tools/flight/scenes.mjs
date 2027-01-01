@@ -1,7 +1,7 @@
 // What can happen to somebody on a journey, each in a game of its own.
 import assert from 'node:assert/strict'
 import { sleep, until } from '../serve.mjs'
-import { arrived, askToGo, atTheBoard, away, button, goThere, home, isTheirMove, lookRound, PATIENCE, setOff, sitDown, sitDownTogether, wantTheWorld } from './table.mjs'
+import { arrived, askToGo, atTheBoard, away, button, home, isTheirMove, leaveAtLeisure, lookRound, PATIENCE, setOff, sitDown, sitDownTogether, wantTheWorld } from './table.mjs'
 
 const PHONE = { width: 390, height: 844 }
 
@@ -30,9 +30,7 @@ async function skipping(browser, url, how) {
 /** Somebody else asks for a pause while Ada is flying home at leisure. She is there in a moment, with the question before her. */
 async function needed(browser, url, how) {
   const [ada, ben] = await sitDownTogether(browser, url, how)
-  await goThere(ada)
-  await button(ada, 'Back to the board').click()
-  await button(ada, 'Skip to the board').waitFor()
+  await leaveAtLeisure(ada)
   await button(ben, 'Settings').click()
   await button(ben, 'Pause the game').click()
   const question = ada.tab.getByRole('group', { name: 'A pause' })
