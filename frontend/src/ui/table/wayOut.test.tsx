@@ -49,6 +49,11 @@ it.each([[1366, 768], [960, 560]])('keeps its words short enough for a card at %
   }
 })
 
+it('shortens the sums of a narrow card before they reach its edge, as they were measured in the page', () => {
+  const at960 = (passive: number, expenses: number) => /data-sums[^>]*>([^<]*)</.exec(draw(state([player({ finances: money(passive, expenses) })]), [960, 560]))![1]
+  expect([at960(820, 2050), at960(1305, 1450), at960(0, 2310), at960(1_234_567, 1_371_741), at960(-1_234_567, 7_305_000)]).toEqual(['£820 / £2,050', '£1,305/£1,450', '£0 of £2,310', '£1.2m/£1.4m', '-£1.2m/£7.3m'])
+})
+
 it('never says of somebody else that they are nearer than the server tells, and leaves the end of their bar open', () => {
   const near = money(1305, 1450) // as the server sends whoever covers nine tenths or all of it
   expect(wayOf(publicPlayer(bea({ finances: near })), false)).toEqual({ part: 0.9, percent: 90, more: true })
