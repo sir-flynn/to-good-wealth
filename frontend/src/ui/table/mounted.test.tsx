@@ -26,7 +26,7 @@ vi.mock('../../audio', () => ({ audio: { play: () => {} } }))
 // What only happens once something is really there: where the focus goes, and what is scrolled and measured.
 
 vi.hoisted(() => {
-  globalThis.matchMedia = ((query: string) => ({ matches: /portrait/.test(query), addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+  globalThis.matchMedia = ((query: string) => ({ get matches() { return /portrait/.test(query) ? innerWidth < innerHeight : innerWidth >= 960 && innerHeight >= 560 }, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
 })
 
 beforeAll(Cards.fetch) // which a game does as it opens
