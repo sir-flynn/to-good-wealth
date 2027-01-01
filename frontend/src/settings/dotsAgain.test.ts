@@ -40,8 +40,8 @@ function pictures(ms: number, seconds: number) {
   }
 }
 
-/** Presses a level as a finger, a mouse or the space bar does: a click always, and a change only where there is one. */
-function press(wanted: Quality) {
+/** Presses a level as a finger or a mouse does: a click always, and a change only where there is one. The space bar makes neither in Chromium where the level is chosen already. */
+function press(wanted: Quality, key?: string) {
   const page = mount(QualityChoice)
   const inside = (node: ReactNode): ReactElement<Record<string, unknown>>[] => {
     if (Array.isArray(node)) return node.flatMap(inside)
@@ -49,6 +49,10 @@ function press(wanted: Quality) {
   }
   const option = inside(page.render({})).find(({ key }) => key === wanted)!
   const { props } = inside(option).find(({ type }) => type === 'input')!
+  if (key) {
+    page.unmount()
+    return (props.onKeyDown as (event: object) => void)({ key, repeat: false, preventDefault() {} })
+  }
   ;(props.onClick as (() => void) | undefined)?.()
   if (!props.checked) (props.onChange as () => void)()
   page.unmount()
@@ -102,6 +106,17 @@ it.each(['auto', 'medium'] as const)('forgets what the board and every place had
   press(level)
   expect(held.map(({ side }) => side)).toEqual([1, 1, 1])
   expect(useSettings.getState().quality).toBe(level)
+})
+
+it('hears the space bar on the level that is chosen, and leaves every other key and level to the browser', () => {
+  const dots = dotsOf('board high', sidesFor(2))
+  dots.hear(true, 0)
+  press('high', 'Tab')
+  press('low', ' ')
+  expect(dots.side).toBeLessThan(1)
+  press('high', ' ')
+  expect(dots.side).toBe(1)
+  expect(useSettings.getState().quality).toBe('high')
 })
 
 it('gives nothing back where the page itself goes to another level', () => {

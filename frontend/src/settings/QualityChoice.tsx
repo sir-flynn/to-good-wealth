@@ -32,6 +32,11 @@ export function QualityChoice() {
               checked={quality === value}
               onChange={() => choose(value)}
               onClick={() => { if (quality === value) choose(value) }} // which is no change
+              onKeyDown={(event) => {
+                if (event.key !== ' ' || event.repeat || quality !== value) return
+                event.preventDefault() // not every browser makes a click of it where the level is chosen already
+                choose(value)
+              }}
             />
             <span>
               <span className={styles.name}>{name}</span>
