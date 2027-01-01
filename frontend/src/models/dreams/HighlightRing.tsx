@@ -59,7 +59,9 @@ const WIDTH = 0.6
 function buildHullRing(): BufferGeometry {
   const steps = 40
   const k = HULL / LENGTH
-  const at = (along: number, side: number): Spot => [(along - LENGTH / 2) * k, side * halfBeam(along) * k]
+  /** Her tender lies alongside aft, on the side towards the board, and the line swells out round both. */
+  const beside = (along: number) => 5.6 * Math.max(0, 1 - ((along - 9.5) / 17) ** 4)
+  const at = (along: number, side: number): Spot => [(along - LENGTH / 2) * k, side * (halfBeam(along) + (side < 0 ? beside(along) : 0)) * k]
   // out along one side from the middle of the stern to the bow, and back along the other
   const along = Array.from({ length: steps + 1 }, (_, i) => (LENGTH * i) / steps)
   const outline: Spot[] = [[(-LENGTH / 2) * k, 0], ...along.map(x => at(x, 1)), ...along.slice(0, -1).reverse().map(x => at(x, -1))]

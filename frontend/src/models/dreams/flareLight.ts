@@ -16,7 +16,7 @@ export function letFlareBe({ solid }: ModelGeometry): void {
   const k = LENGTH / HULL
   for (let column = 0; column < columns; column++) {
     const x = (x0 + (column + 0.5) / columns * width) * k + LENGTH / 2
-    const side = x < 24 ? Infinity : halfBeam(Math.min(LENGTH, x * 1.03)) - 0.7 // her terraces lie open, and her tender beside them
+    const side = halfBeam(Math.min(LENGTH, Math.max(0, x) * 1.03)) - 0.7
     for (let row = 0; row < rows; row++) if (Math.abs(z0 + (row + 0.5) / rows * depth) * k > side) crowns[row * columns + column] = 0
   }
 }

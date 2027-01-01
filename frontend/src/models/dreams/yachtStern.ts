@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
-import { FALLS, half, MAIN, PLATFORM, RISE, sheer, STAIR, waveEdge, WAVES } from '../../world/places/built/aqualot/lines'
+import { FALLS, half, MAIN, PLATFORM, QUARTER, RISE, sheer, STAIR, waveEdge, WAVES } from '../../world/places/built/aqualot/lines'
 import { box } from '../sculpt/box'
-import { finish } from '../sculpt/finish'
+import { finish, PATTERN } from '../sculpt/finish'
 import * as P from '../sculpt/palette'
 import type { Sculptor } from '../sculpt/Sculptor'
 import { type Fine, pane } from './yachtSkin'
@@ -12,7 +12,7 @@ const riser = finish('#d9c6cd', 0.5, { glow: 0.16 })
 const edgeLight = finish('#ffe3c2', 0.6, { glow: 2 })
 /** Water that runs, and water that falls: paler, and lit from behind. */
 const still = { ...P.poolWater, glow: 0.75 }
-const falling = finish('#b9b4dc', 0.18, { glow: 0.42 })
+const falling = finish('#a9addf', 0.18, { glow: 0.42, pattern: PATTERN.floodlit })
 /** Inside of her own side. */
 const inner = (x: number) => half(x, Math.max(1, sheer(x))) - 0.34
 
@@ -25,7 +25,7 @@ export function stern(s: Sculptor, fine: Fine): void {
   const places = Array.from({ length: across + 1 }, (_, i) => -1 + 2 * i / across)
   const at = (x: number, place: number, y: number) => [x, y, place * inner(x)] as const
   // the platform at the water, with a soft after end, and a line of light just above the sea
-  const back = (place: number) => 0.1 + 2.1 * Math.abs(place) ** 3.2
+  const back = (place: number) => 0.1 + (QUARTER - 0.1) * Math.abs(place) ** 3.2
   places.slice(1).forEach((b, i) => {
     const a = places[i]
     const wide = (place: number, x: number) => place * (half(x, 1.4) + 0.02)
@@ -41,11 +41,10 @@ export function stern(s: Sculptor, fine: Fine): void {
     const next = (place: number) => (n + 1 < WAVES ? waveEdge(n + 1, place) + 0.4 : DECK_FROM)
     places.slice(1).forEach((b, i) => {
       const a = places[i]
-      const LIP = fine === 'far' ? 0.3 : 0.13
-      const wet = Math.abs(a + b) / 2 < FALLS
+      const LIP = 0.13
       pane(s, [at(edge(a) + 0.16, a, y - RISE), at(edge(b) + 0.16, b, y - RISE), at(edge(b) + 0.16, b, y - 0.1), at(edge(a) + 0.16, a, y - 0.1)], riser, [0.1, 0.62])
       pane(s, [at(edge(a), a, y), at(edge(b), b, y), at(next(b), b, y), at(next(a), a, y)], P.teak)
-      pane(s, [at(edge(a), a, y - LIP), at(edge(b), b, y - LIP), at(edge(b), b, y), at(edge(a), a, y)], fine === 'far' && !wet ? edgeLight : P.teak)
+      pane(s, [at(edge(a), a, y - LIP), at(edge(b), b, y - LIP), at(edge(b), b, y), at(edge(a), a, y)], P.teak)
       if (fine !== 'far') pane(s, [at(edge(a) + 0.07, a, y - LIP - 0.13), at(edge(b) + 0.07, b, y - LIP - 0.13), at(edge(b) + 0.07, b, y - LIP), at(edge(a) + 0.07, a, y - LIP)], edgeLight)
     })
     falls(s, fine, n, y, edge, next)

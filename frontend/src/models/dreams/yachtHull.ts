@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { half, LENGTH, raked, sheer, WINDOW } from '../../world/places/built/aqualot/lines'
+import { half, LENGTH, QUARTER, raked, sheer, WINDOW } from '../../world/places/built/aqualot/lines'
 import type { Finish } from '../sculpt/finish'
 import { finish } from '../sculpt/finish'
 import * as P from '../sculpt/palette'
@@ -81,14 +81,14 @@ function portholes(s: Sculptor): void {
 
 export function yachtHull(s: Sculptor, fine: Fine): void {
   const high = fine === 'high'
-  const xs = stations(0, LENGTH, high ? 48 : fine === 'low' ? 28 : 20)
+  const xs = stations(QUARTER, LENGTH, high ? 48 : fine === 'low' ? 28 : 20)
   strake(s, xs, () => -1.2, () => 0.5, 1, bootStripe)
   strake(s, xs, () => 0.5, (x) => Math.max(0.8, knuckle(x)), high ? 6 : 3, P.hullWhite)
   strake(s, xs, (x) => Math.max(0.8, knuckle(x)), sheer, high ? 2 : 1, P.hullWhite, high ? 0.08 : 0)
   if (fine !== 'far') strake(s, stations(26, 108, high ? 36 : 18), (x) => knuckle(x) - 0.07, (x) => knuckle(x) + 0.09, 1, shadowLine, 0.1)
   // the edge of her side and its inner face, as far as somebody can look down on it
   const THICK = 0.36
-  const open = stations(0, WINDOW, high ? 34 : 16)
+  const open = stations(QUARTER, WINDOW, high ? 34 : 16)
   for (const side of [-1, 1]) for (let i = 0; i + 1 < open.length; i++) {
     const at = (x: number, out: number, down: number) => onSide(x, sheer(x), side, out).setY(sheer(x) - down).toArray()
     const [x0, x1] = [open[i], open[i + 1]]

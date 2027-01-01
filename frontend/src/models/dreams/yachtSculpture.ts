@@ -15,17 +15,22 @@ const edgeLight = finish('#ffe3c2', 0.6, { glow: 2.1 })
 const shade = finish('#a795a6', 0.6)
 const nonSlip = finish('#9d8ba0', 0.8)
 const marking = finish('#efe4ea', 0.6, { glow: 0.5 })
+/** Wood in the lounge: dark by day behind its glass. */
+const wood = finish('#7a5447', 0.8, { glow: 1 })
+const skylight = finish('#3a2a48', 0.12)
 const rail = finish('#cfc4d2', 0.3, { metalness: 0.3 })
 
 interface Roof { line: readonly Half[]; under: number; top: number; /** Teak lies on it from its after end to this station, with glass along the edge. */ teak?: number }
 
-/** A deck that reaches out over the one below: warm underneath, thin at its edge, with a line of light all along it. */
+/** A deck that reaches out over the one below: warm underneath, thin at its edge, with a line of light all along it. From afar its edge is plain white, or line and deck would run into one. */
 function roof(s: Sculptor, glass: Sculptor, fine: Fine, { line, under, top, teak }: Roof): void {
   const thick = top - under
-  const [lip, lit] = [under + thick * 0.45, fine === 'far' ? 0.32 : 0.12]
-  if (fine !== 'far') shell(s, line, [[-3.2, under - 0.01], [-0.9, under, 0.8]], soffit)
-  shell(s, line, [[fine === 'far' ? -2 : -0.9, under], [-0.14, lip - lit]], shade)
-  shell(s, line, [[-0.06, lip - lit], [-0.03, lip]], edgeLight)
+  const [lip, lit] = [fine === 'far' ? under - 0.25 : under + thick * 0.45, 0.12]
+  if (fine !== 'far') {
+    shell(s, line, [[-3.2, under - 0.01], [-0.9, under, 0.8]], soffit)
+    shell(s, line, [[-0.9, under], [-0.14, lip - lit]], shade)
+    shell(s, line, [[-0.06, lip - lit], [-0.03, lip]], edgeLight)
+  }
   shell(s, line, fine === 'high' ? [[0, lip], [0.03, top - 0.16], [-0.06, top - 0.04], [-0.24, top]] : [[0, lip], [0, top]], P.hullWhite, true)
   cap(s, moved(line, fine === 'high' ? -0.24 : 0), top, P.hullWhite)
   if (teak === undefined) return
@@ -75,13 +80,13 @@ function bow(s: Sculptor, glass: Sculptor, fine: Fine): void {
   cap(s, inside(head, WINDOW - 0.6, 110, 0.3), head + 0.02, soffit, { down: true, glow: 1.5 })
   // a round room clad in warm wood in the midst of it, a gallery half way up, and seats that look forward
   const core = outline(WINDOW - 3, 103, 7, { inset: 1.9, points: 18, round: 1, nose: 5, y: 9 })
-  shell(s, core, [[0, floor, 0.35], [0, 9.8, 0.95]], P.warmWall)
-  shell(s, core, [[0, 9.8, 0.5], [0, head, 1.55]], P.warmWall)
+  shell(s, core, [[0, floor, 0.35], [0, 9.8, 0.95]], wood)
+  shell(s, core, [[0, 9.8, 0.5], [0, head, 1.55]], wood)
   const gallery = moved(core, 0.95)
   cap(s, gallery, 9.9, P.warmFloor, { inner: core })
   cap(s, gallery, 9.7, soffit, { inner: core, down: true, glow: 1.3 })
   shell(s, gallery, [[0, 9.7], [0, 9.92]], edgeLight)
-  for (const [x, z] of [[105.2, 0.9], [105.2, -0.9], [98, 3.1], [98, -3.1], [93.5, 4], [93.5, -4]]) box(s, [x - 0.5, x + 0.5], [floor, floor + 0.7], [z - 0.6, z + 0.6], P.linen)
+  for (const [x, z] of [[105.2, 0.9], [105.2, -0.9], [107, 0]]) box(s, [x - 0.5, x + 0.5], [floor, floor + 0.7], [z - 0.6, z + 0.6], P.linen)
   for (const [x, z] of [[104.6, 0], [106.6, 0]]) box(s, [x - 0.16, x + 0.16], [head - 1.9, head - 1.55], [z - 0.16, z + 0.16], P.bulb)
 }
 
@@ -168,6 +173,13 @@ export function sculptYacht(s: Sculptor, glass: Sculptor, fine: Fine): void {
   pad(s, fine, 84.4)
   storey(s, glass, fine, { line: outline(53, 76.5, 4.3, { inset: 1, points, round: 4.5, nose: 6, y: 18 }), from: 16.7, to: 19.4, lit: 0.4, open: 61, deep: 2.2 })
   roof(s, glass, fine, { line: outline(46.5, 79, 5.5, { inset: 0.4, points, round: 7, nose: 7, y: 19 }), under: 19.4, top: 20, teak: 70 })
+  // dark glass let into the white roofs, which lights the rooms under them
+  const light = (x0: number, x1: number, z: number, wide: number, y: number) => box(s, [x0, x1], [y - 0.05, y + 0.06], [z - wide, z + wide], skylight)
+  if (fine !== 'far') {
+    for (const z of [-3.1, 3.1]) for (const x of [59, 63.5, 68]) light(x, x + 3.6, z * 1.62, 0.5, 16.7)
+    for (const z of [-1.5, 0, 1.5]) light(77.8, 82.4, z * 1.5, 0.8, 16.7)
+    for (const x of [99.6, 102.4]) light(x, x + 2, 0, 0.9 - (x - 99.6) * 0.1, COVER)
+  }
   mast(s, fine)
   if (fine !== 'far') aboard(s, fine)
 }

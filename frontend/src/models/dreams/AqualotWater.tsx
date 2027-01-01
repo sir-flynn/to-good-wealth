@@ -56,7 +56,9 @@ function buildStir(): BufferGeometry {
   for (const side of [-1, 1]) {
     const first = places.length / 2
     line.forEach(([x, w], i) => {
-      const [a, b] = [line[i - 1] ?? [x, -1], line[i + 1] ?? [x, -1]]
+      // the way out is evened over a few points, so that the ripples run round her quarters without a corner
+      const at = (n: number) => (n < 0 ? [line[-n][0], -line[-n][1]] : line[Math.min(n, line.length - 1)])
+      const [a, b] = [at(i - 3), at(i + 3)]
       const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
       const [nx, nw] = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long]
       for (const row of rows) {

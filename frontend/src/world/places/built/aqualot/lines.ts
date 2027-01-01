@@ -33,7 +33,9 @@ export function half(x: number, y: number): number {
 export const raked = (x: number, y: number) => x - 5.2 * (1 - Math.min(1, Math.max(0, (y + 1.2) / 13)) ** 1.5) * smooth(0.6, 1, x / LENGTH) ** 1.6
 
 /** The edge of her side: low at the platform, one long sweep up past the pool, a hardly seen dip amidships, up again, and down under the window of her bow. */
-export const sheer = (x: number) => 1.62 + 5.25 * smooth(1.5, 23.5, x) + 2.45 * smooth(19, 52, x) + 1.15 * smooth(58, 90, x) - 3.35 * smooth(91.5, 104, x)
+export const sheer = (x: number) => 1.62 + 5.6 * smooth(1, 23.5, x) + 2.1 * smooth(19, 52, x) + 1.15 * smooth(58, 90, x) - 3.35 * smooth(91.5, 104, x)
+/** Her side begins here, where the round after end of the platform meets it. */
+export const QUARTER = 2.2
 /** From here forward the window of the lounge in her bow stands on her side, one pane from the sill to the brow. */
 export const WINDOW = 89.5
 
@@ -56,11 +58,11 @@ export const WAVES = 5
 export const RISE = (MAIN - PLATFORM) / WAVES
 /**
  * The edge of each wave: how far forward it lies, for a place across her from -1 to 1. In the middle, where the water falls, it swells aft like a
- * tongue; on either side of that it draws back for the stair, and runs out along her side.
+ * tongue; on either side of that it draws back for the stair, and again where it meets her side, which is always the higher of the two.
  */
 export function waveEdge(wave: number, across: number): number {
   const s = Math.abs(across)
-  return 6.2 + wave * 2.7 - 1.75 * Math.exp(-((s / 0.33) ** 4)) + 1.15 * Math.exp(-(((s - 0.55) / 0.16) ** 2)) - 1.5 * smooth(0.74, 1, s)
+  return 6.2 + wave * 2.7 - 1.75 * Math.exp(-((s / 0.33) ** 4)) + 1.15 * Math.exp(-(((s - 0.55) / 0.16) ** 2)) + 1.2 * smooth(0.78, 1, s)
 }
 /** So much of the way across is water, and so much is stair. */
 export const FALLS = 0.3
