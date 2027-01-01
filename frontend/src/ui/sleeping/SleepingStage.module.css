@@ -3,6 +3,11 @@
   flex: 1 0 100%;
 }
 
+/* They follow the help above them, and never lie over it. */
+.answers > div {
+  position: static;
+}
+
 .told {
   display: flex;
   flex-direction: column;
