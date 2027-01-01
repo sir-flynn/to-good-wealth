@@ -76,7 +76,7 @@ flames are held to be the brightest thing near them, so after a change to exposu
 
 Dreams are sculpted in a worker, so the page never drops a frame for one (`src/models/dreams/load`). The last few are kept, a failed
 download is tried again until it works, with a bare plinth standing in, and a plot waits a second for a change of mind to settle. What nobody
-waits for any more is not made. Nothing
+waits for any more is not made. What takes long, as the rooms of the house do, is made in pieces that let others in (`bench.ts`). Nothing
 a dream uses may touch the page: no `document`, no `window`.
 
 Shared parts are in `src/models/kit`, in folders named after what they make. Several hold variants, because changing which one a
@@ -287,6 +287,8 @@ a field.
   little at a time (`preparation.ts`). Until it sets `shownQuality` (`useShownQuality`), the `understudy` is on the canvas: the old shapes and
   materials, in the places of the real ones, kept on the card however soon somebody lets go of them. So use `useShownQuality` for what belongs to the
   canvas or changes something that both levels draw with, and `whenUnseen` to let go of what the scene holds but no mesh does.
+- **Never wait for the graphics card without an end**: some say of a shader for ever that it is not ready, and a card may give up. `patience` says whether to go on
+  waiting, and `compileFor` has it within. Tell that one what is still `wanted`, or it makes what nobody will see. `npm run levels -- --stuck 30` imitates such a card.
 - Whatever joins the scene later passes the gate (`newcomers.ts`), which keeps it back until its shaders are there. What somebody else draws with a
   renderer of their own goes through `rehearse` first. `dreamStandIn` has the shaders of the dreams made before the dreams are there.
 - **A light more or fewer makes every shader in the scene anew.** Keep a lamp that is out, as `ActiveSpace` does. Several change parts of three.js by name:
