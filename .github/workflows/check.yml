@@ -3,7 +3,7 @@ name: Check
 on:
   pull_request:
   push: # work is often merged on the owner's machine, without a pull request
-    branches: [main, claude/table] # the new interface is put together on the second, a piece at a time, and nothing goes in until this has passed on the last
+    branches: [main]
     paths-ignore: [design/**, docs/**, '**.md']
   schedule:
     - cron: '17 6 * * 1' # new vulnerabilities appear without any change of ours

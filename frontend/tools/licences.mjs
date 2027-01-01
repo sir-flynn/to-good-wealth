@@ -40,8 +40,10 @@ async function shipped() {
 /** Versions are left out, so that an update changes this file only when it changes a licence. */
 function notice(name) {
   const folder = join(root, MODULES, name)
-  const { license, author, homepage } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'))
+  const { license: named, author, homepage } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'))
   const written = readdirSync(folder).find((entry) => /^licen[cs]e/i.test(entry))
+  const license = named ?? (written && readFileSync(join(folder, written), 'utf8').match(/^\s*(?:The )?(.+?) Licen[cs]e/)?.[1]) // as webgl-constants has it
+  if (!license) throw new Error(`Nobody knows what licence ${name} is on. Find out before it goes on the site.`)
   const by = typeof author === 'string' ? author : author?.name
   const text = written
     ? readFileSync(join(folder, written), 'utf8').replaceAll('\r\n', '\n').trim()
