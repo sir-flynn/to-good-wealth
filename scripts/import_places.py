@@ -3,7 +3,7 @@
 
 Usage: import_places.py [--exclude names.txt] map.kml > backend/internal/game/content/places.json
 
-Private places on the map stay off the board and out of this repository: list them, one name to a line, in a file that is not
+Private places on the map stay off the board and out of this repository: list them, one name to a line as the map has it, in a file that is not
 committed and pass it with --exclude.
 """
 import argparse
@@ -67,15 +67,25 @@ def places(root, excluded):
 
 
 def names_in(lines):
-    """The names on the private list, which may have a latitude and a longitude behind them, and lines that only allow a name."""
-    wanted = (line.strip() for line in lines)
-    return {re.sub(r",\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$", "", line) for line in wanted if line and not re.match(r"allowed:", line, re.I)}
+    """The names on the private list, which may have a latitude and a longitude behind them, and lines that only allow a name.
+
+    A position that cannot be read stops it, as the name would never be found with that behind it. Only the number of the line is told."""
+    names = set()
+    for n, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line or re.match(r"allowed:", line, re.I):
+            continue
+        name, lat, lng = re.fullmatch(r"(.*?)(?:,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?))?", line).groups()
+        if re.search(r"\d\.\d|°|\d,\d+\D+\d+,\d+\D*$", name) or (lat and (not name.strip() or abs(float(lat)) > 90 or abs(float(lng)) > 180)):
+            sys.exit(f"Line {n} of the private list has a position that cannot be read. Write a name, a latitude and a longitude, with commas between")
+        names.add(name.strip())
+    return names
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("map")
-    parser.add_argument("--exclude", type=argparse.FileType(encoding="utf-8"))
+    parser.add_argument("--exclude", type=argparse.FileType(encoding="utf-8-sig"))  # Windows puts a mark before the first name
     args = parser.parse_args()
     private = names_in(args.exclude) if args.exclude else set()
     json.dump(list(places(ET.parse(args.map).getroot(), EXCLUDED | private)), sys.stdout, ensure_ascii=False, indent=1)

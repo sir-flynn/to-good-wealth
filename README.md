@@ -158,7 +158,7 @@ The places come from a Google map. Export it as KML, then:
 scripts/import_places.py --exclude private-places.txt map.kml > backend/internal/game/content/places.json
 ```
 
-List any place that should stay private in `private-places.txt`, one name to a line; git ignores that file. Rebuild both halves afterwards: the server deals the places and the globe pins them.
+List any place that should stay private in `private-places.txt`, one name to a line, with a latitude and a longitude behind it if you like; git ignores that file. Rebuild both halves afterwards: the server deals the places and the globe pins them.
 
 </details>
 

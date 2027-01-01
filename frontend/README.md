@@ -126,7 +126,7 @@ yet. Somebody who has the archives unpacks them once in each checkout, and then 
 ```sh
 npm run world -- --from <folder of archives>
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
-npm run world:guard    # fails if map or survey data has got into git, or a picture that carries EXIF, XMP or text; -- --since origin/main looks into every commit since then too, and at what commits and tags say; "git config core.hooksPath .githooks" has it run before every push, and "git config tgw.unsaid <file>" looks there for names of your own that are never said
+npm run world:guard    # fails if map or survey data has got into git, a picture that carries EXIF, XMP, text or anything else besides the picture, or a film, a PDF or the like; -- --since origin/main looks into every commit since then too, and at what commits and tags say and what is pushed is called; "git config core.hooksPath .githooks" has it run before every push, and "git config tgw.unsaid <file>" looks there for names of your own that are never said
 npm run world:folders  # reads the folders of the places built by hand before anything runs them; npm test begins with it
 npm run world:studio -- top-table    # draws one of them with no map at all; docs/PLACES.md says how to build one
 npm run world:places   # shows a place that has been built, close to; -- --check tries it at every level, -- --pictures <dir> saves pictures of it, -- --views <dir> of every place, -- --draw only draws every one, or a few on the invented land with --maps world/test
