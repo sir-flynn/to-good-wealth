@@ -1,13 +1,13 @@
 // Draws every moment on the table at every size, with made-up states and no server, board or graphics card, and measures it: npm run table [words in a name]
 // It fails when something is cut, outside, under something else, too small or too pale, when an answer has to be scrolled to, or when a thing stands
-// more than 2px from where it is drawn in design/table/drawings. TABLE_PICTURES is a folder for pictures of it all, TABLE_SIZES some of the sizes, such
+// more than 2px from where it is drawn: tools/table/drawn.mjs. TABLE_PICTURES is a folder for pictures of it all, TABLE_SIZES some of the sizes, such
 // as 390x664,1366x768, and -- --keys goes through each moment with the keyboard and writes the order beside the pictures.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { build, preview } from 'vite'
 import { frontend, workFolder } from './serve.mjs'
+import { drawnIn } from './table/drawn.mjs'
 import { goThrough } from './table/keys.mjs'
 import { boxes, wrongs } from './table/measure.mjs'
 import { faults, MARK, THUMB } from './touch.mjs'
@@ -17,7 +17,6 @@ const FIRST = ['1366x768', '390x664', '390x844', '667x375']
 const SIZES = [...FIRST, '1366x650', '1280x720', '1024x768', '960x560', '1920x1080', '360x740', '844x390', '768x1024', '320x640']
 const ABREAST = 4
 const SLACK = 2
-const DRAWINGS = join(frontend, '../design/table/drawings')
 
 const args = process.argv.slice(2)
 const keys = args.includes('--keys')
@@ -34,7 +33,6 @@ const wrong = []
 async function pageOf(size) {
   const [width, height] = size.split('x').map(Number)
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', hasTouch: width < 960 })
-  await context.route(/^https?:\/\/(?!localhost|127\.)/, (route) => route.abort()) // the drawings ask for their letters elsewhere
   return context.newPage()
 }
 
@@ -42,10 +40,7 @@ async function pageOf(size) {
 async function held(moment, size, page) {
   const name = moment.drawing?.[size]
   if (!name) return []
-  const drawing = await pageOf(size)
-  await drawing.goto(pathToFileURL(join(DRAWINGS, `${name}.dc.html`)).href)
-  const [drawn, made] = [await drawing.evaluate(boxes), await page.evaluate(boxes)]
-  await drawing.context().close()
+  const [drawn, made] = [drawnIn(name), await page.evaluate(boxes)]
   const both = Object.keys(drawn).filter((each) => !moment.apart?.[each] && !moment.apart?.[`${each} ${size}`])
   return both.flatMap((each) => {
     if (!made[each]) return [`${each} is drawn in ${name} and is not there`]

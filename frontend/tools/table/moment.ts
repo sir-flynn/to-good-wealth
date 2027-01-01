@@ -11,7 +11,7 @@ export interface Drawn {
   show: () => ReactNode
   /** The sizes it is drawn at, as "390x664". All of them, unless it says so. */
   at?: string[]
-  /** A file in design/table/drawings that it is held against, by size, and what of it stands elsewhere, with why: by the name of a thing, or of a thing and a size. */
+  /** A drawing that it is held against, by size, as tools/table/drawn.mjs has it, and what of it stands elsewhere, with why: by the name of a thing, or of a thing and a size. */
   drawing?: Record<string, string>
   apart?: Record<string, string>
 }

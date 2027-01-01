@@ -84,30 +84,15 @@ export function wrongs() {
   return [...new Set(found)]
 }
 
-/** Runs in a drawing, or in the page: where each thing stands, by one set of names. */
+/** Runs in the page: where each thing stands, by the names of ui/table/places.ts. */
 export function boxes() {
   const at = {}
-  const put = (name, element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); at[name] ??= [left, top, right, bottom].map((n) => Math.round(n * 10) / 10) }
-  const drawn = document.querySelector('x-dc')
-  if (!drawn) {
-    for (const one of document.querySelectorAll('[data-thing]')) put(one.dataset.thing, one)
-    for (const one of document.querySelectorAll('li[data-seat]')) put(`seat ${one.dataset.seat}`, one)
-    const move = document.getElementById('current-move')
-    if (move) put(move.querySelector('article') ? 'card' : 'dice', move)
-    const sheet = document.querySelector('dialog[open]')
-    if (sheet) put('sheet', sheet)
-    return at
-  }
-  const NAMES = [[/^Your dream/, 'dream'], [/^Bank book/, 'book'], [/^Keys/, 'keys'], [/^Passport/, 'passport'], [/^Shares/, 'shares'], [/^Reputation/, 'plate']]
-  let seat = 0
-  for (const one of document.querySelector('x-dc > div').children) {
-    const label = one.getAttribute('aria-label') ?? ''
-    const name = NAMES.find(([words]) => words.test(label))?.[1]
-    if (name) put(name, one)
-    else if (/Look at their dream and money$/.test(label)) put(`seat ${++seat}`, one)
-    else if (one.tagName === 'SECTION') put('card', one)
-    else if (one.tagName === 'MAIN') put('sheet', one)
-    else if (/^Roll the/.test(one.innerText?.trim() ?? '') && one.matches('a, button')) put('dice', one)
-  }
+  const put = (name, element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); at[name] = [left, top, right, bottom].map((n) => Math.round(n * 10) / 10) }
+  for (const one of document.querySelectorAll('[data-thing]')) put(one.dataset.thing, one)
+  for (const one of document.querySelectorAll('li[data-seat]')) put(`seat ${one.dataset.seat}`, one)
+  const move = document.getElementById('current-move')
+  if (move) put(move.querySelector('article') ? 'card' : 'dice', move)
+  const sheet = document.querySelector('dialog[open]')
+  if (sheet) put('sheet', sheet)
   return at
 }
