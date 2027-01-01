@@ -95,7 +95,7 @@ export class Preparation {
     if (this.offScreen) {
       const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 })
       this.trial = { target, dispose: () => target.dispose() }
-    } else this.trial = new LikeScreen(4, 4, gl.getContextAttributes().antialias ? undefined : 0)
+    } else this.trial = new LikeScreen(4, 4, gl.getContextAttributes()?.antialias ? undefined : 0)
   }
 
   isKnown(thing: Drawn) {
