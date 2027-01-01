@@ -47,7 +47,7 @@ All drawn over the board: 118.1 KB before, **126.3** now, of 142.2. Part of that
 
 - **[Check](https://github.com/sir-flynn/to-good-wealth/actions/runs/53075351439) on `claude/table-g-clean` at `fefbf43d`**: every job passed but two, with the games in Chromium, Firefox and WebKit. Only this report came after.
   - `TestEveryOtherRace`, the two races of two that are known to be red.
-  - `world`: `towns:table` saw no town of one's own. It is the fault that `table-base` reports, in a step that never gets to the end of a game, and it passed when tried here on the same files. I have not proved that it is only the slow machine. Both jobs were started again; that run says how it went.
+  - `world`, the first time: `towns:table` saw no town of one's own, the fault that now and then comes and that `table-base` reports. It passed when the job was started again, and here. So only that race is red.
 - Here the types, all tests, the build, the budget, the owners, the guard, `go vet`, `smoke` and `smoke:phones` pass. `go test` was left to Check, as nothing of the server changed.
 - No test was weakened or skipped and no limit was raised.
 
