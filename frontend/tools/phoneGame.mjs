@@ -123,7 +123,7 @@ async function withoutExtras({ page, problems }) {
         return await page.evaluate(() => performance.getEntriesByType('resource').some(({ name, responseStatus, transferSize }) => /\/Extras-[^/]*\.js$/.test(name) && (responseStatus === 200 || transferSize > 0))) && 'asked for again'
       }, 'what did not load')
       if (how === 'offered in words') {
-        if (await words.isVisible()) await words.locator('..').getByRole('button', { name: 'Dismiss' }).tap() // or a card or a question lies where they would
+        if (await words.isVisible()) await words.locator('..').getByRole('button', { name: 'Dismiss' }).tap({ timeout: 10_000 }).catch(async (error) => { if (await words.isVisible()) throw error /* they go by themselves too */ }) // or a card or a question lies where they would
       }
       problems.push(...problems.splice(before).filter((line) => !grumbles.test(line)))
       console.log(`What did not load was ${how}`)
