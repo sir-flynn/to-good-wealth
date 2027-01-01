@@ -15,14 +15,15 @@ const BOARD = 'src/scene/GameCanvas.tsx'
 /**
  * What each part may weigh, gzipped. The board may grow by 15 KB from what it was before the world was begun. When other work
  * makes it larger with good reason, move BOARD_WAS in a commit that says so, and leave the 15 KB to the world.
- * The table may have 25 KB while it is being built, 12 of them for emblems, and 5 KB once all of it is there.
+ * The table may have 30 KB more than it had: 12 of them for emblems, and 5 for how near everybody is, the ways to look, news that
+ * goes once it is read, the unread post and the ticket to a real place, which came after the first real game.
  */
 export const PARTS = [
   { name: 'The board', from: BOARD, most: BOARD_WAS + 15 * KB },
-  { name: 'The world', from: ['src/world/index.ts', 'src/scene/world/World.tsx'], most: 120 * KB },
+  { name: 'The world', from: ['src/world/index.ts', 'src/scene/world/World.tsx'], most: 130 * KB }, // 9 of them are the list of all maps, which only a build with the real ones has,
   { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
   { name: 'The finish of Medium and above', from: ['src/scene/effects/composeFinish.ts', 'src/scene/effects/smoother.ts'], most: 52 * KB },
-  { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 25 * KB },
+  { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 30 * KB },
   { name: 'The cards', from: ['src/ui/table/stages/cards.tsx', 'src/ui/turn/Welcome.tsx'], most: 28.5 * KB }, // all that is dealt, with its pictures: by itself since 1 January 2027, fetched as soon as a game opens, and no more than a tenth over what it weighed
   { name: 'The sheets that are seldom opened', from: 'src/ui/table/sheets/rare.ts', most: 3.5 * KB },
   { name: 'The list of a last turn', from: 'src/ui/race/LastBuys.tsx', most: 2.5 * KB }, // on the last lap alone
