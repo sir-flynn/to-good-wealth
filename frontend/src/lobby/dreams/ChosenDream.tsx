@@ -1,40 +1,43 @@
 import type { Dream, Player } from '../../net/protocol'
-import { dreamTerms } from '../../ui/logic/dreamTerms'
 import { lookAlone } from '../../scene/store'
 import { SeeWhere } from '../../scene/world/SeeWhere'
 import { Button } from '../../ui/common/Button'
-import { Icon } from '../../ui/common/Icon'
 import { listOf } from '../../ui/logic/words'
 import styles from './ChosenDream.module.css'
 import { DreamPicture } from './DreamPicture'
+import { DreamTerms } from './DreamTerms'
 
-/** Where the keyboard is again once the panels are back. */
+/** Where the keyboard is again once the papers are back. */
 export const LOOK_CLOSELY = 'look-closely'
 
-const NBSP = '\u00a0'
+const NAMED = 2 // more names than this push out what it costs
 
 interface Props { dream: Dream; others: Player[]; onSurprise: () => void }
 
-/** Everything about the dream in view; it stays put while the pictures scroll beneath it. */
+/** The dream a player is saving for, as large as there is room for. Its words give way before what it costs. */
 export function ChosenDream({ dream, others, onSurprise }: Props) {
-  const sharing = others.filter((player) => player.dreamId === dream.id).map((player) => player.name)
-  const { value, pay } = dreamTerms(dream)
   return (
     <div className={styles.chosen}>
       <div className={styles.picture}><DreamPicture dreamId={dream.id} /></div>
-      <div className={styles.about} aria-live="polite">
-        <div className={styles.head}>
-          <h3 className={styles.name}>{dream.name}</h3>
-          <Button id={LOOK_CLOSELY} className={styles.look} onClick={() => lookAlone(true)}><Icon name="wide" size={16} weight={9} /><span>Look closely</span></Button>
-        </div>
-        <p className={styles.place}>{dream.location}{sharing.length > 0 && `. ${listOf(sharing)} chose this too.`}</p>
-        <p className={`${styles.blurb} ${dream.day ? styles.spare : ''}`}>{dream.blurb}</p>
-        {dream.day && <p className={styles.blurb}>{dream.day}</p>}
-        {dream.brings && <p className={styles.blurb}><strong>What it brings.</strong> {dream.brings}</p>}
+      <div className={styles.ways}>
+        <Button onClick={onSurprise}>Pick one for me</Button>
+        <Button id={LOOK_CLOSELY} onClick={() => lookAlone(true)}>Look closely</Button>
+        <SeeWhere placeId={dream.id} words="See the real place" />
       </div>
-      <SeeWhere placeId={dream.id} words="See the real place" className={styles.real} />
-      <p className={styles.needs}><span className={styles.value}>{value}</span> {pay} and{NBSP}{dream.stamps}{NBSP}stamps</p>
-      <button type="button" className={`button ${styles.surprise}`} onClick={onSurprise}>Pick one for me</button>
+      <div className={styles.about} aria-live="polite">
+        <h2 className={styles.name}>{dream.name}</h2>
+        <Place dream={dream} others={others} className={styles.place} />
+        <div className={styles.words}><Words dream={dream} /></div>
+        {dream.brings && <div className={styles.brings}><h3>What it brings.</h3><p>{dream.brings}</p></div>}
+        <div className={styles.terms}><DreamTerms dream={dream} /></div>
+      </div>
     </div>
   )
 }
+
+export function Place({ dream, others, className }: { dream: Dream; others: Player[]; className?: string }) {
+  const sharing = others.filter((player) => player.dreamId === dream.id).map((player) => player.name)
+  return <p className={className}>{dream.location}{sharing.length > 0 && `. ${sharing.length > NAMED ? `${sharing.length} others` : listOf(sharing)} chose this too.`}</p>
+}
+
+export const Words = ({ dream }: { dream: Dream }) => <><p>{dream.blurb}</p>{dream.day && <p className={styles.day}>{dream.day}</p>}</>

@@ -1,0 +1,80 @@
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.code {
+  font-size: 38px;
+  letter-spacing: 2px;
+  line-height: 48px;
+}
+
+.label {
+  display: block;
+  color: var(--quiet);
+  font: 500 16px/22px var(--albert);
+  letter-spacing: 0;
+}
+
+.copy {
+  min-width: 168px;
+  min-height: 48px;
+  border-width: 2px;
+  font-weight: 700;
+}
+
+.manual {
+  flex: 1 1 100%;
+  color: var(--quiet);
+  line-height: 1.35;
+}
+
+.link {
+  color: var(--words);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (orientation: landscape) and (min-width: 960px) and (max-height: 739px), (orientation: landscape) and (min-width: 960px) and (max-width: 1279px) {
+  .code {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .copy {
+    min-width: 0;
+  }
+}
+
+/* Along the top of a phone's table. */
+@media (orientation: portrait), (max-width: 959px), (max-height: 559px) {
+  .code {
+    font-size: 21px;
+    letter-spacing: 1px;
+    line-height: 26px;
+  }
+
+  .label {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .copy {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+
+  /* There is no room for all of it, though it is still read out. */
+  .rest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

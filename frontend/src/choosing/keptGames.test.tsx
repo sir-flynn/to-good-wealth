@@ -172,7 +172,7 @@ describe('on the first page', () => {
   it('there is no way to them until there is one', () => {
     expect(words(<PastGamesButton className="" />)).toBe('')
     keepGame(game('a'))
-    expect(words(<PastGamesButton className="" />)).toContain('Past games')
+    expect(words(<PastGamesButton className="" />)).toContain('Games on this device')
   })
   it('says how each went', () => {
     const page = words(<PastGamesList games={[game('a', 26, { place: 2, length: 'short' }), game('b', 0, { score: undefined, judged: 3, place: undefined, length: undefined })]} onDelete={() => {}} />)

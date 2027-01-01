@@ -2,15 +2,14 @@ import type { Layout } from '../../../ui/useLayout'
 import { type Insets, NO_INSETS } from '../framing'
 import type { Screen } from '.'
 
-const TABLET = 768
+/** The edge of the table on a laptop. */
+const EDGE = 100
 
-/** Before a game a phone's canvas gets only the space its panels leave, so panels stand in front of the wider layouts alone. */
-export function beforeTheGame(layout: Layout, screen: Screen, width: number, closeUp: boolean): Insets {
-  if (layout === 'portrait' && width >= TABLET) return { ...NO_INSETS, bottom: screen === 'welcome' ? 580 : 690 }
+/** Before a game a phone's canvas gets only the space that its papers leave, so they stand in front of a laptop's alone. There the board lies under what hangs from the top, and beside the one paper of the first page. A dream is only looked at closely with the papers folded away, which has edges of its own. */
+export function beforeTheGame(layout: Layout, screen: Screen, width: number, _closeUp?: boolean): Insets {
   if (layout !== 'laptop') return NO_INSETS
-  if (closeUp) return { ...NO_INSETS, left: 340, right: 420 }
-  // the board runs a little way under the panels, which keeps the horizon in the picture
-  return screen === 'welcome' ? { ...NO_INSETS, right: 300 } : { ...NO_INSETS, left: 150, right: 200 }
+  if (screen === 'welcome') return { ...NO_INSETS, top: 190, right: width < 1280 ? 432 : 520, bottom: EDGE }
+  return { ...NO_INSETS, top: 62, bottom: EDGE }
 }
 
 /** The most that the way back takes at the bottom while a dream is looked at in the lobby by itself. */

@@ -1,0 +1,18 @@
+.terms > span {
+  display: block;
+}
+
+.price {
+  margin-left: -1px;
+  font: 400 27px/34px var(--krona);
+}
+
+.needs {
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.value {
+  color: var(--quiet);
+  line-height: 22px;
+}

@@ -24,6 +24,7 @@
   aspect-ratio: 1;
   min-height: 44px;
   background: var(--plum);
+  color: var(--plaster);
   cursor: pointer;
 }
 
@@ -33,11 +34,11 @@
 
 .cell:has(:checked) {
   background: #7a5790;
-  box-shadow: inset 0 0 0 2.5px var(--lamplight);
+  box-shadow: inset 0 0 0 3px var(--lamplight);
 }
 
 .cell:has(:focus-visible) {
-  outline: 2px solid var(--plaster);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 

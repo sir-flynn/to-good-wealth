@@ -7,7 +7,7 @@ import styles from './Alone.module.css'
 
 interface Props { dream: Dream | undefined }
 
-/** What is left of the lobby while the panels are folded away and somebody looks at the model of a dream: its name, and the way back. */
+/** What is left of the lobby while the papers are folded away and somebody looks at the model of a dream: its name, and the way back. */
 export function Alone({ dream }: Props) {
   const back = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -21,7 +21,7 @@ export function Alone({ dream }: Props) {
     return () => removeEventListener('keydown', press)
   }, [])
   return (
-    <aside className={styles.bar} aria-label="The model of this dream">
+    <aside className={styles.bar} data-on="paper" aria-label="The model of this dream">
       <p role="status" className={styles.words}>
         <strong>{dream?.name}</strong>
         <span>Drag to turn it, and scroll or pinch to come closer.<span className={styles.keys}> The arrow keys, + and − do the same.</span></span>

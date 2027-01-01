@@ -1,0 +1,74 @@
+.pages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tabs {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+}
+
+.tab {
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  background: var(--dusk);
+  color: var(--plaster);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* The outline of a tab or a dream is not cut by what scrolls. */
+.content {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.content[data-more] {
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--lamplight);
+  outline-offset: -5px;
+}
+
+.tab[aria-selected='true']:focus-visible {
+  outline-color: var(--plum);
+}
+
+/* On its side the tabs are at the left, one over the other. */
+@media (orientation: landscape) {
+  .pages {
+    display: contents;
+  }
+
+  .tabs {
+    grid-area: tabs;
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+
+  .tab {
+    padding: 0 12px;
+    text-align: left;
+  }
+
+  .content {
+    grid-area: page;
+  }
+}
