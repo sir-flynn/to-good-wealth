@@ -2,6 +2,7 @@ import { useContext, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
+import { lookRound } from '../common/BayButton'
 import { newsSince } from '../logic/call'
 import { CallContext } from './CallContext'
 import { MOVE_PANEL } from './movePanel'
@@ -21,6 +22,7 @@ export function TurnBar({ onClose, roof }: { onClose: () => void; /** It stands 
   // Closing hands the focus back to whatever opened the sheet, so the move has to take it after that.
   const go = () => {
     flushSync(onClose)
+    lookRound(true) // or the dice would roll while the camera is away in the bay
     document.getElementById(MOVE_PANEL)?.focus({ preventScroll: true })
   }
 

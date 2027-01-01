@@ -57,6 +57,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   const away = useAway(s => s.place !== null)
   const jumps = useBoard(s => s.jumps)
   const alone = useBoard(s => s.alone)
+  const stopped = useBoard(s => s.picture === 'failed')
 
   const hold = useCallback((holding: boolean) => {
     held.current = holding // read before every picture, so it stops the very next one
@@ -64,7 +65,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
   }, [])
 
   return (
-    <div className={styles.scene}>
+    <div className={styles.scene} data-stopped={stopped || undefined}>
       <Canvas
         role="img"
         aria-label="The game board: a stone terrace on still water, with a globe at its centre and a modern house behind it"

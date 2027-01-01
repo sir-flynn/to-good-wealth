@@ -3,6 +3,9 @@ import { audio } from '../../audio'
 import type { GameState, Player } from '../../net/protocol'
 import { useMyMove } from '../../net/store'
 import { useBoard } from '../../scene/store'
+import { useGuide, visitTown } from '../../scene/town/guide'
+import { choose } from '../../scene/world/away'
+import { useDoor } from '../../scene/world/useWay'
 import { BayButton, lookRound } from '../common/BayButton'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
@@ -26,14 +29,21 @@ function useTakesOver() {
 }
 
 /** On the edge of the table while the camera is at the whole bay, a dream or the house: what is in view, and the way back. */
-export function BayStrip({ state }: { state: GameState }) {
+export function BayStrip({ state, me }: { state: GameState; me: Player }) {
   const wide = useBoard((board) => board.wide)
   const dream = useBoard(({ viewing }) => state.dreams.find(({ id }) => id === viewing?.dreamId)?.name)
   const { places: { form } } = usePlaces()
+  const towns = useGuide(({ open, toCome }) => open || toCome)
+  const beyond = useDoor()
+  const ways = wide && form === 'laptop' // a phone has them over the board, as the strip has no room
   const needed = useMyMove()
   const ref = useTakesOver()
   return (
-    <div className={styles.line}><Strip actions={<Button ref={ref} primary onClick={() => lookRound(true)}>Back to the board</Button>}>
+    <div className={styles.line}><Strip actions={<>
+      {ways && towns && <Button onClick={() => visitTown(me.id)}>Your town</Button>}
+      {ways && beyond && <Button onClick={() => choose(true)}>Look round the world</Button>}
+      <Button ref={ref} primary onClick={() => lookRound(true)}>Back to the board</Button>
+    </>}>
       {wide ? 'The whole bay.' : dream ? `${dream}.` : 'The house.'}{needed && (form === 'laptop' ? ' It is your turn at the table.' : ' It is your turn.')}
       {form === 'laptop' && <span className={styles.how}>{wide ? 'Press a dream or a town to go there. Drag to look round.' : 'Drag to look round.'}</span>}
     </Strip></div>

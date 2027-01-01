@@ -119,7 +119,7 @@ export function TableLayout({ state, me, moving, open }: LayoutProps) {
         const { nameOf, Shown } = FACES[name]
         return <Thing key={name} thing={name} name={nameOf(told, me)} slips={[...(plain[name] ?? []), ...slips[name]]} onOpen={() => open(OPENS[name])}>{(lies) => <Shown state={told} me={me} lies={lies} />}</Thing>
       })}
-      strip={hides ? <FoldedStrip waits={waitsIn(move)} paused={Boolean(state.pause?.on)} onShow={fold} /> : strip && (town ? <TownStrip state={state} me={me} /> : <BayStrip state={state} />)}
+      strip={hides ? <FoldedStrip waits={waitsIn(move)} paused={Boolean(state.pause?.on)} onShow={fold} /> : strip && (town ? <TownStrip state={state} me={me} /> : <BayStrip state={state} me={me} />)}
       seats={<Seats state={told} me={me} slips={slips.seats} onOpen={openSeat} />}
       corner={<><Brand /><Flag state={told} me={me} open={open} /><Corner open={open} /></>}
       board={<Beside state={state} me={me} open={open} beside={beside} high={dealt || bare ? 0 : height.stands} onNews={setNews} fold={upright && !strip ? { folded: !dealt && bare, onFold: fold } : null} />}

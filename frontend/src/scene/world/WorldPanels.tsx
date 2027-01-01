@@ -93,7 +93,7 @@ export function Panels({ destinations, globe, choosing, getting, ready, place, s
   const offered = !lobby && !choosing && !still && !needed && !problem && !getting && !atTown && !wide && (looksAt || offer)
   return (
     <>
-      {door && playing && !still && <button type="button" className={`button ${styles.door}`} data-on="paper" data-shown={(wide && !getting && !problem && at) || undefined} style={at ?? undefined} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
+      {door && playing && !still && <button type="button" className={`button ${styles.door}`} data-on="paper" data-shown={(wide && layout !== 'laptop' && !getting && !problem && at) || undefined} style={at ?? undefined} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
       {getting && <Notice {...notice} action={<Button onClick={stayHere}>Stay here</Button>}>{ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. ${lobby ? 'Go on choosing' : 'Play on'} meanwhile.`}</Notice>}
       {problem && !choosing && <Notice {...notice} action={<Button onClick={() => choose(false)}>Close</Button>}>{problem}</Notice>}
       {offered && at !== null && (

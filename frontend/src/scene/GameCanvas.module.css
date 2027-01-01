@@ -4,3 +4,8 @@
   overflow: hidden;
   touch-action: none;
 }
+
+/* The last picture of a graphics card that has given up would show pieces where they no longer are. */
+.scene[data-stopped] {
+  visibility: hidden;
+}

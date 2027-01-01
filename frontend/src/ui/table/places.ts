@@ -181,7 +181,7 @@ function side(w: number, h: number, { ring, seats, dealt, touched, story, strip 
   const left = alone ? 12 : Math.max(column + 12 + (narrow ? 12 : 26), w - 12 - 524)
   const high = Math.min(TALLEST, h - 80)
   if (dealt) at.card = [left, lower - high, w - 12, lower]
-  return { form: 'side', at, clear: { top: 52, bottom: 164, left: 0, right: dealt ? w - column - 26 : 0 }, sheet: [0, 56, w, h], tabs: 'left', edge: h - 128, emblem: dealt ? drawn(Math.min(112, high - 198)) : 0, scrolls: 0 }
+  return { form: 'side', at, clear: { top: strip ? 116 : 52, bottom: 164, left: 0, right: dealt ? w - column - 26 : 0 }, sheet: [0, 56, w, h], tabs: 'left', edge: h - 128, emblem: dealt ? drawn(Math.min(112, high - 198)) : 0, scrolls: 0 }
 }
 
 /** What gives way for a card, in this order: how high the two things are, the least of the board, whether there is an emblem, and the gap under the things. */

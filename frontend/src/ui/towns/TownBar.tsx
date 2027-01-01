@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Player } from '../../net/protocol'
-import { useMyMove } from '../../net/store'
+import { useGame, useMyMove } from '../../net/store'
 import { useBoard } from '../../scene/store'
 import { leaveTown, TOWN_BAR, useGuide, useRefusal, visitTown } from '../../scene/town/guide'
 import { Button } from '../common/Button'
@@ -25,12 +25,14 @@ export function TownBar({ players, myId }: { players: Player[]; myId: string }) 
     if (document.activeElement === document.body) button.current?.focus({ preventScroll: true })
     return () => { setTimeout(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>(`#${TOWN_BAR} button`)?.focus({ preventScroll: true }) }) }
   }, [asked])
+  const lost = useGame(({ status }) => status !== 'open')
   const blind = useBoard((board) => board.picture === 'failed')
   if (blind) return <NoPicture players={players} />
   if (!open && !toCome) return null
   const owner = players.find(({ id }) => id === at)
   const whose = owner && (owner.id === myId ? 'Your town' : `${owner.name}'s town`)
   const there = at !== null || hint
+  if (lost && layout === 'landscape' && !there) return null // what is said of the line lies here, and nobody can go there without one
   const closed = !at && refused !== null
   /** Asked for before there were any. */
   const coming = !open && wish !== null
