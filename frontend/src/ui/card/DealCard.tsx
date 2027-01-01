@@ -1,6 +1,7 @@
 import { type Ref, useEffect, useRef } from 'react'
 import { money } from '../../net/money'
 import type { Card, GameState, Player } from '../../net/protocol'
+import { GapNote } from '../afford/GapNote'
 import { Purchase } from '../afford/Purchase'
 import { SellerSays } from '../affairs/SellerSays'
 import { CheckFirst } from '../approach/ApproachChoice'
@@ -13,6 +14,7 @@ import { Offers, OfferWords, Places } from '../haggling/Offers'
 import { SellerNews, Story } from '../haggling/SellerNote'
 import { Thanks } from '../landmarks/Thanks'
 import { tightNote } from '../logic/affording'
+import { shortfall } from '../logic/borrowing'
 import { offerCopy, stageReward } from '../logic/cardCopy'
 import { isBought, isDeal, monthlyGain } from '../logic/cardMoney'
 import { type CardMoves, cardMoves } from '../logic/cardMoves'
@@ -43,7 +45,7 @@ export function DealCard(props: Props) {
   const { card, state, me, act, busy } = props
   const { open, toggle, whenSettled, goTo } = useUnfold<'offers' | 'places'>()
   const opener = useRef<HTMLButtonElement>(null)
-  const { form } = usePlaces().places
+  const { places: { form }, height } = usePlaces()
   const moves = cardMoves(card, state, me)
   const mine = state.turnId === me.id
   const turned = Boolean(card.offers?.length) && moves.accept !== null ? open : null
@@ -62,14 +64,19 @@ export function DealCard(props: Props) {
 
   const terms = termsOf(card, me, true)
   const lower = { card, state, me, act, busy }
+  const gap = moves.accept === 'offer' && !card.offers?.length ? shortfall(terms.cost, me, state) : null
+  const apart = gap && (form === 'side' || height <= 640) ? gap : null // the terms of a loan stand with the words, where the answers have no room for them
   return (
     <FittedCard
       key="deal" form="deal" {...look}
-      words={<DealWords {...props} moves={moves} terms={terms} />}
+      words={<>
+        {apart && <p><GapNote gap={apart} me={me} price={terms.cost} monthly={monthlyGain(card, me)} /></p>}
+        <DealWords {...props} moves={moves} terms={terms} />
+      </>}
       figures={!lost(card) && <DealFigures card={card} me={me} terms={terms} deciding={moves.accept !== null} tight={turned === 'places' || (moves.accept !== null && Boolean(card.approach) && !card.approach?.check) || (!card.offers?.length && moves.accept !== null && (terms.cost > me.cash || choosesQuarter(card, state)))} />}
       answers={
         turned === 'places' ? <Places {...lower} whenSettled={whenSettled} goTo={goTo} onBack={() => toggle('places')} />
-          : moves.finish && <DealAnswers {...lower} moves={moves} onTurn={() => toggle('offers')} onPlace={() => toggle('places')} opener={opener} />
+          : moves.finish && <DealAnswers {...lower} told={apart !== null} moves={moves} onTurn={() => toggle('offers')} onPlace={() => toggle('places')} opener={opener} />
       }
     />
   )
@@ -123,7 +130,7 @@ function DealFigures({ card, me, terms, deciding, tight: brief }: { card: Card; 
   )
 }
 
-function DealAnswers({ card, state, me, act, busy, moves: { accept, finish }, onTurn, onPlace, opener }: Props & { moves: CardMoves; onTurn: () => void; onPlace: () => void; opener: Ref<HTMLButtonElement> }) {
+function DealAnswers({ card, state, me, act, busy, moves: { accept, finish }, told, onTurn, onPlace, opener }: Props & { moves: CardMoves; /** What a loan would do stands elsewhere. */ told: boolean; onTurn: () => void; onPlace: () => void; opener: Ref<HTMLButtonElement> }) {
   const shared = { card, state, me, act, busy }
   const done = <Button primary={!accept} cue={accept ? 'ui-cancel' : 'ui-confirm'} disabled={busy} onClick={() => act({ type: 'done' })}>{finish}</Button>
   if (!accept) return done
@@ -131,7 +138,7 @@ function DealAnswers({ card, state, me, act, busy, moves: { accept, finish }, on
   if (card.offers?.length) return <>{survey}<HaggleOffer {...shared} onTurn={onTurn} onPlace={onPlace} opener={opener}>{done}</HaggleOffer></>
   return (
     <Purchase
-      even price={card.cost ?? 0} monthly={monthlyGain(card, me)} label={offerCopy(card, me, state).accept} state={state} me={me} act={act} busy={busy}
+      even talking={told} price={card.cost ?? 0} monthly={monthlyGain(card, me)} label={offerCopy(card, me, state).accept} state={state} me={me} act={act} busy={busy}
       yes={choosesQuarter(card, state) && <QuarterChoice {...shared} />} onBuy={() => act({ type: 'buy' })}
     >
       {survey}{done}

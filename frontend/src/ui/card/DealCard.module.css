@@ -48,6 +48,16 @@
   display: none;
 }
 
+/* A short bar would stand beside its words where the card is wide. */
+.figures dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.figures dd + dd {
+  grid-column: 1 / -1;
+}
+
 .figures dd + dd span {
   line-height: 20px;
 }

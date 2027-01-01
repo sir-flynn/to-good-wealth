@@ -52,6 +52,7 @@ const flat = holding({ id: 'flat', name: 'Flat with a balcony', price: 62_000, m
 const quote = { amount: 12_000, fee: 1380, cash: 10_620, monthly: 60, owed: 69_000 }
 const lent = { remortgages: [{ id: 'flat', name: flat.name, worth: 94_500, owed: 57_000, limit: 75, quotes: [quote] }] }
 const held = holding({ id: 'd', kind: 'shares', class: 'DRZL', name: 'Drizzle & Daughters', price: 12, mortgage: 0, cashflow: 0, qty: 400 })
+const losing = { finances: { passive: 230, income: 6303, expenses: 6173, cashflow: 130 } }
 const theirs = { turnId: 'rafe', waiting: ['rafe'] }
 const DRAWING = { apart: { passport: 'the drawing has two tops and no picture of the dream', shares: 'the drawing has two tops and no picture of the dream' } }
 const ALL: EmblemName[] = ['toast', 'laundry', 'car wash', 'storage', 'vending', 'online shop', 'food truck', 'certificate', 'terrace', 'flat', 'garage', 'student house', 'block', 'guest house', 'holiday let']
@@ -66,6 +67,8 @@ export const moments: Drawn[] = [
   show('offers', dealt(taxed), { press: 'Make an offer' }),
   show('offers with the money', dealt(taxed, { cash: 41_300 }), { press: 'Make an offer' }),
   show('offers beyond a loan', dealt({ ...taxed, cost: 90_000, mortgage: 30_000 }), { press: 'Make an offer' }),
+  show('deal that would lose money', dealt({ ...taxed, offers: undefined, cost: 14_000 }, losing)),
+  show('offers that would lose money', dealt(taxed, losing), { press: 'Make an offer' }),
   show('longest deal', dealt(longest, { cash: 123_456_789 })),
   show('longest deal and short', dealt(longest, { cash: 900 })),
   show('longest offers', dealt(longest, { cash: 900 }), { press: 'Make an offer' }),
@@ -94,7 +97,7 @@ export const moments: Drawn[] = [
   show('choose', evening({}, { phase: 'choose' })),
   show('choose after a loan', evening({}, { phase: 'choose', lastRoll: { seq: 1, playerId: 'me', dice: [4], ring: 'inner', from: 0, to: 4, borrowed: 3000 } })),
   show('others with a deal', evening({}, { phase: 'card', card: taxed, ...theirs })),
-  show('others with a seller who met halfway', evening({}, { phase: 'card', card: { ...taxed, offers: undefined, haggle: { asked: 120_000, offered: 65_000, answer: 'meet', reply: 'The seller winces, then writes a different number on the back of an envelope.' } }, ...theirs })),
+  show('others with a seller who met halfway', evening({}, { phase: 'card', card: { ...taxed, offers: undefined, price: 101_000, mortgage: 90_000, cost: 11_000, haggle: { asked: 120_000, offered: 65_000, answer: 'meet', reply: 'The seller winces, then writes a different number on the back of an envelope.' } }, ...theirs })),
   show('others with shares', evening({}, { phase: 'card', card: shares, ...theirs })),
   show('others with a buyer', evening({ holdings: [] }, { phase: 'card', card: buyer, ...theirs })),
   {
