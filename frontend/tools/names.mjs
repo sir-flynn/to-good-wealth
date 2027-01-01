@@ -27,6 +27,8 @@ export const NAMES = {
   move: /move$/,
   yourMove: 'Your move',
   roll: /^Roll/,
+  sued: /is taking you to court/,
+  settle: /^Settle/,
   showMove: /^Show the (card|pause)$/,
   carryOn: 'Carry on',
   carryOnAlone: /^Carry on$/,

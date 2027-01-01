@@ -79,6 +79,14 @@ export const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
 export const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)
 
+/** Settles with whoever takes them to court, by the line that opens the sheet of it. Nothing comes of it while there is other news to put away first. */
+async function answerCase({ page }, buttons, touch) {
+  const press = (what) => what[touch ? 'tap' : 'click']({ timeout: PRESS_PATIENCE }).then(() => true, () => false)
+  const line = buttons.filter({ hasText: NAMES.sued })
+  if (!(await line.count()) || !(await press(line.first()))) return false
+  return press(page.getByRole('dialog').getByRole('button', { name: NAMES.settle }))
+}
+
 /**
  * Presses the last button that can be pressed, which always moves the game on, or buys the dream when that is possible. It answers only
  * the `state` that has been looked at: a slow press must not land on what came next, and put it away before anybody has read it. `touch` is for a phone.
@@ -88,6 +96,7 @@ export async function takeTurn(person, state, { touch } = {}) {
   const { page } = person
   const buttons = page.getByRole('region', { name: NAMES.yourMove }).getByRole('button')
   if (!(await buttons.count())) return // still moving: waiting on a button now could press one that turns the dream down
+  if (state.phase === 'roll' && state.suits?.some(({ phase, toId }) => phase === 'served' && toId === person.id) && await answerCase(person, buttons, touch)) return // the dice are shut until then
   const win = buttons.filter({ hasText: NAMES.buyDream }).and(page.locator(':not([aria-disabled])'))
   const news = buttons.filter({ hasText: NAMES.carryOnAlone }) // about somebody else's dream, and in the way of the roll until it is read
   const target = (await win.count()) ? win : (await news.count()) ? news : state.phase === 'roll' ? buttons.filter({ hasText: NAMES.roll }).first() : buttons.and(page.locator(':not([aria-disabled])')).last()

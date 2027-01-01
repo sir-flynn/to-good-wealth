@@ -127,6 +127,19 @@ async function checkPause(asker, asked) {
   await page.setViewportSize(usual)
 }
 
+/** A window made wide has other buttons in its corner, and what the one that was there has opened stays. */
+async function checkWider(person) {
+  const { page } = person
+  const usual = page.viewportSize()
+  await page.setViewportSize({ width: 667, height: 375 })
+  await button(person, NAMES.corner).click()
+  await page.getByRole('dialog').waitFor()
+  await page.setViewportSize(usual)
+  await button(person, NAMES.corner).waitFor({ state: 'detached' })
+  await page.getByRole('dialog').getByRole('button', { name: NAMES.close }).click()
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+}
+
 /** Opens the reel from the welcome screen and presses its buttons to the end. It keeps still in these browsers, so Next moves it on. */
 async function watchReel(browser, url) {
   const eve = await sitDown(browser, 'Eve', { width: 1440, height: 900 })
@@ -203,6 +216,7 @@ async function play(browser, url) {
   let reader = first === ada ? bea : ada
   await checkSheetEdges(reader)
   await checkPause(first, reader)
+  await checkWider(ada)
   await openCorner(reader, NAMES.help)
   const questioned = new Set()
   let told = false

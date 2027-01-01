@@ -53,32 +53,26 @@ export function Flag({ state, me, open }: { state: GameState; me: Player; open: 
 /** What is not of the game itself: the post, help, sound and settings, or one button for all of them where there is less room. Without `open`, as while the points are counted, there is nothing to go to. */
 export function Corner({ open }: { open?: OpenPanel }) {
   const { places: { at }, width } = usePlaces()
+  const [shown, setShown] = useState<'settings' | 'all' | null>(null)
   if (!at.tools) return null
   const wide = at.tools[2] - at.tools[0] > 2 * THUMB
-  return (
-    <div className={styles.tools} style={{ top: at.tools[1], right: width - at.tools[2] }} data-place="tools">
-      {wide ? (
-        <>
-          {open && <IconButton icon="kind:approach" label={POST} onClick={() => open('letters')} />}
-          {open && <IconButton icon="help" label="How to play" onClick={() => open('help')} />}
-          <MuteButton />
-          <SettingsButton inGame />
-        </>
-      ) : <All open={open} />}
-    </div>
-  )
-}
-
-function All({ open }: { open?: OpenPanel }) {
-  const [shown, setShown] = useState(false)
   const go = (panel: PanelName) => () => {
-    setShown(false)
+    setShown(null)
     open?.(panel)
   }
   return (
     <>
-      <button type="button" className={styles.all} aria-label="Settings, sound and help" aria-haspopup="dialog" onClick={() => setShown(true)}><SettingsIcon /></button>
-      {shown && <SettingsDialog inGame ways={open && <><Button onClick={go('letters')}>{POST}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={() => setShown(false)} />}
+      <div className={styles.tools} style={{ top: at.tools[1], right: width - at.tools[2] }} data-place="tools">
+        {wide ? (
+          <>
+            {open && <IconButton icon="kind:approach" label={POST} onClick={() => open('letters')} />}
+            {open && <IconButton icon="help" label="How to play" onClick={() => open('help')} />}
+            <MuteButton />
+            <SettingsButton onOpen={() => setShown('settings')} />
+          </>
+        ) : <button type="button" className={styles.all} aria-label="Settings, sound and help" aria-haspopup="dialog" onClick={() => setShown('all')}><SettingsIcon /></button>}
+      </div>
+      {shown && <SettingsDialog inGame ways={shown === 'all' && open && <><Button onClick={go('letters')}>{POST}</Button><Button onClick={go('help')}>How to play</Button></>} onClose={() => setShown(null)} />}
     </>
   )
 }
