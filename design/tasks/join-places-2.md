@@ -29,3 +29,8 @@ The way home from a place may not pass through or close before what the place ha
 That is all: with these two every place is in. The count in `places.test` or wherever it is held has to say so, and no dream may still have a made place in place of a built one.
 
 **The studio on true land.** `tools/studio.mjs` hands a place only the maps that carry its own name (`only`), so those that lie in a neighbour's wider maps cannot be opened: `city-farm`, `stadium-box` and `grandvenor-house`, which use maps of `claridge-s` and `year-of-jets`. Take all maps that the place's own site file names, with a test. The game itself is right.
+
+## The maps have moved on
+`origin/life/maps` is finished at `2bba39d8`, with a green Check. Bring over what changed since `838320e8` (`git diff 838320e8 2bba39d8`), as you find it there: lists, lock, guards, hooks, workflows, baker, and the pins in `dreams.json` and `moments.json`. Nothing of the rules is in it. The spots and looks of public places that the first report wished for are met by it; `island-escape` stays as the list has it (look 258). The four homes now face as their houses were built, so no `TURN` changes. Afterwards `sites.json` and `world.lock.json` are equal to those of `life/maps` byte for byte.
+
+Places are also being mended on their true land, on a computer that has the maps: `origin/life/places-true`. Leave that branch alone: its changes are carried over to yours afterwards. So commit each place's folder by itself, and keep what you change in a folder small.
