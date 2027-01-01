@@ -48,6 +48,7 @@ export const NAMES = {
 
   // E: people, the race and the plate
   everything: 'What has happened',
+  theirCard: /Look at their dream and money$/,
   visitTown: /^Visit (?!your)/,
   finishEarly: 'Finish early',
 

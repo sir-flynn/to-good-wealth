@@ -87,7 +87,7 @@
   grid-template:
     'picture name action' auto
     'picture sum action' auto
-    'picture detail action' auto
+    'picture detail detail' auto
     'picture more more' auto / auto minmax(0, 1fr) auto;
 }
 

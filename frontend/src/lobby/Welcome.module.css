@@ -15,23 +15,30 @@
   pointer-events: auto;
 }
 
-/* It hangs from the top, as the place cards will. */
+/* The sky and the water are too pale to read on, so dusk has gathered in this corner of them. */
+.page::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0 auto auto 0;
+  width: 900px;
+  height: 660px;
+  background: radial-gradient(ellipse 100% 100% at 0 0, rgb(46 26 71 / 92%) 48%, rgb(46 26 71 / 0%));
+  pointer-events: none;
+}
+
 .head {
   grid-area: 1 / 1;
   align-self: start;
   justify-self: start;
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  max-width: 660px;
-  margin-right: 60px;
-  padding: calc(24px + var(--safe-top)) 32px 24px;
-  background: var(--dusk);
+  max-width: 320px;
+  padding-top: calc(36px + var(--safe-top));
 }
 
 .logo {
   flex: none;
-  width: 300px;
+  width: 270px;
+  margin-bottom: 20px;
 }
 
 .logo svg {
@@ -177,13 +184,11 @@
 /* A low or narrow laptop. */
 @media (orientation: landscape) and (max-width: 1279px) {
   .head {
-    gap: 24px;
-    margin-right: 32px;
-    padding-inline: 24px;
+    max-width: 280px;
   }
 
   .logo {
-    width: 200px;
+    width: 220px;
   }
 
   .pitch {
@@ -252,17 +257,22 @@
     pointer-events: auto;
   }
 
+  .page::before {
+    display: none;
+  }
+
   .head {
+    display: flex;
     grid-area: auto;
+    align-items: center;
     gap: 18px;
     max-width: none;
-    margin: 0;
     padding: 0;
-    background: none;
   }
 
   .logo {
     width: 168px;
+    margin: 0;
   }
 
   .pitch {

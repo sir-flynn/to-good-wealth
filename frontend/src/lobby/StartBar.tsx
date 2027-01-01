@@ -1,6 +1,8 @@
 import type { GameState, Player } from '../net/protocol'
 import { useGame } from '../net/store'
 import { Button } from '../ui/common/Button'
+import text from '../ui/common/text.module.css'
+import { useLayout } from '../ui/useLayout'
 import styles from './StartBar.module.css'
 import { startAdvice } from './starting'
 import { sendHeldChoices } from './useDraft'
@@ -13,6 +15,7 @@ export const StartBar = ({ state, me }: Props) => (state.hostId === me.id ? <Hos
 function HostBar({ state }: { state: GameState }) {
   const send = useGame((game) => game.send)
   const { may, words, without } = startAdvice(state)
+  const roomy = useLayout() === 'laptop' // or a long name takes three lines, and the words above have it
   return (
     <div className={styles.bar}>
       <p id="start-hint" role="status" className={styles.hint}>{words}</p>
@@ -25,7 +28,7 @@ function HostBar({ state }: { state: GameState }) {
               send({ type: 'start', without: without.ids })
             }}
           >
-            Start without {without.name}
+            {roomy ? `Start without ${without.name}` : <>Start without them<span className={text.hidden}>: {without.name}</span></>}
           </Button>
         )}
         <Button

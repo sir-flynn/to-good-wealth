@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { NAMES } from './names.mjs'
+import { until } from './serve.mjs'
 
 export const PATIENCE = 60_000 // without a graphics card, a scene that is new to the page can hold up everything else on it for half a minute
 export const PRESS_PATIENCE = 5_000 // a button must be seen to stay still for two pictures, and without a graphics card each can take a second
@@ -65,6 +66,14 @@ export async function openCorner(person, name) {
   await press(opener)
   if (inAll && name !== NAMES.settings) await press(person.page.getByRole('dialog').getByRole('button', { name }))
   return opener
+}
+/** Reads what comes before the first turn, such as the opening or news of a bot that has its dream already: a small window with a card out has only what that is about. `to` is what there is to be then. */
+export async function readAll(person, { to = NAMES.shares, patience } = {}) {
+  await until(async () => {
+    if (await button(person, to).count()) return true
+    await button(person, NAMES.carryOnAlone).first().click({ timeout: PRESS_PATIENCE }).catch(() => {})
+    return false
+  }, 'the whole table', patience)
 }
 export const see = ({ page }, words) => page.getByText(words).first().waitFor()
 

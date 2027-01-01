@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
 import { NAMES } from './names.mjs'
-import { button, isTheirMove, openCorner, PATIENCE, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { button, isTheirMove, openCorner, PATIENCE, PRESS_PATIENCE, readAll, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 
 const FULL = process.env.SMOKE_FULL === '1'
@@ -316,12 +316,7 @@ async function play(browser, server, screen) {
     await picture('opening')
     await checkPage(ada, 'The game')
     await checkDrawn(ada, 'The game')
-    // a phone with a card out has only what the card is about, and news of a bot that has won its dream already comes before the opening
-    if (screen !== 'laptop') await until(async () => {
-      if (await button(ada, NAMES.shares).count()) return true
-      await button(ada, NAMES.carryOn).first().click({ timeout: PRESS_PATIENCE }).catch(() => {})
-      return false
-    }, 'the whole table')
+    if (screen !== 'laptop') await readAll(ada)
     await checkSheets(ada, picture)
     breaking = true
     await checkDrop(ada, line)

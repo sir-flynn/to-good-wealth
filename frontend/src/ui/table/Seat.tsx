@@ -48,7 +48,7 @@ export function Seat({ onOpen, ...seat }: SeatProps & { onOpen: () => void }) {
         className={styles.seat}
         style={{ borderLeftColor: player.colour }}
         aria-haspopup="dialog"
-        aria-label={`${nameOf(seat)}.${slip ? ` ${slip.words}.` : ''} Look at their dream and money`}
+        aria-label={`${nameOf(seat)}.${slip ? ` ${slip.words}.` : ''} Look at ${me ? 'your' : 'their'} dream and money`}
         onClick={() => {
           audio.play('ui-click')
           onOpen()
@@ -100,7 +100,7 @@ function Small({ player, seat, points, standing, playing, me, letters }: SeatPro
   return style && (
     <span className={`${styles.small} ${short ? styles.letters : ''} ${playing ? styles.playing : ''}`} style={{ ...style, borderLeftColor: player.colour }} data-seat={seat + 1}>
       <span className={`${styles.name} ${!me && !short && isLong(player.name, style, 14) ? styles.long : ''}`}>{me ? 'You' : short ? player.name.slice(0, 2) : player.name}</span>
-      <span>{short ? points ?? '–' : letters && player.ring === 'outer' ? <><b>{points ?? '–'}</b>{standing && `, ${standing}`}</> : second(player, points)}</span>
+      <span>{short ? points ?? '–' : letters && player.ring === 'outer' ? <><b>{points ?? '–'}</b>{standing && `, ${standing.replace('level ', '')}`}</> : second(player, points)}</span>
     </span>
   )
 }

@@ -14,7 +14,7 @@ import { plural } from '../logic/words'
 import type { OpenPanel, PanelName } from '../panels'
 import { lastWords, secondLine } from '../race/raceWords'
 import styles from './Corner.module.css'
-import { fromTop, usePlace, usePlaces } from './usePlaces'
+import { fromTop, usePlaces } from './usePlaces'
 
 const THUMB = 44
 const POST = 'What has happened, and your letters'
@@ -52,12 +52,11 @@ export function Flag({ state, me, open }: { state: GameState; me: Player; open: 
 
 /** What is not of the game itself: the post, help, sound and settings, or one button for all of them where there is less room. Without `open`, as while the points are counted, there is nothing to go to. */
 export function Corner({ open }: { open?: OpenPanel }) {
-  const style = usePlace('tools')
-  const { places: { at } } = usePlaces()
-  if (!style || !at.tools) return null
+  const { places: { at }, width } = usePlaces()
+  if (!at.tools) return null
   const wide = at.tools[2] - at.tools[0] > 2 * THUMB
   return (
-    <div className={styles.tools} style={style} data-place="tools">
+    <div className={styles.tools} style={{ top: at.tools[1], right: width - at.tools[2] }} data-place="tools">
       {wide ? (
         <>
           {open && <IconButton icon="kind:approach" label={POST} onClick={() => open('letters')} />}

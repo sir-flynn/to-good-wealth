@@ -26,6 +26,7 @@
 }
 
 .words {
+  max-width: 58px; /* in two lines */
   font: 700 14px/16px var(--albert);
   text-align: left;
 }

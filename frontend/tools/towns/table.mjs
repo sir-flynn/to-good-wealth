@@ -9,11 +9,12 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launch } from '../browsers.mjs'
 import { NAMES } from '../names.mjs'
-import { buildPage, sleep, startServer, until, workFolder } from '../serve.mjs'
+import { readAll } from '../player.mjs'
+import { buildPage, startServer, until, workFolder } from '../serve.mjs'
 
 const PATIENCE = 60_000
-/** Longer than the camera takes, drawn at a few pictures a second. */
-const ARRIVES_MS = 4000
+/** With less motion the camera is there with the next picture, and without a graphics card each can take a second. So they are counted, and not the seconds. */
+const PICTURES = 12
 /** How much of the picture has to be green ground, from 0 to 1. Sea and sky have none of it at dusk, and a town between 0.07 and 0.5. */
 const LEAST_GREEN = 0.03
 const TOWNS = /\/assets\/Towns-/
@@ -48,7 +49,8 @@ async function sitDown(browser, url, viewport, before = () => {}) {
   await page.getByRole('button', { name: NAMES.create }).tap()
   await page.getByRole('button', { name: NAMES.addBot }).tap()
   await page.getByRole('button', { name: NAMES.start }).tap()
-  await page.getByRole('region', { name: NAMES.move }).waitFor()
+  // a bot may have gone first, and a turn of one's own that comes during a visit calls the camera home, as it should
+  await readAll(person, { to: NAMES.roll, patience: PATIENCE })
   return person
 }
 
@@ -68,11 +70,17 @@ async function greenIn({ page, paper }, name, area) {
 }
 
 async function isAt(person, name, words, area) {
-  await until(async () => person.problems.length || (await person.bar.innerText()).includes(words), `the bar to say ${words}`, PATIENCE)
+  const where = person.bar.getByRole('status') // the button is called the same before anybody has gone
+  await until(async () => person.problems.length || (await where.allInnerTexts()).some((said) => said.includes(words)), `the bar to say ${words}`, PATIENCE)
   assert.deepEqual(person.problems, [], `The console, on the way to ${words}`)
-  await sleep(ARRIVES_MS)
+  const began = Date.now()
+  await person.page.evaluate((count) => new Promise((done) => {
+    const next = () => (count-- > 0 ? requestAnimationFrame(next) : done())
+    next()
+  }), PICTURES)
+  const took = Date.now() - began
   const green = await greenIn(person, name, area)
-  console.log(`${name}: ${(green * 100).toFixed(0)}% green`)
+  console.log(`${name}: ${(green * 100).toFixed(0)}% green, ${PICTURES} pictures and ${took} ms after the bar said so`)
   assert(green > LEAST_GREEN, `There is no town to be seen at ${words}`)
 }
 
@@ -86,7 +94,7 @@ async function laptop(browser, url) {
   await button.tap()
   await isAt(person, 'mine', 'Your town', area)
   await button.tap()
-  await page.getByRole('button', { name: NAMES.everything }).tap()
+  await page.getByRole('button', { name: NAMES.theirCard }).tap()
   const visit = page.getByRole('button', { name: NAMES.visitTown })
   const theirs = (await visit.innerText()).replace('Visit ', '')
   await visit.tap()
@@ -120,7 +128,7 @@ async function phone(browser, url) {
   await isAt(person, 'phone', 'Your town', { left: 0.1, right: 0.9, top: 0.35, bottom: 0.7 })
   const move = page.getByRole('region', { name: NAMES.move })
   assert.equal(await move.count(), 0, 'The sheet lies over the town')
-  await page.getByRole('button', { name: NAMES.showMove }).tap()
+  await button.filter({ hasText: NAMES.backToBoard }).tap()
   await move.waitFor()
   await button.filter({ hasText: NAMES.yourTown }).waitFor()
   assert.deepEqual(problems, [], 'The console')
