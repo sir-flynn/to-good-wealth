@@ -9,7 +9,7 @@
   margin-bottom: calc(-1 * var(--edge, 0px));
   padding-bottom: var(--edge, 0px);
   z-index: 1;
-  background: var(--dusk);
+  background: var(--ground);
 }
 
 /* Fades out whatever is passing beneath. The panel makes it taller while there is more to scroll to. */
@@ -17,7 +17,7 @@
   content: '';
   position: absolute;
   inset: calc(-1 * var(--fade, var(--panel-gap, 14px))) 0 100%;
-  background: linear-gradient(transparent, var(--dusk));
+  background: linear-gradient(transparent, var(--ground));
   pointer-events: none;
 }
 

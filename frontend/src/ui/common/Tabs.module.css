@@ -6,7 +6,7 @@
   flex-wrap: wrap;
   gap: 0 24px;
   border-bottom: 1px solid var(--line);
-  background: var(--dusk);
+  background: var(--ground);
 }
 
 .tab {
@@ -25,12 +25,12 @@
 }
 
 .tab:hover {
-  color: var(--plaster);
+  color: var(--words);
 }
 
 .tab[aria-selected='true'] {
-  border-color: var(--lamplight);
-  color: var(--plaster);
+  border-color: var(--note);
+  color: var(--words);
 }
 
 .panel {

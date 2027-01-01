@@ -5,8 +5,8 @@
   min-height: 44px;
   padding: 0 14px;
   border: 0;
-  background: var(--dusk);
-  color: var(--plaster);
+  background: var(--ground);
+  color: var(--words);
   font-size: 15px;
   white-space: nowrap;
   cursor: pointer;
@@ -14,7 +14,7 @@
 }
 
 .button:hover {
-  color: var(--lamplight);
+  color: var(--note);
 }
 
 .button:focus-visible {

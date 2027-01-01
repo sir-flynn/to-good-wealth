@@ -19,8 +19,8 @@
 }
 
 .note {
-  color: var(--lamplight);
-  font-weight: 600;
+  color: var(--note);
+  font-weight: var(--note-weight);
 }
 
 .hidden {

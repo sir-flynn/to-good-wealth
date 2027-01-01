@@ -15,7 +15,7 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid var(--quiet);
+  border: 1px solid var(--button-line);
   border-radius: 50%;
   background: none;
   color: var(--soft);
@@ -32,8 +32,8 @@
 
 .button:hover,
 .button[aria-expanded='true'] {
-  border-color: var(--lamplight);
-  color: var(--lamplight);
+  border-color: var(--note);
+  color: var(--note);
 }
 
 .bubble {
@@ -45,8 +45,8 @@
   width: 100%;
   min-width: 240px; /* where the column is too narrow to read in */
   padding: 10px 14px;
-  background: var(--plaster);
-  color: var(--dusk);
+  background: var(--words);
+  color: var(--ground);
   font-family: var(--albert);
   font-size: 15px;
   font-weight: 400;

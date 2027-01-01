@@ -24,10 +24,10 @@
   flex: 1;
   min-width: 0;
   height: 44px;
-  border: 1.5px solid var(--quiet);
+  border: 1.5px solid var(--button-line);
   border-radius: 0;
   background: transparent;
-  color: var(--plaster);
+  color: var(--words);
   font-weight: 600;
   text-align: center;
   -webkit-user-select: text;
