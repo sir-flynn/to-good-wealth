@@ -1,14 +1,253 @@
-/* A page of the passport itself, so the stamps are ink on paper. */
-.page {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 18px;
-  padding: 20px 16px;
-  background: var(--plaster);
+.pages {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+  line-height: 22px;
 }
 
-.empty {
-  min-height: 112px;
-  border: 1.5px dashed var(--mauve);
+.pages[data-form='laptop'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 40px 32px;
+}
+
+.right {
+  padding-top: 30px;
+  padding-bottom: 0;
+}
+
+.pages[data-form='laptop'] .right {
+  box-shadow: -1px 0 0 1px var(--line); /* the fold, which goes as far down as the longer page */
+  clip-path: inset(0 0 0 -1px);
+}
+
+.head {
+  padding-bottom: 19px;
+  border-bottom: 1px solid var(--line);
+}
+
+.label,
+.quiet {
+  color: var(--quiet);
+}
+
+.count {
+  margin-block: -2px 4px;
+  font: 400 44px/54px var(--krona);
+}
+
+.count span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.none {
+  margin-bottom: 8px;
+  font: 400 26px/34px var(--krona);
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin-top: 23px;
+}
+
+/* The odd one stands in the middle. */
+.pages:not([data-stamps]) .stamps > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  max-width: 200px;
+}
+
+.pages[data-stamps] .stamps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pages .over.over {
+  margin: 0 0 22px;
+}
+
+.blank {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px;
+  color: var(--slip);
+}
+
+.blank svg {
+  width: min(230px, 50%);
+}
+
+.title {
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.right > p {
+  margin-bottom: 18px;
+}
+
+.empties {
+  --least: 40px;
+  --between: 28px;
+
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--least), 122px);
+  contain: size; /* as low as it must be, for the sake of what stands below */
+  gap: var(--between) 19px;
+  min-height: calc(var(--rows) * var(--least) + (var(--rows) - 1) * var(--between));
+  margin-block: 12px 26px;
+}
+
+.empties[data-many] {
+  --between: 14px;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 142px;
+  margin: auto -40px 0;
+  padding: 24px 40px 26px;
+  background: var(--slip);
+}
+
+.home h2 {
+  margin-bottom: 4px;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.home button {
+  --press: var(--ground);
+
+  flex: none;
+}
+
+.hotel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  align-self: stretch;
+}
+
+/* A phone, upright and on its side. */
+.pages[data-form='side'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pages:not([data-form='laptop']) .page {
+  padding: 16px 16px 20px;
+}
+
+.pages:not([data-form='laptop']) .right {
+  padding-bottom: 0;
+}
+
+.pages:not([data-form='laptop']) .label {
+  display: none; /* the cover says it */
+}
+
+.pages:not([data-form='laptop']) .count {
+  font-size: 34px;
+  line-height: 42px;
+}
+
+.pages:not([data-form='laptop']) .head {
+  padding-bottom: 13px;
+}
+
+.pages:not([data-form='laptop']) .stamps {
+  grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+  gap: 8px 6px;
+  margin-top: 16px;
+}
+
+.pages:not([data-form='laptop']) .right > p {
+  margin-bottom: 14px;
+}
+
+.pages:not([data-form='laptop']) .empties {
+  --least: 44px;
+
+  flex: none;
+  contain: none;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 44px;
+  gap: 8px;
+  min-height: 0;
+  margin-block: 0 20px;
+}
+
+.pages:not([data-form='laptop']) .home {
+  min-height: 0;
+  margin-inline: -16px;
+  padding: 16px 16px 20px;
+}
+
+.pages:not([data-form='laptop']) .title {
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+}
+
+.pages:not([data-form='laptop']) .blank {
+  display: none;
+}
+
+.pages[data-form='side'] .page {
+  padding-inline: 12px;
+}
+
+.pages[data-form='side'] .home {
+  margin: 16px -12px 0; /* not at the foot, as the stamps beside it may go on for long */
+  padding-inline: 12px;
+}
+
+.pages[data-form='upright'] .right {
+  flex: 1;
+  padding-top: 0;
+}
+
+/* A low phone: what stands at the foot has to be seen to be there. */
+@media (max-height: 700px) {
+  .pages[data-form='upright'] .page {
+    padding-top: 10px;
+  }
+
+  .pages[data-form='upright'] .right {
+    padding-top: 0;
+  }
+
+  .pages[data-form='upright'] .head {
+    padding-bottom: 8px;
+  }
+
+  .pages[data-form='upright'] .stamps {
+    margin-top: 10px;
+  }
+
+  .pages[data-form='upright'] .empties {
+    grid-auto-rows: 28px;
+    margin-bottom: 12px;
+  }
+
+  .pages[data-form='upright'] .home {
+    padding-block: 12px;
+  }
 }

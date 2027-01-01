@@ -12,6 +12,7 @@ import { card, dream, player, state } from '../logic/testState'
 import { SendGift } from '../gifts/SendGift'
 import { ChosenDream } from '../../lobby/dreams/ChosenDream'
 import { ActionPanel } from '../turn/ActionPanel'
+import { DreamOpened } from './DreamOpened'
 import { DreamPage } from './DreamPage'
 
 // The layouts ask the browser about its window as soon as they load.
@@ -86,6 +87,44 @@ describe('its page under Money', () => {
     expect(dreamSum(life())).toBeNull()
     expect(deedGain({ money: 5000, points: -1 })).toBe('+£5,000, -1 reputation')
     expect(soonWords({ text: '' })).toBe('')
+  })
+})
+
+describe('its picture, opened', () => {
+  const open = (me: Player, patch: Partial<typeof star> = {}) => words(markup(<DreamOpened state={state([me], { dreams: [{ ...star, ...patch }] })} me={me} onClose={() => {}} />))
+  it('is where the page is once it lies on the table', () => {
+    expect(sheetTabs(owner(), {}, true)).not.toContain('Your dream')
+  })
+  it('has what it costs here, its worth, what it brings and how far it is', () => {
+    const read = open(player({ ring: 'outer', cash: 900_000, pos: 2 }))
+    expect(read).toContain('£7,000,000 deposit and 8 stamps Worth £22m in this game')
+    expect(read).toContain('£900,000 of £7,000,000')
+    expect(read).toContain('0 of 8 stamps')
+    expect(read).toContain('2 spaces ahead. You buy it there.')
+    expect(read).toContain('What it brings Twice, somebody offers a fifth more.')
+    expect(read).toContain('See your dream')
+  })
+  it('counts what is put down, and today’s price when that is lower', () => {
+    const read = open(player({ ring: 'outer', cash: 900_000, reserved: 600_000 }), { now: 6_000_000 })
+    expect(read).toContain('£6,000,000 deposit and 8 stamps It was £7,000,000.')
+    expect(read).toContain('£1,500,000 of £6,000,000 £600,000 of it is put down already.')
+  })
+  it('says that The Grind comes first, and nothing of spaces there', () => {
+    const read = open(player())
+    expect(read).toContain('First you leave The Grind.')
+    expect(read).not.toContain('ahead')
+  })
+  it('tells what it did once it is theirs, and asks for nothing more', () => {
+    const read = open(owner({ dreamLife: life({ paydays: 1, money: 66_000, did: [{ turn: 3, text: 'They cut your line.', money: 66_000 }], soon: [{ in: 1, text: 'The film opens' }] }) }))
+    expect(read).toContain('You wake to gulls.')
+    expect(read).toContain('Yours, with 1 payday since')
+    expect(read).toContain('They cut your line. +£66,000')
+    expect(read).toContain('The film opens at your next payday')
+    expect(read).not.toContain('deposit')
+  })
+  it('opens with nothing in it from an older server, and with no dream at all', () => {
+    expect(open(owner({ dreamLife: undefined }), { brings: undefined, day: undefined })).toContain('Yours')
+    expect(open(player({ dreamId: '' as never }))).toContain('You have not chosen a dream.')
   })
 })
 

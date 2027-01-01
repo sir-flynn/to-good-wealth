@@ -26,5 +26,5 @@
 
 .dream:hover .name,
 .dream[aria-pressed='true'] .name {
-  text-decoration-color: var(--lamplight);
+  text-decoration-color: var(--note);
 }

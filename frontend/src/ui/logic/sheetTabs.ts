@@ -12,6 +12,7 @@ export type SheetTab = 'Accounts' | 'Your dream' | 'Cash' | 'Borrowing' | 'Pensi
  */
 export const MOVED: Partial<Record<SheetTab, PanelName>> = {
   // the picture of the dream
+  'Your dream': 'dream',
 
   // what the plate says about a name
 
