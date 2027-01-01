@@ -34,6 +34,7 @@ export const NAMES = {
   money: /Money and loans/,
   moneyOrCash: /Money and loans|^£/,
   growOrDoUp: /^(Grow it|Do it up)/,
+  whatYouOwn: 'What you own', // on the table a phone has this tab to press before anything owned or owed can be
 
   // C: the passport and the picture
   dreamPage: 'Your dream',

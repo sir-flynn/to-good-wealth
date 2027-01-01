@@ -9,6 +9,12 @@
   padding: 4px 6px;
 }
 
+/* Marked as the one that stands, and not as the one to press. */
+.rates > .chosen.chosen {
+  border-width: 3px;
+  background: var(--press);
+}
+
 .added {
   display: block;
   font-size: 14px;

@@ -24,13 +24,13 @@ export function HeadlineProgress(props: Props) {
 function ToFreedom({ state, me, onShowDream }: Props) {
   const { passive, expenses } = me.finances
   const dream = dreamOf(state, me)
+  const covered = grindProgress(me)
   return (
     <>
-      <p>Leaving The Grind<Explain about="leaving The Grind">You are out once your passive income is more than your expenses. The bar shows how much of them it covers.</Explain></p>
-      <ProgressBar value={grindProgress(me)} label="Expenses covered by passive income" />
-      <p className={hasEscaped(me) ? text.note : styles.togo}>
-        {hasEscaped(me) ? 'You leave at the start of your next turn.' : `${money(expenses - passive + 1)} a month to go`}
-      </p>
+      <h3 className={styles.title}>To leave The Grind<Explain about="leaving The Grind">You are out once your passive income is more than your expenses. The bar shows how much of them it covers.</Explain></h3>
+      <p className={hasEscaped(me) ? text.note : undefined}>{hasEscaped(me) ? 'You leave at the start of your next turn.' : 'Passive income has to be more than your expenses.'}</p>
+      <span className={styles.covered} role="img" aria-label={`Expenses covered by passive income: ${Math.floor(covered * 100)}%`}><span style={{ width: `${covered * 100}%` }} /></span>
+      <p className={styles.ends}><span><b>{money(passive)}</b> passive</span> {!hasEscaped(me) && <span>{money(expenses - passive + 1)} to go</span>} <span><b>{money(expenses)}</b> expenses</span></p>
       {dream && <DreamButton dream={dream} onShow={onShowDream} />}
     </>
   )

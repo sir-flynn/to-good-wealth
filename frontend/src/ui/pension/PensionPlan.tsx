@@ -37,7 +37,7 @@ export function PensionPlan({ me, pension, shut, act, busy }: Props) {
             return (
               <Button
                 key={option}
-                primary={option === rate}
+                className={option === rate ? styles.chosen : undefined}
                 aria-pressed={option === rate}
                 disabled={busy || (option !== rate && !canAfford(me, option))}
                 onClick={() => { if (option !== rate) act({ type: 'pension', amount: option }) }}

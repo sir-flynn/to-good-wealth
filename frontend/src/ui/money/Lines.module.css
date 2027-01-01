@@ -1,13 +1,21 @@
 .line {
   padding: 3px 0;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
-.main,
+.main {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .total {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
 }
 
 .main > span:first-child {
@@ -23,21 +31,4 @@
 .detail {
   color: var(--quiet);
   font-size: 14px;
-}
-
-.total {
-  padding-top: 7px;
-  border-top: 1px solid var(--line);
-  font-weight: 600;
-}
-
-@container (min-width: 620px) {
-  .many {
-    columns: 2;
-    column-gap: 32px;
-  }
-
-  .many .line {
-    break-inside: avoid;
-  }
 }

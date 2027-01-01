@@ -1,40 +1,10 @@
-.things {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px 32px;
-}
-
 /* Focus lands here only so that it is read out, and there is nothing to press. */
 .said:focus {
   outline: none;
 }
 
 .condition {
-  color: var(--lamplight);
-  font-size: 14px;
-}
-
-.small {
-  font-size: 14px;
-}
-
-.manage {
-  position: relative;
-  min-height: 34px;
-  margin-top: 4px;
-  padding: 3px 12px;
+  color: var(--note);
   font-size: 15px;
-}
-
-/* Room enough for a thumb, without pushing the lines apart. */
-.manage::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-@container (min-width: 1000px) {
-  .things {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  font-weight: var(--note-weight);
 }
