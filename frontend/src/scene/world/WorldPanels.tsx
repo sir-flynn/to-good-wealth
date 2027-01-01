@@ -1,11 +1,14 @@
-import { type CSSProperties, useEffect, useRef } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react'
 import { useMe, useMyMove } from '../../net/store'
 import { Button } from '../../ui/common/Button'
-import { Dialog } from '../../ui/common/Dialog'
 import { Notices } from '../../ui/common/Notices'
 import text from '../../ui/common/text.module.css'
+import { Opened } from '../../ui/table/Opened'
+import { Part } from '../../ui/table/Pages'
+import { type Layout, useLayout } from '../../ui/useLayout'
 import { Credits } from '../../world/credits/Credits'
 import type { Destination, Stage } from '../../world'
+import type { Insets } from '../camera/framing'
 import { useBoard } from '../store'
 import { useGuide } from '../town/guide'
 import type { Way } from './allowed'
@@ -23,11 +26,32 @@ import { wordsAt } from './words'
 import styles from './WorldPanels.module.css'
 
 const HAND = 'Drag to look round, and scroll or pinch to come closer.'
+const FINGERS = 'Drag to look round. Pinch to come closer.'
 const said = (name: string, stage: Stage | null) => {
   if (stage === 'turning') return `Setting off for ${name}`
   if (stage === 'out') return `Flying to ${name}`
   if (stage === 'home' || stage === 'over') return 'Flying home to your game'
   return name
+}
+
+const GAP = 8
+/** How much of an upright phone's board there has to be, with the line of small buttons at its foot. */
+const LEAST = { offer: 108, notice: 136 }
+
+/** No room for words with a button beside them. */
+const NARROW = 240
+
+/**
+ * Where something is offered over the board of a game: at the left of the line of small buttons at its foot, or on an upright phone at its top.
+ * Nothing where a card has all of the board, and nowhere in particular where there is no table.
+ */
+function besideBoard(cover: Insets | null, layout: Layout, least = LEAST.offer): CSSProperties | null | undefined {
+  if (!cover) return undefined
+  const { top, right, bottom, left } = cover
+  const margin = layout === 'landscape' ? 12 : layout === 'laptop' && innerWidth >= 1024 ? 32 : 16
+  const beside = { left: left + margin, maxWidth: Math.min(layout === 'landscape' ? 296 : 440, innerWidth - left - right - margin - 12) }
+  if (layout !== 'portrait') return least === LEAST.notice && beside.maxWidth < NARROW ? null : { ...beside, bottom: bottom + GAP }
+  return innerHeight - top - bottom < least ? null : { ...beside, top: top + GAP }
 }
 
 const invited = ({ name, dream, again }: Offer) => (dream ? `See your dream${again ? ' once more' : ''}` : `See where ${name} is`)
@@ -57,22 +81,24 @@ interface PanelsProps extends Pick<Away, 'destinations' | 'globe' | 'choosing' |
 export function Panels({ destinations, globe, choosing, getting, ready, place, stage, problem, still, playing, lobby, way, door, needed, offer }: PanelsProps) {
   const viewed = useBoard(({ viewing }) => viewing?.dreamId)
   const atTown = useGuide(({ at, hint }) => at !== null || hint)
+  const wide = useBoard((board) => board.wide)
+  const layout = useLayout()
+  const cover = useBoard((board) => board.cover)
+  const at = besideBoard(cover, layout)
+  const notice = { at: lobby ? undefined : besideBoard(cover, layout, LEAST.notice), lobby }
   if (place) return <AwayBar place={place} stage={stage} lobby={lobby} />
+  const looksAt = viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? viewed : null
+  const offered = !lobby && !choosing && !still && !needed && !problem && !getting && !atTown && !wide && (looksAt || offer)
   return (
     <>
-      {door && playing && <button type="button" className={styles.door} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
-      {getting && (
-        <p role="status" className={styles.notice} data-lobby={lobby || undefined}>
-          {ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. ${lobby ? 'Go on choosing' : 'Play on'} meanwhile.`}
-          <Button onClick={stayHere}>Stay here</Button>
-        </p>
+      {door && playing && !still && <button type="button" className={`button ${styles.door}`} data-on="paper" data-shown={(wide && !getting && !problem && at) || undefined} style={at ?? undefined} {...{ [WAY_IN]: 'door' }} onClick={() => choose(true)}>Look round the world</button>}
+      {getting && <Notice {...notice} action={<Button onClick={stayHere}>Stay here</Button>}>{ready === getting.id ? `${getting.name} is ready. You set off when nothing here needs you.` : `Getting ${getting.name} ready. ${lobby ? 'Go on choosing' : 'Play on'} meanwhile.`}</Notice>}
+      {problem && !choosing && <Notice {...notice} action={<Button onClick={() => choose(false)}>Close</Button>}>{problem}</Notice>}
+      {offered && at !== null && (
+        <div className={styles.offer} data-on="paper" data-over={!playing || undefined} style={at}>
+          {looksAt ? <SeeWhere placeId={looksAt} /> : offer && <Button {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>}
+        </div>
       )}
-      {problem && !choosing && <p role="status" className={styles.notice} data-lobby={lobby || undefined}>{problem} <Button onClick={() => choose(false)}>Close</Button></p>}
-      {!lobby && !choosing && !still && !needed && !problem && !getting && !atTown && (viewed && !offer?.again && destinations.some(({ id }) => id === viewed) ? (
-        <SeeWhere placeId={viewed} className={styles.offer} over={!playing} />
-      ) : offer && (
-        <Button className={styles.offer} data-over={!playing || undefined} {...{ [WAY_IN]: 'offer' }} onClick={() => show(way, offer.id)}>{invited(offer)}</Button>
-      ))}
       {way === 'still' && <p role="status" className={text.hidden}>{still && `Here is a picture of ${still.name}.`}</p>}
       {still && <StillPicture still={still} />}
       {choosing && <LookRound destinations={destinations} globe={globe} way={way} needed={needed} />}
@@ -80,11 +106,19 @@ export function Panels({ destinations, globe, choosing, getting, ready, place, s
   )
 }
 
+interface NoticeProps { at: ReturnType<typeof besideBoard>; lobby?: boolean; action: ReactNode; children: ReactNode }
+
+/** What becomes of a journey that was asked for. It is only read out where a card has all of the board. */
+function Notice({ at, lobby, action, children }: NoticeProps) {
+  if (at === null) return <p role="status" className={text.hidden}>{children}</p>
+  return <div role="status" className={styles.notice} data-on="paper" data-lobby={lobby || undefined} style={at}><p>{children}</p>{action}</div>
+}
+
 function LookRound({ destinations, globe, way, needed }: Pick<PanelsProps, 'destinations' | 'globe' | 'way' | 'needed'>) {
   const mine = useMe()?.dreamId
   const places = inOrder<Destination | Still>(way === 'still' ? STILLS : destinations, mine)
   return (
-    <Dialog title="Look round the world" onClose={() => choose(false)}>
+    <Opened title="Look round the world" onClose={() => choose(false)}>
       {way === 'ask' ? <Slowly /> : <p className={text.body}>{way === 'still' ? 'Pictures of the places, since nothing is to move or to be fetched here.' : 'Only you leave the table. Your seat is kept, and you are brought back if the others need you.'}</p>}
       {needed && <p role="status" className={text.note}>{needed === 'table' ? 'The table is waiting for you, so answer that first.' : 'The connection is lost, so this has to wait until it is back.'}</p>}
       <ul className={styles.places}>
@@ -96,12 +130,12 @@ function LookRound({ destinations, globe, way, needed }: Pick<PanelsProps, 'dest
               {wordsAt(place).map(words => <p key={words} className={text.quiet}>{words}</p>)}
               {'told' in place && 'credits' in place && <PlaceCredits {...place} />}
             </div>
-            <Button primary={place.id === mine || places.length === 1} cue="ui-confirm" aria-disabled={needed !== null} aria-label={way === 'still' ? `See the picture of ${place.name}` : `Fly there, to ${place.name}`} onClick={() => show(way, place.id)}>{way === 'still' ? 'See the picture' : 'Fly there'}</Button>
+            <Button cue="ui-confirm" aria-disabled={needed !== null} aria-label={way === 'still' ? `See the picture of ${place.name}` : `Fly there, to ${place.name}`} onClick={() => show(way, place.id)}>{way === 'still' ? 'See the picture' : 'Fly there'}</Button>
           </li>
         ))}
       </ul>
-      {globe.length > 0 && <section className={styles.globe}><h3>The globe on the board</h3><Credits credits={globe} extracts={[]} /></section>}
-    </Dialog>
+      {globe.length > 0 && <Part title="The globe on the board"><div className={styles.sources}><Credits credits={globe} extracts={[]} /></div></Part>}
+    </Opened>
   )
 }
 
@@ -112,16 +146,21 @@ function Slowly() {
   return (
     <>
       <p className={text.body}>This device has no graphics card to draw with, so flying to a real place may be slow here. The maps are fetched only if you want them.</p>
-      <Button primary className={styles.slowly} onClick={() => { useAway.setState({ slowly: true, choosing: false }) }}>Fetch them all the same</Button>
+      <Button className={styles.slowly} onClick={() => { useAway.setState({ slowly: true, choosing: false }) }}>Fetch them all the same</Button>
     </>
   )
 }
 
 const close = () => useAway.setState({ still: null, itself: false })
 
+/** What a postcard needs of the board, and the line of small buttons at its foot, which stays in reach. */
+const POSTCARD = { width: 300, height: 260, foot: 52 }
+
+/** A postcard over the board, beside which the game goes on. Where the board has no room for one, it is opened as everything else is. */
 function StillPicture({ still }: { still: Still }) {
   const { name, where, address } = still
-  const covered = useBoard(s => s.covered)
+  const cover = useBoard(s => s.cover)
+  const fits = !cover || (innerWidth - cover.left - cover.right >= POSTCARD.width && innerHeight - cover.top - cover.bottom - POSTCARD.foot >= POSTCARD.height)
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat || document.querySelector('dialog[open]')) return
@@ -131,16 +170,20 @@ function StillPicture({ still }: { still: Still }) {
     addEventListener('keydown', press)
     return () => removeEventListener('keydown', press)
   }, [])
+  const picture = <img src={address} alt={`${name} at dusk, with its windows lit`} width={1280} height={720} />
+  const words = (
+    <p className={styles.words}>
+      {fits && <strong>{name}</strong>}
+      <span>{where}</span>
+      {wordsAt(still).map(words => <span key={words}>{words}</span>)}
+    </p>
+  )
+  if (!fits) return <Opened title={name} closes="Close the picture" onClose={close}><div className={styles.opened}>{picture}{words}</div></Opened>
   return (
-    <aside className={styles.still} style={{ '--covered': `${covered ?? 0}px` } as CSSProperties} aria-label={`A picture of ${name}`}>
-      <img src={address} alt={`${name} at dusk, with its windows lit`} width={1280} height={720} />
-      <div className={styles.beside}>
-        <p className={styles.words}>
-          <strong>{name}</strong>
-          <span>{where}</span>
-          {wordsAt(still).map(words => <span key={words}>{words}</span>)}
-        </p>
-        <Button onClick={close}>Close the picture</Button>
+    <aside className={styles.still} style={cover ? { top: cover.top, right: cover.right, bottom: cover.bottom + POSTCARD.foot, left: cover.left } : undefined} aria-label={`A picture of ${name}`}>
+      <div className={styles.postcard} data-on="paper">
+        {picture}
+        <div className={styles.beside}>{words}<Button onClick={close}>Close the picture</Button></div>
       </div>
     </aside>
   )
@@ -158,6 +201,7 @@ function AwayBar({ place, stage, lobby }: { place: Destination; stage: Stage | n
   const { name, where } = place
   const mine = useMyMove()
   const itself = useAway(s => s.itself)
+  const layout = useLayout()
   const button = useKeyboardHere()
   const there = stage === 'there'
   const leaving = stage === 'home' || stage === 'over'
@@ -165,22 +209,21 @@ function AwayBar({ place, stage, lobby }: { place: Destination; stage: Stage | n
   return (
     <aside className={styles.away} aria-label="Away from the board">
       <div className={styles.notices}><Notices /></div>
-      <div className={styles.bar}>
+      <div className={styles.bar} data-on="paper">
         <p role="status" className={styles.words}>
-          <strong>{said(name, stage)}</strong>
-          {there && <span>{where}. {HAND}</span>}
+          <strong>{said(name, stage)}{mine && '. It is your turn at the table.'}</strong>
+          {there && <span>{where}. {layout === 'laptop' ? HAND : FINGERS}</span>}
           {stage === 'out' && <span>{itself ? 'Press the picture to go back to the board.' : 'Press the picture to be there at once.'}</span>}
-          {mine && <span className={text.note}>It is your turn at the table.</span>}
         </p>
         <Button
           ref={button}
-          primary={there}
+          primary={!leaving && !mine}
           // the second half of a double click on the way home is not a wish to miss it
           onClick={({ detail }) => { if (!leaving) goHome(); else if (detail < 2) wishFor('arrive') }}
         >
           {`${leaving ? 'Skip' : 'Back'} to the ${lobby ? 'lobby' : 'board'}`}
         </Button>
-        {mine && !leaving && <Button onClick={() => goHome(true)}>Take your turn</Button>}
+        {mine && !leaving && <Button primary onClick={() => goHome(true)}>Take your turn</Button>}
       </div>
     </aside>
   )

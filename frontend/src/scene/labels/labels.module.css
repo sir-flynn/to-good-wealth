@@ -24,6 +24,24 @@
   color: var(--quiet);
 }
 
+/* A name of the bay: a press goes there. */
+.button {
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 0;
+  line-height: 18px;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.button:hover {
+  background: var(--plum);
+}
+
 .lit {
   border-top: 3px solid var(--lamplight);
 }
@@ -33,5 +51,11 @@
     max-width: 180px;
     padding: 4px 9px 5px;
     font-size: 12.5px;
+  }
+
+  .button {
+    max-width: 124px;
+    font-size: 14px;
+    line-height: 16px;
   }
 }

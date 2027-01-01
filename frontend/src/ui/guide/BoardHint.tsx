@@ -27,7 +27,7 @@ export function BoardHint({ state }: { state: GameState }) {
     noteTold('board', true)
   }
   return (
-    <p className={styles.hint}>
+    <p className={styles.hint} data-on="paper">
       <span>{byHand() ? LOOK_AROUND.hand : LOOK_AROUND.mouse}</span>
       <IconButton icon="close" label="Close the tip" onClick={close} />
     </p>

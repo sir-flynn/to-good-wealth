@@ -1,0 +1,20 @@
+import { expect, it } from 'vitest'
+import { placeNames } from './bayNames'
+
+const clear = { top: 60, right: 0, bottom: 200, left: 0 }
+const name = (x: number, y: number) => ({ x, y, wide: 120, high: 44 })
+
+it('leaves a name where it belongs while there is room', () => {
+  expect(placeNames([name(200, 100), name(400, 100)], 800, 600, clear)).toEqual([{ x: 200, y: 100 }, { x: 400, y: 100 }])
+})
+
+it('moves the later of two that would lie on each other, or leaves it out', () => {
+  expect(placeNames([name(200, 100), name(210, 130)], 800, 600, clear)).toEqual([{ x: 200, y: 100 }, { x: 210, y: 154 }])
+  expect(placeNames([name(200, 100), name(210, 100)], 800, 600, clear)).toEqual([{ x: 200, y: 100 }, null])
+})
+
+it('keeps every name inside the window and off the table', () => {
+  expect(placeNames([name(10, 100), name(790, 100)], 800, 600, clear)).toEqual([{ x: 68, y: 100 }, { x: 732, y: 100 }])
+  expect(placeNames([name(400, 390), name(400, 30), name(900, 100)], 800, 600, clear)).toEqual([null, { x: 400, y: 70 }, null])
+  expect(placeNames([name(50, 100)], 100, 600, clear)).toEqual([null])
+})

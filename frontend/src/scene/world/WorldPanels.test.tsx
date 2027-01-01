@@ -11,6 +11,9 @@ import { STILLS } from './stills'
 import { NOT_CONNECTED } from './words'
 import { Panels, WorldPanels } from './WorldPanels'
 
+vi.hoisted(() => {
+  globalThis.matchMedia = ((asked: string) => ({ matches: asked.includes('960px'), /* a laptop */ addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
+})
 vi.mock('virtual:world-there', () => ({ default: { fine: false, light: false, trial: false } })) // the same with and without maps on this machine
 
 const hotel = { id: 'the-gleneagles-hotel', name: 'Gleneagles', where: 'Scotland', told: 'Modelled from maps.', credits: [], extracts: [] }
