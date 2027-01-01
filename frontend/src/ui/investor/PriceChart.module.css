@@ -99,10 +99,19 @@
   }
 }
 
+/* Seven figures do not fit side by side, and the earlier reports have them all. */
+@media (max-width: 374px) {
+  .many .bars li:not(:first-child, :last-child) > span {
+    visibility: hidden;
+  }
+}
+
 /* Where there is no room beside the bars, the words go below them. */
 :global([data-form='side']) .chart {
   --tall: 72px;
+}
 
+:global([data-form='side']) .chart:has(.paid) {
   padding-bottom: 24px;
 }
 
