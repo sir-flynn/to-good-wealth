@@ -1,0 +1,11 @@
+# A deal does not do its own sums
+
+Branch `claude/next-sums`. Read `next-rules.md` first. Yours: `frontend/src/ui/card/`, `ui/haggling/`, `ui/logic/` for deals, `docs/RULES.md` and the help where they speak of it.
+
+A card for something to buy now says "£29,500 to pay now" and beside it "-£1,000 every month". So a bad deal gives itself away: nobody has to think. Seeing it for oneself is what this game is about.
+
+1. **Show what goes into the sum and not what comes out.** In the same place, the same colour and the same order for every deal, good or bad: what it brings in each month (rent, takings) and what goes out each month (mortgage, upkeep, staff, service charge), each called by its own name, without a sign, a colour or a word such as "costs you" that judges it. A player can work it out in their head from what is on the face of the card. Nothing needed for the sum is hidden or only under "More about it", and it is never misleading: if something else changes the month (a loan for it, tax, an empty month) say so too. Deals that pay are shown in the same way, or the difference gives it away.
+2. Look for every other place that says the answer before the player has decided, and bring them in line: "More about it" ("Costs you each month"), the coverage after the purchase, the warning that the month would be short, what a loan would do, tips, the words of an offer and of haggling, the label of the button, words for a screen reader, the story of the card, what a bot or the log says, and the film at `/about`. Things that are not deals (a car, a splurge, a residency, insurance, a baby) are costs openly, and stay so. So does what somebody already owns.
+3. **Nobody may be led into ruin without a word.** Keep the warning where a purchase would make somebody unable to pay their next payday, without naming the sum for the deal. The words afterwards ("How well you chose", the first payday, the thing in "Keys") may say plainly how it turned out.
+4. Does the server send each part (rent, mortgage and running costs)? If not, send them from what is known there, in the public state, and hold them to add up to `cashflow` in a test over every deal. The rules, the amounts and the bots stay as they are.
+5. A small, friendly way for a beginner: in the first round or two a tip may say "Take what goes out from what comes in", without doing it for them.
