@@ -3,6 +3,8 @@ import { boxText, settle, typed } from '../logic/amounts'
 import { Button } from './Button'
 import styles from './QuantityStepper.module.css'
 
+const LONG = 7 // letters, past which a figure has to be smaller to show whole
+
 interface Props {
   label: string
   value: number
@@ -16,6 +18,7 @@ interface Props {
 /** An amount to nudge or type. While it is being typed the box shows just that, even nothing, and the amount follows as near as it can. */
 export function QuantityStepper({ label, value, max, unit = 1, step = unit, onChange }: Props) {
   const [draft, setDraft] = useState<string | null>(null)
+  const shown = boxText(draft, value, unit, max)
   const set = (next: number) => {
     setDraft(null)
     onChange(settle(next, unit, max))
@@ -24,10 +27,10 @@ export function QuantityStepper({ label, value, max, unit = 1, step = unit, onCh
     <div className={styles.row} role="group" aria-label={label}>
       <Button className={styles.nudge} cue="ui-tick" aria-label="Fewer" disabled={value <= unit} onClick={() => set(value - step)}>−</Button>
       <input
-        className={styles.input}
+        className={`${styles.input} ${shown.length > LONG ? styles.long : ''}`}
         inputMode="numeric"
         aria-label={label}
-        value={boxText(draft, value, unit, max)}
+        value={shown}
         onFocus={(event) => event.target.select()}
         onChange={(event) => {
           const text = typed(event.target.value)

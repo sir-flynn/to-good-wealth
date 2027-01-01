@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react'
+import { audio } from '../../audio'
+import { money } from '../../net/money'
+import styles from './Folder.module.css'
+
+interface Props { name: string; chosen: boolean; onChoose: () => void; icon?: ReactNode; price?: number; /** Under the name. */ words?: string; children?: ReactNode; label?: string }
+
+/** One thing in the folder: a row of the page at the left, or a tab where there is only one page. */
+export const Choice = ({ name, chosen, onChoose, icon, price, words, children, label }: Props) => (
+  <li>
+    <button
+      type="button"
+      className={styles.choice}
+      data-choice
+      aria-current={chosen ? 'page' : undefined}
+      aria-label={[name, price !== undefined && `${money(price)} a share`, words, label].filter(Boolean).join(', ')}
+      onClick={() => {
+        audio.play('ui-click')
+        onChoose()
+      }}
+    >
+      {icon}
+      <span className={styles.named}><span className={`${styles.name} ${name.split(' ').length > 2 ? styles.long : ''}`}>{name}</span>{words && <span className={styles.words}>{words}{children}</span>}</span>
+      {price !== undefined && <span className={styles.sum}>{money(price)}</span>}
+    </button>
+  </li>
+)

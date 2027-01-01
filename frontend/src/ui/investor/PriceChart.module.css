@@ -1,0 +1,169 @@
+.chart {
+  --tall: 106px;
+
+  position: relative;
+  display: flex;
+}
+
+.bars {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 12px;
+  align-items: flex-end;
+  min-width: 0;
+  margin-right: 104px; /* where the words about the line stand */
+  border-bottom: 2px solid var(--plum);
+}
+
+.bars li {
+  flex: 0 1 auto;
+  width: 72px;
+  min-width: 0;
+  text-align: center;
+  line-height: 22px;
+}
+
+.bars i {
+  display: block;
+  height: max(2px, calc(var(--share) * var(--tall)));
+  background: var(--mauve);
+}
+
+.bars li:last-child {
+  font-weight: 700;
+}
+
+.bars li:last-child i {
+  background: var(--plum);
+}
+
+/* A figure is read over the line that passes behind it. */
+.bars li > span {
+  position: relative;
+  z-index: 1;
+  padding-inline: 2px;
+  background: var(--ground);
+}
+
+.paid {
+  position: absolute;
+  right: 0;
+  bottom: calc(2px + var(--share) * var(--tall));
+  left: 0;
+  border-top: 2px dashed var(--ink);
+  line-height: 20px;
+}
+
+.paid > span {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: max-content;
+  min-width: 92px;
+  white-space: nowrap;
+}
+
+.paid > span > span {
+  display: block;
+}
+
+.over > span {
+  top: auto;
+  bottom: 4px;
+}
+
+.many .bars {
+  gap: 6px;
+}
+
+:global([data-form='laptop'][data-tabs='top']) .chart {
+  --tall: 56px;
+}
+
+:global([data-form='upright']) .chart {
+  --tall: 96px;
+}
+
+:global([data-form='upright']) .bars {
+  gap: 9px;
+}
+
+:global([data-form='upright']) .many .bars {
+  gap: 4px;
+  font-size: 14px;
+}
+
+@media (max-height: 700px) {
+  .chart.chart {
+    --tall: 50px;
+  }
+}
+
+/* Where there is no room beside the bars, the words go below them. */
+:global([data-form='side']) .chart {
+  --tall: 72px;
+
+  padding-bottom: 24px;
+}
+
+:global([data-form='side']) .bars {
+  gap: 6px;
+  margin-right: 0;
+}
+
+:global([data-form='side']) .paid {
+  position: static;
+}
+
+:global([data-form='side']) .paid::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: calc(26px + var(--share) * var(--tall));
+  left: 0;
+  border-top: 2px dashed var(--ink);
+}
+
+:global([data-form='side']) .paid {
+  border: 0;
+}
+
+:global([data-form='side']) .paid > span {
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: auto;
+}
+
+:global([data-form='side']) .paid > span > span {
+  display: inline;
+}
+
+.small {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  align-items: flex-end;
+  width: 52px;
+  height: 52px;
+  padding: 4px 2px 2px;
+  border-bottom: 2px solid var(--plum);
+}
+
+.small i {
+  flex: 1;
+  min-width: 2px;
+  background: var(--mauve);
+}
+
+.small i:last-child {
+  background: var(--plum);
+}
+
+.plain {
+  gap: 4px;
+  padding: 10px 10px 9px;
+  border: 1.5px solid var(--mauve);
+  background: var(--plaster);
+}
