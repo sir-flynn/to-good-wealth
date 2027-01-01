@@ -9,7 +9,7 @@ import { readLock } from './check.mjs'
 import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { mapFile } from './fixtures.mjs'
 import { writeTar } from './tar.mjs'
-import { closeSpots, oldSpotsSince, strays, straysSince, tellsClosely, unsaidSince } from './guard.mjs'
+import { closeSpots, oldSpotsSince, strays, straysSince, tellsClosely, toldSince, unsaidSince } from './guard.mjs'
 import { besides } from './nearby.mjs'
 import { copiedIn, outlineIn } from './outlines.mjs'
 import { readUnsaid, unsaidIn } from './unsaid.mjs'
@@ -438,6 +438,55 @@ it('refuses a photograph outside the folders of our own', () => {
   const names = ['frontend/src/world/places/built/isle/plan.png', 'docs/plan.jpg', 'frontend/public/plan.JPEG', 'plan.png'].map((name) => put(name, 'x'))
   expect(strays(root, names)).toEqual(names.map((name) => `${name}: a picture outside the folders of our own`))
   expect(strays(root, ['docs/images/hero.jpg', 'design/reports/house/hall.jpg', 'frontend/public/social.jpg', 'frontend/public/icons/icon.png'].map((name) => put(name, 'x')))).toEqual([])
+})
+
+it('refuses a picture that says more than it shows, whatever it is called and wherever it is', () => {
+  const size = (n, little) => { const four = Buffer.alloc(4); little ? four.writeUInt32LE(n) : four.writeUInt32BE(n); return four }
+  const all = (...parts) => Buffer.concat(parts.map((part) => (typeof part === 'string' ? Buffer.from(part, 'latin1') : part)))
+  const png = (...chunks) => all('\x89PNG\r\n\x1a\n', ...['IHDR', ...chunks, 'IDAT', 'IEND'].map((kind) => all(size(3), kind, 'abc', size(0))))
+  const webp = (...chunks) => { const body = all('WEBP', ...['VP8X', ...chunks].map((kind) => all(kind, size(3, true), 'abc\0'))); return all('RIFF', size(body.length, true), body) }
+  const part = (kind, words) => all(Buffer.from([0xff, kind, 0, words.length + 2]), words)
+  const drawn = all(part(0xda, 'x'), Buffer.from([1, 0xff, 0, 0xff, 0xd3, 0xe1, 0xff, 0xd9]))
+  const jpeg = (...parts) => all('\xff\xd8', part(0xe0, 'JFIF\0'), part(0xe2, 'ICC_PROFILE\0'), ...parts, drawn)
+  const avif = (words) => all(size(20), 'ftypavif', size(0), words)
+  const plain = { 'a.png': png('iCCP', 'tIME'), 'a.webp': webp('ICCP'), 'a.jpg': jpeg(), 'b.jpg': avif('meta') }
+  const names = (pictures) => Object.entries(pictures).map(([name, bytes]) => put(`docs/images/${name}`, bytes))
+  expect(strays(root, names(plain))).toEqual([])
+  const telling = {
+    'c.png': png('eXIf'), 'd.png': png('tEXt'), 'e.png': png('zTXt'), 'f.webp': png('iTXt'), 'g.png': all(png(), 'more'),
+    'h.webp': webp('EXIF'), 'i.webp': webp('XMP '), 'j.webp': all(webp(), 'more'),
+    'k.jpg': jpeg(part(0xe1, 'Exif\0\0')), 'l.jpg': jpeg(part(0xe1, 'http://ns.adobe.com/xap/1.0/')), 'm.jpg': jpeg(part(0xfe, 'by me')), 'n.jpg': jpeg(part(0xed, 'Photoshop 3.0')), 'o.jpg': all(jpeg(), 'more'),
+    'p.jpg': avif('infe Exif'), 'q.jpg': all('GIF89a', '\x21\xfeby me'), 'r.webp': webp('<x:xmpmeta'),
+  }
+  const found = strays(root, names(telling))
+  expect(found.map((each) => each.split(':')[0])).toEqual(names(telling))
+  for (const each of found) expect(each).toContain('a picture that carries')
+})
+
+it('reads what commits and tags say of themselves as it reads a file', { timeout: 60_000 }, () => {
+  as('init', '-q')
+  put(LIST, JSON.stringify({ sites: [SEA], maps: [] }))
+  const start = kept()
+  const say = (words) => { as('commit', '-q', '--allow-empty', '-m', words); return as('rev-parse', 'HEAD') }
+  say('Two sizes, 41.28 and then 1, 2, 3 and 133.5')
+  as('tag', '-a', 'fine', '-m', 'The first release, 1.2.3')
+  expect(toldSince(root, start)).toEqual([])
+  const told = say('Move the isle\n\nIt was at -41.28, -133.5')
+  const clean = say('Nothing to see')
+  as('tag', '-a', 'v1', '-m', 'With the isle at 41.28 S, 133.5 W')
+  as('tag', 'at-41.28,-133.5')
+  const places = Array.from({ length: 10 }, (_, i) => `${i + 3}.${12345 + i}`).join(', ')
+  const list = say(`Ten of them: ${places}`)
+  const found = toldSince(root, start)
+  expect(found).toHaveLength(4)
+  expect(found).toEqual(expect.arrayContaining([{ what: told.slice(0, 8), line: 3 }, { what: list.slice(0, 8), line: 1 }, { what: `the tag ${as('rev-parse', 'v1').slice(0, 8)}`, line: expect.any(Number) }, { what: `the tag ${clean.slice(0, 8)}`, line: 1 }]))
+  // as before a push of a tag that is nowhere else yet
+  expect(toldSince(root, clean, as('rev-parse', 'v1'))).toEqual([expect.objectContaining({ what: expect.stringContaining('the tag') })])
+  for (const where of [{}, { GITHUB_ACTIONS: 'true' }]) {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [join(REPOSITORY, 'frontend/tools/world/guard.mjs'), '--in', root, '--since', start], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', ...where } })
+    expect([status, stderr]).toEqual([1, expect.stringContaining('says of itself')])
+    expect(stdout + stderr).not.toMatch(/41\.2|133\.5|12345/)
+  }
 })
 
 it('is quick, whatever it is given', () => {

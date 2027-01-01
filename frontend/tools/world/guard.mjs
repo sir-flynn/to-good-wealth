@@ -1,5 +1,6 @@
 // Fails when map or survey data has got into git: npm run world:guard. Everything of that sort travels in an archive, with its licence beside it.
-//   --since <commit>   also looks at every file of every commit since then, as what was added and taken out again can still be fetched
+//   --since <commit>   also looks at every file of every commit since then, as what was added and taken out again can still be fetched, and at
+//                      what those commits and their tags say of themselves
 //   --to <commit>      the last of them, where that is not the one that is checked out
 //   --onto-main        fails for a private home that one of those commits has more closely than the list may, or elsewhere than it does now, and does
 //                      not only remark on it. Bring such work to main as one new commit, as a merge would take the old ones along
@@ -18,6 +19,7 @@ import { MAGIC, open } from '../../src/world/maps/pack.ts'
 import { besides } from './nearby.mjs'
 import { EXTRACT, onlyInvented } from './notices.mjs'
 import { copiedIn, outlineIn } from './outlines.mjs'
+import { saidIn } from './pictures.mjs'
 import { readUnsaid, unsaidIn } from './unsaid.mjs'
 
 const INVENTED = 'frontend/world/test/'
@@ -115,6 +117,8 @@ function whyNot(name, beginning, all, beside) {
   if (RAW.test(name)) return 'raw numbers, such as heights'
   if (PAINTED.test(name) && !OUR_PICTURES.some((folder) => name.startsWith(folder))) return 'a picture as maps are painted, outside the folders of our own'
   if (PHOTOGRAPH.test(name) && name !== BESIDE_THE_PAGE && !OUR_PHOTOGRAPHS.some((folder) => name.startsWith(folder))) return 'a picture outside the folders of our own'
+  const said = saidIn(start, all)
+  if (said) return `a picture that carries ${said}, which may say where it was taken`
   const words = wordsOf(start, all)
   const line = words && !PLACES.has(name) ? beside(words)[0] : 0 // in our own lists each spot has its name, and they are looked at below
   if (line) return { line, why: BESIDE }
@@ -225,6 +229,27 @@ export function straysSince(root, since, to = 'HEAD') {
   return found.map(({ commit, name, line }) => ({ commit, name, ...(line && { line }) }))
 }
 
+/** The tags of these commits that have words of their own, each with them. `to` may be one that has no name here yet. */
+function tagsOf(root, since, to) {
+  const inRange = new Set(git(root, ['rev-list', `${since}..${to}`, '--']).toString().split('\n').filter(Boolean))
+  const named = git(root, ['for-each-ref', '--format=%(objectname) %(objecttype) %(*objectname) %(objectname:short) %(refname:strip=2)', 'refs/tags']).toString().split('\n').filter(Boolean).map((line) => line.split(' '))
+  const tags = new Map(named.filter(([id, type, commit]) => inRange.has(type === 'tag' ? commit : id)).map(([id, type, , , name]) => [id, { tag: type === 'tag', name }]))
+  const at = git(root, ['rev-parse', to]).toString().trim()
+  if (!tags.has(at) && git(root, ['cat-file', '-t', at]).toString().trim() === 'tag') tags.set(at, { tag: true, name: '' })
+  return [...tags].map(([id, { tag, name }]) => ({ what: `the tag ${id.slice(0, 8)}`, words: `${name}\n${tag ? git(root, ['cat-file', 'tag', id]) : ''}` }))
+}
+
+/** What the commits since another say of themselves that no file may say either, and their tags, each with the line. */
+export function toldSince(root, since, to = 'HEAD') {
+  const beside = besides(homesOf(listAt(root, to)))
+  const commits = git(root, ['log', '-z', '--format=%H%n%B', `${since}..${to}`, '--']).toString().split('\0').filter(Boolean)
+  const all = [...commits.map((each) => ({ what: each.slice(0, 8), words: each.slice(41) })), ...tagsOf(root, since, to)]
+  return all.flatMap(({ what, words }) => {
+    const lines = beside(words)
+    return lines.length ? lines.map((line) => ({ what, line })) : outlineIn(words, {}) || hasRings(words) ? [{ what, line: 1 }] : []
+  })
+}
+
 /** Our lists, and any copy of one under another name. */
 const LISTS = (name) => PINS.has(name) || (/\.json$/i.test(name) && !/(^|\/)(package-lock|world\.lock)\.json$/.test(name))
 const parsed = (text) => {
@@ -300,6 +325,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const found = strays(root).map((each) => (inPublic ? each.replace(/: (a private|where a private).*/, ': may not be here') : each))
   const at = (name, line) => (line ? `${name}:${line}` : name)
   if (since) for (const { commit, name, line } of straysSince(root, since, to)) found.push(inPublic ? `${at(name, line)}, as it was in an earlier commit` : `${at(name, line)}, as it was in ${commit.slice(0, 8)}`)
+  if (since) for (const { what, line } of toldSince(root, since, to)) found.push(inPublic ? 'what an earlier commit or a tag says of itself: may not be here' : `line ${line} of what ${what} says of itself`)
   if (found.length) console.error(`${found.join('\n')}\nMaps belong in an archive, see LICENSE-MAPS.md${inPublic ? '' : ', and nothing closer than a kilometre may be said of a private home'}.`)
   const told = (all) => all.map(({ commit, name, why }) => `  ${name} in ${commit.slice(0, 8)}: ${why}`).join('\n')
   const close = remote ? closeSpots(root, remote, to) : []
