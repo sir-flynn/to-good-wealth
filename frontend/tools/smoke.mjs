@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { NAMES } from './names.mjs'
-import { button, isTheirMove, openCorner, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { button, isTheirMove, openCorner, openThing, PRESS_PATIENCE, see, sitDown, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, frontend, startServer, until, workFolder } from './serve.mjs'
 
 const GAME_PATIENCE = 240_000 // a whole game or the whole reel, drawn without a graphics card, on a machine that may be busy
@@ -82,11 +82,12 @@ async function checkExplanation({ page }) {
 }
 
 /** An explanation wider than its column stays within the sheet, at the widths of a phone, a tablet and a phone on its side. */
-async function checkSheetEdges({ page }) {
+async function checkSheetEdges(person) {
+  const { page } = person
   const usual = page.viewportSize()
   for (const [width, height] of [[390, 844], [768, 1024], [844, 390]]) {
     await page.setViewportSize({ width, height })
-    await page.getByRole('button', { name: NAMES.money }).click()
+    await openThing(person, NAMES.money)
     const sheet = page.getByRole('dialog')
     for (const name of ['Comes in', 'Goes out', 'You owe', 'You own']) {
       const page2 = sheet.getByRole('tab', { name: NAMES.whatYouOwn }) // which a phone has to itself

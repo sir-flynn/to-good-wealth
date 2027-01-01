@@ -76,6 +76,16 @@ export async function readAll(person, { to = NAMES.shares, patience } = {}) {
     return false
   }, 'the whole table', patience)
 }
+/** Opens what a thing has inside. Before a roll it first deals each card of its own that waits, which is closed again and answers nothing. */
+export async function openThing(person, name, { touch } = {}) {
+  const press = (what) => what[touch ? 'tap' : 'click']()
+  const card = person.page.locator('#current-move dialog[open]')
+  await press(button(person, name).first())
+  while (await card.count()) {
+    await press(card.getByRole('button', { name: NAMES.close }))
+    await press(button(person, name).first())
+  }
+}
 export const see = ({ page }, words) => page.getByText(words).first().waitFor()
 
 export const isTheirMove = ({ state, id }) => state.phase !== 'over' && (state.phase === 'card' ? state.waiting.includes(id) : state.turnId === id)

@@ -145,3 +145,27 @@
   scrollbar-width: thin;
   scrollbar-color: var(--faint) transparent;
 }
+
+.dealt[data-form='side'] dl > div {
+  padding-block: 1px;
+  line-height: 20px;
+}
+
+/* A narrow card leaves a title of one long word its width, beside the emblem and clear of the way out. */
+.dealt[data-form='upright'] [data-paper] > div > [aria-hidden]:first-child {
+  top: 20px;
+  width: 64px;
+  height: 64px;
+}
+
+.dealt[data-form='upright'] [data-paper] > div > [aria-hidden]:first-child + header {
+  min-height: 64px;
+  padding-left: 94px;
+}
+
+@media (max-width: 380px) {
+  .dealt[data-form='upright'] [data-paper] > div > [aria-hidden]:first-child + header h1 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}

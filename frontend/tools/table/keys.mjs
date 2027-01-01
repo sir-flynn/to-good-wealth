@@ -18,7 +18,7 @@ function here() {
 /** Runs in the page: what is wrong with where the focus begins in a sheet that has just come, if anything. Its title is the place, so that it is read out first and nothing in it is pressed by accident. Something opened from within it may have taken the focus along. */
 function begins(pressed) {
   const sheet = [...document.querySelectorAll('dialog[open]')].at(-1)
-  if (!sheet || sheet.getAttribute('role') === 'group') return null // one that came by itself takes the keyboard from nobody
+  if (!sheet) return null
   const on = document.activeElement
   const title = document.getElementById(sheet.getAttribute('aria-labelledby'))
   if (title && (on === title || (pressed && sheet.contains(on)))) return null

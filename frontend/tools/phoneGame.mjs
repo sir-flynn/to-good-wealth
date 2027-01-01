@@ -5,7 +5,7 @@ import { devices } from 'playwright'
 import { chosenBrowser, launch } from './browsers.mjs'
 import { lifeline } from './lifeline.mjs'
 import { NAMES } from './names.mjs'
-import { button, isTheirMove, openCorner, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
+import { button, isTheirMove, openCorner, openThing, PRESS_PATIENCE, see, sitDown, takePicture, takeTurn, tellWhatWasSeen } from './player.mjs'
 import { buildPage, startServer, until, workFolder } from './serve.mjs'
 import { checkTouch } from './touch.mjs'
 
@@ -59,7 +59,7 @@ async function buyShares(person) {
 /** A phone with a card out has the bank book in reach and not the shares, which the book leads to. What is closed then gives the card back. */
 async function readMarketFromCard(person) {
   const title = person.state.card.title
-  await tap(person, NAMES.money)
+  await openThing(person, NAMES.money, { touch: true })
   await sheetOf(person).getByRole('tab', { name: NAMES.moreOfBook }).tap()
   await sheetOf(person).getByRole('button', { name: NAMES.marketInBook }).tap()
   await sheetOf(person).getByRole('heading', { name: NAMES.shares }).waitFor()
@@ -73,7 +73,7 @@ const canGrow = (person) => me(person).holdings.some(({ ways = [] }) => ways.som
 
 /** Has a business grown, which the balance sheet offers before a roll. */
 async function grow(person) {
-  await tap(person, NAMES.money)
+  await openThing(person, NAMES.money, { touch: true })
   await look(person, 'the balance sheet')
   await sheetOf(person).getByRole('tab', { name: NAMES.whatYouOwn }).tap()
   await look(person, 'what is owned')
@@ -137,10 +137,11 @@ async function vote(both) {
   const asked = both.find((person) => person !== asker)
   // the opening page, and before it the news of a bot that has won its dream already
   await until(async () => {
-    if (await asker.page.getByRole('button', { name: NAMES.finishEarly }).count()) return true
+    if (await asker.page.getByRole('button', { name: NAMES.roll }).count()) return true
     if (await asker.page.getByRole('button', { name: NAMES.carryOn }).count()) await tap(asker, NAMES.carryOn)
     return false
   }, 'the turn itself')
+  await tap(asker, NAMES.race)
   await tap(asker, NAMES.finishEarly)
   await look(asker, 'finishing early')
   await tap(asker, NAMES.askEverybody)
