@@ -85,7 +85,7 @@ export function AtDinner() {
           <Button ref={back} onClick={leaveDinner}>Back to the board</Button>
           {stage === 'up' && <Button onClick={skipToTable}>Straight to the table</Button>}
           <p role="status" className={styles.said}>
-            <strong>{saidOnTheWay(stage)}{mine && '. It is your turn.'}</strong>
+            <strong>{saidOnTheWay(stage)}{mine && '. It is your turn'}.</strong>
             {seated.table && stage !== 'home' && <span> You can still choose on your next turn.</span>}
           </p>
         </div>

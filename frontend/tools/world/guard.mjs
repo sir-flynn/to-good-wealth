@@ -38,8 +38,8 @@ const DINNER = 'frontend/src/scene/skyDinner/stills/'
  */
 export const APPROVED = new Map([
   [`${STILLS}the-gleneagles-hotel.webp`, 'e5b26a437daf2c678f92791002367fbb55ef46baf27a80ce06c4fbdcc3cb3aa6'],
-  [`${DINNER}city.webp`, '4a729e50aed0a65ea358f6e0459849fa5c76392f2fbac8bd96e186c6344dccf9'],
-  [`${DINNER}table.webp`, 'f56e7d3d6da8eb172975f6c8b971f9984b28b341c0083fbf6f5d040226329158'],
+  [`${DINNER}city.webp`, 'dc35462e3ffb6bc3faaaea16cd22f43f2d8f4aea2ceedcf08bd3ac6c12504cf8'],
+  [`${DINNER}table.webp`, '5803c0ac12a2c3df95f9d429c39bd3d1f068640fbb840148a7b9353d8efa68ed'],
 ])
 /**
  * Earlier versions of two of our own tests, as git names their content. Their made-up samples of two or three points are written the way a map is, and

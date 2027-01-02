@@ -11,3 +11,27 @@
   max-height: 46dvh;
   object-fit: cover;
 }
+
+.beside {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+/* With room for both, the chairs stand beside the picture, where nobody has to look for them. */
+@media (orientation: landscape) and (min-width: 960px) {
+  .evening {
+    grid-template-columns: 11fr 9fr;
+    gap: 16px 28px;
+    max-width: none;
+  }
+
+  .evening > [role='status'] {
+    grid-column: 1 / -1;
+  }
+
+  .evening img {
+    aspect-ratio: 4 / 3;
+    max-height: 56dvh;
+  }
+}

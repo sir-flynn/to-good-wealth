@@ -28,9 +28,11 @@ export function PictureOfDinner({ id }: { id: string }) {
       <div className={styles.evening}>
         {broken && <p role="status">The lift is out of order, so here is a picture.</p>}
         {address && <img src={address} alt={alt} width={1280} height={720} />}
-        {table && <Chairs table={table} />}
-        {table && <Answers stacked busy={busy} note={shortOf(table, cash)} answers={seatsOf(table, cash, act)} />}
-        {reply && <CameOf reply={reply} />}
+        <div className={styles.beside}>
+          {table && <Chairs table={table} />}
+          {table && <Answers stacked busy={busy} note={shortOf(table, cash)} answers={seatsOf(table, cash, act)} />}
+          {reply && <CameOf reply={reply} />}
+        </div>
       </div>
     </Opened>
   )
