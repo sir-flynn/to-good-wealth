@@ -256,7 +256,7 @@ describe('cards', () => {
     for (const words of ['You put in £1,800 and lost it', 'It was a scam', 'The warning sign', 'In the next hour.', 'There was no clock', 'Carry on']) expect(show(settled)).toContain(words)
     const watched = read(<OnTable card={settled} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
     expect(watched).toContain('Bea put the money in.')
-    expect(watched).not.toMatch(/Carry on|scam|In the next hour|lost it/)
+    expect(watched).not.toMatch(/Carry on|scam|In the next hour|lost it/i)
   })
   it('a residency shows the monthly cost, and the way out once a payday has passed', () => {
     const place = { id: 'the-grove', name: 'The Grove', category: 'hotel' as const, lat: 0, lng: 0 }
