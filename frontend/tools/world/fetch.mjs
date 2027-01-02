@@ -1,6 +1,5 @@
 // Brings the world's maps to where a build looks for them: npm run world -- --from <folder of archives>
-// Without --from it fetches the archives that have been published, which is what a release does. Until then there are none, and
-// the game is built without its world. --to says where they go, in place of .world. --all fails if any of them is left out.
+// Without --from it fetches the archives that have been published, which is what a release does. --to says where they go, in place of .world. --all fails if any of them is left out.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -76,7 +75,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   for (const name of leftOut) console.log(from ? `${name} is not in ${from}, so it is left out.` : `${name} is not published yet, so it is left out.`)
   const brought = lock.archives.length - leftOut.length
   console.log(brought ? `${brought} of ${lock.archives.length} archives are in ${resolve(to)}.` : `Nothing was brought, so ${resolve(to)} is as it was.`)
-  if (all && leftOut.length) {
+  if (all && (leftOut.length || !brought)) {
     console.error('The game would have no flights to some of its places, or to any.')
     process.exitCode = 1
   }

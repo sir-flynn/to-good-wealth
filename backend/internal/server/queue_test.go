@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -47,6 +48,42 @@ func TestNobodyWhoIsBehindIsSentMoreLetters(t *testing.T) {
 	o.take()
 	if o.behind() {
 		t.Error("letters are still held back once the rest is read")
+	}
+}
+
+func TestLettersAskedForByWhoeverIsBehindAreNotAdded(t *testing.T) {
+	s, err := New(Config{}, DefaultLimits(), room.NewManager(room.DefaultTimings(), 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.rooms.Close)
+	c := newConn(s, nil, address.Origin{})
+	if err := c.handle([]byte(`{"type":"create","name":"Ada"}`)); err != nil {
+		t.Fatal(err)
+	}
+	answers := func() (n int) {
+		c.outbox.mu.Lock()
+		defer c.outbox.mu.Unlock()
+		for _, each := range c.outbox.waiting {
+			if bytes.Contains(each.body, []byte(`"type":"letters"`)) {
+				n++
+			}
+		}
+		return n
+	}
+	ask := func() {
+		if err := c.handle([]byte(`{"type":"letters"}`)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ask(); answers() != 1 {
+		t.Fatalf("%d answers wait for somebody who keeps up", answers())
+	}
+	for !c.outbox.behind() {
+		c.Send([]byte("more"))
+	}
+	if ask(); answers() != 1 {
+		t.Errorf("%d answers wait for somebody who is behind", answers())
 	}
 }
 

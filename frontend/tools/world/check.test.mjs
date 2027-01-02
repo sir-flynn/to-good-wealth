@@ -1,6 +1,8 @@
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { WITHDRAWN, checkArchive, checkLock, hashOf, nameOf, readLock } from './check.mjs'
 import { bring, download } from './fetch.mjs'
@@ -234,4 +236,11 @@ it('has a list in the repository that is in order, and all of it published', () 
   expect(lock.archives.map(({ name }) => name)).toContain('world-scotland-3.tar')
   // Publishing is the owner's to decide: a release goes out only with all of them.
   expect(lock.archives.filter(({ address }) => !address)).toEqual([])
+})
+
+it('fails a release that would go out without all of its archives', () => {
+  const tool = fileURLToPath(new URL('fetch.mjs', import.meta.url))
+  const run = (...more) => spawnSync(process.execPath, [tool, '--from', folder, '--to', join(folder, 'maps'), ...more], { encoding: 'utf8' })
+  expect(run('--all')).toMatchObject({ status: 1, stderr: expect.stringContaining('no flights') })
+  expect(run().status).toBe(0)
 })

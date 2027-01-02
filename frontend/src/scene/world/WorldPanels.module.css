@@ -138,6 +138,14 @@ button.slowly {
   }
 }
 
+/* Under the words and the button, and not between them, where it would push the button to a row of its own. */
+@media (max-width: 759px) {
+  .maps {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
 /* What is offered stands over the board. In a game WorldPanels.tsx says where, clear of the table. */
 .offer,
 .notice {
