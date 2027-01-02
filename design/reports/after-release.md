@@ -13,4 +13,3 @@
 - A tag starts the rehearsal again (`rehearse.yml` has no filter for tags), and a release waits for it.
 - Try the game on a real iPhone, and in Safari on a Mac.
 - Check `tax_facts.json` before 6 April 2027.
-- `life/board-pace` has an unfinished try at drawing the board only while something moves.
