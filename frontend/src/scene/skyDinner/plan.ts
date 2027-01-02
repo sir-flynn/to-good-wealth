@@ -28,11 +28,15 @@ const WIDE: readonly Key[] = [
   [23.6, [-1, 9, -14], [-4, -4, -120], 56],
 ]
 /** What is different in a tall window, by the second. */
-const TALL: Readonly<Record<number, Omit<Shot, never>>> = {
+const TALL: Readonly<Record<number, Shot>> = {
+  3: { eye: [-7, -262, 17], at: [5.5, -245, -4], fov: 62 }, // more of the tower, as there is less room beside it
+  5: { eye: [-8.5, -150, 17.5], at: [5, -141, -9], fov: 62 },
+  7: { eye: [-9, -44, 17.5], at: [2.6, -42, -14], fov: 62 },
+  8.6: { eye: [-8.2, -7, 18], at: [1, -2.6, -10], fov: 62 },
   10.2: { eye: [-4.6, 5.4, 18], at: [0, 0, -8], fov: 62 },
   11.6: { eye: [-1.8, 6.8, 16.6], at: [0.2, 0.9, -7], fov: 62 },
   13: { eye: [-0.4, 6.7, 15.4], at: [0.2, 1.15, -6], fov: 62 },
-  16: { eye: [-0.2, 5, 8.2], at: [0, 0.6, -2.4], fov: 56 },
+  16: { eye: [-0.2, 4.5, 8.8], at: [0, 1.1, -2.4], fov: 58 },
 }
 
 const numbers = ({ eye, at, fov }: Shot) => [...eye, ...at, fov]

@@ -117,9 +117,9 @@ export class Show implements Act {
     const to = wanted ?? NO_INSETS
     const ease = (edge: 'top' | 'right' | 'bottom' | 'left') => from[edge] + (to[edge] - from[edge]) * k
     this.cover = { top: ease('top'), right: ease('right'), bottom: ease('bottom'), left: ease('left') }
-    const { top, right, bottom, left } = this.cover
+    const { right, left } = this.cover
     scene.live(this.journey.clock)
-    scene.look(this.journey.shot(tallness(width - left - right, height - top - bottom)), width, height, this.cover)
+    scene.look(this.journey.shot(tallness(width - left - right, height)), width, height, this.cover)
     const { enabled, type } = gl.shadowMap
     Object.assign(gl.shadowMap, { enabled: LEVELS[this.level.level].shadows > 0, type: PCFShadowMap })
     try {
