@@ -56,4 +56,5 @@ func (g *Game) setOff(p *Player) {
 	p.readPost()
 	g.passOnQuote(p)
 	g.returnUnopened(p)
+	g.missDinner(p)
 }

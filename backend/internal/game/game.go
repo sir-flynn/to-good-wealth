@@ -33,13 +33,14 @@ type Game struct {
 	rates     ratesDecks
 	heating   bool // whether the central bank is likelier to raise its rate than cut it
 	// lastID numbers cards, holdings, rolls and log entries. It survives a rematch so clients never see a repeat.
-	lastID int
-	told   telling
-	court  courtroom
-	after  afterwards
-	lately memory
-	words  wordings
-	office office
+	lastID  int
+	told    telling
+	court   courtroom
+	after   afterwards
+	lately  memory
+	words   wordings
+	office  office
+	dinners dinners
 
 	standingIn bool // the move under way is made for somebody who is not making their own
 	unjudged   bool // the judge of how well everybody chose broke down, so nobody has a report from this game

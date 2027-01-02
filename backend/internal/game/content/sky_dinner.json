@@ -1,0 +1,60 @@
+{
+  "answers": ["Accept", "Decline"],
+  "declined": "You sent your regrets, and a kind word about the view. The host quite understands. Not everybody cares for a glass floor.",
+  "lapsed": "The evening came and went, and your chair stayed empty. Nobody minded. The man beside it was glad of somewhere to put his hat.",
+  "missed": "You stood at the rail with the view until the coffee, and never did sit down. The host sent you home with a slice of tart in a napkin.",
+  "tellings": [
+    {
+      "title": "A card too thick to bend",
+      "body": "Dinner for ten, this evening, on a balcony that somebody has hung off the side of a skyscraper. The floor is glass. The host would like your company, and suggests sensible shoes. There is nothing to pay and nothing to bring.",
+      "table": {
+        "title": "Three chairs are free",
+        "body": "The soup came up forty-one floors and is still hot. By the rail is a lady with an idea, which may come to something, or leave you as the one who talked shop. By the door the waiter has the bill behind his back. At the far end a man is reading the small print on the mineral water."
+      },
+      "seats": [
+        { "kind": "talk", "label": "By the lady with the idea", "text": "You drew it on a napkin between you, and for once the napkin was right. She sent your share with a note to say that she has kept the drawing.", "otherwise": "You drew it on a napkin between you, and then on the next guest's napkin. By the cheese the whole table knew what a margin was, and wished that it did not." },
+        { "kind": "pay", "label": "By the waiter, to see to the bill", "text": "You had paid before anybody could find their reading glasses. Nine people argued with you all the way down in the lift, and then told everybody they know." },
+        { "kind": "listen", "label": "By the man who reads small print", "text": "He asked what you pay for your bank account, and put down his fork. By the pudding he had found you a charge that nobody should have made, and how to have it back." }
+      ]
+    },
+    {
+      "title": "Somebody has to say a few words",
+      "body": "A table for ten on a glass balcony, higher up than most weather. It is somebody's birthday, and they would like you there. The card says that there will be a toast, and that nobody has yet agreed to give it. Dinner is on the host.",
+      "table": {
+        "title": "Everybody is looking at their plate",
+        "body": "The toast is still going spare. By the flowers a quiet woman has been through her notes twice, and through the menu for mistakes. By the kitchen door the cake is waiting, and so is the bill for it all. Across from them a man would rather talk business than make a speech, which may pay, or may be remembered."
+      },
+      "seats": [
+        { "kind": "listen", "label": "By the woman with the notes", "text": "She gave the toast in nine words, and everybody cried. Then she told you, just as shortly, about a bill that you have been paying twice." },
+        { "kind": "talk", "label": "Across from the man of business", "text": "You missed the toast altogether, and shook hands on something small and sound. The first of the money was there before the cake was gone.", "otherwise": "Your voice carried. The toast was to friendship, and straight after it, in the silence, came you, on the price of warehouses." },
+        { "kind": "pay", "label": "By the kitchen door, to see to the bill", "text": "You gave no speech at all. You had a word with the kitchen, and the bill never came. In the end the toast was to you, which was short, and rather loud." }
+      ]
+    },
+    {
+      "title": "The host may be a little late",
+      "body": "You are asked to dinner on the side of a tower, on a balcony made of glass and good intentions. Ten places are laid. The host sends warm regards, and a warning: they have never yet been on time for anything, so please begin without them.",
+      "table": {
+        "title": "Nine guests and no host",
+        "body": "The host is two streets away, and has been since seven. By the head of the table the waiter wonders aloud who will be seeing to the bill. By the lamp a retired clerk is happy to explain things. By the steps two brothers want a partner for something. That could go well, or go round the table."
+      },
+      "seats": [
+        { "kind": "pay", "label": "By the head of the table, to see to the bill", "text": "You settled it, and poured for everybody as if the place were yours. The host came in with the coffee, thanked you for having them, and meant it." },
+        { "kind": "listen", "label": "By the retired clerk", "text": "She spent forty years in an office that gives money back to people who ask. Hardly anybody asks, she said. She lent you a pen, and you asked." },
+        { "kind": "talk", "label": "By the two brothers", "text": "They finished each other's sentences, and then your sums. It was a better plan than it sounded, and they paid you for your part in it before the host had parked.", "otherwise": "The brothers fell out over what to call it. Each of them asked you to take his side, in front of everybody, and it seems that you took both." }
+      ]
+    },
+    {
+      "title": "Please hold on to your napkin",
+      "body": "Somebody you hardly know is giving a dinner for ten on a glass balcony, a very long way up. The view is said to be worth the lift. So is the food. There is a light breeze, says the card, and the last party lost two hats to it.",
+      "table": {
+        "title": "There go the napkins",
+        "body": "The breeze has had four already, and they are over the park. By the rail a man with flying papers has a plan, which may come down well or badly. By the lamp a judge has her napkin under a fork, and plenty of good sense. By the steps the bill is under a heavy pepper pot."
+      },
+      "seats": [
+        { "kind": "listen", "label": "By the judge with the fork", "text": "She told you to read the last page of everything first. You tried it in the lift, on a contract of your own, and the last page owed you money." },
+        { "kind": "pay", "label": "By the pepper pot, to see to the bill", "text": "You lifted the pepper pot, and caught the bill before the wind did. You paid for ten dinners and sixteen napkins, and nobody up there will hear a word against you." },
+        { "kind": "talk", "label": "By the man with the flying papers", "text": "You caught page three, and page three was the good one. He has sold the plan since, and sent you something for your quick hands.", "otherwise": "Most of the plan went over the rail while you were praising it. You went on about the rest until the coffee, and people have been kind about that, but not quiet." }
+      ]
+    }
+  ]
+}

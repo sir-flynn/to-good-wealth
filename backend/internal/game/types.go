@@ -374,6 +374,8 @@ type Player struct {
 	Honour  *Honour `json:"honour,omitempty"`
 	honours honours
 
+	dinner dinner // a table in the sky
+
 	Craze  *Craze  `json:"craze,omitempty"` // their fifteen minutes of fame, once the first card has come
 	Missed *Missed `json:"missed,omitempty"`
 
@@ -435,6 +437,7 @@ type Mine struct {
 	Backing  *Backing          `json:"backing,omitempty"` // their last money, from the moment they are asked about it until the quarters open
 	Chose    *Choosing         `json:"chose,omitempty"`   // how well they chose, once the result is fixed. Nothing hints at it before
 	Honours  *HonourNews       `json:"honours,omitempty"`
+	Dinner   *DinnerNews       `json:"dinner,omitempty"`
 }
 
 // HonourNews is what has passed between a player and the Cabinet Office, which the table hears of only if they accept.
@@ -449,6 +452,40 @@ type OfferLetter struct {
 	Title   string   `json:"title"`
 	Body    string   `json:"body"`
 	Answers []string `json:"answers"`
+}
+
+// DinnerNews is an invitation to a table in the sky, which the others hear of only if it is accepted.
+type DinnerNews struct {
+	Invitation *DinnerInvitation `json:"invitation,omitempty"` // until it is answered with "answerInvitation", or lapses
+	Table      *DinnerTable      `json:"table,omitempty"`      // from then until "answerDinner", or until it lapses
+	Reply      *DinnerReply      `json:"reply,omitempty"`      // what came of either, until their next turn begins
+}
+
+type DinnerInvitation struct {
+	ID      string   `json:"id"` // "dinner-" and the number of the turn it came on. The same for the table that follows
+	Title   string   `json:"title"`
+	Body    string   `json:"body"`
+	Answers []string `json:"answers"` // accept, decline
+}
+
+type DinnerTable struct {
+	ID    string       `json:"id"`
+	Title string       `json:"title"`
+	Body  string       `json:"body"`
+	Seats []DinnerSeat `json:"seats"` // always three
+}
+
+type DinnerSeat struct {
+	Label string `json:"label"`
+	Cost  int    `json:"cost,omitempty"` // what it takes for certain
+}
+
+type DinnerReply struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"` // declined, lapsed, missed or dined
+	Text string `json:"text"`
+	Cash int    `json:"cash,omitempty"` // below zero for what they paid
+	Name int    `json:"name,omitempty"` // what it did to their reputation
 }
 
 // Honour is a knighthood that somebody has accepted. Their name has the title in it already.

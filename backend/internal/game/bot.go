@@ -87,6 +87,9 @@ func (g *Game) BotAction(id string) Action {
 	if a, ok := g.botHonour(p); ok { // once they have rolled, so that their piece stays where it is while the table sees them honoured
 		return a
 	}
+	if a, ok := g.botDinner(p); ok {
+		return a
+	}
 	if g.state.Card.Kind == kindLast {
 		return Action{Type: "lastChoice", Option: slices.Index(lastChoices, botLasts[p.Style])}
 	}

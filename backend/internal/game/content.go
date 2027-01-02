@@ -106,6 +106,7 @@ type library struct {
 	backing     moment
 	judge       judgeContent
 	honours     honoursContent
+	dinner      dinnerContent
 }
 
 // content is shared by every game and must never be modified.
@@ -158,6 +159,7 @@ var content = sync.OnceValue(func() *library {
 		backing:     mustRead[moment]("backing"),
 		judge:       mustRead[judgeContent]("judge"),
 		honours:     mustRead[honoursContent]("honours"),
+		dinner:      mustRead[dinnerContent]("sky_dinner"),
 	}
 })
 

@@ -27,6 +27,8 @@ type raceTable struct {
 	kinds     map[string]kind // how some of them play, by id
 	noRows    bool            // no country ever offers anybody a contract
 	noHonours bool            // nobody is ever offered a knighthood
+	dinners   bool            // somebody may be asked to a table in the sky
+	people    bool            // nobody at the table is a bot, though they play like them
 	watch     func(*Game)     // called after every move
 }
 
@@ -95,6 +97,9 @@ func playRace(rt raceTable) (raced, error) {
 	if !rt.noHonours {
 		g.GiveHonours(honourDice(rt.seed))
 	}
+	if rt.dinners {
+		g.GiveDinners(dinnerDice(rt.seed))
+	}
 	for i := range rt.players {
 		if err := g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Bot %d", i), i > 0); err != nil {
 			return raced{}, err
@@ -115,6 +120,11 @@ func playRace(rt raceTable) (raced, error) {
 	}
 	if err := g.Start("p0"); err != nil {
 		return raced{}, err
+	}
+	if rt.people {
+		for _, p := range g.state.Players {
+			p.Bot = false
+		}
 	}
 	if rt.upTo > 0 {
 		g.state.Race.Flag, g.state.Race.Planted, g.state.Race.Walks = noFlag, noFlag, noFlag

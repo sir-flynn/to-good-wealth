@@ -70,6 +70,10 @@ func (g *Game) apply(playerID string, a Action) error {
 		return g.showChoosing(p)
 	case "answerHonour":
 		return g.answerHonour(p, a.Option)
+	case "answerInvitation":
+		return g.answerInvitation(p, a.Option)
+	case "answerDinner":
+		return g.answerDinner(p, a.Option)
 	}
 	if !g.inPlay() {
 		return refuse("the game is not running")
@@ -242,6 +246,7 @@ func (g *Game) handOver(index int, begun, second bool) {
 				p.beSeen()
 			}
 			g.hearOfHonours(p)
+			g.askToDinner(p)
 			return
 		}
 		g.passOver(p)
