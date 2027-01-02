@@ -79,9 +79,9 @@ Each is a small sculpture, lit from inside at dusk, with a price we made up.
 
 <img src="docs/images/dreams.jpg" alt="All thirty-one dreams, from an alpine castle to a football stadium" width="100%">
 
-Choose one and the camera takes you there.
+Choose one, and look closely before you start.
 
-<img src="docs/images/dream-picker.jpg" alt="Choosing a dream in the lobby, with the hacienda seen close up across the water" width="100%">
+<img src="docs/images/dream-picker.jpg" alt="A dream seen close up before the game starts: a white hacienda on its own island, lit at dusk" width="100%">
 
 ## Made for phones too
 

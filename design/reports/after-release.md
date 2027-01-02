@@ -8,7 +8,6 @@
 3. The owner's private files are not in git. Nothing but making maps again, and the guard for names that are never said, needs them.
 
 ## Open
-- New pictures for the README (`docs/images/deal.jpg, decisions.jpg, phones.jpg, dream-picker.jpg, hero.jpg`) and `frontend/public/social.jpg`, which show the old look. They want a real graphics card.
 - Changing the level of graphics stops the picture for a moment. In `scene/change/preparation.ts`, `settle()` should take its turn before the fence, and so should `meetShaders.ts`. `FORGOTTEN_ALONE_MS` has to grow with that.
 - Measure what flights cost the server and the bill once people play, and bring HOSTING.md up to date.
 - A tag starts the rehearsal again (`rehearse.yml` has no filter for tags), and a release waits for it.

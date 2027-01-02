@@ -251,9 +251,9 @@ describe('cards', () => {
     const checked = show({ ...offer, approach: { ...approach, check: { clean: false, title: 'Not on the official register', body: '' } } })
     expect(checked).toContain('The check: not on the official register')
     expect(checked).not.toContain('Check first')
-    const signs = [{ key: 'deadline' as const, text: 'In the next hour', note: 'There was no clock.' }]
+    const signs = [{ key: 'deadline' as const, text: 'in the next hour', note: 'There was no clock.' }]
     const settled = { ...offer, taken: true, approach: { ...approach, reveal: { kind: 'scam' as const, title: 'It was a scam', body: '', back: 0, signs } } }
-    for (const words of ['You put in £1,800 and lost it', 'It was a scam', 'The warning sign', 'There was no clock', 'Carry on']) expect(show(settled)).toContain(words)
+    for (const words of ['You put in £1,800 and lost it', 'It was a scam', 'The warning sign', 'In the next hour.', 'There was no clock', 'Carry on']) expect(show(settled)).toContain(words)
     const watched = read(<OnTable card={settled} state={state([me, bea], { turnId: 'bea', waiting: ['bea'] })} me={me} {...idle} />)
     expect(watched).toContain('Bea put the money in.')
     expect(watched).not.toMatch(/Carry on|scam|In the next hour|lost it/)

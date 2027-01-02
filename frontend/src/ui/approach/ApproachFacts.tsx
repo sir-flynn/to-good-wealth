@@ -2,6 +2,7 @@ import type { Approach, Card } from '../../net/protocol'
 import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
 import { checkVerdict, clueFacts, lesson } from '../logic/approach'
+import { capital } from '../logic/relying'
 import styles from './Approach.module.css'
 
 interface Props {
@@ -33,7 +34,7 @@ export function ApproachFacts({ card, approach, found }: Props) {
           <p><strong>{reveal.signs.length === 1 ? 'The warning sign' : 'The warning signs'}</strong></p>
           <ul className={styles.signs}>
             {reveal.signs.map(({ key, text: sign, note }) => (
-              <li key={key}><strong>{sign}.</strong> <span className={text.body}>{note}</span></li>
+              <li key={key}><strong>{capital(sign)}.</strong> <span className={text.body}>{note}</span></li>
             ))}
           </ul>
         </div>
