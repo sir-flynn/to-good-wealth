@@ -17,8 +17,8 @@ const INTRO = `To Good Wealth is made with the work of other people. These are t
 their licences. The world map on the board is drawn from world-atlas, whose shapes come from Natural Earth, which is in
 the public domain.
 
-Gleneagles as the game draws it was measured from a public survey. Contains Scottish Public Sector LiDAR data, Crown copyright,
-licensed under the Open Government Licence v3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/`
+Gleneagles as the game draws it was measured from a public survey. Copyright Scottish Government and SEPA (2014).
+Licensed under the Open Government Licence v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/`
 
 /** The packages a real build puts in its files, including those that only the workers use. What is left out of them is left out here. */
 async function shipped() {

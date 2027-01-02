@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { NO_BACKING } from '../../src/world/credits/words.ts'
 import { open } from '../../src/world/maps/pack.ts'
 import { checkArchive, checkFile, checkLock, hashOf } from './check.mjs'
-import { checkExtract, extractFile, mergeExtracts } from './extract.mjs'
+import { checkExtract, extractFile, mergeExtracts, reworded } from './extract.mjs'
 import { bring } from './fetch.mjs'
 import { mapFile, siteFile } from './fixtures.mjs'
 import { LICENCES, drawnFromMap, extractOf, isNotice, licencesFile, mapNotices } from './notices.mjs'
@@ -286,8 +286,22 @@ You may have these, change them and pass them on under the Open Database Licence
 
 - isle-openstreetmap.json: all of it. It is the whole extract that the maps and places were made from.
 
+The database in each of these layers is offered under that licence. Material in it from ESA WorldCover and the High Resolution Canopy Height Maps also stays under CC BY 4.0, and material from Open Government Licence sources also stays under that licence. Keep their credits. CC BY 4.0 does not allow a technical lock on its material.
+
+The nearest pictures, and the heights in the same files, contain information from OpenStreetMap, which is made available under the Open Database Licence. The data behind them is in the files ending in -openstreetmap.json.
+
 None of these organisations has approved or sponsors this game.
 
 No key or lock is used on any file. How to read them: https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md
 `)
+})
+
+it('keeps what people wrote in OpenStreetMap about houses out of an old extract, and leaves one that has none of it as it was', () => {
+  const at = { type: 'node', id: 1, lat: 1, lon: 2 }
+  const old = Buffer.from(JSON.stringify({ changes: 'Several answers were put together, each thing once. Nothing else was changed.', elements: [{ ...at, tags: { building: 'house', 'addr:housename': 'Dunroamin', email: 'somebody@example.com' } }, { ...at, id: 2 }] }))
+  const now = reworded(old)
+  expect(JSON.parse(now).elements).toEqual([{ ...at, tags: { building: 'house' } }, { ...at, id: 2 }])
+  expect(now.toString()).not.toMatch(/Dunroamin|somebody/)
+  expect(JSON.parse(now).changes).toMatch(/^Several.*no names, addresses or notes\.$/)
+  expect(reworded(now).equals(now)).toBe(true)
 })

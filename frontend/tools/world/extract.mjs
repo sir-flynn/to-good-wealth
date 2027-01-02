@@ -1,5 +1,6 @@
 // The OpenStreetMap data that maps were drawn from, as it has to be offered with them: every answer we had, put together in one file.
 import { isDeepStrictEqual } from 'node:util'
+import { plainTags } from './bake/osm.mjs'
 import { EXTRACT } from './notices.mjs'
 import { APPROVED } from './sources.mjs'
 
@@ -61,5 +62,11 @@ export function checkExtract({ name, bytes }) {
   if (!isDeepStrictEqual({ licence, terms, wording, address }, wordsOfToday())) throw new Error(`"${name}" does not carry the licence of OpenStreetMap as it should by now. Make the archive again under a new name: see relicence.mjs`)
 }
 
-/** The same data, with the words of today. */
-export const reworded = (bytes) => packed({ ...JSON.parse(bytes), ...wordsOfToday() })
+const PLAINER = ' Of its tags only those that the maps draw by were kept, and of what they say only numbers and a list of plain words: no names, addresses or notes.'
+/** The same data, with the words of today, and without what people wrote there that no map needs, such as the name of a house. */
+export function reworded(bytes) {
+  const was = JSON.parse(bytes)
+  const elements = was.elements.map((each) => (each.tags ? { ...each, tags: plainTags(each.tags) } : each))
+  const same = elements.every(({ tags }, i) => isDeepStrictEqual(tags, was.elements[i].tags))
+  return packed({ ...was, ...wordsOfToday(), ...(same ? {} : { changes: `${was.changes}${PLAINER}`.replace('Nothing else was changed. ', ''), elements }) })
+}

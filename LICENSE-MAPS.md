@@ -36,7 +36,11 @@ A source is used only once it is on the list in `frontend/tools/world/sources.mj
 
 ## OpenStreetMap stays by itself
 
-A place's file has one layer for each source: `osm`, `survey` and, later, `canopy` and `footprints`. The layers are joined only in the player's browser. The `osm` layer is made from OpenStreetMap. The `survey` layer comes from the Scottish survey and Terrain Tiles, but its heights and trees were worked out with the help of OpenStreetMap's outlines. You may have both, change them and pass them on under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/); the survey's own credit stays with its layer. The nearest picture was also drawn with OpenStreetMap. The whole extract it was drawn from is published with the archive, under the same licence.
+A place's file has up to three layers: `osm`, `survey` and `canopy`. They are joined only in the player's browser. The `osm` layer is made from OpenStreetMap. The `survey` layer holds heights from the public surveys listed above and, for the sea, ESA WorldCover. The `canopy` layer holds trees from the High Resolution Canopy Height Maps. Where a place uses OpenStreetMap, its outlines helped to make all three, and you may have all three, change them and pass them on under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+The database in each of these layers is offered under that licence. Material in it from ESA WorldCover and the High Resolution Canopy Height Maps also stays under CC BY 4.0, and material from Open Government Licence sources also stays under that licence. Keep their credits. CC BY 4.0 does not allow a technical lock on its material.
+
+The nearest pictures, and the heights in the same files, contain information from OpenStreetMap, which is made available under the Open Database Licence. The whole extract it was drawn from is published with the archive, under the same licence.
 
 An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and an extract for every place that needs one, whose name ends in `-openstreetmap.json`. Where something lies near a private home, it is left out of the maps and of the extract alike, and `LICENCES.txt` says so. Whoever reads this page before an archive is published should say whether such an extract is still what the licence asks for. The list of archives says which maps and places each extract covers. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
 

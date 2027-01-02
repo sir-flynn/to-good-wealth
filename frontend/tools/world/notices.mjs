@@ -5,6 +5,10 @@ import { APPROVED } from './sources.mjs'
 
 export const LICENCES = 'LICENCES.txt'
 export const EXTRACT = '-openstreetmap.json'
+/** What the licence of OpenStreetMap is for, where a layer holds other people's work as well. */
+export const BESIDE = 'The database in each of these layers is offered under that licence. Material in it from ESA WorldCover and the High Resolution Canopy Height Maps also stays under CC BY 4.0, and material from Open Government Licence sources also stays under that licence. Keep their credits. CC BY 4.0 does not allow a technical lock on its material.'
+/** The pictures were drawn with it too, and have no description of their own that could say so. */
+export const NEAREST = 'The nearest pictures, and the heights in the same files, contain information from OpenStreetMap, which is made available under the Open Database Licence. The data behind them is in the files ending in -openstreetmap.json.'
 const HOW_TO_READ = 'https://github.com/sir-flynn/to-good-wealth/blob/main/LICENSE-MAPS.md'
 
 /** Files for whoever opens an archive, and not for the page: LICENCES.txt and the data from OpenStreetMap, and nothing else may pass as one. */
@@ -79,7 +83,8 @@ export function licencesFile(files) {
   const text = [
     'The maps in this archive were made for the game To Good Wealth from other people\'s work. Pictures and heights were cropped, resampled\nand recoloured. Each source has a licence of its own, and asks for these words.',
     ...credits(used(files), APPROVED),
-    ...(under.length ? [`You may have these, change them and pass them on under the ${licence}, ${terms}:\n\n${under.map((line) => `- ${line}`).join('\n')}`] : []),
+    ...(under.length ? [`You may have these, change them and pass them on under the ${licence}, ${terms}:\n\n${under.map((line) => `- ${line}`).join('\n')}`, BESIDE] : []),
+    ...(files.some((file) => !isNotice(file) && file.sources.includes('openstreetmap') && open(file.bytes).told.kind === 'map') ? [NEAREST] : []),
     NO_BACKING,
     `No key or lock is used on any file. How to read them: ${HOW_TO_READ}`,
   ].join('\n\n')

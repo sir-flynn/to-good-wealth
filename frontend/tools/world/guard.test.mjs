@@ -712,6 +712,6 @@ it('gives the words every source asks for, with its licence, in LICENSE-MAPS.md,
     expect(maps, id).toContain(terms)
   }
   expect(maps).toContain(NO_BACKING)
-  expect(licence('LICENSE-MODELS.md')).toContain('Contains Scottish Public Sector LiDAR data, Crown copyright') // for what was measured from it
+  expect(licence('LICENSE-MODELS.md')).toContain('Copyright Scottish Government and SEPA (2014). Licensed under the') // for what was measured from it
   for (const other of ['LICENSE.md', 'LICENSE-ASSETS.md', 'LICENSE-MODELS.md']) expect(licence(other), other).toContain('(LICENSE-MAPS.md)')
 })

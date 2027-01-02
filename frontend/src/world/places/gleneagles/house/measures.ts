@@ -1,5 +1,5 @@
 // The plan and the heights of the roofs come from a public laser survey, and the heights and spacing of the windows from photographs.
-// Contains Scottish Public Sector LiDAR data, Crown copyright, licensed under the Open Government Licence v3.0.
+// Copyright Scottish Government and SEPA (2014). Licensed under the Open Government Licence v3.0.
 // u runs along the garden front, v towards the garden, and y up from the ground floor. Metres.
 import type { Spot } from '../../kit/building/Faces'
 import { wall, type Opening, type Wall } from '../../kit/building/Walls'
