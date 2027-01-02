@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { audio } from '../../audio'
 import { PartBoundary } from '../../PartBoundary'
 import { HAS_WORLD } from './useWay'
-import { MAPS_BY } from './words'
+import { MAPS_BY } from './mapsBy'
 
 // the list of maps is long, and nobody waits for it
 const MapCredits = lazy(() => import('./MapCredits').then(module => ({ default: module.MapCredits })))
