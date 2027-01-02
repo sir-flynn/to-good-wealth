@@ -65,3 +65,4 @@ world-*.tar
 
 # Pictures of the house drawn to be looked at
 .house/
+.dinner/

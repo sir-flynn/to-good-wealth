@@ -12,6 +12,7 @@
     "smoke:bots": "node tools/botGame.mjs",
     "smoke:phones": "node tools/phoneGame.mjs",
     "stage": "node tools/stage.mjs",
+    "dinner": "node tools/skyDinner.mjs",
     "table": "node tools/table.mjs",
     "games": "node tools/games.mjs",
     "resize": "node tools/resize.mjs",
