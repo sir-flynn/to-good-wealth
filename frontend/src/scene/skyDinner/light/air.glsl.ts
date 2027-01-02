@@ -24,7 +24,7 @@ float sunward(vec3 d) { float k = .5 + .5 * dot(d.xz, SUN.xz) / max(1e-4, length
 /** What the air itself looks like, towards the horizon. */
 vec3 airAt(vec3 d) {
   float k = sunward(d), s = max(0., dot(d, SUN));
-  return mix(vec3(.118, .108, .20), vec3(.43, .305, .285), smoothstep(.1, .98, k)) + vec3(1., .62, .33) * (.20 * pow(s, 9.) + .28 * pow(s, 60.));
+  return mix(vec3(.118, .108, .20), vec3(.43, .305, .285), smoothstep(.1, .98, k)) + vec3(1., .62, .33) * (.17 * pow(s, 9.) + .28 * pow(s, 60.));
 }
 vec3 skyAt(vec3 d) {
   float up = max(d.y, 0.), s = max(0., dot(d, SUN));

@@ -30,7 +30,7 @@ export const PARTS = [
   { name: 'What moves on the table', from: 'src/ui/table/moving/Movement.tsx', most: 4.6 * KB }, // 1 January 2027: everything is there without it, so it comes when it comes
   { name: 'The end of a game', from: ['src/ui/closing/LastQuestion.tsx', 'src/ui/over/WinScreen.tsx', 'src/ui/over/Ended.tsx'], most: 20 * KB }, // by itself since 1 January 2027, and fetched while the game is played
   { name: 'A table in the sky', from: 'src/scene/skyDinner/Dinner.tsx', most: 31 * KB }, // for the few games that have one, and fetched only for somebody who is asked. The contract hoped for 26, without the looks of nine guests
-  { name: 'The words of the dinner', from: 'src/ui/dinner/AtDinner.tsx', most: 6.5 * KB }, // 1 of them is when a board may be left, which the towns use too,
+  { name: 'The words of the dinner', from: 'src/ui/dinner/AtDinner.tsx', most: 6.5 * KB }, // 1 of them is when a board may be left, which the journeys use too,
   { name: 'The first page', from: PAGE, most: PAGE_WAS + 8 * KB },
 ]
 

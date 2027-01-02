@@ -29,9 +29,9 @@ const WIDE: readonly Key[] = [
 ]
 /** What is different in a tall window, by the second. */
 const TALL: Readonly<Record<number, Omit<Shot, never>>> = {
-  10.2: { eye: [-4.6, 6.4, 18], at: [0, -0.5, -8], fov: 62 },
-  11.6: { eye: [-1.8, 9, 17], at: [0.2, 0, -7], fov: 62 },
-  13: { eye: [-0.4, 8.8, 16], at: [0.2, 0.2, -6], fov: 62 },
+  10.2: { eye: [-4.6, 5.4, 18], at: [0, 0, -8], fov: 62 },
+  11.6: { eye: [-1.8, 6.8, 16.6], at: [0.2, 0.9, -7], fov: 62 },
+  13: { eye: [-0.4, 6.7, 15.4], at: [0.2, 1.15, -6], fov: 62 },
   16: { eye: [-0.2, 5, 8.2], at: [0, 0.6, -2.4], fov: 56 },
 }
 

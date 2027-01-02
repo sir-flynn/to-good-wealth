@@ -48,11 +48,11 @@ void main() {
   if (vPart < .5) { // a wall, and its windows
     float along = abs(face.x) > .7 ? vOwn.z : vOwn.x;
     #ifdef ROUND
-    along = atan(face.x, face.z) * 14. + dot(vOwn.xz, vec2(face.z, -face.x)) * step(.9, abs(face.x) + abs(face.z) * .0);
+    along = atan(face.x, face.z) * 14. + dot(vOwn.xz, vec2(face.z, -face.x)) * step(.9, abs(face.x));
     #endif
     float glassy = vAbout.w;
     vec2 each = glassy > .5 ? vec2(3., 3.9) : vec2(2.1 + 1. * fract(seed * 7.), 3.3 + .5 * fract(seed * 13.));
-    vec2 cell = vec2(along, up) / each, size = fwidth(cell), here = fract(cell), id = floor(cell);
+    vec2 cell = vec2(along, up) / each, size = min(fwidth(cell), 40.), here = fract(cell), id = floor(cell);
     vec2 edge = glassy > .5 ? vec2(.06, .17) : vec2(.24 + .08 * fract(seed * 17.), .24);
     if (glassy < .5 && fract(seed * 23.) > .7) edge.x = .05; // windows in long bands
     vec2 soft = max(size, .02);
@@ -84,7 +84,9 @@ void main() {
   vec3 c = stone * light * (1. - shine) + glow;
   // light that comes past an edge towards the lens
   c += vec3(1., .72, .48) * .14 * sunny * pow(max(0., dot(look, SUN)), 3.) * (1. - abs(dot(look, face)));
-  gl_FragColor = vec4(hazed(c, cameraPosition, vAt), 1.);
+  c = hazed(c, cameraPosition, vAt);
+  if (!(c.r + c.g + c.b < 40.)) c = airAt(look); // a wall seen along its edge may have no answer, and one such dot would glow over half the sky
+  gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -100,8 +102,8 @@ varying vec3 vAt;
 uniform float uTime;
 ${AIR}
 float shore(float z) {
-  float t = smoothstep(-400., ${n(TIP)}, z); // as halfWidth in plan.ts
-  t = clamp((z + 400.) / ${n(TIP + 400)}, 0., 1.); t = t * t * (3. - 2. * t);
+  float t = clamp((z + 400.) / ${n(TIP + 400)}, 0., 1.); // as halfWidth in plan.ts
+  t = t * t * (3. - 2. * t);
   float w = mix(1750., 820., t) + 90. * sin(z / 610.) + 40. * sin(z / 233. + 1.);
   float e = max(0., ${n(TIP + 900)} - z) / 900.;
   return w * sqrt(max(0., 1. - e * e));
@@ -117,7 +119,7 @@ vec3 cars(float across, float along, float half_, float id, float wide) {
   float at = (fract(s / each) - .3 - .4 * hash(vec2(who, lane))) * each, side = (fract(across / 3.3) - .5) * 3.3;
   vec3 tone = to > 0. ? vec3(1.9, 1.5, 1.05) : vec3(1.7, .16, .10);
   float r = 1.1 + wide * .55, near = exp(-(at * at + side * side * 1.6) / (r * r)) * there;
-  float pool = exp(-(pow(at - to * 5., 2.) * .05 + side * side * .4)) * there * step(0., to) * .25;
+  float pool = exp(-((at - to * 5.) * (at - to * 5.) * .05 + side * side * .4)) * there * step(0., to) * .25;
   return mix(tone * (near * 1.5 + pool), tone * .17, smoothstep(2.2, 9., wide));
 }
 void main() {
@@ -157,7 +159,7 @@ void main() {
     float lit = pow(max(0., dot(look, normalize(vec3(SUN.x, -SUN.y, SUN.z)))), 6.);
     c += vec3(1.1, .74, .48) * lit * road * .55; // the low sun along the roads
     vec2 post = vec2(abs(at.x) - ${n(AVENUE.width / 2 - 3)}, (fract(z / 27.) - .5) * 27.);
-    c += vec3(1.9, 1.05, .46) * mix(exp(-dot(post, post) / (.5 + foot * foot)) * avenueNear(at.x), .05 * pave, smoothstep(1.5, 5., foot));
+    c += vec3(1.9, 1.05, .46) * mix(exp(-dot(post, post) / (.5 + foot * foot))   , .05 * pave, smoothstep(1.5, 5., foot));
     if (slant > .5) c += cars(bAcross, -bAlong, ${n(BOULEVARD.width / 2)}, 91., foot);
     else if (avenue > .5 && street < .5 + .5 * hash(id)) c += cars(at.x, z, ${n(AVENUE.width / 2)}, id.x, foot);
     else if (street > .5 && green < .5) c += cars(at.y, x, ${n(STREET.width / 2)}, id.y + 300., foot) * .8;
@@ -181,7 +183,7 @@ void main() {
   gl_FragColor = vec4(hazed(c, cameraPosition, vAt), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-}`.replace('avenueNear(at.x)', '1.')
+}`
 
 export const landMaterial = (uTime: Clock) => new ShaderMaterial({
   uniforms: { uTime },
