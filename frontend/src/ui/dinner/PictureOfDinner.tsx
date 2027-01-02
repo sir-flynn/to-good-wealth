@@ -24,7 +24,7 @@ export function PictureOfDinner({ id }: { id: string }) {
   if (gone) return null
   const { address, alt } = DINNER_STILLS[reply ? 'city' : 'table']
   return (
-    <Opened title={title || 'Dinner in the sky'} onClose={close}>
+    <Opened title={title} onClose={close}>
       <div className={styles.evening}>
         {broken && <p role="status">The lift is out of order, so here is a picture.</p>}
         {address && <img src={address} alt={alt} width={1280} height={720} />}

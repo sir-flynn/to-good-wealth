@@ -32,19 +32,21 @@
   display: flex;
   flex: none;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 12px;
-  padding: 12px;
+  padding: 10px 12px;
   background: var(--plaster);
 }
 
 .bar button {
-  flex: 1 1 auto;
+  flex: none;
 }
 
 .said {
-  flex: 1 0 100%;
+  flex: 1 1 130px;
   order: -1;
-  line-height: 21px;
+  font-size: 15px;
+  line-height: 19px;
 }
 
 .said strong {
@@ -86,6 +88,11 @@
   flex: none;
 }
 
+/* A price keeps to its own line of the button, and a long name breaks beside it. */
+.seats button {
+  gap: 12px;
+}
+
 @media (orientation: portrait) {
   .column {
     right: calc(16px + var(--safe-right));
@@ -93,16 +100,28 @@
     left: calc(16px + var(--safe-left));
     gap: 0;
     width: auto;
-    max-height: 46dvh;
+    max-height: none;
   }
 
   .bar {
-    padding-top: 8px;
+    padding-block: 6px;
+  }
+
+  .said {
+    font-size: 14px;
+    line-height: 17px;
   }
 
   .card {
-    gap: 8px;
-    padding: 12px 14px 8px;
+    gap: 6px;
+    max-height: max(46dvh, 316px); /* or the chairs themselves would not fit on the smallest */
+    padding: 10px 14px 8px;
+  }
+
+  .seats.seats button {
+    min-height: 46px;
+    padding-block: 4px;
+    font-size: 16px;
   }
 
   .title {
@@ -125,11 +144,22 @@
   }
 
   .card {
+    flex: 1 1 auto;
     gap: 6px;
+  }
+
+  .column {
+    height: 100dvh;
   }
 
   .title {
     font-size: 17px;
+  }
+
+  .seats.seats button {
+    min-height: 46px;
+    padding: 4px 8px;
+    font-size: 15px;
   }
 
   .said {

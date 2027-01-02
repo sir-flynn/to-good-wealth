@@ -105,12 +105,13 @@ function Card({ table, reply, title }: ReturnType<typeof useSeated>) {
   const cash = useMe()?.cash ?? 0
   const [came] = useState(() => performance.now())
   const answered = reply !== null
+  const short = table && shortOf(table, cash) // with the words, so that no seat is pushed off a small window
   useEffect(() => heading.current?.focus({ preventScroll: true }), [answered]) // the button that had it goes with the answer
   return (
     <section className={styles.card} data-on="paper" aria-labelledby={head}>
       <h2 ref={heading} id={head} tabIndex={-1} className={styles.title}>{title}</h2>
-      <div className={`${styles.words} ${more.more}`}>{table ? <Chairs table={table} /> : reply && <CameOf reply={reply} />}</div>
-      {table && <div className={styles.seats}><Answers stacked busy={busy} note={shortOf(table, cash)} answers={seatsOf(table, cash, (action) => { if (performance.now() - came > TOO_SOON_MS) act(action) })} /></div>}
+      <div className={`${styles.words} ${more.more}`}>{short && <p className={text.quiet}>{short}</p>}{table ? <Chairs table={table} /> : reply && <CameOf reply={reply} />}</div>
+      {table && <div className={styles.seats}><Answers stacked busy={busy} answers={seatsOf(table, cash, (action) => { if (performance.now() - came > TOO_SOON_MS) act(action) })} /></div>}
     </section>
   )
 }
