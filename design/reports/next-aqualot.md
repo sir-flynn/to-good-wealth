@@ -68,7 +68,7 @@ She costs one more draw for the water, and close to on Medium and above one more
 - **Pictures**: more than five rounds, from stern, bow, side and above, at dusk, by night and by day. "Look closely" was looked at in the real game at 1368x912, 1366x768, 1920x1080, 844x390, 390x844 and 320x568, on High, Medium and Low among them.
 - **Tests**: all frontend tests (5,010 passed, 7 skipped), types, `budget`, `levels`, `resize`, `stage` in Check, `world:shaders` for this place, the guard of the maps and the owners of files. `table -- --keys` passed on all 5,430 pictures, before the last changes, none of which touched the table. There is no lint script in this repository. The server was not changed.
 - **New tests**: `yacht.test.ts` holds her lines, what sticks out of her side, the plainer versions, which way every surface faces, and her shade. The test for what sticks out and the one for surfaces were each seen to fail on the fault they are for.
-- **Check**: run 53192173689 was started on the finished code, commit 7ca6a5f9, and had not ended when this was written. Look at its result before this is joined.
+- **Check**: run 53192173689 passed on the finished code, commit 7ca6a5f9, all 20 jobs of it. Only this report came after.
 - **Two reviews.** The engineer found seven things, all mended. The worst were surfaces that faced nowhere on the far model, a shader that was not ready when somebody came back from her, and that she would vanish if her close model failed to load. The auditor found no secrets, personal details or map data.
 
 ## Decided without asking
