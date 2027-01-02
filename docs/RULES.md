@@ -749,6 +749,22 @@ A good enough name may bring a knighthood (`honours.go`). The Cabinet Office wri
   Two or more are in 2 to 5% of normal games and up to 6% of long ones. The visitor calls on somebody in 37 to 51% of normal games.
   Bots accept 19 times in 20, and which title is drawn. `go test -tags balance ./internal/game -run HowOftenSomebodyIsHonoured -v` measures it, and fails if the winner is ever another than without honours.
 
+## A table in the sky
+Once in a while somebody who is doing well is asked to dinner on a glass balcony, hung off the side of a skyscraper (`sky_dinner.go`). It has dice of its own, apart from the game's and from those of the honours, so if they decline, every other card, roll and number is what it would have been.
+- **Whether there is one** is drawn once in a game, the first time anybody could be asked, and nobody is told. It is 12% in a short game and 20% in a long one. In a normal one it is 27%, or 37% with one person among bots, as only they can be asked.
+- **Who**: in such a game, whoever may be asked as their own turn begins is, on the toss of a coin. It comes once for the whole table, also if they decline. They have begun two turns in The Good Life, this one included, have a reputation of 50 or more, and run things that pay £250,000 or more each payday.
+  Nobody is asked who is away, in bed, played for or resting, nor once the last lap has been called or while the table plays on. Bots are never asked.
+- **The invitation** is private (`mine.dinner`). `answerInvitation` answers it without needing a turn: 0 to accept, 1 to decline. Nothing is logged or shown unless they accept, and then the table reads one line. Accepting costs nothing.
+- **The three seats** come with that, in an order that differs, and `answerDinner` takes one, also without a turn. Nobody waits: the others play on. Sums are parts of their best payday as they accepted, to the nearest £1,000 and never under it.
+  - Seeing to the bill costs 2%, and brings 1 to their name. It takes cash, and its price stands on the button.
+  - Talking business has an even chance of bringing 4%, and otherwise costs 1 of their name.
+  - Listening to somebody who reads small print brings 1%, for certain.
+- **Lapsing**: either question waits through the turn it came up on, and lapses when they roll or fly on a later one, whoever does that for them, or when the last question of the game is asked. It costs nothing. In the last lap an open one can still be answered.
+- It is no part of How well you chose, and brings no stamp and no point for having been. Four tellings take turns, through a rematch as well, and a rematch may have an evening of its own. If whoever was asked leaves, it passes to nobody else.
+- **How often**, in 400 games played by bots for each length and size, with 2, 3, 4, 5 and 6 players. They accept 9 times in 10 and sit anywhere. Among people, somebody is asked in 25, 27, 26, 27 and 27% of normal games, 20% of long ones and 7 to 10% of short ones.
+  With one person among bots it is 27, 24, 19, 19 and 19% of normal games, 15 to 19% of long ones and 3 to 4% of short ones. The winner is another than without it in at most 1.8% of the games of any length and size, and never if everybody declines.
+  `go test -tags balance ./internal/game -run HowOftenSomebodyIsAskedToDinner -v` measures it in about four minutes, and `RACE_LENGTH=normal` takes one length alone.
+
 ## In the public eye
 Whoever has their dream goes on rolling round the outer ring and being paid. The fourth landing brings a `publicity` card (an interview, a leak, an award, an inquiry), the eighth
 a problem, and so on: see Counting on you. The rest are like anybody else's. The reputation they answer for is the one they came with: see Your name.
@@ -933,6 +949,7 @@ The server sends each player all of themselves, and of anybody else only what is
 - **For their own player alone**: their credit score and what the bank charges them, loans and paying them off, a fixed rate, a remortgage, their pension, insurance and what it pays, and the tax on a sale. So is what came of a letter from the Ministry, a check or a survey, what a stranger turned out to be,
   what a seller would have taken, and who it is that they are seeing, until they marry. Cash and what somebody's things pay are there for all to see, and so are their sums. Their place card shows what comes in by itself of what they spend, since that is the race to leave The Grind. From 90% of the way the server sends a second figure that is higher than it is, so that VAT nobody has sent on does not show, and the card says "90% or more" in place of both. The page says nothing of why a sum has changed, but whoever watches it can come to an opinion: more spent every month may be a loan, insurance or company, a business past the line for VAT that pays as much after a letter as before it has probably not been registered, and a visitor in The Grind can only be a hard month. That is reading the table, and allowed.
 - **Of somebody else's card** the others get what it is called, the one figure it is about and what was answered. What it says, what each answer would cost, a stranger's clues and what a seller says are for its player. A letter with the seal, a question about VAT, a hard month and a visitor with a word about a title come to them as `sealed`.
+- **A dinner in the sky** is its player's own affair until they accept, and then the table reads that they have gone. Which seat they took is told only if it moved their name.
 - **In court**, `lose` is what losing would cost before any cover. Whoever is sued is sent what it would cost them.
 
 ## Turn flow

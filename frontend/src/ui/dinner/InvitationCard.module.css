@@ -1,0 +1,45 @@
+/* Card too thick to bend: cream, with light on the upper and left edge of its gold and shade on the others, and a foot that was torn by hand. */
+.card {
+  padding: 5px 5px 0;
+  background: linear-gradient(135deg, #f6dfa6, #c79a4b 30%, #f3d898 52%, #96692c 78%, #d9b467);
+  filter: drop-shadow(0 1px 0 #fff8e6) drop-shadow(0 3px 0 #d9c7a3) drop-shadow(0 7px 9px rgb(46 26 71 / 28%));
+  clip-path: inset(0 -20px -24px -20px);
+}
+
+.face {
+  padding: 26px 26px 34px;
+  border: 1px solid #a67c3a;
+  border-bottom: 0;
+  background: radial-gradient(120% 90% at 30% 0, #fffdf4, #fbf3de 60%, #f3e6c8);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 26px;
+  text-align: center;
+  mask:
+    radial-gradient(7px 5px at 50% 100%, transparent 96%, #000) 0 100% / 17px 100% repeat-x,
+    radial-gradient(5px 3px at 50% 100%, transparent 96%, #000) 4px 100% / 11px 100% repeat-x;
+  mask-composite: intersect;
+}
+
+.title {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #c9a768;
+  font-size: 23px;
+  line-height: 30px;
+}
+
+@media (max-width: 479px), (max-height: 500px) {
+  .face {
+    padding: 16px 16px 24px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .title {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    font-size: 19px;
+    line-height: 25px;
+  }
+}

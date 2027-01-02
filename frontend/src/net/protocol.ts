@@ -582,6 +582,41 @@ export interface Mine {
   reasons?: CashReason[] // why their cash changed while they were away, biggest first, once they are back. At most 3
   chose?: Choosing // how well they chose, once the result is fixed. Nothing hints at it before. An example is in choosing.example.ts
   honours?: HonourNews
+  dinner?: DinnerNews
+}
+
+/** An invitation to a table in the sky, which the others hear of only if it is accepted. */
+export interface DinnerNews {
+  invitation?: DinnerInvitation // until it is answered with `answerInvitation`, or lapses
+  table?: DinnerTable // from then until `answerDinner`, or until it lapses
+  reply?: DinnerReply // what came of either, until their next turn begins
+}
+
+export interface DinnerInvitation {
+  id: string // the same for the table that follows
+  title: string
+  body: string
+  answers: string[] // accept, decline
+}
+
+export interface DinnerTable {
+  id: string
+  title: string
+  body: string
+  seats: DinnerSeat[] // always three
+}
+
+export interface DinnerSeat {
+  label: string
+  cost?: number // what it takes for certain
+}
+
+export interface DinnerReply {
+  id: string
+  kind: 'declined' | 'lapsed' | 'missed' | 'dined' // the invitation ran out, or they went and took no seat
+  text: string
+  cash?: number // below zero for what they paid
+  name?: number // what it did to their reputation
 }
 
 /** What has passed between a player and the Cabinet Office, which the table hears of only if they accept. */
@@ -1460,6 +1495,8 @@ export type GameAction =
   | { type: 'vote'; option: 0 | 1 } // yes or no to that, whoever's turn it is
   | { type: 'buildPart'; ref: LandmarkId } // pay for the next part of a landmark, in The Good Life, on your own turn, before rolling
   | { type: 'backQuarter'; option: QuarterId } // where your last money stands, while the card asks everybody. `done` is saying nothing
+  | { type: 'answerInvitation'; option: number } // accept or decline what is in `Mine.dinner`, at any time until it lapses
+  | { type: 'answerDinner'; option: number } // one of the three seats, the same
   | { type: 'answerHonour'; option: number } // one of the answers to the letter in `Mine.honours`, at any time until the last question
   | { type: 'lastChoice'; option: 0 | 1 | 2 } // keep it running, hand it on or give it away
   | { type: 'carryOn'; option: 0 | 1 } // yes or no, once the game is over. While the table plays on, a yes joins in

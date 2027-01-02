@@ -1,0 +1,32 @@
+.line {
+  position: fixed;
+  z-index: 2; /* over what the world offers in the same spot */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  background: var(--ground);
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.line:not([style]) {
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  width: max-content;
+  translate: -50% 0;
+}
+
+.line button {
+  flex: none;
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .line {
+    padding-block: 4px;
+    font-size: 14px;
+    line-height: 17px;
+  }
+}

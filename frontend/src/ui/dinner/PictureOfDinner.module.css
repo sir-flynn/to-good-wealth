@@ -1,0 +1,13 @@
+.evening {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.evening img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 46dvh;
+  object-fit: cover;
+}

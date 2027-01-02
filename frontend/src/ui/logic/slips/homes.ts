@@ -7,6 +7,7 @@ import { isLastRound, stageNews } from '../closing'
 import { casesOf, nameOf, openCases, progressOf, SUBJECT, verdictOf } from '../court'
 import { crazeHint } from '../craze'
 import { creditNews } from '../credit'
+import { sumsOf } from '../../dinner/words'
 import { dearNews } from '../dearHindsight'
 import { type DecisionKind, dueGrounds, giftToAnswer, openDecisions } from '../decisions'
 import { EXTRA_DICE } from '../dice'
@@ -37,12 +38,12 @@ import { isOnce, whichOnce } from './once'
 export type HomeName =
   // to settle, each with a card of its own
   | 'suit' | 'gift' | 'grounds' | 'tax' | 'vat' | 'dream' | 'cover' | 'rate' | 'stay' | 'hobby' | 'partner'
-  | 'asked' | 'honour' | 'sleeping' | 'part'
+  | 'asked' | 'honour' | 'invitation' | 'dinner' | 'sleeping' | 'part'
   // letters that want nothing
   | 'ministry' | 'registered'
   // what has happened
   | 'verdict' | 'world' | 'quarters' | 'landmark' | 'row' | 'dreamLife' | 'hobbyNews' | 'famous' | 'stage' | 'rates' | 'ending' | 'papers' | 'credit' | 'known' | 'wedding'
-  | 'case' | 'hotel' | 'borrowed' | 'coverEnded' | 'deal' | 'reply' | 'near' | 'again' | 'dice' | 'lesson'
+  | 'case' | 'hotel' | 'borrowed' | 'coverEnded' | 'deal' | 'reply' | 'evening' | 'near' | 'again' | 'dice' | 'lesson'
   // what goes on
   | 'car' | 'hobbyCosts' | 'taxToCome' | 'turnover' | 'hidden' | 'holds' | 'contract' | 'rowBill' | 'runway'
   // advice
@@ -92,6 +93,8 @@ export const HOMES: Record<HomeName, Home> = {
   partner: { on: 'book', rank: 'brought', mark: true, say: (turn) => ask(settles('partner', turn), `You are seeing ${turn.me.partner?.name}`, turn.me.partner?.name ?? '') },
   asked: { on: 'post', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.hidden?.asking, 'The Ministry has a question', 'A question') },
   honour: { on: 'post', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.honours?.letter, 'A letter in confidence', 'A letter') },
+  invitation: { on: 'post', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.dinner?.invitation, 'You are asked to dinner', 'An invitation') },
+  dinner: { on: 'passport', rank: 'due', mark: true, say: ({ mine }) => ask(mine?.dinner?.table, 'Three chairs are free at dinner', 'Your dinner') },
   sleeping: { on: 'book', rank: 'cost', say: ({ mine }) => {
     const line = mine?.sleeping && [mine.sleeping.news, sleepingLine(mine.sleeping)].filter(Boolean).join(' ')
     const told = say(line, mine?.sleeping?.inCar ? 'Where you are sleeping' : 'News from home', mine?.sleeping?.inCar ? 'Tonight' : 'Home')
@@ -168,6 +171,7 @@ export const HOMES: Record<HomeName, Home> = {
   coverEnded: { on: 'book', rank: 'cost', say: ({ state, me }) => say(justEnded(state, me).map(coverHindsight).join(' '), 'How your cover turned out', 'Cover ended') },
   deal: { on: 'book', rank: 'brought', say: ({ state: { rates }, me }) => say(rates && dealNews(rates, me), 'How your fixed rate turned out', 'Fixed rate') },
   reply: { on: plate, rank: 'brought', say: ({ mine }) => say(!mine?.honours?.letter && mine?.honours?.reply, 'An answer, in confidence', 'An answer') },
+  evening: { on: 'passport', rank: 'brought', say: ({ mine }) => { const reply = mine?.dinner?.reply; return say(reply && [reply.text, sumsOf(reply)].filter(Boolean).join(' '), reply?.kind === 'dined' ? 'What came of your dinner' : 'About that dinner', 'Your dinner') } },
   near: { on: plate, rank: 'advice', say: ({ state, mine }) => say(!mine?.honours?.letter && !mine?.honours?.reply && isOnce('tgw-honour-hint', Boolean(mine?.honours?.near), state) && mine?.honours?.near, 'People speak of you', 'Talk of you') },
   again: { on: 'book', rank: 'advice', quiet: true, say: ({ state, me }) => say(secondTurn(state, me.id)?.short, 'You go again', 'You go again') }, // in sight by the dice
   dice: { on: 'book', rank: 'advice', quiet: true, say: ({ me }) => say(me.boostTurns > 0 && `${EXTRA_DICE} Choose how many to roll.`, 'Extra dice', 'Extra dice') }, // the same

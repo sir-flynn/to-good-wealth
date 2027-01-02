@@ -25,7 +25,7 @@ const LINES: Record<DecisionKind, FC<DecisionProps>> = {
 }
 
 /** Whether a slip of this name has a card that a press on its thing deals. */
-export const hasCard = (slip: string) => slip in LINES || slip === 'asked' || slip === 'honour'
+export const hasCard = (slip: string) => slip in LINES || ['asked', 'honour', 'invitation', 'dinner'].includes(slip)
 
 /** Everything a player may settle before rolling, short enough to stay in view together. */
 export function Decisions(props: DecisionProps) {

@@ -10,9 +10,11 @@ import { closeReel, connect, useReelOpen, watchAddress } from './reel/door'
 import { Opening } from './reel/Opening'
 import { Reel } from './reel/part'
 import type { Screen } from './scene/camera/insets'
+import { isAwayAtDinner, leaveDinner, useEvening } from './scene/skyDinner/evening'
 import { useAway } from './scene/world/away'
 import { useWorldly } from './scene/world/useWay'
 import { spare } from './spare'
+import { AtDinner } from './ui/dinner/later'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
 const AudioDirector = spare('sound', () => import('./audio/AudioDirector'), 'AudioDirector')
@@ -59,7 +61,9 @@ function Screens({ screen }: { screen: Screen }) {
 
 /** The panels of the lobby or the game stay as they are, out of sight and out of reach, while this player looks at somewhere else. */
 function Table({ screen }: { screen: Screen }) {
-  const away = useAway((world) => world.place !== null)
+  const abroad = useAway((world) => world.place !== null)
+  const dining = useEvening(isAwayAtDinner)
+  const away = abroad || dining
   const worldly = useWorldly()
   return (
     <>
@@ -68,7 +72,8 @@ function Table({ screen }: { screen: Screen }) {
           <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}>{screen === 'lobby' ? <Lobby /> : <Hud />}</Suspense>
         </PartBoundary>
       </div>
-      {worldly && <PartBoundary><Suspense><WorldPanels playing={screen === 'game'} lobby={screen === 'lobby'} /></Suspense></PartBoundary>}
+      {worldly && <div className={dining ? styles.table : undefined} data-away={dining || undefined} inert={dining}><PartBoundary><Suspense><WorldPanels playing={screen === 'game'} lobby={screen === 'lobby'} /></Suspense></PartBoundary></div>}
+      {dining && <PartBoundary problem="The words of the dinner did not load. The game goes on without them." onLeave={leaveDinner}><Suspense><AtDinner /></Suspense></PartBoundary>}
     </>
   )
 }

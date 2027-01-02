@@ -162,7 +162,7 @@ func TestWhetherThereIsADinnerIsDrawnOnce(t *testing.T) {
 		for length, percent := range map[string]int{raceShort: 12, raceNormal: 28, raceLong: 20} {
 			had, tries := 0, 3_000
 			if percent == 28 {
-				percent = []int{35, 27}[people-1]
+				percent = []int{37, 27}[people-1]
 			}
 			rng := rand.New(rand.NewPCG(5, uint64(people)))
 			g, p := thriving(t, 2)

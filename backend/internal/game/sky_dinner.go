@@ -39,7 +39,7 @@ const (
 // dinnerPercent is how many games in a hundred have one, if somebody does well enough. With one person among bots it takes more, as only they can be asked.
 var (
 	dinnerPercent      = map[string]int{raceShort: 12, raceNormal: 27, raceLong: 20}
-	dinnerPercentAlone = map[string]int{raceShort: 12, raceNormal: 35, raceLong: 20}
+	dinnerPercentAlone = map[string]int{raceShort: 12, raceNormal: 37, raceLong: 20}
 )
 
 type dinnerContent struct {

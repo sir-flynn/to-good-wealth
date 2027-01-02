@@ -17,7 +17,7 @@ import { evening, goodLife } from '../people'
 await Promise.all([fetchDealt(), Welcome.fetch(), LastBuys.fetch()]) // as a game has them by then
 
 /** The whole game, with a slip by the dice pressed if there is a `press`, by the start of its words. */
-function InGame({ press }: { press?: string }) {
+export function InGame({ press }: { press?: string }) {
   useState(() => {
     sessionStorage.clear() // what is told once is told at every size
     setTips(true)

@@ -1,0 +1,143 @@
+.away {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The table's own are out of sight with it. */
+.notices {
+  position: fixed;
+  inset: 0;
+}
+
+.notices button,
+.bar,
+.card {
+  pointer-events: auto;
+}
+
+/* The bar comes first for the keyboard, and stands at the foot. */
+.column {
+  position: absolute;
+  bottom: calc(26px + var(--safe-bottom));
+  left: calc(26px + var(--safe-left));
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  width: 400px;
+  max-height: calc(100dvh - 120px);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 12px;
+  background: var(--plaster);
+}
+
+.bar button {
+  flex: 1 1 auto;
+}
+
+.said {
+  flex: 1 0 100%;
+  order: -1;
+  line-height: 21px;
+}
+
+.said strong {
+  font-weight: 600;
+}
+
+.said span {
+  color: var(--quiet);
+}
+
+.card {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 20px;
+  border-top: 3px solid #c79a4b;
+  background: var(--ground);
+  animation: appear 0.4s;
+}
+
+.title {
+  flex: none;
+  font-size: 23px;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.words {
+  flex: 0 1 auto;
+  min-height: 44px;
+  overflow-y: auto;
+}
+
+.seats {
+  flex: none;
+}
+
+@media (orientation: portrait) {
+  .column {
+    right: calc(16px + var(--safe-right));
+    bottom: calc(16px + var(--safe-bottom));
+    left: calc(16px + var(--safe-left));
+    gap: 0;
+    width: auto;
+    max-height: 46dvh;
+  }
+
+  .bar {
+    padding-top: 8px;
+  }
+
+  .card {
+    gap: 8px;
+    padding: 12px 14px 8px;
+  }
+
+  .title {
+    font-size: 19px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .column {
+    bottom: 0;
+    left: 0;
+    gap: 0;
+    width: calc(300px + var(--safe-left));
+    max-height: 100dvh;
+  }
+
+  .bar,
+  .card {
+    padding: 8px 10px 8px calc(10px + var(--safe-left));
+  }
+
+  .card {
+    gap: 6px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .said {
+    font-size: 14px;
+    line-height: 17px;
+  }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}

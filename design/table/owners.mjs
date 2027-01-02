@@ -39,7 +39,7 @@ export const OWNERS = {
 
   J: ['src/ui/table/forms/{stranger,story,craze,casino,meeting,last,caller}.tsx', 'src/ui/table/emblems/people.tsx', 'src/ui/approach/**', 'src/ui/affairs/**', 'src/ui/craze/**', 'src/ui/fame/OutcomeNote.tsx', 'src/ui/relying/**', 'src/ui/rows/{RowAnswers,RowNote,Pennant,rows.test}.*', 'src/ui/rows/pennants.ts', 'src/ui/romance/**', 'src/ui/hobby/**', 'src/ui/court/**'],
 
-  K: ['src/ui/table/stages/opening.tsx', 'src/ui/table/forms/{bill,letter,payday,report}.tsx', 'src/ui/table/papers/**', 'src/ui/table/emblems/papers.tsx', 'src/ui/card/{HardshipNote,CompanyFacts,MonthlyLine}.*', 'src/ui/letter/**', 'src/ui/honours/OfferLetter.*', 'src/ui/tax/**', 'src/ui/vat/**', 'src/ui/sleeping/**', 'src/ui/opening/**'],
+  K: ['src/ui/table/stages/opening.tsx', 'src/ui/table/forms/{bill,letter,payday,report}.tsx', 'src/ui/table/papers/**', 'src/ui/table/emblems/papers.tsx', 'src/ui/card/{HardshipNote,CompanyFacts,MonthlyLine}.*', 'src/ui/letter/**', 'src/ui/honours/OfferLetter.*', 'src/ui/dinner/**', 'src/ui/tax/**', 'src/ui/vat/**', 'src/ui/sleeping/**', 'src/ui/opening/**'],
 
   L: ['src/ui/table/forms/{dream,stay,outing,giving,backing}.tsx', 'src/ui/table/emblems/places.tsx', 'src/ui/card/{Dream*,WhoseDream,Whose}.tsx', 'src/ui/card/YesOrNo.*', 'src/ui/card/{useDreamInView,useTight}.ts', 'src/ui/residency/**', 'src/ui/closing/**', 'src/ui/craze/{LegacyNews.tsx,useLegacyNews.ts,SavedNote.tsx}', 'src/ui/race/LastBuys.*', 'src/ui/landmarks/Thanks.tsx'],
 
