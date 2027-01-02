@@ -12,6 +12,11 @@ const WARM = [
   'dice-roll-two', 'car-step', 'card-in', 'sting-turn',
 ]
 
+const ASK_AGAIN_MS = 1000
+/** After several refusals in a row it asks less and less often, and at the longest this far apart. */
+const ASK_RARELY_MS = 60_000
+const PATIENCE = 8
+
 /** The parts that need an AudioContext. */
 interface Desk { graph: Graph; effects: Effects; ambience: Ambience; music: Music }
 
@@ -21,17 +26,18 @@ export class Engine {
   private desk: Desk | null = null
   private playlist: Playlist | null = null
   private layers: Layers = {}
+  private asking = 0
+  private refusals = 0
 
   /** Call from a tap or key press; harmless on every one, and it also recovers after iOS interrupts for a call. */
   unlock() {
     if (this.desk) {
-      if (this.desk.graph.context.state !== 'running') this.wake()
+      if (!this.desk.graph.isOn) this.wake()
       this.desk.music.bless()
       return
     }
     if (typeof AudioContext === 'undefined') return
     const graph = new Graph(busLevels(useSettings.getState()))
-    void graph.context.resume()
     const desk: Desk = {
       graph,
       effects: new Effects(graph, this.library),
@@ -39,6 +45,11 @@ export class Engine {
       music: new Music(graph, this.library),
     }
     this.desk = desk
+    graph.context.addEventListener('statechange', () => {
+      if (graph.context.state === 'suspended') this.askAgain()
+      else if (graph.isOn) this.refusals = 0
+    })
+    this.start()
     desk.music.bless()
     this.applyLevels()
     useSettings.subscribe(() => this.applyLevels())
@@ -50,7 +61,7 @@ export class Engine {
   }
 
   play(id: string, options?: PlayOptions) {
-    if (this.desk?.graph.context.state === 'running') void this.desk.effects.play(id, options)
+    if (this.desk?.graph.isOn) void this.desk.effects.play(id, options)
   }
 
   /** The game has gone somewhere else, and its sounds do not follow. Music and background carry on. */
@@ -75,13 +86,31 @@ export class Engine {
   /** Everything stops while the tab is hidden and carries on where it was afterwards. */
   sleep() {
     this.desk?.music.setPaused(true)
-    void this.desk?.graph.context.suspend()
+    this.desk?.graph.context.suspend().catch(() => undefined) // likewise
   }
 
   wake() {
     if (document.hidden || !this.desk) return
-    void this.desk.graph.context.resume().catch(() => undefined)
+    this.start()
     this.desk.music.setPaused(false)
+  }
+
+  private start() {
+    this.desk?.graph.start().catch(() => {
+      this.refusals++
+      this.askAgain()
+    }) // also refused if the page goes before it has started
+  }
+
+  /**
+   * A busy computer can be too slow to open its sound device. The browser then refuses, or says that it is running and suspends itself
+   * seconds later, and never tries again by itself. The player has pressed once, and that lasts, so no other press is needed.
+   */
+  private askAgain() {
+    clearTimeout(this.asking)
+    this.asking = window.setTimeout(() => {
+      if (!document.hidden && !this.desk?.graph.isOn) this.start()
+    }, Math.min(ASK_AGAIN_MS * 2 ** Math.max(0, this.refusals - PATIENCE), ASK_RARELY_MS))
   }
 
   private applyLevels() {

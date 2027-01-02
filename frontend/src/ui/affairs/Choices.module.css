@@ -1,0 +1,146 @@
+/* Heard, not seen: a line or a side of its own is pause enough on screen. */
+.choices [data-pause] {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.choices {
+  --edge: 0px;
+  --fade: 0px; /* nothing passes beneath them on a paper */
+}
+
+.stacked {
+  margin-top: -8px;
+}
+
+.choices :global(.button.button) {
+  flex: 1 1 0;
+  min-width: 96px;
+  min-height: 54px;
+  padding: 5px 10px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+  text-wrap: balance;
+}
+
+.stacked :global(.button.button) {
+  display: flex;
+  flex: 1 1 100%;
+  justify-content: space-between;
+  min-height: 52px;
+  gap: 6px;
+  padding: 4px 14px;
+  text-align: left;
+}
+
+.stacked :global(.button) > :only-child {
+  flex: 1;
+}
+
+/* A way to borrow, which has its terms on a line of their own. */
+.stacked :global(.button) > :only-child > span {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.choices [data-price] {
+  flex: none;
+  max-width: 58%;
+  text-align: right;
+}
+
+.choices [data-price] > * {
+  display: block;
+}
+
+.choices [data-price] > b {
+  font-weight: 700;
+}
+
+.choices [data-price] > span {
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+/* What is said at length has the whole width, under the name. */
+.stacked :global(.button.button)[data-long] {
+  display: block;
+}
+
+.choices [data-long] > [data-price] {
+  display: block;
+  max-width: none;
+  font-size: 15px;
+  text-align: left;
+}
+
+:global([data-form='side']) .stacked {
+  margin-top: 0;
+}
+
+:global([data-form='upright']) .choices:not(.stacked) :global(.button.button) {
+  padding-inline: 4px;
+  font-size: 16px;
+}
+
+:global([data-form='upright']) .stacked > div {
+  gap: 6px;
+}
+
+:global([data-form='upright']) .stacked :global(.button.button) {
+  padding-inline: 12px;
+}
+
+[data-paper][data-brief] .choices :global(.button.button) {
+  min-height: 46px;
+  padding-block: 2px;
+  font-size: 16px;
+  line-height: 19px;
+}
+
+/* Four of them stand two by two then. */
+:global([data-form='laptop']) [data-paper][data-brief] .choices > div:has(> button:nth-of-type(4)) > :global(.button.button) {
+  flex: 1 1 40%;
+}
+
+/* On its side they stand in one line under everything. */
+:global([data-form='side']) .choices :global(.button.button) {
+  flex: 1 1 0;
+  min-height: 46px;
+  padding: 3px 8px;
+  font-size: 16px;
+  line-height: 19px;
+}
+
+:global([data-form='side']) .stacked :global(.button)[data-long] {
+  flex-grow: 2;
+}
+
+/* There, each price stands under its name. */
+:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper][data-brief] .stacked > div:has(> button:nth-of-type(4))) :global(.button.button) {
+  display: grid;
+  align-content: center;
+  justify-content: start;
+  gap: 0;
+}
+
+:is(:global([data-form='side']) .stacked, :global([data-form='laptop']) [data-paper][data-brief] .stacked > div:has(> button:nth-of-type(4))) [data-price] {
+  max-width: none;
+  text-align: left;
+}
+
+@media (max-width: 359px) {
+  .stacked.stacked :global(.button.button) {
+    display: grid;
+    gap: 0;
+  }
+
+  .stacked [data-price] {
+    max-width: none;
+    text-align: left;
+  }
+}

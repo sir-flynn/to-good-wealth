@@ -19,8 +19,8 @@
 }
 
 .note {
-  color: var(--lamplight);
-  font-weight: 600;
+  color: var(--note);
+  font-weight: var(--note-weight);
 }
 
 .hidden {
@@ -29,5 +29,11 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Never broken in two, whatever it stands beside. */
+.whole {
+  flex: none;
   white-space: nowrap;
 }

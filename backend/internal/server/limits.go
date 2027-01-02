@@ -13,8 +13,10 @@ type Limits struct {
 	SeatPerS      float64
 	DreamBurst    float64 // dreams tried out per connection: each has every player's screen build a model
 	DreamsPerS    float64
+	LettersBurst  float64 // times a player asks to read their letters again: each is up to 40 of them
+	LettersPerS   float64
 	MaxStrikes    int // over-rate messages forgiven before the connection is closed
-	SendQueue     int // messages a slow client may fall behind by
+	SendQueue     int // messages a slow client may fall behind by, besides the newest state
 	WriteTimeout  time.Duration
 	PingEvery     time.Duration
 	PongTimeout   time.Duration
@@ -40,6 +42,8 @@ func DefaultLimits() Limits {
 		SeatPerS:      1,
 		DreamBurst:    6,
 		DreamsPerS:    1,
+		LettersBurst:  10,
+		LettersPerS:   0.4, // the page asks again every 3 seconds while it waits
 		MaxStrikes:    50,
 		SendQueue:     32,
 		WriteTimeout:  10 * time.Second,

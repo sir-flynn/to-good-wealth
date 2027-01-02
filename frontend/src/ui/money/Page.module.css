@@ -1,0 +1,63 @@
+.spread {
+  height: 100%;
+}
+
+:global(dialog:not([data-form='laptop'])) .spread {
+  display: grid;
+  height: auto;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  color: var(--slip);
+}
+
+:global(dialog:not([data-form='laptop'])) .empty {
+  display: none;
+}
+
+/* On its side there is room for two columns on a page that is alone, though not on the narrowest phones. Whatever comes first has one to itself, and a chart the wider. */
+@container (min-width: 640px) {
+  :global([data-form='side']) .spread[data-alone] > div > div:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 0 30px;
+    padding-inline: 22px;
+  }
+
+  :global([data-form='side']) .spread[data-alone] > div > div:has(> :global([data-beside])) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  :global([data-form='side']) .spread[data-alone] > div > div > * {
+    margin: 0 0 16px;
+  }
+
+  :global([data-form='side']) .spread[data-alone] > div > div::after {
+    display: none;
+  }
+
+  :global([data-form='side']) .spread[data-alone] > div > div > section:first-child,
+  :global([data-form='side']) .spread[data-alone] > div > div > :global([data-beside]) {
+    grid-row: 1 / span 12;
+  }
+
+  :global([data-form='side']) .spread[data-alone] > div > div > :global([data-beside]) {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  /* With nothing beside it, a list runs in two columns itself. */
+  :global([data-form='side']) .spread[data-alone] > div > div:has(> section:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global([data-form='side']) .spread[data-alone] section:only-child > :global([data-many]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 30px;
+  }
+}

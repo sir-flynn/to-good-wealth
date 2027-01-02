@@ -1,3 +1,4 @@
+import { hasDream } from '../../net/hasDream'
 import { money } from '../../net/money'
 import type { GameState, Player, Relying } from '../../net/protocol'
 import text from '../common/text.module.css'
@@ -13,13 +14,13 @@ export function CountingOnYou({ state, me }: { state: GameState; me: Player }) {
   const next = nextInLine(state, me)
   return (
     <div>
-      <p className={text.quiet}>{ABOUT}{!me.fame && BEFORE}</p>
+      <p className={text.quiet}>{ABOUT}{!hasDream(me) && BEFORE}</p>
       {next && (
         <p className={styles.next}>
           {next.when}: <strong>{next.who}</strong>.{me.next?.cost ? ` ${money(me.next.cost)} to put it all right.` : ''}
         </p>
       )}
-      <ul className={styles.list}>{me.relying?.map((group) => <Group key={group.group} group={group} waits={group.group === 'town' && !me.fame} />)}</ul>
+      <ul className={styles.list}>{me.relying?.map((group) => <Group key={group.group} group={group} waits={group.group === 'town' && !hasDream(me)} />)}</ul>
     </div>
   )
 }

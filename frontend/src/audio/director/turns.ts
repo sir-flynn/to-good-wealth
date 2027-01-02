@@ -1,11 +1,14 @@
+import { hasDream } from '../../net/hasDream'
 import { priceNow } from '../../net/priceNow'
-import type { GameState } from '../../net/protocol'
-import { find, type Change, type Cue } from './cue'
+import { towardsDream } from '../../ui/logic/progress'
+import type { GameState, Player } from '../../net/protocol'
+import { find, hasWon, isOver, type Change, type Cue } from './cue'
 
 /** Whose move it is, missed turns, crossing to The Good Life, a dream coming within reach, and the end. */
 export function turnCues(change: Change, at: number): Cue[] {
   const { before, after, myId } = change
-  if (after.phase === 'over') return before.phase === 'over' ? [] : endCues(after.winnerId === myId, at)
+  if (isOver(after, myId)) return isOver(before, myId) || before.encore ? [] : endCues(hasWon(after, myId), at)
+  if (after.phase === 'over') return [] // the finale is on, and a fanfare would give it away
   const cues: Cue[] = []
   const turnPassed = after.turnNo !== before.turnNo || after.turnId !== before.turnId
   if (turnPassed && after.turnId === myId) cues.push({ id: 'sting-turn', at })
@@ -16,13 +19,20 @@ export function turnCues(change: Change, at: number): Cue[] {
     cues.push({ id: 'board-ring-change', at })
     if (player.id === myId) cues.push({ id: 'sting-escape', at: at + 300 })
   }
-  if (after.players.some((p) => p.fame && !find(before, p.id)?.fame)) {
-    const mine = find(after, myId)?.fame && !find(before, myId)?.fame
+  if (after.players.some((p) => newlyWon(p, before))) {
+    const me = find(after, myId)
+    const mine = me && newlyWon(me, before)
     cues.push({ id: 'win-applause', at: at + 900, gain: mine ? 0.7 : 0.4 })
     if (mine) cues.push({ id: 'sting-dream', at })
   }
   if (dreamInReach(after, myId) && !dreamInReach(before, myId)) cues.push({ id: 'sting-dream-ready', at: at + 800 })
   return cues
+}
+
+/** Somebody who has bought their dream since the state before. */
+function newlyWon(player: Player, before: GameState): boolean {
+  const was = find(before, player.id)
+  return hasDream(player) && !(was && hasDream(was))
 }
 
 const endCues = (won: boolean, at: number): Cue[] =>
@@ -38,5 +48,5 @@ const endCues = (won: boolean, at: number): Cue[] =>
 function dreamInReach(state: GameState, id: string | null): boolean {
   const player = find(state, id)
   const dream = state.dreams.find((d) => d.id === player?.dreamId)
-  return !!player && !!dream && !player.fame && player.ring === 'outer' && player.cash >= priceNow(dream) && player.stamps.length >= dream.stamps
+  return !!player && !!dream && !hasDream(player) && player.ring === 'outer' && towardsDream(player) >= priceNow(dream) && player.stamps.length >= dream.stamps
 }

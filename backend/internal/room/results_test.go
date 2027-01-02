@@ -75,6 +75,23 @@ func TestAnEarlyAnswerKeepsTheRestOfTheTime(t *testing.T) {
 	})
 }
 
+func TestTheGarageTheMinistryAndAHobbyAreGivenTheSameTime(t *testing.T) {
+	for _, card := range []*game.Card{{Car: &game.Mending{}}, {Tax: &game.Mending{}}, {Hobby: &game.HobbyCard{}}} {
+		before := resultsOn(card)
+		for _, m := range []*game.Mending{card.Car, card.Tax} {
+			if m != nil {
+				m.Outcome = &game.MendingOutcome{}
+			}
+		}
+		if card.Hobby != nil {
+			card.Hobby.Outcome = &game.MendingOutcome{}
+		}
+		if resultsOn(card) <= before {
+			t.Errorf("an answer to %+v is not a result", card)
+		}
+	}
+}
+
 func TestATurnOfFameIsGivenTheSameTime(t *testing.T) {
 	card := &game.Card{Craze: &game.CrazeCard{}}
 	before := resultsOn(card)
@@ -85,6 +102,15 @@ func TestATurnOfFameIsGivenTheSameTime(t *testing.T) {
 	r := &Room{timings: DefaultTimings(), game: game.New("FAME", rand.New(rand.NewPCG(1, 2)))}
 	if wait := r.nextTime(card); wait != r.timings.BotAnswer {
 		t.Errorf("a bot's answer is up for %v", wait)
+	}
+}
+
+func TestARepairIsGivenTimeToo(t *testing.T) {
+	card := &game.Card{Repair: &game.Mending{}}
+	before := resultsOn(card)
+	card.Repair.Outcome = &game.MendingOutcome{}
+	if after := resultsOn(card); before != 0 || after != 1 {
+		t.Errorf("%d results before the answer and %d after it", before, after)
 	}
 }
 
@@ -126,5 +152,27 @@ func TestWhatCameOfALetterOrAProblemCanBeRead(t *testing.T) {
 		if after := resultsOn(card); before != 0 || after != 1 {
 			t.Errorf("%s: %d results before the answer and %d after it", kind, before, after)
 		}
+	}
+}
+
+func TestEverySpinAtTheCasinoCanBeSeen(t *testing.T) {
+	c := &game.CasinoCard{Spins: game.CasinoSpins}
+	card := &game.Card{Kind: "casino", Casino: c}
+	if n := resultsOn(card); n != 0 {
+		t.Errorf("%d results before a bet", n)
+	}
+	for c.Spins > 0 {
+		c.Spins, c.Last = c.Spins-1, &game.CasinoSpin{}
+		if n := resultsOn(card); n != game.CasinoSpins-c.Spins {
+			t.Errorf("%d results with %d spins left", n, c.Spins)
+		}
+	}
+	c.Lesson = "The same bets lose £100 on average."
+	if n := resultsOn(card); n != game.CasinoSpins+1 {
+		t.Errorf("%d results on going home", n)
+	}
+	r := &Room{timings: DefaultTimings(), game: game.New("SPIN", rand.New(rand.NewPCG(1, 2)))}
+	if wait := r.nextTime(card); wait != r.timings.BotAnswer {
+		t.Errorf("a bot's spin is up for %v", wait)
 	}
 }

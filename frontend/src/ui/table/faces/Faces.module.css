@@ -1,0 +1,637 @@
+/* Flat, and as they are drawn: cash on dusk, stamps on maroon, a name on brass, and the rest on paper. */
+.dream,
+.book,
+.keys,
+.passport,
+.shares,
+.plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  font: 500 14px/18px var(--albert);
+}
+
+.label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.figure,
+.smaller,
+.title {
+  font-family: var(--krona);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.figure {
+  font-size: 26px;
+  line-height: 39px;
+}
+
+.smaller {
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.dream {
+  height: 208px;
+  padding: 8px 8px 16px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.picture {
+  display: block;
+  flex: 0 1 104px;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+  background: var(--slip);
+}
+
+.title {
+  flex: none;
+  margin: 8px 6px 3px;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: normal;
+}
+
+.dream .words {
+  flex: none;
+  margin: 0 6px 8px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.bar {
+  flex: none;
+  height: 10px;
+  margin: auto 6px 0;
+  background: var(--plum);
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--lamplight);
+}
+
+.book {
+  --spine: 14px;
+
+  height: 124px;
+  padding: 16px 8px 0 30px;
+  background: linear-gradient(90deg, var(--mauve) var(--spine), transparent var(--spine)), linear-gradient(0deg, var(--dusk) 4px, var(--paper) 4px 9px, var(--dusk) 9px);
+  color: var(--plaster);
+}
+
+.book .label {
+  color: var(--quiet);
+}
+
+.book .figure {
+  margin-top: 15px;
+}
+
+.keys {
+  height: 112px;
+  flex-direction: row;
+}
+
+.keys svg {
+  flex: none;
+  width: 60px;
+  height: 100%;
+}
+
+:global([data-wanted]) .keys svg {
+  transform: translateY(-8px);
+}
+
+.tag {
+  flex: 1;
+  min-width: 0;
+  margin-left: -4px;
+  padding: 16px 4px 0 30px;
+  background: var(--plaster);
+  color: var(--ink);
+}
+
+.tag > * {
+  display: block;
+}
+
+.tag::before {
+  content: '';
+  position: absolute;
+  top: 52px;
+  left: 66px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--table);
+}
+
+.keys .words {
+  white-space: nowrap;
+}
+
+.passport {
+  align-items: center;
+  height: 140px;
+  padding: 12px 6px 0 2px;
+  border-right: 4px solid #5f3140;
+  background: var(--maroon);
+  color: var(--plaster);
+}
+
+.passport svg {
+  width: 42px;
+  height: 42px;
+  margin-top: 8px;
+}
+
+.passport .words {
+  margin-top: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.passport .words b {
+  font: 400 17px/22px var(--krona);
+}
+
+.shares {
+  align-items: center;
+  height: 104px;
+  padding: 15px 4px 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--mauve);
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 44px;
+  margin-top: 9px;
+}
+
+.chart i {
+  width: 14px;
+  background: var(--mauve);
+}
+
+.chart i:last-child {
+  background: var(--plum);
+}
+
+/* A certificate with nothing on it. */
+.chart:empty {
+  width: 76px;
+  border: 1px solid var(--rule);
+}
+
+.plate {
+  height: 72px;
+  padding: 16px 18px 0;
+  background: var(--brass);
+  box-shadow: inset 0 0 0 4px var(--brass), inset 0 0 0 5px var(--ink-quiet);
+  color: var(--ink);
+}
+
+.plate .figure {
+  position: absolute;
+  top: 19px;
+  right: 16px;
+  line-height: 34px;
+}
+
+.next {
+  margin-top: 3px;
+}
+
+/* A smaller laptop: less room beside every figure. */
+@container (max-width: 190px) {
+  .smaller {
+    font-size: 17px;
+  }
+
+  :global([data-form='laptop']) .tag {
+    padding-left: 22px;
+  }
+
+  :global([data-form='laptop']) .keys svg {
+    width: 44px;
+  }
+
+  :global([data-form='laptop']) .tag::before {
+    left: 47px;
+  }
+
+  :global([data-form='laptop']) .chart i {
+    width: 10px;
+  }
+
+  .title {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .plate {
+    padding-inline: 12px;
+  }
+}
+
+:global([data-form='laptop'] [data-lies='low']) :is(.passport, .shares, .plate, .dream, .book) {
+  height: 52px;
+  padding-top: 17px;
+}
+
+:global([data-form='laptop'] [data-lies='low']) .keys {
+  height: 52px;
+}
+
+:global([data-form='laptop'] [data-lies='low']) :is(.dream, .book, .plate) {
+  align-items: center;
+}
+
+/* Only its cover shows, and none of its pages. */
+:global([data-form='laptop'] [data-lies='low']) .book {
+  background: linear-gradient(90deg, var(--mauve) var(--spine), var(--dusk) var(--spine));
+}
+
+:global([data-lies='low']) .keys svg {
+  display: none;
+}
+
+:global([data-lies='low']) .tag.tag {
+  margin: 0;
+  padding: 17px 2px 0;
+  text-align: center;
+}
+
+:global([data-lies='low']) .tag::before {
+  display: none;
+}
+
+:global([data-lies='low']) .dream {
+  padding-inline: 8px;
+}
+
+@media (max-height: 639px) {
+  :global([data-form='laptop']) .dream {
+    height: 148px;
+    padding-bottom: 10px;
+  }
+}
+
+/* Upright: the picture is a strip, and the rest are as low as a thumb allows. */
+:global([data-form='upright']) .dream {
+  display: grid;
+  grid-template-rows: 1fr 1fr auto;
+  grid-template-columns: 34% minmax(0, 1fr);
+  gap: 0 10px;
+  height: 100px;
+  max-height: 100%;
+  padding: 8px 12px 10px 8px;
+}
+
+:global([data-form='upright']) .picture {
+  grid-row: 1 / 4;
+  height: 100%;
+  min-height: 0;
+}
+
+:global([data-form='upright']) .dream > :not(.picture) {
+  grid-column: 2;
+  margin: 0;
+}
+
+:global([data-form='upright']) .dream .words {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:global([data-form='upright']) .title {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:global([data-form='upright']) .rest {
+  display: none;
+}
+
+:global([data-form='upright']) .dream .bar {
+  height: 6px;
+}
+
+:global([data-form='upright']) .book {
+  height: 88px;
+  --spine: 8px;
+
+  padding: 10px 4px 0 18px;
+}
+
+:global([data-form='upright']) .book .figure {
+  margin-top: 8px;
+  line-height: 24px;
+}
+
+:global([data-form='upright']) .keys {
+  height: 76px;
+}
+
+:global([data-form='upright']) .tag {
+  margin-left: -22px;
+  padding: 9px 2px 0 20px;
+}
+
+:global([data-form='upright']) .tag::before {
+  top: 34px;
+  left: 43px;
+}
+
+:global([data-form='upright']) .smaller {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+:global([data-form='upright']) .passport {
+  height: 100px;
+  padding: 8px 0 0;
+}
+
+:global([data-form='upright']) .passport svg {
+  width: 36px;
+  height: 36px;
+  margin-top: 4px;
+}
+
+:global([data-form='upright']) .passport .words {
+  margin-top: 3px;
+}
+
+:global([data-form='upright']) .shares {
+  height: 80px;
+  padding-top: 10px;
+}
+
+:global([data-form='upright']) .chart {
+  gap: 2px;
+  height: 32px;
+  margin-top: 5px;
+}
+
+:global([data-form='upright']) .chart i {
+  width: 5px;
+}
+
+:global([data-form='upright']) .chart:empty {
+  width: 40px;
+}
+
+:global([data-form='upright']) .plate {
+  align-items: center;
+  height: 62px;
+  padding: 9px 2px 0;
+}
+
+:global([data-form='upright']) .plate .figure {
+  position: static;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+:global([data-form='upright']) .next {
+  display: none;
+}
+
+/* On its side: two rows, each thing with its name and its figure and no more. */
+:global([data-form='side']) :is(.dream, .book) {
+  height: 70px;
+}
+
+:global([data-form='side']) :is(.keys, .passport, .shares, .plate) {
+  height: 74px;
+}
+
+:global([data-form='side']) .book {
+  flex-flow: row wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+  --spine: 10px;
+
+  padding: 0 10px 0 20px;
+}
+
+:global([data-form='side']) .book .figure {
+  margin: 0;
+  line-height: 26px;
+}
+
+:global([data-form='side']) .tag {
+  margin-left: -24px;
+  padding: 9px 4px 0 22px;
+}
+
+:global([data-form='side']) .tag::before {
+  display: none;
+}
+
+:global([data-form='side']) .smaller {
+  font-size: 17px;
+  line-height: 22px;
+}
+
+:global([data-form='side']) .passport {
+  padding-top: 10px;
+}
+
+:global([data-form='side']) .passport svg {
+  display: none;
+}
+
+:global([data-form='side']) .shares {
+  padding-top: 9px;
+}
+
+:global([data-form='side']) .chart {
+  gap: 3px;
+  height: 30px;
+  margin-top: 6px;
+}
+
+:global([data-form='side']) .chart i {
+  width: 8px;
+}
+
+:global([data-form='side']) .plate {
+  align-items: center;
+  padding: 10px 4px 0;
+}
+
+:global([data-form='side']) .plate .figure {
+  position: static;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+:global([data-form='side']) .next {
+  display: none;
+}
+
+/* With less height: the picture beside what is still to go, or a name over its figure. */
+.dream.dream.short {
+  display: grid;
+  grid-template-rows: 1fr 6px;
+  grid-template-columns: minmax(36px, 28%) minmax(0, 1fr);
+  gap: 3px 7px;
+  height: var(--high);
+  padding: 6px;
+}
+
+.short .picture {
+  grid-row: 1 / 3;
+  height: 100%;
+}
+
+.dream.short .words {
+  margin: 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.dream.short .words > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.dream.short .bar {
+  height: 6px;
+  margin: 0;
+}
+
+.short.short:not(.dream) {
+  height: 60px;
+  padding-top: 8px;
+}
+
+.keys.short.short {
+  padding-top: 0;
+}
+
+.short .tag.tag {
+  padding-top: 10px;
+}
+
+.short .tag::before {
+  display: none;
+}
+
+.book.short.short .figure {
+  margin-top: 0;
+}
+
+.short .chart.chart {
+  height: 24px;
+  margin-top: 4px;
+}
+
+@container (max-width: 175px) {
+  .unit {
+    display: none;
+  }
+}
+
+/* The narrowest phone of all has hardly any key beside the tag. */
+@container (max-width: 155px) {
+  :global([data-form='upright']) .keys.keys svg {
+    width: 26px;
+  }
+
+  :global([data-form='upright']) .keys .tag.tag {
+    margin-left: -4px;
+    padding-inline: 8px 0;
+  }
+
+  :global([data-form='upright']) .keys .tag.tag::before,
+  :global([data-form='upright']) .keys.line.line svg {
+    display: none;
+  }
+}
+
+@container (max-width: 165px) {
+  .short svg {
+    width: 34px;
+  }
+}
+
+/* One line, its figure at the end. */
+.line.line {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 44px;
+  min-height: 0;
+  padding: 0 8px;
+}
+
+.book.line.line {
+  padding-left: 16px;
+}
+
+.line.line :is(.figure, .words) {
+  position: static;
+  margin: 0;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* Its name is a long one, and has to stand beside it on the narrowest phone. */
+.plate.line.line {
+  gap: 4px;
+}
+
+.plate.line.line .figure {
+  font-size: 15px;
+}
+
+.keys.line.line {
+  padding: 0;
+}
+
+.line.line svg {
+  width: 24px;
+  height: 40px;
+  margin: 0;
+}
+
+.line .tag.tag {
+  align-self: stretch;
+  margin-left: 0;
+  padding: 11px 4px 0 8px;
+}
+
+.line .tag .words.words {
+  font-size: 14px;
+}
+
+.line .tag::before {
+  display: none;
+}
+
+.line .chart.chart {
+  height: 24px;
+  margin: 0;
+}

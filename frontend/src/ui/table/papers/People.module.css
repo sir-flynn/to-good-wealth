@@ -1,0 +1,19 @@
+/* Whose letter it is and why it came, on a slip that is pinned to the paper. */
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.why:empty {
+  display: none;
+}
+
+.why p[class*='_from_'] {
+  border-left-color: var(--brass);
+  background: var(--slip);
+}
+
+.why p[class*='_rule_'] {
+  font-size: 14px;
+}

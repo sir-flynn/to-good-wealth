@@ -1,0 +1,21 @@
+/* As high as there is to read. Each page scrolls by itself once the sheet can grow no more, as far as its cover and the title on that go. */
+:global(dialog[data-look='post'][data-form='laptop']) .post > div {
+  height: auto;
+}
+
+:global(dialog[data-look='post'][data-form='laptop']) .post > div > div {
+  max-height: calc(var(--high) - 46px);
+}
+
+.log {
+  columns: 2;
+  column-gap: 40px;
+}
+
+.log li {
+  break-inside: avoid;
+}
+
+:global(dialog[data-form='upright']) .log {
+  columns: 1;
+}

@@ -9,7 +9,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--plaster);
+  color: var(--words);
   pointer-events: auto;
   overflow: visible;
 }
@@ -19,12 +19,14 @@
 }
 
 .sheet {
+  --from-left: 28px;
+
   display: flex;
   flex-direction: column;
   height: 100%;
   position: relative;
   padding-top: var(--roofline);
-  background: var(--dusk);
+  background: var(--ground);
 }
 
 .sheet::before {
@@ -34,7 +36,7 @@
   left: -28px;
   right: 0;
   height: var(--roofline);
-  background: var(--plaster);
+  background: var(--roof);
 }
 
 .header {
@@ -42,11 +44,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px calc(14px + var(--safe-right)) 10px 28px;
+  padding: 14px calc(14px + var(--safe-right)) 10px var(--from-left);
 }
 
 .header h2 {
   font-size: 21px;
+}
+
+.header h2:focus {
+  outline: none;
+}
+
+.lost {
+  flex: none;
+  padding: 8px calc(28px + var(--safe-right)) 8px var(--from-left);
+  background: var(--words);
+  color: var(--ground);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .body {
@@ -55,29 +70,38 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--mauve) transparent;
-  padding: 6px calc(28px + var(--safe-right)) calc(28px + var(--safe-bottom)) 28px;
+  scrollbar-color: var(--faint) transparent;
+  padding: 6px calc(28px + var(--safe-right)) calc(28px + var(--safe-bottom)) var(--from-left);
 }
 
-/* Hangs from the top, and is only as tall as it needs to be, so the board stays in view below. */
+/* Hangs from the top, and is only as tall as it needs to be, so the board stays in view below. A narrower sheet may open from within it, and keeps its own shape. */
 .wide {
   width: min(1180px, 100vw);
   height: auto;
   max-height: 100dvh;
 }
 
-.wide .sheet {
+.wide > .sheet {
+  --from-left: max(28px, calc(12px + var(--safe-left))); /* on a phone held sideways it reaches the notch */
+
   height: auto;
   min-height: min(420px, 100dvh);
   max-height: 100dvh;
 }
 
-.wide .header {
+.wide > .sheet > .header {
   padding-bottom: 4px;
 }
 
-.wide .body {
+.wide > .sheet > .body {
   padding-bottom: calc(16px + var(--safe-bottom));
+}
+
+/* A phone held sideways has little height, so a sheet takes more of the width: answers side by side need it, and so does what they answer. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dialog:not(.wide) {
+    width: min(580px, 100vw);
+  }
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
@@ -95,7 +119,7 @@
   }
 
   /* Keeps its height as its parts change, so that nothing jumps from under a thumb. */
-  .wide .sheet {
+  .wide > .sheet {
     height: var(--tallest);
     max-height: none;
   }
@@ -108,7 +132,8 @@
     padding-left: 20px;
   }
 
-  .body {
+  .body,
+  .lost {
     padding-inline: 20px;
   }
 }

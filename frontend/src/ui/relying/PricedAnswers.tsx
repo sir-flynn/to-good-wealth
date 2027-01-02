@@ -1,30 +1,21 @@
-import { TwoLines } from '../afford/TwoLines'
-import { money } from '../../net/money'
 import type { Card, Player } from '../../net/protocol'
+import { Choices } from '../affairs/Choices'
 import { AnswerButton } from '../common/AnswerButton'
 import { Button } from '../common/Button'
-import { ButtonRow } from '../common/ButtonRow'
+import { Struck } from '../fame/Struck'
+import { priceOf } from '../logic/priceOf'
 import type { ActionSender } from '../turn/useAction'
 
-interface Props extends ActionSender { card: Card; costs: number[]; me: Player }
+interface Props extends ActionSender { card: Card; me: Player }
 
-const priceOf = (cost: number) => (cost > 0 ? money(cost) : 'Free')
-
-/** The answers to a letter or a problem with what each would cost, none of them made to look like the wise one. */
-export function PricedAnswers({ card, costs, me, act, busy }: Props) {
-  const answers = card.publicity?.answers ?? []
-  return (
-    <ButtonRow>
-      {answers.map((label, option) => {
-        const short = costs[option] > 0 ? costs[option] - me.cash : 0 // free stays free, whatever is owed
-        const answer = () => act({ type: 'answer', option })
-        if (card.kind === 'problem') return <AnswerButton key={label} label={label} detail={priceOf(costs[option])} short={short} busy={busy} onClick={answer} />
-        return (
-          <Button key={label} disabled={short <= 0 && busy} aria-disabled={short > 0 || undefined} onClick={answer}>
-            <TwoLines detail={`${priceOf(costs[option])}${short > 0 ? `, ${money(short)} short` : ''}`}>{label}</TwoLines>
-          </Button>
-        )
-      })}
-    </ButtonRow>
-  )
-}
+/** The answers to the press, or to a letter or a problem with what each would cost and leave. All look alike: which is the wise one is for the player to work out. One that their dream has crossed out keeps its place. */
+export const PricedAnswers = ({ card: { publicity }, me, act, busy }: Props) => (
+  <Choices>
+    {publicity?.answers.map((label, option) => (option === publicity.struck
+      ? <Struck key={label} label={label} />
+      : publicity.costs
+        ? <AnswerButton key={label} label={label} detail={priceOf(publicity.costs[option], me.cash)} short={publicity.costs[option] > 0 ? publicity.costs[option] - me.cash : 0} busy={busy} onClick={() => act({ type: 'answer', option })} />
+        : <Button key={label} disabled={busy} onClick={() => act({ type: 'answer', option })}><span>{label}</span></Button>
+    ))}
+  </Choices>
+)

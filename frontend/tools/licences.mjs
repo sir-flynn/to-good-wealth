@@ -4,6 +4,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
+import { readLock } from './world/check.mjs'
+import { mapNotices } from './world/notices.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const file = join(root, 'public/licences.txt')
@@ -13,7 +15,10 @@ const RULE = '='.repeat(80)
 
 const INTRO = `To Good Wealth is made with the work of other people. These are the fonts and libraries that come with the site, and
 their licences. The world map on the board is drawn from world-atlas, whose shapes come from Natural Earth, which is in
-the public domain.`
+the public domain.
+
+Gleneagles as the game draws it was measured from a public survey. Copyright Scottish Government and SEPA (2014).
+Licensed under the Open Government Licence v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/`
 
 /** The packages a real build puts in its files, including those that only the workers use. What is left out of them is left out here. */
 async function shipped() {
@@ -38,8 +43,10 @@ async function shipped() {
 /** Versions are left out, so that an update changes this file only when it changes a licence. */
 function notice(name) {
   const folder = join(root, MODULES, name)
-  const { license, author, homepage } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'))
+  const { license: named, author, homepage } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'))
   const written = readdirSync(folder).find((entry) => /^licen[cs]e/i.test(entry))
+  const license = named ?? (written && readFileSync(join(folder, written), 'utf8').match(/^\s*(?:The )?(.+?) Licen[cs]e/)?.[1]) // as webgl-constants has it
+  if (!license) throw new Error(`Nobody knows what licence ${name} is on. Find out before it goes on the site.`)
   const by = typeof author === 'string' ? author : author?.name
   const text = written
     ? readFileSync(join(folder, written), 'utf8').replaceAll('\r\n', '\n').trim()
@@ -47,7 +54,7 @@ function notice(name) {
   return [RULE, `${name} (${license})`, ...(homepage ? [homepage] : []), RULE, '', text].join('\n')
 }
 
-const text = `${[INTRO, ...(await shipped()).map(notice)].join('\n\n')}\n`
+const text = `${[INTRO, ...mapNotices(readLock()), ...(await shipped()).map(notice)].join('\n\n')}\n`
 if (!process.argv.includes('--check')) writeFileSync(file, text)
 else if (!existsSync(file) || readFileSync(file, 'utf8') !== text) {
   console.error('public/licences.txt is out of date. Run node tools/licences.mjs.')

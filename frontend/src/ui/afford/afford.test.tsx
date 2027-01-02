@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { Card, GameState, Listing, Player, Quote, Residency } from '../../net/protocol'
-import { CardStage } from '../card/CardStage'
+import { OnTable } from '../table/stages/testCard'
 import { CoverQuote } from '../insurance/CoverQuote'
+import { Offers, OfferWords } from '../haggling/Offers'
 import { CompanyReport } from '../investor/CompanyReport'
 import { card, holding, player, stamps, state } from '../logic/testState'
 import { PartnerChoice } from '../romance/PartnerChoice'
@@ -18,7 +19,7 @@ const idle = { act: () => {}, busy: false }
 const markup = (node: ReactNode) => renderToStaticMarkup(node).replace(/&#x27;/g, "'")
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',')
 const page = (shown: Card, me: Player, patch: Partial<GameState> = {}) =>
-  markup(<CardStage card={shown} state={state([me], { card: shown, ...patch })} me={me} {...idle} />)
+  markup(<OnTable card={shown} state={state([me], { card: shown, ...patch })} me={me} {...idle} />)
 const read = (...args: Parameters<typeof page>) => words(page(...args))
 
 /** Buttons that say they cannot be used, by their words. */
@@ -38,21 +39,26 @@ describe('a price', () => {
 
   it('that is only just met says what would be left', () => {
     expect(read(garage, player({ cash: 12_300 }))).toContain('Leaves you £300.')
-    expect(read({ ...garage, cashflow: -400 }, player({ cash: 12_050, finances: earning(100) }))).toContain('Leaves you £50, and payday takes £300.')
+    expect(read({ ...garage, cashflow: -400 }, player({ cash: 12_050, finances: earning(100) }))).toContain('Leaves you £50, which is not enough for your next payday.')
   })
 
   it('out of reach keeps its button and says why, beside a loan the bank would give', () => {
     const html = page(garage, player({ cash: 3600 }))
     expect(unavailable(html)).toEqual(['Buy it, £8,400 short'])
-    for (const said of ['You have £3,600', '£8,400 short', 'Borrow £9,000, £900 a month until repaid', 'Leaves £200 a month after the loan.', 'Leave it']) expect(words(html)).toContain(said)
+    for (const said of ['You have £3,600', '£8,400 short', 'Borrow £9,000, £900 a month until repaid', 'The loan adds £900 to what goes out each month.', 'Leave it']) expect(words(html)).toContain(said)
   })
 
-  it('says when a loan would cost more than the thing pays', () => {
-    expect(read({ ...garage, cashflow: 700 }, player({ cash: 3600 }))).toContain('The loan costs £200 more than it pays.')
+  it('leaves the sum of a deal and its loan to the player, whichever way it comes out', () => {
+    for (const cashflow of [1100, 700, -350]) {
+      const said = read({ ...garage, cashflow }, player({ cash: 3600, finances: earning(2000) }))
+      expect(said).toContain('The loan adds £900 to what goes out each month.')
+      expect(said).not.toMatch(/£200|£1,250|more than it pays|after the loan|With the loan/)
+    }
   })
 
-  it('says what a loan and a thing that costs money every month come to together', () => {
-    expect(read({ ...garage, cashflow: -350 }, player({ cash: 3600, finances: earning(2000) }))).toContain('With the loan, it costs you £1,250 a month.')
+  it('says what a loan and a business of their own come to, as that is no deal', () => {
+    const grow = card({ kind: 'company', effect: 'grow', holdingId: 'h', about: 'Flat', cost: 12_000, cashflow: 700 })
+    expect(read(grow, player({ cash: 3600, holdings: [holding()] }))).toContain('The loan costs £200 more than it pays.')
   })
 
   it('warns in one line about asking again too soon, and folds the reason away', () => {
@@ -68,15 +74,18 @@ describe('a price', () => {
     expect(unavailable(html)).toEqual(['Buy it, £8,400 short'])
     for (const said of [
       'Borrow £9,000, £1,400 a month until repaid', '£5,000 is from One Question Loans.',
-      'The loan costs £300 more than it pays.',
+      'The loan adds £1,400 to what goes out each month.',
     ]) expect(words(html)).toContain(said)
   })
 
-  it('that would leave somebody losing money says how much, and how long their savings would last', () => {
+  it('that would leave somebody unable to meet their next payday says so, and not what the deal comes to', () => {
     const me = player({ cash: 7600, finances: earning(0) })
     expect(read(garage, me)).toMatch(/The bank will not lend this on your income\. One Question Loans will\. .*Borrow £5,000, £1,000 a month until repaid/)
-    expect(read({ ...garage, cashflow: 700 }, me)).toContain('You would lose £300 a month. Your savings would last 2 paydays.')
-    expect(read({ ...garage, cashflow: 200 }, me)).toContain('You would lose £800 a month. Your savings would not cover one payday.')
+    const short = read({ ...garage, cashflow: 200 }, me)
+    expect(short).toContain('You could not pay for your next payday.')
+    expect(page({ ...garage, cashflow: 200 }, me)).toContain('What is a payday you cannot pay for?')
+    for (const said of [short, read({ ...garage, cashflow: 700 }, me)]) expect(said).not.toMatch(/You would lose|£300|£800/)
+    expect(read({ ...garage, cashflow: 700 }, me)).not.toContain('next payday')
     expect(read(garage, player({ cash: 7600, finances: earning(0) }))).not.toMatch(/bad idea|should|careful/i)
   })
 
@@ -99,7 +108,13 @@ describe('a price', () => {
     const html = page({ ...garage, haggle }, player({ cash: 11_500 }))
     expect(unavailable(html)).toEqual(['Buy it, £500 short'])
     expect(words(html)).toContain('Borrow £1,000, £100 a month until repaid')
-    expect(unavailable(page({ ...garage, offers: [38_000] }, player({ cash: 11_500 })))).toEqual(['Buy it, £500 short'])
+    // With offers still to make, the full price stands with them, a turn of the card away.
+    const me = player({ cash: 11_500 })
+    const shared = { card: { ...garage, offers: [38_000] }, state: state([me]), me, ...idle }
+    const turned = markup(<><OfferWords {...shared} /><Offers {...shared} whenSettled={(press) => press()} goTo={() => {}} onBack={() => {}} /></>)
+    expect(unavailable(turned).map((said) => said.replace(/\s+/g, ' '))).toEqual(['Pay the full £40,000, £12,000 now . £28,000 mortgage, £500 short . Borrow £1,000, £100 a month .'])
+    expect(words(turned)).toContain('Borrow £1,000, £100 a month until repaid')
+    expect(words(turned)).toContain('The loan adds £100 to what goes out each month.')
   })
 
   it('of a share is for one of them', () => {
@@ -117,10 +132,10 @@ describe('a price', () => {
     expect(left(player({ cash: 400, finances: earning(-500) }))).toEqual(['Leaves you £200 in cash, and payday takes £500.'])
   })
 
-  it('says how long what is left would last somebody losing money, even once a loan has made it enough', () => {
+  it('tells somebody who loses money as it is that they do, in the same words for every deal', () => {
     const flat = { ...garage, cost: 11_500, cashflow: 0 }
-    const borrowed = player({ cash: 12_300, finances: earning(-360) })
-    expect(read(flat, borrowed)).toContain('Leaves you £800, which lasts 2 paydays at £360 a month.')
+    const borrowed = player({ cash: 13_000, finances: earning(-360) })
+    for (const cashflow of [0, 100, -100]) expect(read({ ...flat, cashflow }, borrowed)).toContain('Leaves you £1,500, and you already lose £360 a month.')
     expect(read(flat, { ...borrowed, cash: 60_000 })).not.toContain('Leaves you')
   })
 
@@ -147,7 +162,7 @@ describe('a price', () => {
     const html = page(stay, player({ cash: 100 }))
     expect(unavailable(html)).toEqual(['Move in, £2,700 short'])
     expect(words(html).match(/£2,800/g)).toHaveLength(1)
-    expect(words(html)).toMatch(/£2,800 You have £100 £2,700 short A useful introduction/)
+    expect(words(html)).toMatch(/£2,800 to pay now You have £100 £2,700 short/)
     expect(words(html)).toContain('The hotel\'s bill comes on top, from the second payday.')
     expect(read(stay, player({ cash: 60_000 }))).toContain('Move in, £2,800 a month')
     const losing = player({ cash: 3500, finances: earning(-300) })
@@ -163,7 +178,7 @@ describe('The Good Life', () => {
     const html = page(card({ kind: 'venture', cost: 6_000_000 }), rich)
     expect(unavailable(html)).toEqual(['Buy a stake, £1,000,000 short'])
     expect(words(html)).toContain('There are no loans in The Good Life.')
-    expect(words(html)).not.toMatch(/Borrow|Money and loans/)
+    expect(words(html)).not.toMatch(/Borrow|bank book/)
   })
 
   it('keeps a dream in sight until there is the cash and the stamps for it', () => {
@@ -206,7 +221,7 @@ describe('prices that are not on a card', () => {
   })
 
   it('cover, which has to fit each month', () => {
-    const quote: Quote = { plan: 'p', name: 'The Full House', about: '', print: '', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
+    const quote: Quote = { plan: 'p', name: 'The Full House', about: '', print: '', for: 'a repair at home', premium: 45, months: 6, excess: 100, limit: 620, loss: 720, typical: 330, claims: 50, customers: 100 }
     const html = markup(<CoverQuote quote={quote} me={player({ finances: earning(20) })} open {...idle} />)
     expect(unavailable(html)).toEqual(['Take cover for £45 a month, £25 a month short'])
     expect(words(html)).toContain('Each payday leaves you £20')

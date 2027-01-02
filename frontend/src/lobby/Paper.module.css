@@ -1,0 +1,30 @@
+.paper {
+  --in: 28px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ground);
+}
+
+.scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px var(--in);
+  scrollbar-color: var(--faint) transparent;
+  scrollbar-width: thin;
+}
+
+/* A phone scrolls the page that the paper lies on, and not the paper. */
+@media (orientation: portrait), (max-width: 959px), (max-height: 559px) {
+  .paper {
+    --in: 20px;
+  }
+
+  .scroll {
+    overflow: visible;
+    padding-block: 14px;
+  }
+}

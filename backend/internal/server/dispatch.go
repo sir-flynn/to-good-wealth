@@ -20,11 +20,28 @@ func (c *conn) handle(data []byte) error {
 		return errNotSeated
 	}
 	switch m.Type {
+	case "letters":
+		if !c.letters.take(time.Now(), c.server.limits.LettersBurst, c.server.limits.LettersPerS) {
+			return errRateLimited
+		}
+		if c.outbox.behind() {
+			return nil // each answer may hold 40 letters, and the page asks again
+		}
+		return c.session.SendLetters()
 	case "leave":
 		err := c.session.Leave()
 		c.session = nil
 		c.stop(statusLeft, "left") // tells the client that the seat really is given up
 		return err
+	case "goToBed":
+		if err := c.session.GoToBed(); err != nil {
+			return err
+		}
+		c.session = nil
+		c.stop(statusAsleep, "asleep")
+		return nil
+	case "tellUs":
+		return c.session.TellUs(m.Question, m.Option)
 	case "setDream":
 		if !c.dreams.take(time.Now(), c.server.limits.DreamBurst, c.server.limits.DreamsPerS) {
 			return errRateLimited
@@ -32,15 +49,34 @@ func (c *conn) handle(data []byte) error {
 		return c.session.SetDream(m.DreamID)
 	case "setPiece":
 		return c.session.SetPiece(m.Piece, m.Colour)
+	case "setReady":
+		return c.session.SetReady(m.Ready)
+	case "setLength":
+		return c.session.SetLength(m.Length)
+	case "setHeadStart":
+		return c.session.SetHeadStart(m.On)
 	case "addBot":
 		return c.session.AddBot()
 	case "removePlayer":
 		return c.session.RemovePlayer(m.PlayerID)
 	case "start":
+		if len(m.Without) > 0 {
+			return c.session.StartWithout(m.Without)
+		}
 		return c.session.Start()
 	case "rematch":
 		return c.session.Rematch()
-	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done":
+	case "pause":
+		return c.session.Pause()
+	case "agreePause":
+		return c.session.AgreePause()
+	case "resume":
+		return c.session.Resume()
+	case "here":
+		return c.session.Here()
+	case "roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "fly", "goHome", "marry", "part", "answer", "done", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome",
+		"improve", "quickSale", "sue", "forgive", "plead", "gift", "receive", "buyDream", "bet",
+		"callTime", "vote", "lastChoice", "buildPart", "backQuarter", "answerHonour", "carryOn", "stopHere", "watched", "showChoosing":
 		return c.session.Act(m.Action)
 	}
 	return errBadRequest

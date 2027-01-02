@@ -16,11 +16,13 @@ function shared<T>(cache: Map<string, T>, key: string, make: () => T): T {
   return made
 }
 
+export const pieceGeometry = (piece: PieceId, detail: Detail) => shared(geometries, `${piece} ${detail}`, () => sculpt(piece, detail))
+
 interface PieceProps { piece: PieceId; colour: string; detail: Detail }
 
 /** A playing piece about 0.6 units long, standing on its origin with its nose towards +z. */
 export function Piece({ piece, colour, detail }: PieceProps) {
-  const geometry = shared(geometries, `${piece} ${detail}`, () => sculpt(piece, detail))
+  const geometry = pieceGeometry(piece, detail)
   const material = shared(finishes, `${colour} ${detail}`, () => makeFinishes(colour, detail).map((finish) => wetten(finish, wetPiece)))
   // Shared between pieces for the life of the page, so never disposed with one of them.
   return <mesh geometry={geometry} material={material} castShadow receiveShadow dispose={null} />

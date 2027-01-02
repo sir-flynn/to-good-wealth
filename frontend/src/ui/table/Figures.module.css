@@ -1,0 +1,82 @@
+.figures {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Where both sums are long, the second goes below the first if it has to. Never for others, as it costs a card a line that it may not have. */
+.long,
+.close {
+  flex-wrap: wrap;
+}
+
+.first,
+.second,
+.what {
+  display: block;
+  white-space: nowrap;
+}
+
+.first {
+  font: 400 clamp(26px, 9vw, 42px) / 1.15 var(--krona);
+}
+
+.second {
+  font: 400 22px/1.2 var(--krona);
+}
+
+.what {
+  color: var(--quiet);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.now::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  background: var(--lamplight);
+}
+
+.beside {
+  padding-left: 14px;
+  border-left: 2px solid var(--words);
+}
+
+:global([data-form='upright']) .first {
+  font-size: clamp(20px, 8.7vw - 4px, 34px);
+}
+
+@media (max-width: 374px) {
+  :global([data-form='upright']) .what {
+    font-size: 14px;
+  }
+}
+
+:global([data-form='side']) .first {
+  font-size: clamp(20px, 3.1vw, 26px);
+}
+
+:global([data-form='side']) .second {
+  font-size: 17px;
+}
+
+:global([data-form='side']) .what {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.close .first.first {
+  font-size: clamp(18px, 6.6vw, 30px);
+}
+
+.close .second.second {
+  font-size: 15px;
+}
+
+:global([data-form='side']) .close .first.first {
+  font-size: 18px;
+}

@@ -33,7 +33,7 @@ type group struct {
 
 var groups = []group{
 	{
-		groupTenants, "Old tenants", owesTenants,
+		groupTenants, "Tenants", owesTenants,
 		func(p *Player) string {
 			return said(p.deeds.insuredHome, "you once insured your home, and have kept records ever since")
 		},
@@ -93,7 +93,7 @@ func (b group) advice(p *Player) string {
 	switch {
 	case b.id == groupFamily && p.spouse() == nil:
 		return ""
-	case p.Ring == ringInner && b.hint != "", b.id == groupTown && p.Fame == nil:
+	case p.Ring == ringInner && b.hint != "", b.id == groupTown && !p.hasDream():
 		return b.hint
 	}
 	return b.missed
@@ -122,7 +122,7 @@ func owesTenants(_ *Game, p *Player) (int, string) {
 }
 
 func owesStaff(_ *Game, p *Player) (int, string) {
-	n := p.deeds.firms + p.deeds.grown
+	n := p.deeds.firms + p.deeds.grown + p.deeds.enlarged
 	return sized(n, 2, 4), "you bought or grew " + several(n, "business", "businesses")
 }
 
@@ -142,7 +142,7 @@ func owesFollowers(_ *Game, p *Player) (int, string) {
 }
 
 func owesGuests(_ *Game, p *Player) (int, string) {
-	return sized(p.deeds.stakes, 3, 5), "you own " + several(p.deeds.stakes, "hotel", "hotels")
+	return sized(p.hotels(), 3, 5), "you own " + several(p.hotels(), "hotel", "hotels")
 }
 
 // owesFamily never speaks of a child at school. The eldest has grown up by the time anybody reaches The Good Life.
@@ -165,7 +165,7 @@ func owesFamily(_ *Game, p *Player) (size int, why string) {
 }
 
 func owesTown(g *Game, p *Player) (int, string) {
-	if p.Fame == nil {
+	if !p.hasDream() {
 		return 2, "once you have your dream"
 	}
 	return 2, fmt.Sprintf("you bought %s, and everybody knows you can help", g.dream(p.DreamID).Name)
@@ -176,7 +176,7 @@ func (g *Game) relying(p *Player) []Relying {
 	list := make([]Relying, 0, len(groups))
 	for _, b := range groups {
 		size, why := b.owes(g, p)
-		if size == 0 || b.id == groupTown && len(list) == 0 && p.Fame == nil {
+		if size == 0 || b.id == groupTown && len(list) == 0 && !p.hasDream() {
 			continue
 		}
 		r := Relying{Group: b.id, Name: b.name, Size: size, Why: why, Eased: b.eased(p)}
@@ -221,6 +221,9 @@ func (g *Game) lifts(p *Player, card *Card) *Lift {
 	}
 	with := *p
 	with.saidYes(card)
+	if card.Kind == kindVenture {
+		with.Holdings = append(slices.Clone(p.Holdings), Holding{Kind: kindHotel})
+	}
 	before, after := find(g.relying(p), id), find(g.relying(&with), id)
 	if after.Size == before.Size {
 		return nil

@@ -9,6 +9,6 @@ const hasBorrowed = ({ loans, credit }: Player) =>
 /** Introduces loans to somebody who has never had one, once they have found their feet and could borrow more than they hold. */
 export function loanHint(me: Player, state: GameState): string | null {
   const limit = borrowLimit(me)
-  if (!me.credit || hasBorrowed(me) || state.turnNo <= state.players.length || limit <= me.cash) return null
-  return `The bank lends up to ${money(limit)}, at ${money(monthlyPayment(me, LOAN_STEP))} a month per ${money(LOAN_STEP)}. It helps if what you buy pays more. See Money and loans.`
+  if (!me.credit || hasBorrowed(me) || state.turnNo <= state.players.length || limit <= me.cash || state.closing) return null
+  return `The bank lends up to ${money(limit)}, at ${money(monthlyPayment(me, LOAN_STEP))} a month per ${money(LOAN_STEP)}. It helps if what you buy pays more. See your bank book.`
 }

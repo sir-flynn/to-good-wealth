@@ -40,6 +40,16 @@ test('creating a game takes a seat and makes the address shareable', async () =>
   expect(tab.address()).toBe('/play/ABCDE')
 })
 
+test('only a seat just taken counts as new, not one come back to', async () => {
+  const tab = await seatedTab()
+  expect(tab.game().newSeat).toBe(true)
+  FakeWebSocket.latest.drop()
+  await vi.advanceTimersByTimeAsync(500)
+  FakeWebSocket.latest.accept()
+  FakeWebSocket.latest.deliver(joined)
+  expect(tab.game().newSeat).toBe(false)
+})
+
 test('a dropped connection backs off, then rejoins with the token', async () => {
   const tab = await seatedTab()
   FakeWebSocket.latest.drop()
@@ -350,7 +360,7 @@ test('a player who has already started another game does not lose it to a reload
 /** The older release still has the rooms whose codes start with A, as ABCDE does. The newer one has the rest. */
 const twoReleases = () => releases((path) => (path.startsWith('/play/A') ? 'first' : 'second'))
 const tableMoved = { type: 'moved', code: 'ZYXWV', token: 'fresh' } as const
-const stateOf = (code: string) => ({ type: 'state', state: { code, phase: 'lobby', players: [] } as unknown as GameState }) as const
+const stateOf = (code: string) => ({ type: 'state', state: { code, phase: 'lobby', players: [], log: [] } as unknown as GameState }) as const
 
 test('a link from before rooms had their own address still works', async () => {
   const tab = await seatedTab()
@@ -599,4 +609,71 @@ test('a seat that did not wait at the new table is explained with the code that 
   FakeWebSocket.latest.deliver({ type: 'error', code: 'not_allowed', message: '' })
   expect(tab.game()).toMatchObject({ status: 'idle', error: expect.stringContaining('ZYXWV') })
   expect(tab.address()).toBe('/play/ZYXWV')
+})
+
+const table = (seqs: number[]) => ({ phase: 'roll', players: [], log: [], happenings: seqs.map((seq) => ({ seq, kind: 'grown', playerId: 'p1', shot: 1 })) }) as unknown as GameState
+
+test('the board is told each thing once, and nothing old after coming back', async () => {
+  const tab = await seatedTab()
+  const heard = (seqs: number[]) => {
+    FakeWebSocket.latest.deliver({ type: 'state', state: table(seqs) })
+    return tab.game().happened.map(({ seq }) => seq)
+  }
+  expect(heard([1, 2])).toEqual([])
+  expect(heard([1, 2, 3])).toEqual([3])
+  expect(heard([1, 2, 3])).toEqual([])
+
+  FakeWebSocket.latest.drop()
+  await vi.advanceTimersByTimeAsync(500)
+  FakeWebSocket.latest.accept()
+  FakeWebSocket.latest.deliver(joined)
+  expect(heard([3, 4, 5])).toEqual([])
+  expect(heard([4, 5, 6])).toEqual([6])
+})
+
+test('what only this player may see comes beside the state, and goes when it is no longer sent', async () => {
+  const tab = await seatedTab()
+  const mine = { evidence: { 'suit-1': 'She kept the receipt.' } }
+  FakeWebSocket.latest.deliver({ type: 'state', state: table([]), mine })
+  expect(tab.game().mine).toEqual(mine)
+  FakeWebSocket.latest.deliver({ type: 'state', state: table([]) })
+  expect(tab.game().mine).toBeNull()
+
+  FakeWebSocket.latest.deliver({ type: 'state', state: table([]), mine })
+  tab.game().send({ type: 'leave' })
+  expect(tab.game().mine).toBeNull()
+})
+
+test('letters arrive when they are asked for, stay through other news, and never follow anybody to another seat', async () => {
+  const tab = await seatedTab()
+  tab.game().send({ type: 'letters' })
+  expect(FakeWebSocket.latest.sent.at(-1)).toEqual({ type: 'letters' })
+  const letter = { no: 1, round: 2, title: 'A brown envelope', body: 'Tell us.' }
+  FakeWebSocket.latest.deliver({ type: 'letters', letters: [letter] })
+  const state = { players: [], log: [] } as unknown as GameState
+  FakeWebSocket.latest.deliver({ type: 'state', state, mine: { letters: 1 } })
+  expect(tab.game().letters?.letters).toEqual([letter])
+  FakeWebSocket.latest.deliver({ type: 'state', state })
+  expect(tab.game().letters, 'after a rematch').toBeNull()
+  FakeWebSocket.latest.deliver({ type: 'letters', letters: [letter] })
+  FakeWebSocket.latest.deliver({ ...joined, playerId: 'p2' })
+  expect(tab.game().letters).toBeNull()
+})
+
+test('going to bed keeps the seat, and getting up takes it again', async () => {
+  const tab = await seatedTab()
+  tab.game().send({ type: 'goToBed' })
+  expect(FakeWebSocket.latest.sent.at(-1)).toEqual({ type: 'goToBed' })
+  FakeWebSocket.latest.drop(4005)
+  await settle()
+  expect(tab.game()).toMatchObject({ status: 'idle', bed: 'ABCDE', state: null, error: null })
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(FakeWebSocket.all).toHaveLength(1) // nobody is woken
+
+  tab.game().send({ type: 'rejoin', code: 'ABCDE', token: '' })
+  await settle()
+  FakeWebSocket.latest.accept()
+  expect(FakeWebSocket.latest.sent).toEqual([rejoin])
+  FakeWebSocket.latest.deliver(joined)
+  expect(tab.game()).toMatchObject({ status: 'open', bed: null })
 })

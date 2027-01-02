@@ -1,4 +1,7 @@
+import { entryOf, GATE_OUT } from '../models/dreams/entries'
+import type { SculptureId } from '../models/dreams/load/loadDream'
 import type { Ring } from '../net/protocol'
+import { curve, type Spot } from './board/line'
 import { ringCount } from './spaces'
 
 export type Vec3 = [number, number, number]
@@ -58,30 +61,70 @@ export function tileAt(ring: Ring, x: number, z: number): number | null {
   return null
 }
 
+/** Width of the paving on a causeway, and its height above the water. */
+export const CAUSEWAY = { width: 0.8, top: 0.2 }
+
 export interface Plot {
+  /** The middle of a dream that is entered at the middle of its side. */
   position: Vec3
+  /** The way the gate faces, towards whoever arrives. */
   rotation: number
-  path: [number, number][]
-  /** The best angle to look at it from: from the front, with no other dream behind it and the house out of the way. */
+  /** The middle line of the causeway, from the step round the board to the gate. */
+  path: Spot[]
+  /** The best angle to look at it from: from the side of its gate, with no other dream behind it and the house out of the way. */
   azimuth: number
 }
 
 export const PLOT_SCALE = 1.15
+/** From the middle of a dream to its gate, and as much again in the model's own units. */
+export const GATE = GATE_OUT * PLOT_SCALE
 
-/** Where the dreams stand on the water, in the order of their spaces, and the corners of the walkway to each. */
+const DEGREE = Math.PI / 180
+
+/** `out` is the way off the board, and `reach` how firmly the curve keeps to that way and to the gate's. `lean` is how far to one side of the gate to look from. */
+function plotAt([x, z]: Spot, { start, out, gate, reach, lean }: { start: Spot; out: Spot; gate: number; reach: Spot; lean: number }): Plot {
+  const [nx, nz] = [Math.sin(gate * DEGREE), Math.cos(gate * DEGREE)]
+  const end: Spot = [x + nx * GATE, z + nz * GATE]
+  const path = curve(start, [start[0] + out[0] * reach[0], start[1] + out[1] * reach[0]], [end[0] + nx * reach[1], end[1] + nz * reach[1]], end)
+  return { position: [x, 0, z], rotation: gate * DEGREE, path, azimuth: (gate + lean) * DEGREE }
+}
+
+/** Where the dreams stand on the water, in the order of their spaces, and the way to each. */
 export const DREAM_PLOTS: Plot[] = [
-  { position: [-9.1, 0, -2.4], rotation: 0.6, path: [[-6.36, -0.6], [-9.1, -0.6]], azimuth: 0.95 },
-  { position: [-5.8, 0, -13.8], rotation: -0.5, path: [[-3, -5.36], [-7.2, -5.36], [-7.2, -12.2]], azimuth: -0.7 },
-  { position: [9.2, 0, -14], rotation: -0.35, path: [[0.6, -5.36], [6.6, -5.36], [6.6, -13.5], [7.5, -13.5]], azimuth: -0.3 },
-  { position: [12.2, 0, -8], rotation: -0.65, path: [[6.36, 0.6], [7.9, 0.6], [7.9, -7.6], [10.3, -7.6]], azimuth: -1.1 },
-  { position: [10.4, 0, -1.7], rotation: -1, path: [[3, 5.36], [9.8, 5.36], [9.8, 0.1]], azimuth: -1.7 },
-  { position: [-9.3, 0, 4.9], rotation: 0.8, path: [[-0.6, 5.36], [-7.5, 5.36]], azimuth: 1.2 },
+  plotAt([-16, 0.8], { start: [-6.26, -0.6], out: [-1, 0], gate: 90, reach: [3.2, 3], lean: -18 }),
+  plotAt([-14, -10.8], { start: [-3, -5.06], out: [0, -1], gate: 65, reach: [2.8, 5], lean: -38 }),
+  plotAt([14.4, -12], { start: [0.6, -5.06], out: [0, -1], gate: -60, reach: [2.8, 7.5], lean: 50 }),
+  plotAt([17, -0.8], { start: [6.26, 0.6], out: [1, 0], gate: -90, reach: [3.4, 3.2], lean: -32 }),
+  plotAt([13.6, 11.2], { start: [3, 5.06], out: [0, 1], gate: -75, reach: [3.2, 5], lean: -38 }),
+  plotAt([-12.6, 12.2], { start: [-0.6, 5.06], out: [0, 1], gate: 75, reach: [3.2, 6], lean: 28 }),
 ]
 
-export const HOUSE_POSITION: Vec3 = [-0.5, 0, -5.8]
+/** Where a sculpture stands on a plot, turned and moved along so that its own way in meets the gate. */
+export function standingOn({ position: [x, , z], rotation }: Plot, sculpture: SculptureId | null): { position: Vec3; rotation: number } {
+  const { side, slide } = entryOf(sculpture)
+  const along = -slide * PLOT_SCALE
+  return { position: [x + Math.cos(rotation) * along, 0, z - Math.sin(rotation) * along], rotation: rotation - side * DEGREE }
+}
+
+/** Its terrace begins at this z, across open water from the board, with steps down to the causeway that passes behind the board. */
+export const HOUSE_POSITION: Vec3 = [-0.5, 0, -9.2]
 export const HOUSE_SCALE = 0.8
 /** Aqualot at anchor, and the best angle to look at her from: over the stern, with nothing but the far shore behind. */
-export const AQUALOT = { position: [19, 0, -17] as Vec3, rotation: 2.75, scale: 0.8, azimuth: 0.45 }
+export const AQUALOT = { position: [38, 0, -30] as Vec3, rotation: 2.75, scale: 0.8, azimuth: 0.45 }
+
+export interface TownPlace { position: Vec3; /** Yaw that turns the front of the town, its +z, to the board. */ rotation: number }
+
+const facingBoard = (x: number, z: number): TownPlace => ({ position: [x, 0, z], rotation: Math.atan2(-x, -z) })
+
+/** Board units to a metre of a town's plan, which makes an island about 10 by 7.4. */
+export const TOWN_SCALE = 1 / 12
+/** No town reaches further than this from the middle of its island, with its piers and moorings. */
+export const TOWN_REACH = 5.5
+/** Where the players' towns stand, in a wide arc beyond the dreams from left to right. The first is the nearest to where a player looks from. */
+export const TOWN_PLACES: TownPlace[] = [
+  facingBoard(-26, -11.5), facingBoard(-22.5, -26), facingBoard(-9, -33.5), facingBoard(6.5, -35), facingBoard(20.5, -28), facingBoard(25, -13.5),
+]
+
 const GLOBE_RADIUS = 0.65
 /** Towards the front of the court, and as large as it can be there without hiding any of the paving behind it. */
 export const GLOBE = { position: [0, 0, 1.12] as Vec3, radius: GLOBE_RADIUS, centre: 1.24 * GLOBE_RADIUS }

@@ -5,7 +5,8 @@ set -euo pipefail
 output=$(realpath -m "${1:?give the output file}")
 cd "$(dirname "$0")/../.."
 stage=$(mktemp -d)
-trap 'rm -rf "$stage"' EXIT
+world=$(mktemp -d)
+trap 'rm -rf "$stage" "$world"' EXIT
 
 git rev-parse HEAD > "$stage/commit"
 
@@ -25,9 +26,13 @@ programs=$!
 (
   cd frontend
   npm ci --ignore-scripts --no-audit --no-fund
-  npm run build -- --outDir "$stage/page" --emptyOutDir
+  # Only maps that have been published go into a release, never what happens to be in this checkout's own folder. Without --all a release
+  # goes out without the flights, and nothing else would say so.
+  node tools/world/fetch.mjs --all --to "$world/maps"
+  WORLD_DIR="$world/maps" npm run build -- --outDir "$stage/page" --emptyOutDir
 )
 wait "$programs"
+node frontend/tools/world/bundleSize.mjs "$stage"
 
 tar --create --gzip --file "$output" --directory "$stage" \
   --sort=name --owner=0 --group=0 --numeric-owner server front page commit needs-restart

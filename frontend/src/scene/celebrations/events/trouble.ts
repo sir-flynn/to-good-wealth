@@ -19,7 +19,7 @@ function letDown(before: Card, after: Card): boolean {
   if (after.haggle?.answer === 'gone' && before.haggle?.answer !== 'gone') return true
   if (after.craze?.outcome?.spoiled && !before.craze?.outcome) return true
   const { reveal } = after.approach ?? {}
-  return Boolean(reveal && !before.approach?.reveal && after.taken && reveal.kind !== 'paid')
+  return Boolean(reveal?.kind && !before.approach?.reveal && after.taken && reveal.kind !== 'paid') // of somebody else's nobody is told
 }
 
 /** Whether things have just gone badly for the player whose turn it is. */

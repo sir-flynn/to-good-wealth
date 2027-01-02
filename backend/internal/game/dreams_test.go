@@ -41,6 +41,19 @@ func spareDreams(g *Game) []string {
 	return ids
 }
 
+// A real business must not find a figure here that was worked out from its accounts.
+func TestTheResortsValueComesFromItsPriceInTheGame(t *testing.T) {
+	for _, d := range content().dreams {
+		if d.ID == "finca-cortesin" {
+			if d.Value != 16*d.Price {
+				t.Errorf("%s has a value of %d, not sixteen times its price of %d", d.Name, d.Value, d.Price)
+			}
+			return
+		}
+	}
+	t.Error("the resort is gone")
+}
+
 func TestDreamPlots(t *testing.T) {
 	g := New("TEST", rand.New(rand.NewPCG(1, 2)))
 	checkBoard(t, g)
@@ -126,6 +139,7 @@ func TestLeavingFreesAPlotButKeepsTheBoard(t *testing.T) {
 	must(t, g.SetDream("new", wanted))
 	equal(t, "plot", g.plotOf(wanted), plot)
 
+	everybodyReady(t, g)
 	started(t, g)
 	before = plots(g)
 	g.RemovePlayer("new")
@@ -164,6 +178,7 @@ func TestRematchKeepsChosenDreamsAndRedrawsTheRest(t *testing.T) {
 		t.Error("the dreams nobody chose should be drawn again")
 	}
 	must(t, g.SetDream("p0", spareDreams(g)[0]))
+	everybodyReady(t, g)
 	must(t, g.Start("p0"))
 	checkBoard(t, g)
 }
@@ -195,4 +210,25 @@ func TestSeatedDreamIsNotAlsoAPlace(t *testing.T) {
 	if replaced == 0 {
 		t.Fatal("no game had the hotel on the board first, so nothing was tested")
 	}
+}
+
+// Being known and having a dream are two things: a reputation counts for points, and leaves a dream still to be won.
+func TestBeingKnownIsNotHavingADream(t *testing.T) {
+	g := table(t, 2)
+	p := current(g)
+	sendOut(p, g.dream(p.DreamID).Price)
+	fillPassport(p, g.dream(p.DreamID).Stamps)
+	g.becomeKnown(p)
+	p.Pos = g.plotOf(p.DreamID)
+	equal(t, "still in reach", g.dreamInReach(p), true)
+	equal(t, "in line for a problem", g.next(p, g.relying(p)) == nil, true)
+	s := p.score(g)
+	equal(t, "for the dream", s.Dream, 0)
+	p.Fame.Reputation += nameStep
+	equal(t, "for reputation", p.score(g).Reputation, namePoints)
+
+	p.Partner, p.Children = nil, 0
+	g.landDream(p, &g.state.Outer[p.Pos])
+	do(t, g, p, Action{Type: "buy"})
+	equal(t, "bought", p.hasDream(), true)
 }

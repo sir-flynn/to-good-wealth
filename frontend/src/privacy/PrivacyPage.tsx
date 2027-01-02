@@ -18,8 +18,9 @@ export function PrivacyPage() {
       <a className={styles.home} href={gameLink()}><Logo variant="full" className={styles.logo} /></a>
       <h1 className={styles.title}>Privacy</h1>
       <p className={styles.lead}>
-        You can play without giving us your real name, an email address or a password. There are no accounts, no adverts, no
-        analytics, no cookies, and no code or pictures from other websites.
+        You can play without giving us your real name, an email address or a password. There are no cookies,
+        no tracking of who you are, and no code or pictures from other websites. We count a few things about how games go, as “Our logs”
+        explains.
       </p>
 
       <h2>Who runs the game</h2>
@@ -31,7 +32,12 @@ export function PrivacyPage() {
       <p>
         The nickname you type, your choices and your moves are held in our server’s memory and shown to everyone in the same
         game. They are never saved to a database. The game is deleted when every person has left it, within ten minutes of the
-        last one disconnecting, or after an hour in which nobody does anything.
+        last one disconnecting, or after an hour in which nobody does anything. If the game is paused, which lasts half an hour at
+        most, that time is counted from the end of the pause.
+      </p>
+      <p>
+        The server also works out how well you chose, from the choices you made in that game. When the game is over it sends that to you
+        alone. The others see your score only if you choose to show it. It goes when the game does.
       </p>
 
       <h2>Your IP address</h2>
@@ -50,13 +56,21 @@ export function PrivacyPage() {
       <h2>In your browser</h2>
       <p>These stay on your device until you clear this site’s data:</p>
       <ul className={styles.list}>
-        <li>your last nickname, playing piece and colour</li>
-        <li>your sound and display settings</li>
+        <li>your last nickname, playing piece, colour and dream</li>
+        <li>your sound and display settings, with whether the game may fly to real places by itself and fetch maps of them</li>
+        <li>the name of your graphics card, with how finely it could draw the board smoothly and in how large a window, so the game begins at the right level</li>
+        <li>which tips for a first game you have been shown, in which game, and whether you turned them off</li>
+        <li>
+          your last 50 finished games: the date, the length, your place, and how well you chose, as a score, a count and sums for each kind of
+          choice. They name nobody and are never sent to us. “Games on this device” on the first page shows them, and can delete them.
+        </li>
         <li>the codes and keys to your last few seats, so you can return to a game</li>
+        <li>which news, reports and letters you have read in your last six games, as short marks without their words</li>
         <li>any seat you are giving up, until the server has heard</li>
       </ul>
       <p>
-        Each tab also remembers its own seat, when it last reloaded for a new version, and any message to show you or game to
+        Each tab also remembers its own seat, which hints and news it has shown you, which finished game it last added to your past games, the real places you have been
+        flown to or shown a picture of, with that game’s code and the rounds it happened in, when it last reloaded for a new version, and any message to show you or game to
         enter afterwards. That goes when the tab is closed. Your browser keeps copies of our pictures, sounds and other files, as it does for any
         website.
       </p>
@@ -74,8 +88,10 @@ export function PrivacyPage() {
 
       <h2>Our logs</h2>
       <p>
-        The server’s logs record how many games and connections are open, how many were refused, and any faults. They hold no
-        nicknames or IP addresses, and are kept for 30 days.
+        The server’s logs record how many games and connections are open, how many were refused, how many turns people took and how
+        long those took in all, how many people chose each answer to the two questions after a game, and any faults, with
+        where in the program each happened. The counts are only numbers: nothing says who or which game. The logs
+        hold no nicknames or IP addresses, and are kept for 30 days.
       </p>
 
       <h2>Questions and requests</h2>
@@ -87,7 +103,7 @@ export function PrivacyPage() {
       </p>
 
       <a className={`button button-primary ${styles.back}`} href={gameLink()}>Back to the game</a>
-      <p className={styles.updated}>Last changed on 27 December 2026.</p>
+      <p className={styles.updated}>Last changed on 2 January 2027.</p>
     </main>
   )
 }

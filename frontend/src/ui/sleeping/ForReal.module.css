@@ -1,0 +1,16 @@
+.page {
+  display: grid;
+  gap: 12px;
+}
+
+.page ul {
+  display: grid;
+  gap: 10px;
+}
+
+.page a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}

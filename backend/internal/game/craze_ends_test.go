@@ -78,7 +78,7 @@ func TestAfterABadOffer(t *testing.T) {
 		t.Fatalf("put right: %+v", p.Craze)
 	}
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "reputation", p.Fame.Reputation, startReputation)
 
 	g, p = quiet(t)
@@ -88,7 +88,7 @@ func TestAfterABadOffer(t *testing.T) {
 	equal(t, "log", lastLogged(g), p.Name+" is saying nothing.")
 	equal(t, "cash", p.Cash, was)
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "reputation", p.Fame.Reputation, startReputation-10)
 
 	g, p = quiet(t)
@@ -177,7 +177,9 @@ func TestFameGoesOnInTheGoodLife(t *testing.T) {
 	equal(t, "detail", g.state.Card.Craze.Answers[0].Detail, "Every payday brings "+pounds(more)+" more")
 	reply(t, g, 0)
 	equal(t, "payday", p.Finances.Cashflow, 100_000+more)
-	equal(t, "holdings", len(p.Holdings), 0)
+	h := p.Holdings[0]
+	equal(t, "a business like any other", h.Kind, kindBusiness)
+	equal(t, "worth five paydays", h.Worth, 5*more)
 }
 
 func TestADreamInReachComesBeforeFame(t *testing.T) {

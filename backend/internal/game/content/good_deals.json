@@ -1,0 +1,290 @@
+[
+  {
+    "kind": "property", "class": "block of flats", "title": "Offices over a bus station",
+    "price": 1600000, "down": 360000, "cashflow": 80000,
+    "sound": [
+      "The leases run for nine years and the tenants are the council, who have never once moved quickly.",
+      "Fully let, says the seller, whose brother has two of the four floors. The brother has been there since 1998, and gets out the receipts to prove it."
+    ],
+    "snag": [
+      {"says": "Fully let, says the seller, whose brother has taken all four floors since Tuesday.", "wrong": "The brother has gone, and so has the rent."},
+      {"says": "The leases run for nine years, and eight of them have gone. The council has been seen across the road, measuring an empty building.", "wrong": "The council moved across the road, and took its rent with it."}
+    ]
+  },
+  {
+    "kind": "property", "class": "terrace", "title": "A street of twelve terraces",
+    "price": 1900000, "down": 420000, "cashflow": 92000,
+    "sound": [
+      "Twelve front doors, twelve tenants, and a waiting list on the back of a calendar. The seller lets you knock at any door you like.",
+      "Twelve front doors, freshly painted. The tenants chose the colours, says the seller, and four of them ask you in to see their kitchens."
+    ],
+    "snag": [
+      {"says": "Twelve front doors, freshly painted. You are shown round the end two. The keys to the other ten are thought to be in a van.", "wrong": "The other ten have no kitchens, and so no tenants."},
+      {"says": "Twelve front doors, twelve tenants, and a waiting list on the back of a calendar. They are all waiting for a plumber.", "wrong": "The drains had given up. Eight of the tenants then gave up as well."}
+    ]
+  },
+  {
+    "kind": "property", "class": "student house", "title": "Halls by the university",
+    "price": 2400000, "down": 540000, "cashflow": 125000,
+    "sound": [
+      "Ninety rooms, full every September for eleven years. The university sends the students, and a man to count the bins.",
+      "Ninety rooms, and a coach waiting outside. It takes them all to lectures every morning, says the driver, who has done it for eight years."
+    ],
+    "snag": [
+      {"says": "Ninety rooms, full all this week for the open day. There is a rucksack on every bed, and a coach waiting outside.", "wrong": "They had only come for the open day. Nineteen stayed."},
+      {"says": "Ninety rooms, full every September. It is November now, and you meet one student, a caretaker and an echo.", "wrong": "The university has built halls of its own. They all move there by October."}
+    ]
+  },
+  {
+    "kind": "property", "class": "block of flats", "title": "Flats above a library",
+    "price": 1200000, "down": 260000, "cashflow": 58000,
+    "sound": [
+      "Fourteen flats, all let, says the seller, and shows you the rent book. Nobody has ever complained about the neighbours downstairs.",
+      "Fourteen flats, most of them let to friends of the seller. They pay on the first of the month, and the bank statements agree."
+    ],
+    "snag": [
+      {"says": "Fourteen flats, all let to friends of the seller, who finds that friends seldom like to talk about rent.", "wrong": "The friends had never paid any. They thought it was a favour."},
+      {"says": "Fourteen flats, all let, says the seller. There is a rent book, but it is out on loan.", "wrong": "The rent book came back. Most of the pages had nothing on them."}
+    ]
+  },
+  {
+    "kind": "property", "class": "holiday let", "title": "Nine cottages on a bay",
+    "price": 1500000, "down": 340000, "cashflow": 80000,
+    "sound": [
+      "Nine cottages and a sandy bay. The diary is full until the summer after next, and the seller knows most of the names by heart.",
+      "Nine cottages and a sandy bay. There is a lot of seaweed, all of it on the beach, which is forty steps below the nearest doorstep."
+    ],
+    "snag": [
+      {"says": "Nine cottages and a sandy bay. All the photographs were taken at low tide, and there is a little seaweed on the doorsteps.", "wrong": "For the rest of the day, four of the cottages are in the bay."},
+      {"says": "Nine cottages and a sandy bay. The diary is full until the summer after next. You look inside, and it is full of numbers for roofers.", "wrong": "Most of the cottages had a view of the sky, from indoors."}
+    ]
+  },
+  {
+    "kind": "property", "class": "guest house", "title": "A lighthouse with rooms",
+    "price": 950000, "down": 210000, "cashflow": 50000,
+    "sound": [
+      "Eight round rooms. Guests arrive with square luggage, complain about it happily and book again before they leave.",
+      "Eight round rooms, and a light that was switched off in 1987. Guests call it the best sleep they have had, says the seller, and nine years of them say so in the book."
+    ],
+    "snag": [
+      {"says": "Eight round rooms, and a light that has to flash all night. Guests call it memorable, says the seller, who has not heard another word.", "wrong": "It is memorable from dusk until dawn. Few guests stay for a second night."},
+      {"says": "Eight round rooms. Guests arrive with square luggage and book again before they leave, says the seller, though he is vague about where.", "wrong": "There are 190 stairs, and the bathroom is at the bottom."}
+    ]
+  },
+  {
+    "kind": "property", "class": "block of flats", "title": "Forty flats in an old mill",
+    "price": 2800000, "worth": 3000000, "down": 620000, "cashflow": 140000,
+    "sound": [
+      "Forty flats in an old cotton mill. The roof is new, says the seller, and the folder of receipts is as thick as the walls.",
+      "Forty flats in an old cotton mill. The buckets on the top floor have geraniums in them, and that floor has the longest waiting list."
+    ],
+    "snag": [
+      {"says": "Forty flats in an old cotton mill. The roof is original, says the seller, and so are the buckets.", "wrong": "The top two floors are empty, apart from the buckets."},
+      {"says": "Forty flats in an old cotton mill. The folder of receipts is as thick as the walls, and every one of them is for the same leak.", "wrong": "It had been visited forty times, and never mended. Most of the tenants had moved to somewhere drier."}
+    ]
+  },
+  {
+    "kind": "property", "class": "garage", "title": "Thirty garages behind a square",
+    "price": 900000, "worth": 740000, "down": 200000, "cashflow": 44000,
+    "sound": [
+      "Nobody can park in the square, and the waiting list for a garage has been mentioned in two wills.",
+      "Nobody can park in the square. The garages were built for the cars of 1931 and widened in 1990, and there is a large van in the one you are shown."
+    ],
+    "snag": [
+      {"says": "Nobody can park in the square. The garages were built for the cars of 1931, and the one you are shown has a bicycle in it.", "wrong": "Most cars do not fit through the doors. The bicycles pay very little."},
+      {"says": "Nobody can park in the square until the new car park opens. The seller points out the garages, and stands in front of the notice.", "wrong": "The car park opened in May. It has a roof, and it costs less."}
+    ]
+  },
+  {
+    "kind": "property", "class": "holiday let", "title": "A lodge at the top of a ski lift",
+    "price": 2100000, "worth": 2300000, "down": 480000, "cashflow": 112000,
+    "sound": [
+      "Eleven rooms with snow at the door for thirty winters running. Walkers fill it in July, says the seller, and bring their own socks.",
+      "Eleven rooms with a fine view of the snow on the next mountain. There is more on this one, says the seller, and lends you a shovel."
+    ],
+    "snag": [
+      {"says": "Eleven rooms with a fine view of the snow, says the seller, and points to it on the next mountain.", "wrong": "The snow stays on the next mountain. So do the guests."},
+      {"says": "Eleven rooms with snow at the door. The walk up is good for you, says the seller, and gives you a stick.", "wrong": "The lift stopped two winters ago. Most of the guests stopped at the bottom."}
+    ]
+  },
+  {
+    "kind": "property", "class": "student house", "title": "Student rooms over a bakery",
+    "price": 1100000, "down": 245000, "cashflow": 56000,
+    "sound": [
+      "Twenty-two rooms over a bakery. The rent comes by the term, and the smell of bread does the advertising.",
+      "Twenty-two rooms over a bakery. There are four guitars on the stairs, and in the office there is a ledger with a tick in every box."
+    ],
+    "snag": [
+      {"says": "Twenty-two rooms over a bakery. Students pay what they can, and the office where the rent is kept has four guitars in it.", "wrong": "What they could pay was mostly guitars."},
+      {"says": "Twenty-two rooms over a bakery. The smell of bread does the advertising. The ovens start at three in the morning, says the baker, and so do the complaints.", "wrong": "Most of the rooms are empty by the second week of every term."}
+    ]
+  },
+  {
+    "kind": "property", "class": "guest house", "title": "Thirty rooms on the sea front",
+    "price": 1300000, "down": 290000, "cashflow": 66000,
+    "sound": [
+      "The seller introduces a knitting society, which takes every room for all of March and has booked the next three. Summer looks after itself.",
+      "The road outside is finished, and the man with the last cone waves to you. Every room with a view of the sea has gone for the summer."
+    ],
+    "snag": [
+      {"says": "The road outside will be lovely once it is finished. The seller has packed for somewhere quieter.", "wrong": "The road will be shut for two years, and the sea view is of a digger."},
+      {"says": "A knitting society takes every room for all of March, says the seller, and shows you a photograph. In the photograph there is also a horse and cart.", "wrong": "The society stopped coming long ago. So did most other people."}
+    ]
+  },
+  {
+    "kind": "property", "class": "block of flats", "title": "Sixty flats by a canal",
+    "price": 3200000, "down": 720000, "cashflow": 165000,
+    "sound": [
+      "The lifts work, the rent arrives and the residents' meeting takes nine minutes. The seller has kept the minutes.",
+      "A notice in the hall thanks the residents for three years of patience, and invites them to try the new lifts. Sixty people have signed it, says the seller, to say thank you."
+    ],
+    "snag": [
+      {"says": "The lifts are being looked at and the rent is being looked into. A notice in the hall thanks the residents for three years of patience.", "wrong": "The residents stopped paying when the lifts stopped working, and they have a point."},
+      {"says": "The lifts work, the rent arrives and the residents' meeting took nine hours. The seller would rather not go into the minutes.", "wrong": "The residents had voted to pay a third of the rent, and the court had agreed with them."}
+    ]
+  },
+  {
+    "kind": "property", "class": "flat", "title": "Six flats in a fire station",
+    "price": 1000000, "down": 225000, "cashflow": 52000,
+    "sound": [
+      "Every flat has a pole. The tenants renew each year, says the seller, and are never late for breakfast.",
+      "Every flat has a pole. There is a certificate for the stairs as well, framed, and the tenants all use the stairs."
+    ],
+    "snag": [
+      {"says": "Every flat has a pole. The certificate for the stairs is in the post, says the seller, and so are the stairs.", "wrong": "Nobody may move in upstairs until there are some stairs."},
+      {"says": "Every flat has a pole. The tenants never stay long, says the seller, but they leave very quickly.", "wrong": "There is a drum school where the engines used to be. Four of the flats are empty."}
+    ]
+  },
+  {
+    "kind": "property", "class": "holiday let", "title": "A small island with cottages",
+    "price": 3600000, "down": 820000, "cashflow": 190000,
+    "sound": [
+      "Twelve cottages and a ferry. The ferryman has a timetable, a spare boat and a sister with another.",
+      "Twelve cottages. The ferry runs by arrangement, and the arrangement has been nine every morning since before the ferryman was born."
+    ],
+    "snag": [
+      {"says": "Twelve cottages. The ferry runs by arrangement, says the seller, who has yet to arrange one.", "wrong": "There is no ferry. Two guests have arrived by swimming."},
+      {"says": "Twelve cottages and a ferry. The ferryman has a timetable, and has crossed out all of it except August.", "wrong": "For most of the year nobody can get there, and so nobody does."}
+    ]
+  },
+  {
+    "kind": "business", "class": "laundrette", "title": "A hotel laundry",
+    "price": 1100000, "down": 250000, "cashflow": 58000,
+    "sound": [
+      "It washes the sheets of eleven hotels, at so much plus VAT, which they claim back. The longest contract has outlasted two of the hotels.",
+      "It has washed the sheets of eleven hotels for nine years. All eleven contracts are up for renewal, and all eleven are on the desk, signed."
+    ],
+    "snag": [
+      {"says": "It has washed the sheets of eleven hotels for nine years. All eleven contracts end on Friday, and nobody has rung about Monday.", "wrong": "Eight of the eleven hotels have bought a washing machine."},
+      {"says": "It washes the sheets of eleven hotels. The sign has room for nineteen, and somebody has been busy with a brush.", "wrong": "Seven of the eleven had given notice too. They were too polite to mention it."}
+    ]
+  },
+  {
+    "kind": "business", "class": "cafe", "title": "Nine cafes on one railway line",
+    "price": 2200000, "down": 500000, "cashflow": 118000,
+    "sound": [
+      "A cafe at every station on the line. All the trains stop, all of them are late, and the queue knows both facts.",
+      "A cafe at every station on the line. The new trains are faster, says the guard, but they stop at all nine, and wait for people with a bun."
+    ],
+    "snag": [
+      {"says": "A cafe at every station on the line. The new trains are wonderfully fast, says the seller, now that they stop less often.", "wrong": "The new trains stop at three of the nine."},
+      {"says": "A cafe at every station on the line. All of the trains are late, says the seller, and the next one by about two years.", "wrong": "Most of the line is shut for repairs. The kettles are ready for when it opens."}
+    ]
+  },
+  {
+    "kind": "business", "class": "self storage", "title": "Six hundred storage units",
+    "price": 2600000, "worth": 2800000, "down": 580000, "cashflow": 135000,
+    "sound": [
+      "Nine years of accounts, and hardly an empty unit. Most customers have forgotten what is inside, says the seller, and pay by standing order.",
+      "Hardly a unit without a padlock. The padlocks are all the same, because the office sells them, says the seller, who shows you a name in the book for each."
+    ],
+    "snag": [
+      {"says": "Hardly a unit without a padlock. The padlocks are all the same, and all still have the price on.", "wrong": "Behind most of the padlocks there was nothing, and no customer."},
+      {"says": "Nine years of accounts, and hardly an empty unit. The paint is fresh up to your knees, and there is a boat by the door.", "wrong": "The river had been in twice. Most of the customers had taken their sofas somewhere higher."}
+    ]
+  },
+  {
+    "kind": "business", "class": "car wash", "title": "Five car washes near the coast",
+    "price": 1400000, "down": 320000, "cashflow": 76000,
+    "sound": [
+      "They stand between a quarry and a beach, and the seller shows you both. The mud pays for the winter and the sand pays for the summer.",
+      "There is a queue at every one on the day you visit. You come back on your own, on a wet Tuesday, and there is another."
+    ],
+    "snag": [
+      {"says": "There is a queue at every one on the day you visit. You are almost sure that you have seen that green car before.", "wrong": "There were eight cars in all, and the seller's cousins were driving them."},
+      {"says": "They stand between a quarry and a beach. The quarry is very peaceful, says the seller, and there are swans on it.", "wrong": "The quarry shut last year. Swans do not need washing."}
+    ]
+  },
+  {
+    "kind": "business", "class": "online shop", "title": "Hats for large heads",
+    "price": 950000, "worth": 770000, "down": 215000, "cashflow": 52000,
+    "sound": [
+      "It sells to people who have tried everywhere else. Four in five order again, and they tell each other.",
+      "Orders doubled last month, when somebody wore one on television. The seller has taken on two packers, and cannot find a hat to show you."
+    ],
+    "snag": [
+      {"says": "Orders doubled last month. The seller answers the door in a hat, and has to move some hats to let you in.", "wrong": "The seller was the best customer. The hats are in the spare room."},
+      {"says": "It sells to people who have tried everywhere else. Four in five send the hat back, and they tell each other.", "wrong": "The hats came in one size, and it was medium."}
+    ]
+  },
+  {
+    "kind": "business", "class": "vending round", "title": "Forty snack machines at an airport",
+    "price": 1200000, "down": 270000, "cashflow": 64000,
+    "sound": [
+      "The contract has seven years to run, and the seller hands you a copy. The only cafe shuts at four, and the flights do not.",
+      "The seller has rung the airport every day this week, to ask for ten more machines. The contract has seven years to run, and the airport said yes."
+    ],
+    "snag": [
+      {"says": "The contract is as good as renewed. The seller has rung the airport about it every day this week.", "wrong": "The airport had chosen somebody else, and was looking for a kind way to say so."},
+      {"says": "The contract has seven years to run, says the seller, which is six more than the airport. You ask about that, and are offered some crisps.", "wrong": "Most of the flights had already moved. The machines wait up for nobody."}
+    ]
+  },
+  {
+    "kind": "business", "class": "food truck", "title": "Twelve festival food trucks",
+    "price": 1300000, "down": 300000, "cashflow": 72000,
+    "sound": [
+      "They have had a place at the same twenty festivals for eight summers. Each has a cook, a spare cook and a service history.",
+      "They are parked in a very neat row, with one gap. That one is at a wedding, and the grass under the others has not had time to grow."
+    ],
+    "snag": [
+      {"says": "They are parked in a very neat row. The grass has grown up round the wheels, and starting an engine is not part of the tour.", "wrong": "Seven of the twelve do not have an engine."},
+      {"says": "They had a place at the same twenty festivals for eight summers. The seller speaks fondly of all eight, and then looks at his shoes.", "wrong": "The festivals had chosen somebody else. Only a few of the trucks still have work."}
+    ]
+  },
+  {
+    "kind": "business", "class": "self storage", "title": "A cold store by the docks",
+    "price": 3800000, "worth": 3150000, "down": 880000, "cashflow": 205000,
+    "sound": [
+      "Ice cream in summer, turkeys in winter and prawns all year. Two customers have just signed for another five years.",
+      "Ice cream, turkeys and prawns. The seller lends you a coat, then a second coat, and shows you round until you cannot feel your nose."
+    ],
+    "snag": [
+      {"says": "Ice cream, turkeys and prawns. The seller shows you round quickly and suggests that you breathe through your mouth.", "wrong": "It has not been cold since the spring, and the prawns have moved out."},
+      {"says": "Ice cream in summer, turkeys in winter and prawns all year. Two customers have just signed something, says the seller, and changes the subject.", "wrong": "They had signed to leave. The prawns were the last to know."}
+    ]
+  },
+  {
+    "kind": "business", "class": "laundrette", "title": "Eleven laundrettes in one town",
+    "price": 900000, "down": 200000, "cashflow": 48000,
+    "sound": [
+      "The flats there are too small for a washing machine. An aunt counts the takings every Friday, and misses nothing.",
+      "The takings from all eleven are written in one notebook. The bank has the same figures, to the penny, says the seller, and shows you both."
+    ],
+    "snag": [
+      {"says": "The takings from all eleven are written in one notebook. The seller marks the page with a brown envelope, and has never run out of them.", "wrong": "The VAT had not been paid for two years. Part of the money in every till was never the seller's."},
+      {"says": "The flats there are being rebuilt, with room for a washing machine. An aunt counts the takings every Friday, and is now home for lunch.", "wrong": "Most of the town had bought a washing machine. The aunt had said so for a year."}
+    ]
+  },
+  {
+    "kind": "business", "class": "cafe", "title": "A garden cafe with peacocks",
+    "price": 1050000, "down": 235000, "cashflow": 55000,
+    "sound": [
+      "Two coaches stop here every day, says the seller, and one of the drivers nods. He would say more, but his mouth is full of cheese scone.",
+      "It is ten to five, and you are the last person through the gate. The scones have gone, two coaches are leaving full, and a peacock has your chair."
+    ],
+    "snag": [
+      {"says": "Two coaches are expected every day. It is ten to five, the scones are untouched, and you are the second person through the gate.", "wrong": "The coaches have found a cafe with a car park. The peacocks have stayed."},
+      {"says": "Two coaches stop here every day. You watch them do it. They let nobody off, turn round and go.", "wrong": "It is the only place for miles where a coach can turn round."}
+    ]
+  }
+]

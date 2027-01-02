@@ -1,0 +1,48 @@
+/* One strip along the edge, as for everything that is looked at without the table: what it is, how to look, and the way back. */
+.bar {
+  position: fixed;
+  z-index: 3;
+  right: 0;
+  bottom: calc(24px + var(--safe-bottom));
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px calc(32px + var(--safe-right)) 10px calc(32px + var(--safe-left));
+  background: var(--plaster);
+}
+
+.words {
+  display: grid;
+  flex: 1 1 240px;
+  line-height: 1.35;
+}
+
+.words strong {
+  font: 400 18px/1.35 var(--krona);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 767px), (max-height: 559px) {
+  .bar {
+    bottom: var(--safe-bottom);
+    padding-inline: calc(16px + var(--safe-left)) calc(16px + var(--safe-right));
+  }
+
+  .keys {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .ways,
+  .ways button {
+    flex: 1 1 auto;
+  }
+}

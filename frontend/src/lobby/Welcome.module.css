@@ -1,23 +1,44 @@
-.settings {
+/* The bay from edge to edge: what the game is at the upper left, the one paper at the right, and the small print on a card at the lower left. */
+.page {
+  --at: 32px;
+  --in: 32px; /* from the sides of the paper to what is on it */
+
   position: fixed;
-  top: var(--safe-top);
-  right: calc(32px + var(--safe-right));
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  padding: 0 calc(var(--at) + var(--safe-right)) var(--safe-bottom) calc(var(--at) + var(--safe-left));
+  pointer-events: none;
 }
 
-.welcome {
+.page > * {
+  pointer-events: auto;
+}
+
+/* The sky and the water are too pale to read on, so dusk has gathered in this corner of them. */
+.page::before {
+  content: '';
   position: fixed;
-  right: calc(32px + var(--safe-right));
-  bottom: calc(32px + var(--safe-bottom));
-  width: 372px;
-  max-height: calc(100dvh - 128px);
+  z-index: -1;
+  inset: 0 auto auto 0;
+  width: 900px;
+  height: 660px;
+  background: radial-gradient(ellipse 100% 100% at 0 0, rgb(46 26 71 / 92%) 48%, rgb(46 26 71 / 0%));
+  pointer-events: none;
 }
 
 .head {
-  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  max-width: 320px;
+  padding-top: calc(36px + var(--safe-top));
 }
 
 .logo {
-  width: 260px;
+  flex: none;
+  width: 270px;
+  margin-bottom: 20px;
 }
 
 .logo svg {
@@ -26,171 +47,375 @@
 }
 
 .pitch {
-  margin-top: 20px;
-  color: var(--soft);
+  font-size: 18px;
+  line-height: 26px;
 }
 
-/* An offer to newcomers, quieter than the way into a game. */
-.reel {
-  width: 100%;
-  margin-top: 16px;
+.pitch strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.welcome {
+  position: relative;
+  grid-area: 1 / 2;
+  align-self: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 460px;
+  max-height: calc(100% - 76px);
+  margin-top: 32px;
+  border-top: var(--roofline) solid var(--plaster);
+  background: var(--ground);
+}
+
+/* The roof hangs over at the left, like the house. */
+.welcome::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  bottom: 100%;
+  width: 28px;
+  height: var(--roofline);
+  background: var(--plaster);
+}
+
+.inside {
+  padding: 30px var(--in);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .error {
-  margin-top: 14px;
-  color: var(--lamplight);
-  font-weight: 600;
-  line-height: 1.4;
+  margin-bottom: 14px;
+  color: var(--note);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ways {
+  display: grid;
 }
 
 .primary {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 18px;
+  display: grid;
+  gap: 16px;
+}
+
+.welcome :global(.button) {
+  min-height: 56px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.welcome .first {
+  min-height: 64px;
+  font: 400 19px/1.25 var(--krona);
+}
+
+.second {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 
 .join {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr 106px;
   align-items: start;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  gap: 12px;
 }
 
 /* Level with the field, whose label is one line above it. */
 .join button {
-  margin-top: 28px;
+  margin-top: 30px;
 }
 
-.code {
-  font-weight: 600;
-  letter-spacing: 0.12em;
+/* The foot of the paper. */
+.learn {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 0 20px;
+  margin: 28px calc(-1 * var(--in)) -30px;
+  padding: 8px var(--in);
+  background: var(--band);
 }
 
-.free,
-.links {
-  color: var(--quiet);
-  font-size: 15px;
-}
-
-.free {
-  margin-top: 16px;
-}
-
-.links {
+/* The small print hangs on the lower edge as the settings hang on the upper one, on a ground of its own, as the sky and the water change. */
+.small {
+  position: fixed;
+  bottom: 0;
+  left: calc(16px + var(--safe-left));
   display: flex;
-  gap: 24px;
-  margin-top: 6px;
+  gap: 0 24px;
+  padding: 0 16px var(--safe-bottom);
+  background: var(--dusk);
 }
 
-/* A full-sized target that takes no more room than its line. */
 .link {
-  margin: -11px -10px;
-  padding: 11px 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
   border: 0;
   background: none;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--quiet);
+  font-size: 15px;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .link:hover {
   color: var(--plaster);
+  text-decoration: underline;
 }
 
-/* A short laptop: smaller, so that the rules and the small print show without scrolling. */
-@media (orientation: landscape) and (min-height: 560px) and (max-height: 760px) {
-  .welcome {
-    bottom: calc(16px + var(--safe-bottom));
-    max-height: calc(100dvh - 80px);
-  }
-
-  .pitch {
-    margin-top: 12px;
-    line-height: 1.4;
-  }
+.corner {
+  position: fixed;
+  top: var(--safe-top);
+  right: calc(18px + var(--safe-right));
 }
 
-@media (orientation: portrait) and (max-width: 767px) {
-  .settings {
-    right: calc(12px + var(--safe-right));
+/* A low or narrow laptop. */
+@media (orientation: landscape) and (max-width: 1279px) {
+  .page {
+    --in: 24px;
   }
 
-  .welcome {
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    max-height: calc(100dvh - 72px - var(--safe-top));
-    padding-bottom: var(--safe-bottom);
+  .head {
+    max-width: 280px;
   }
 
   .logo {
-    width: 208px;
+    width: 220px;
   }
 
   .pitch {
-    margin-top: 14px;
-    line-height: 1.4;
-  }
-}
-
-/* Wherever height is short, the offer stands beside the logo instead of below it. */
-@media (max-height: 780px) {
-  .logo {
-    width: 128px;
-  }
-
-  .reel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 164px;
-    margin: 0;
-    padding-inline: 8px;
-    font-size: 14px;
-  }
-}
-
-/* A phone on its side: a full-height column, tightened so that everything fits without scrolling. */
-@media (orientation: landscape) and (max-height: 559px) {
-  .settings {
-    right: auto;
-    left: calc(16px + var(--safe-left));
+    font-size: 16px;
+    line-height: 22px;
   }
 
   .welcome {
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: calc(348px + var(--safe-right));
-    max-height: none;
-    padding-right: var(--safe-right);
+    width: 400px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 679px) {
+  .welcome {
+    --field: 48px;
+
+    margin-top: 40px;
   }
 
-  .pitch {
-    display: none;
+  .inside {
+    padding-block: 20px 12px;
+  }
+
+  .welcome :global(.button) {
+    min-height: 48px;
+  }
+
+  .welcome .first {
+    min-height: 52px;
   }
 
   .primary {
-    gap: 10px;
-    margin-top: 10px;
+    gap: 12px;
   }
 
-  .join {
-    margin-top: 12px;
-    padding-top: 8px;
+  .second {
+    margin-top: 18px;
+    padding-top: 12px;
   }
 
-  .free {
+  .learn {
+    margin-block: 18px -12px;
+    padding-block: 0;
+  }
+}
+
+/* Phones: everything lies on the table, and the board has what is left above it. */
+@media (orientation: portrait), (max-width: 959px), (max-height: 559px) {
+  .page {
+    --at: 16px;
+    --in: 16px;
+    --field: 48px;
+
+    top: auto;
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+    gap: 14px;
+    min-height: min(520px, 100dvh); /* the scene above it goes down to here, whatever is on the paper: see App.module.css */
+    max-height: 100dvh;
+    padding-top: 14px;
+    padding-bottom: calc(6px + var(--safe-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 4px solid var(--plaster);
+    background: var(--table);
+    pointer-events: auto;
+  }
+
+  .page::before {
     display: none;
   }
 
-  .links {
+  .head {
+    display: flex;
+    grid-area: auto;
+    align-items: center;
+    gap: 18px;
+    max-width: none;
+    padding: 0;
+  }
+
+  .logo {
+    width: 168px;
+    margin: 0;
+  }
+
+  .pitch {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .welcome {
+    grid-area: auto;
+    width: auto;
+    max-height: none;
+    margin: 6px 0 0;
+    border-top-width: 6px;
+  }
+
+  .welcome::before {
+    width: 16px;
+    height: 6px;
+  }
+
+  .inside {
+    padding: 14px var(--in) 8px;
+    overflow: visible;
+  }
+
+  .welcome :global(.button) {
+    min-height: 48px;
+  }
+
+  .welcome .first {
+    min-height: 56px;
+  }
+
+  .primary {
+    gap: 12px;
+  }
+
+  .second {
     margin-top: 14px;
+    padding-top: 10px;
+  }
+
+  .join {
+    grid-template-columns: 1fr 88px;
+  }
+
+  .learn {
+    gap: 0 12px;
+    margin-block: 14px -8px;
+    padding-block: 0;
+    font-size: 15px;
+  }
+
+  /* The table is their ground. */
+  .small {
+    position: static;
+    align-self: end;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    padding: 0;
+    background: none;
+  }
+
+  .corner {
+    right: calc(12px + var(--safe-right));
+  }
+}
+
+@media (orientation: portrait) and (min-width: 768px) {
+  .page {
+    padding-inline: calc(50vw - 280px);
+  }
+}
+
+/* All four do not fit on one line, and the last would stand alone. */
+@media (orientation: portrait) and (max-width: 479px) {
+  .kept {
+    flex-basis: 100%;
+  }
+}
+
+/* On its side: the name at the left, and the code at the right. */
+@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
+  .page {
+    gap: 8px;
+    min-height: min(280px, 100dvh);
+  }
+
+  .head {
+    margin-right: 64px;
+  }
+
+  .logo {
+    width: 124px;
+  }
+
+  .ways {
+    grid-template: auto 1fr / 1fr 1fr;
+    gap: 24px;
+  }
+
+  .primary {
+    grid-row: span 2;
+  }
+
+  .second {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .learn {
+    grid-area: 2 / 2;
+    align-self: end;
+    margin: 0;
+    padding: 0 12px;
+  }
+}
+
+/* So low that the table may reach the settings at the top. */
+@media (orientation: portrait) and (max-height: 739px) {
+  .head {
+    gap: 14px;
+    padding-right: 52px;
+  }
+
+  .logo {
+    width: 132px;
+  }
+}
+
+/* Too narrow for words beside the name. */
+@media (orientation: portrait) and (max-width: 359px) {
+  .page {
+    gap: 8px;
+  }
+
+  .head {
+    display: grid;
+    gap: 8px;
+    padding-right: 0;
   }
 }

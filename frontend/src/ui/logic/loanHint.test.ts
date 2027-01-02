@@ -10,7 +10,7 @@ const hint = (patch: Parameters<typeof player>[0] = {}, turnNo = 5) => {
 }
 
 test('introduces loans, at what the bank would really charge', () => {
-  expect(hint()).toBe('The bank lends up to £8,000, at £100 a month per £1,000. It helps if what you buy pays more. See Money and loans.')
+  expect(hint()).toBe('The bank lends up to £8,000, at £100 a month per £1,000. It helps if what you buy pays more. See your bank book.')
 })
 
 test('keeps quiet when it would be no use', () => {

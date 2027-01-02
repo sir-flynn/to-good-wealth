@@ -25,9 +25,12 @@ func botRomance(p *Player) (Action, bool) {
 
 // botAnswer gives the best answer it can pay for two times in three and the next best otherwise, which is about how a careful reader does.
 func (g *Game) botAnswer(p *Player) Action {
+	if crime := g.spotlight.crime; crime > 0 && !g.state.Card.Publicity.struck(crime-1) && p.Style == styleProvocateur && g.chance(botCrooked) {
+		return Action{Type: "answer", Option: crime - 1}
+	}
 	var open []int
 	for i := range g.spotlight.results {
-		if g.state.Card.Publicity.affordable(i, p.Cash) {
+		if a := g.state.Card.Publicity; a.affordable(i, p.Cash) && !a.struck(i) {
 			open = append(open, i)
 		}
 	}

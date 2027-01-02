@@ -11,6 +11,11 @@ func personMove(state *game.State, id string) map[string]any {
 	me := state.Players[slices.IndexFunc(state.Players, func(p *game.Player) bool { return p.ID == id })]
 	switch state.Phase {
 	case "roll":
+		for _, s := range state.Suits {
+			if s.ToID == id && s.Phase == "served" {
+				return map[string]any{"type": "plead", "ref": s.ID, "option": 0}
+			}
+		}
 		for _, loan := range me.Loans {
 			if me.Ring == "inner" && me.Cash >= loan.Balance+me.Finances.Expenses {
 				return map[string]any{"type": "repay", "loanId": loan.ID, "amount": loan.Balance}

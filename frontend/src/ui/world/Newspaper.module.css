@@ -1,0 +1,28 @@
+.column {
+  display: grid;
+  gap: 18px;
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+/* The rules under a headline. */
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0 6px;
+  border: solid var(--words);
+  border-width: 2px 0 1px;
+  color: var(--note);
+  font-weight: var(--note-weight);
+}
+
+.story {
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.rules {
+  display: grid;
+  gap: 8px;
+}

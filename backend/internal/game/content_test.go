@@ -13,7 +13,9 @@ func TestCopyStaysOnBrand(t *testing.T) {
 	c := content()
 	var lines []string
 	for _, d := range slices.Concat(c.small, c.big) {
-		lines = append(lines, d.Title, d.Body)
+		for _, w := range d.ways() {
+			lines = append(lines, w.Title, w.Body)
+		}
 	}
 	for _, m := range c.market {
 		lines = append(lines, m.Title, m.Body)
@@ -43,7 +45,7 @@ func TestCopyStaysOnBrand(t *testing.T) {
 		lines = append(lines, e.Title, e.Body)
 	}
 	for _, pl := range c.insurance {
-		lines = append(lines, pl.Name, pl.About, pl.Print)
+		lines = append(lines, pl.Name, pl.About, pl.Print, pl.For)
 	}
 	for _, s := range c.haggling.Clues {
 		lines = append(lines, s.Body)
@@ -96,6 +98,8 @@ func TestCopyStaysOnBrand(t *testing.T) {
 	}
 	lines = append(lines, crazeLines()...)
 	lines = append(lines, countingLines()...)
+	lines = append(lines, lifeLines()...)
+	lines = append(lines, adviceLines()...)
 	for _, line := range lines {
 		if hit := banned.FindString(line); hit != "" {
 			t.Errorf("%q does not belong in %q", hit, line)
@@ -106,11 +110,72 @@ func TestCopyStaysOnBrand(t *testing.T) {
 func TestDeckSizes(t *testing.T) {
 	c := content()
 	for name, size := range map[string][2]int{
-		"professions": {len(c.professions), 8}, "small": {len(c.small), 24}, "big": {len(c.big), 18},
-		"market": {len(c.market), 16}, "bills": {len(c.bills), 16},
+		"professions": {len(c.professions), 8}, "small": {len(c.small), 50}, "big": {len(c.big), 40},
+		"market": {len(c.market), 16}, "bills": {len(c.bills), 30},
+		"companies": {len(c.investor.Companies), 20}, "company events": {len(c.company), 36}, "problems": {len(c.problems.Problems), 23},
 	} {
 		if size[0] < size[1] {
 			t.Errorf("%s has %d cards, want at least %d", name, size[0], size[1])
+		}
+	}
+}
+
+// Decks of these sizes keep a second game from being the first again, as long as nothing in them is there twice.
+func TestNothingIsInADeckTwice(t *testing.T) {
+	c := content()
+	titles := map[string][]string{}
+	for _, d := range slices.Concat(c.small, c.big) {
+		for _, w := range d.ways() {
+			if d.Kind != kindShares {
+				titles["deals"] = append(titles["deals"], w.Title)
+			}
+			titles["words of deals"] = append(titles["words of deals"], w.Body)
+		}
+	}
+	for _, d := range c.goodDeals {
+		titles["deals"] = append(titles["deals"], d.Title)
+	}
+	for _, b := range c.bills {
+		titles["bills"] = append(titles["bills"], b.Title)
+	}
+	for _, e := range c.company {
+		titles["company events"] = append(titles["company events"], e.Title)
+	}
+	for _, l := range c.investor.Companies {
+		titles["companies"] = append(titles["companies"], l.Name)
+		titles["ids of companies"] = append(titles["ids of companies"], l.ID)
+	}
+	for _, m := range slices.Concat(c.investor.Cheerful, c.investor.Gloomy) {
+		titles["headlines"] = append(titles["headlines"], m.Title)
+	}
+	for _, r := range c.repairs {
+		titles["repairs"] = append(titles["repairs"], r.Title)
+	}
+	for _, p := range c.problems.Problems {
+		titles["problems"] = append(titles["problems"], p.Title)
+	}
+	for what, all := range titles {
+		slices.Sort(all)
+		if n := len(slices.Compact(slices.Clone(all))); n != len(all) {
+			t.Errorf("%s: %d of %d are repeats", what, len(all)-n, len(all))
+		}
+	}
+}
+
+// New cards must not quietly make The Grind kinder or harder than it was measured to be.
+func TestTheMixOfDealsHolds(t *testing.T) {
+	for name, tc := range map[string]struct {
+		deals     []deal
+		low, high int // percent that are bad ones
+	}{"small": {content().small, 18, 24}, "big": {content().big, 24, 30}} {
+		bad := 0
+		for _, d := range tc.deals {
+			if d.Worth > 0 {
+				bad++
+			}
+		}
+		if percent := bad * 100 / len(tc.deals); percent < tc.low || percent > tc.high {
+			t.Errorf("%d%% of the %s deals are bad ones, want %d to %d%%", percent, name, tc.low, tc.high)
 		}
 	}
 }
@@ -135,7 +200,7 @@ func TestDreams(t *testing.T) {
 		}
 		stampsAt[d.Price] = d.Stamps
 	}
-	equal(t, "price and stamps pairs", len(stampsAt), 6)
+	equal(t, "price and stamps pairs", len(stampsAt), 5)
 	prices := slices.Sorted(maps.Keys(stampsAt))
 	for i := range prices[1:] {
 		if stampsAt[prices[i+1]] >= stampsAt[prices[i]] {

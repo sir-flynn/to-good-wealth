@@ -12,34 +12,18 @@ export const hasEscaped = (player: Player) => player.finances.passive > player.f
 export const dreamOf = (state: GameState, player: Player): Dream | undefined =>
   state.dreams.find((d) => d.id === player.dreamId)
 
-export const cashProgress = (player: Player, dream: Dream) => share(player.cash, priceNow(dream))
+/** Their cash, with what they have already put down on it. */
+export const towardsDream = ({ cash, reserved = 0 }: Player) => cash + reserved
+
+export const cashProgress = (player: Player, dream: Dream) => share(towardsDream(player), priceNow(dream))
 export const stampProgress = (player: Player, dream: Dream) => share(player.stamps.length, dream.stamps)
+
+/** Told before they have both, since until then they might fear rolling past it. */
+export const STOPS_AT_DREAM = 'Once you have the money and the stamps, you stop at your dream even if you would roll past.'
 
 export interface DreamGap { cash: number; stamps: number }
 
 export const dreamGap = (player: Player, dream: Dream): DreamGap => ({
-  cash: Math.max(0, priceNow(dream) - player.cash),
+  cash: Math.max(0, priceNow(dream) - towardsDream(player)),
   stamps: Math.max(0, dream.stamps - player.stamps.length),
 })
-
-/** The bar beside a player's cash. Money alone does not buy a dream, so once it is all there the bar turns to the stamps, and
- * with both there is nothing left to show. */
-export function barOf(state: GameState, me: Player): Race | null {
-  const { value } = raceOf(state, me)
-  if (me.fame) return { value, label: `Reputation ${me.fame.reputation}` }
-  const dream = me.ring === 'outer' && dreamOf(state, me)
-  if (!dream || value < 1) return { value, label: `${Math.floor(value * 100)}% of ${dream ? 'dream' : 'expenses'}` }
-  const stamps = stampProgress(me, dream)
-  return stamps < 1 ? { value: stamps, label: 'Stamps' } : null
-}
-
-export interface Race { value: number; label: string }
-
-/** The one bar that says how far along a player is: out of The Grind, then towards their dream, then as a public figure. */
-export function raceOf(state: GameState, player: Player): Race {
-  if (player.fame) return { value: player.fame.reputation / 100, label: 'Reputation' }
-  const dream = player.ring === 'outer' && dreamOf(state, player)
-  return dream
-    ? { value: cashProgress(player, dream), label: 'Dream price in cash' }
-    : { value: grindProgress(player), label: 'Expenses covered by passive income' }
-}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Craze, GameState, Roll } from '../../net/protocol'
+import { race } from '../../ui/logic/testState'
 import type { Change } from './cue'
 import { momentOf } from './events'
 import { card, change, game, player } from './fixtures'
@@ -27,6 +28,17 @@ describe('momentOf', () => {
     expect(heard(change(at('coming'), at('coming')))).toEqual([])
     expect(heard(change(at('coming'), at('on')))).toEqual(['setback-storm'])
     expect(heard(change(at('on'), at('over')))).toEqual(['ui-notify'])
+  })
+
+  it('hears the last lap called, the last round, the flag walking and a comeback, once each', () => {
+    const lap = (left?: number) => game({ closing: left ? { left, total: 2 } : null })
+    expect(heard(change(lap(), lap(2)))).toEqual(['board-ring-change', 'win-cheers'])
+    expect(heard(change(lap(2), lap(1)))).toEqual(['board-ring-change'])
+    expect(heard(change(lap(1), lap(1)))).toEqual([])
+    const flag = (at: number) => game({ race: race({ flag: at }) })
+    expect(heard(change(flag(75), flag(70)))).toEqual(['ui-notify'])
+    const loss = (back: boolean) => game({ players: [player('me'), player('bea', { comebacks: [{ kind: 'business', points: 5, back }] })] })
+    expect(heard(change(loss(false), loss(true)))).toEqual(['win-applause'])
   })
 
   it('opens the game with one phrase', () => expect(heard(change(game({ phase: 'lobby' }), game()))).toEqual(['sting-start']))
@@ -69,6 +81,17 @@ describe('momentOf', () => {
     expect(cues.map((cue) => cue.id)).toContain('money-out')
   })
 
+  it('is heard as it is seen: a card after the one before it, a stamp as it lands, and money as the figure changes', () => {
+    const when = (c: Change, id: string) => momentOf(c).cues.find((cue) => cue.id === id)?.at
+    const dinner = card({ id: 'dinner', kind: 'splurge', cost: 400 })
+    const next = change(game({ phase: 'choose' }), game({ phase: 'card', card: dinner }))
+    expect([when(next, 'card-in'), when({ ...next, calm: true }, 'card-in')]).toEqual([140, 0])
+    expect(when(change(game(), game({ phase: 'card', card: dinner })), 'card-in')).toBe(0)
+    const went = change(game({ phase: 'card', card: dinner }), game({ phase: 'card', card: { ...dinner, taken: true }, players: [player('me', { cash: 1, stamps: [{ name: 'a' }] }), player('bea')] }))
+    expect([when(went, 'stamp'), when(went, 'money-out')]).toEqual([340, 260])
+    expect([when({ ...went, calm: true }, 'stamp'), when({ ...went, calm: true }, 'money-out')]).toEqual([0, 0])
+  })
+
   it('tells small deals from big ones', () => {
     const before = game({ phase: 'choose' })
     expect(heard(change(before, game({ phase: 'card', card: card({ kind: 'property', cost: 3500 }) })))).toContain('choose-small')
@@ -83,6 +106,17 @@ describe('momentOf', () => {
     expect(mine).toEqual(['buy-property', 'sting-deal'])
     const hers = heard(change(before, game({ phase: 'card', card: deal, players: [player('me'), player('bea', { cash: 1, holdings: [flat] })] })))
     expect(hers).toEqual([])
+  })
+
+  it('hears a loss, and no money coming in, when a company goes bust or a business closes', () => {
+    const owning = (kind: 'shares' | 'business') => game({ turnId: 'bea', players: [player('me', { holdings: [{ id: 'h', kind, class: 'c', name: '', price: 9, mortgage: 0, cashflow: 0, qty: 5 }] }), player('bea')] })
+    const ended = (kind: 'bust' | 'buyout', price: number) =>
+      [{ id: 'e', name: '', kind, title: '', body: '', price, turn: 1, stakes: [{ playerId: 'me', kept: 5, paid: 45, sold: 0, takings: 0 }] }]
+    expect(heard(change(owning('shares'), game({ turnId: 'bea', endings: ended('bust', 0) })))).toEqual(['money-out'])
+    expect(heard(change(owning('shares'), game({ turnId: 'bea', endings: ended('buyout', 12), players: [player('me', { cash: 5060 }), player('bea')] })))).toEqual(['sell-shares', 'money-in-small'])
+    const closed = heard(change(owning('business'), game({ phase: 'card', card: card({ kind: 'company', effect: 'close', taken: true }) })))
+    expect(closed).toContain('money-out')
+    expect(closed).not.toContain('money-in-small')
   })
 
   it('separates borrowing, repaying and a fresh start', () => {
@@ -141,5 +175,9 @@ describe('momentOf', () => {
     expect(heard(change(game(), end))).toContain('sting-win')
     expect(heard(change(game(), end, { myId: 'bea' }))).toContain('sting-other-wins')
     expect(heard(change(end, { ...end }))).toEqual([])
+    const finale = { ...end, result: { winnerIds: ['me'], scores: [], decided: 'dream' as const, loose: [], epilogues: [], watching: ['me', 'bea'] } }
+    expect(heard(change(game(), finale))).toEqual([]) // or it would give the finale away
+    expect(heard(change(finale, { ...finale, result: { ...finale.result, watching: ['bea'] } }))).toContain('sting-win')
+    expect(heard(change(game({ encore: { rounds: 3 } }), end))).toEqual([]) // it has been won already
   })
 })

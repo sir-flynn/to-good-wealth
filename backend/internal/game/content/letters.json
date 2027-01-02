@@ -4,72 +4,142 @@
   "letters": [
     {
       "group": "tenants",
-      "title": "A letter about a boiler",
+      "title": "The boilers in the houses you let",
       "real": {
-        "body": "An old tenant writes that the boiler you promised to mend is still broken. She encloses your promise, and a photograph of herself indoors, in a hat.",
-        "right": "It was mended on Monday. She sent you the hat.",
-        "leave": "You meant to reply. She has kept a copy."
+        "body": "An old tenant writes that no boiler in any house you let has been looked at for four years. You had promised a visit a year. She encloses your promise, and a photograph of nine people indoors, in hats.",
+        "right": "Every boiler in every house was mended or replaced by the end of the month. They sent you the hats.",
+        "leave": "You meant to reply. She has kept a copy, and so have the other eight."
       },
       "empty": {
-        "body": "A letter says that a house you once let has a broken boiler. Your receipt for the new one is in the file. The letter is addressed to 'The Boiler Owner'.",
-        "right": "You bought a second boiler for a house with a good one. They keep it in the garden.",
-        "leave": "The gas company had written to the whole street."
+        "body": "A letter says that no boiler in any house you let has been looked at for four years. Your file has a receipt for each house, for each year. It is addressed to 'The Boiler Owner'.",
+        "right": "You bought every house a second boiler. They keep them in their gardens, with plants in.",
+        "leave": "A boiler company had written to the whole town."
+      }
+    },
+    {
+      "group": "tenants",
+      "title": "The keys to the houses you let",
+      "real": {
+        "body": "The agent for every house you let never changed a lock between tenants. He tells you so, now that he has retired. By his count there are sixty keys out there, and forty doors that they fit.",
+        "right": "Every house has a new lock, and everybody in it has the only keys. Two of them slept properly for the first time.",
+        "leave": "He was glad to have got it off his chest. It is now on yours."
+      },
+      "empty": {
+        "body": "Somebody writes that the locks were never changed at the houses you let. The locksmith's bills are in your file, one for every tenant who moved out. The letter came with a price list for locks.",
+        "right": "You changed forty new locks for forty newer ones. The locksmith has named his boat after you.",
+        "leave": "He wrote again, about gutters."
       }
     },
     {
       "group": "staff",
       "title": "A note from the wages office",
       "real": {
-        "body": "Your staff have been locking up for ten minutes after every shift, and nobody has paid them for it. The wages clerk has added it up. She used both sides of the paper.",
-        "right": "Everybody was paid for every ten minutes. They still lock up, and now they whistle.",
+        "body": "Everybody at the businesses you built locks up for ten minutes after each shift, and has never been paid for it. The wages clerk has added up all the years. She used a roll of wallpaper.",
+        "right": "Everybody was paid for every ten minutes, back to the first. They still lock up, and now they whistle.",
         "leave": "The clerk said that she quite understood. She has made a copy for her sister, who is a lawyer."
       },
       "empty": {
-        "body": "A note says your staff are owed for their Sundays. The payslips show the Sundays, at double. The man who wrote the note starts on Monday.",
-        "right": "You paid for the Sundays twice. Nobody mentioned it, which was kind of them.",
+        "body": "A note says that everybody at the businesses you built is owed for years of Sundays. The payslips show the Sundays, at double. The man who wrote the note starts on Monday.",
+        "right": "You paid everybody for every Sunday, twice. Nobody mentioned it, which was kind of them.",
         "leave": "He started on Monday, read his payslip and apologised."
+      }
+    },
+    {
+      "group": "staff",
+      "title": "A question about holidays",
+      "real": {
+        "body": "The Saturday staff at the businesses you built have never had a paid holiday, and nobody told them that they were owed one. The manual for managers says so on page six, and suggests not bringing it up.",
+        "right": "You paid for every holiday they had missed. For one week in August there was nobody there at all, and it was worth it.",
+        "leave": "They have found page six. They are being very patient about it."
+      },
+      "empty": {
+        "body": "Somebody writes that the Saturday staff at the businesses you built never get a paid holiday. The rota is on the wall, with their holidays in green. The photograph in the letter shows a different wall.",
+        "right": "You paid them all for a holiday that they had just had. Several of them went again.",
+        "leave": "It was about a shop with the same name, in another town. That shop has now bought a green pen."
       }
     },
     {
       "group": "savers",
       "title": "A question about the pension",
       "real": {
-        "body": "The firm's pension fund was a little short on the day you rang the bell. Somebody has found the page that says so, and the page has a ring on it from your cup.",
-        "right": "You filled the gap while it was small. The old hands sent a card, with all their names in it.",
+        "body": "The firm's pension fund, which pays nine hundred people, was short on the day you rang the bell. Somebody has found the page that says so. It has a ring on it from your cup.",
+        "right": "You filled the gap while it was small. The old hands sent a card, with all nine hundred names in it.",
         "leave": "The gap has been put in a file marked 'Later'."
       },
       "empty": {
-        "body": "Somebody has asked whether the firm's pension fund was short on the day you rang the bell. The auditors signed it as full. The question is about page three, and page three says so.",
+        "body": "Somebody asks whether the pension fund for nine hundred people was short on the day you rang the bell. The auditors signed it as full. The question is about page three, and page three says so.",
         "right": "You topped up a full fund. The auditors have sent a very puzzled letter.",
         "leave": "You sent them page three. They thanked you for page three."
+      }
+    },
+    {
+      "group": "savers",
+      "title": "The widow's list",
+      "real": {
+        "body": "When somebody at the firm you floated dies, half of their pension should go to whoever they leave. For six years nobody has told them that. A widow has found forty of them, and has a list.",
+        "right": "All forty were paid, and for the years they had missed. She has gone back to her garden, and left you the list.",
+        "leave": "She said that she would wait. She is very good at waiting, and has started a second list."
+      },
+      "empty": {
+        "body": "Somebody writes that the firm you floated owes pensions to forty widows and widowers. The pension office has a letter of thanks from each. The writer would like to handle the claims, for a third of the money.",
+        "right": "You paid forty people a second time, through the writer. He kept a third, and thanked you on headed paper.",
+        "leave": "The pension office knows him. He writes to them every spring."
       }
     },
     {
       "group": "money",
       "title": "An old acquaintance",
       "real": {
-        "body": "Somebody you once put money with is using your name to find new customers. Two people have rung to ask whether it is true. You recognised the voice on the advertisement.",
-        "right": "You warned everybody and paid for a lawyer. He has taken your name off, and somebody else's down.",
-        "leave": "The two people took your silence for a yes."
+        "body": "Somebody you once put money with is using your name. Two hundred people have paid him, and have written to ask you whether it is true. You recognised the voice on the advertisement.",
+        "right": "You warned everybody and paid for the lawyers. Most of them had their money back, and he has taken your name off the door.",
+        "leave": "Two hundred people took your silence for a yes."
       },
       "empty": {
-        "body": "People say your name is on a poster for conservatories. It is a different person with the same name, who has been selling them for thirty years.",
+        "body": "Two hundred people say that your name is on a poster for conservatories. It belongs to somebody else, who has sold them for thirty years. The two hundred are his customers, and are very pleased.",
         "right": "You paid a lawyer to write to a man about his own name. He sent you a brochure.",
         "leave": "He is very good, by all accounts. You are thinking about a conservatory."
+      }
+    },
+    {
+      "group": "money",
+      "title": "What you said over lunch",
+      "real": {
+        "body": "You once told a table of friends to put their money where you had put yours, and they told theirs. You took yours out in the spring and never said so. Sixty people are still in it.",
+        "right": "You rang all sixty, and paid what it cost them to get out. It took a week, and most of them made you a cup of tea.",
+        "leave": "You decided to mention it when you next saw them. They have decided to come and see you."
+      },
+      "empty": {
+        "body": "Somebody writes that sixty people lost money because of what you said at lunch. You had said that you knew nothing about it, and to ask somebody who did. One of them took notes.",
+        "right": "You paid sixty people for having ignored you. They would like to know what else you do not recommend.",
+        "leave": "It was somebody else who had recommended it. That lunch was on a Thursday."
       }
     },
     {
       "group": "family",
       "title": "A friend of the family",
       "real": {
-        "body": "A friend of somebody in your family has been taking deposits for introductions to you. He gives receipts, and he has nearly finished the book.",
-        "right": "You paid everybody back, and wrote down who may speak for you. He has kept the book, as a souvenir.",
+        "body": "A friend of somebody in your family has been taking deposits for introductions to you. Fifty people have paid. He gives receipts, and he has nearly finished the book.",
+        "right": "You paid all fifty back, and wrote down who may speak for you. He has kept the book, as a souvenir.",
         "leave": "He has started a second book."
       },
       "empty": {
-        "body": "A paper says that a friend of the family is trading on your name. It is his name too. He sells carpets, and his shop is older than you are.",
-        "right": "You paid him to change the sign. It now says 'No relation', which was true all along.",
+        "body": "A paper says that a friend of the family has taken money from fifty people in your name. It is his name too. He sells carpets, all fifty have a carpet, and his shop is older than you are.",
+        "right": "You paid him to change every sign. They now say 'No relation', which was true all along.",
         "leave": "The paper bought a carpet."
+      }
+    },
+    {
+      "group": "family",
+      "title": "The family discount",
+      "real": {
+        "body": "Somebody in your family has run up bills all over town, and told everybody that you would settle them. Thirty shops have been waiting since the spring. They had not liked to ask, as it was you.",
+        "right": "You went round all thirty with a cheque book, and the person who had done it carried the bag.",
+        "leave": "The shops have now asked each other. It has gone up in the window of the butcher's."
+      },
+      "empty": {
+        "body": "A letter says that somebody in your family owes money in thirty shops. All thirty have been paid, and the receipts are in a biscuit tin. The letter is a year old, and went to the wrong house.",
+        "right": "You paid thirty shops twice. One of them has opened an account for you, called Next Time.",
+        "leave": "They had heard about the tin. So had everybody, since it was a very good tin."
       }
     }
   ]

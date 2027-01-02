@@ -23,11 +23,13 @@ import { suitcase } from './models/suitcase'
 import { swanPedalo } from './models/swanPedalo'
 import { topHat } from './models/topHat'
 import { vintageRacer } from './models/vintageRacer'
+import { voltaire } from './models/voltaire'
+import { windhover } from './models/windhover'
 import { yacht } from './models/yacht'
 
 const SCULPTORS: Record<PieceId, (s: Sculpture) => void> = {
-  roadster, camper, scooter, 'vintage-racer': vintageRacer, 'golf-buggy': golfBuggy, 'austere-merton': austereMerton, ferocci,
-  yacht, 'sailing-boat': sailingBoat, speedboat, seaplane, 'swan-pedalo': swanPedalo,
+  roadster, camper, scooter, 'vintage-racer': vintageRacer, 'golf-buggy': golfBuggy, 'austere-merton': austereMerton, ferocci, voltaire,
+  yacht, 'sailing-boat': sailingBoat, speedboat, seaplane, 'swan-pedalo': swanPedalo, windhover,
   jet, helicopter, balloon, 'paper-plane': paperPlane,
   greyhound, horse, flamingo, suitcase, 'top-hat': topHat, piano,
 }

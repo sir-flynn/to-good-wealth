@@ -18,27 +18,26 @@ func TestTradingShares(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	l := story(g, 20, 3)
-	refused(t, g.Apply(after(g, p).ID, Action{Type: "invest", CompanyID: l.ID, Qty: 1}))
 	for _, qty := range []int{0, -1, 251, 1 << 62} {
-		refused(t, g.Apply(p.ID, Action{Type: "invest", CompanyID: l.ID, Qty: qty}))
+		refused(t, g.Apply(p.ID, g.trading(p, "invest", l.ID, qty)))
 	}
-	refused(t, g.Apply(p.ID, Action{Type: "invest", CompanyID: "nobody", Qty: 1}))
-	refused(t, g.Apply(p.ID, Action{Type: "divest", CompanyID: l.ID, Qty: 1}))
-	do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 100})
+	refused(t, g.Apply(p.ID, g.trading(p, "invest", "nobody", 1)))
+	refused(t, g.Apply(p.ID, g.trading(p, "divest", l.ID, 1)))
+	do(t, g, p, g.trading(p, "invest", l.ID, 100))
 	equal(t, "cash", p.Cash, 3_000)
-	refused(t, g.Apply(p.ID, Action{Type: "divest", CompanyID: l.ID, Qty: 101}))
-	do(t, g, p, Action{Type: "divest", CompanyID: l.ID, Qty: 40})
+	refused(t, g.Apply(p.ID, g.trading(p, "divest", l.ID, 101)))
+	do(t, g, p, g.trading(p, "divest", l.ID, 40))
 	equal(t, "cash", p.Cash, 3_800)
 	equal(t, "still held", p.stakeIn(l.ID).Qty, 60)
 	do(t, g, p, Action{Type: "roll", Dice: 1})
-	refused(t, g.Apply(p.ID, Action{Type: "divest", CompanyID: l.ID, Qty: 1}))
+	refused(t, g.Apply(p.ID, g.trading(p, "divest", l.ID, 1)))
 }
 
 func TestReportsMoveWhatAStakeIsWorth(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	l := story(g, 20, 3)
-	do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 10})
+	do(t, g, p, g.trading(p, "invest", l.ID, 10))
 	g.publish()
 	equal(t, "worth", p.stakeIn(l.ID).Worth, l.Price)
 	equal(t, "paid", p.stakeIn(l.ID).Price, 20)
@@ -59,13 +58,14 @@ func TestEndingsSettleUp(t *testing.T) {
 			g.rng.IntN(100)
 		}
 		id := l.ID
-		do(t, g, p, Action{Type: "invest", CompanyID: id, Qty: 100})
-		do(t, g, p, Action{Type: "divest", CompanyID: id, Qty: 30})
+		do(t, g, p, g.trading(p, "invest", id, 100))
+		do(t, g, p, g.trading(p, "divest", id, 30))
 		g.publish()
 		end := g.state.Endings[0]
 		seen[end.Kind] = true
 		equal(t, "cash", p.Cash, 5_000-2_000+600+70*end.Price)
 		equal(t, "bust means nothing", end.Kind == endingBust, end.Price == 0)
+		equal(t, "turn", end.Turn, g.state.TurnNo)
 		equal(t, "stakes", len(end.Stakes), 1)
 		equal(t, "stake", end.Stakes[0], Stake{PlayerID: p.ID, Kept: 70, Paid: 1_400, Sold: 30, Takings: 600})
 		equal(t, "sold up", p.stakeIn(id) == nil, true)
@@ -75,16 +75,29 @@ func TestEndingsSettleUp(t *testing.T) {
 	equal(t, "kinds of ending", len(seen), 3)
 }
 
-func TestLeavingTheGrindCashesOut(t *testing.T) {
+// The screens tell a holder until they have rolled since, so that must hold however many turns they miss.
+func TestAHolderMissingTurnsIsStillToldOfAnEnding(t *testing.T) {
 	g := table(t, 2)
-	p := current(g)
-	l := story(g, 20, 3)
-	do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 100})
-	p.Holdings = append(p.Holdings, Holding{ID: "mine", Kind: kindBusiness, Qty: 1, Cashflow: 3_000})
-	p.refresh()
-	g.escapeIfFree(p)
-	equal(t, "cash", p.Cash, 5_000+300_000)
-	refused(t, g.Apply(p.ID, Action{Type: "invest", CompanyID: l.ID, Qty: 1}))
+	first, holder := g.state.Players[0], g.state.Players[1]
+	g.beginTurn(1)
+	l := story(g, 20, 0)
+	do(t, g, holder, g.trading(holder, "invest", l.ID, 100))
+	do(t, g, holder, Action{Type: "roll", Dice: 1})
+	g.show(holder, Card{Kind: kindRedundancy})
+	holder.SkipTurns = turnsMissed
+	do(t, g, holder, Action{Type: "done"})
+	equal(t, "endings", len(g.state.Endings), 1)
+	id := g.state.Endings[0].ID
+	for g.state.TurnID == first.ID {
+		g.show(first, Card{Kind: kindBill})
+		do(t, g, first, Action{Type: "done"})
+	}
+	end := g.state.Endings[0]
+	equal(t, "still listed", end.ID, id)
+	equal(t, "longer than a round ago", g.state.TurnNo-end.Turn > len(g.state.Players), true)
+	equal(t, "news to them", end.Turn >= holder.Rolled, true)
+	do(t, g, holder, Action{Type: "roll", Dice: 1})
+	equal(t, "told by now", end.Turn < holder.Rolled, true)
 }
 
 func TestTheFutureStaysSecret(t *testing.T) {

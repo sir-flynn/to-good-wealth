@@ -13,14 +13,19 @@ const maxNumber = 1_000_000_000
 
 // inbound holds the fields of every ClientMessage in protocol.ts.
 type inbound struct {
-	Type     string `json:"type"`
-	Name     string `json:"name"`
-	Code     string `json:"code"`
-	Token    string `json:"token"`
-	DreamID  string `json:"dreamId"`
-	Piece    string `json:"piece"`
-	Colour   string `json:"colour"`
-	PlayerID string `json:"playerId"`
+	Type     string   `json:"type"`
+	Name     string   `json:"name"`
+	Code     string   `json:"code"`
+	Token    string   `json:"token"`
+	DreamID  string   `json:"dreamId"`
+	Piece    string   `json:"piece"`
+	Colour   string   `json:"colour"`
+	PlayerID string   `json:"playerId"`
+	Ready    bool     `json:"ready"`
+	Length   string   `json:"length"`
+	On       bool     `json:"on"`
+	Without  []string `json:"without"`
+	Question string   `json:"question"`
 	game.Action
 }
 
@@ -43,7 +48,7 @@ func parse(data []byte) (inbound, error) {
 	if err := json.Unmarshal(data, &m); err != nil {
 		return m, errBadRequest
 	}
-	for _, n := range []int{m.Dice, m.Qty, m.Amount} {
+	for _, n := range []int{m.Dice, m.Qty, m.Amount, m.Option, m.Owed, m.Price, m.Held} {
 		if n < 0 || n > maxNumber {
 			return m, errBadRequest
 		}

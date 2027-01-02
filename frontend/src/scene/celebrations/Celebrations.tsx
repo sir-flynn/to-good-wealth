@@ -22,20 +22,19 @@ export function Celebrations({ screen }: { screen: Screen }) {
   const camera = useThree(s => s.camera) as PerspectiveCamera
   const { width, height } = useThree(s => s.size)
   const layout = useLayout()
-  const closeUp = useBoard(s => s.viewing !== null)
-  const covered = useBoard(s => s.covered)
+  const cover = useBoard((s) => s.cover)
   const shot = useBoard(s => s.shot)
   const level = useSettings(s => s.drawnQuality)
   const quality = useQuality()
   const stage = useMemo(
-    () => new Stage(camera, budgetFor(level), { bloom: Boolean(quality.bloom), reflection: needsReflection(quality) }, uniforms),
+    () => new Stage(camera, budgetFor(level), { bloom: Boolean(quality.bloom), reflection: needsReflection(quality), detail: quality.detail, surface: quality.surface }, uniforms),
     [camera, level, quality],
   )
 
   useEffect(() => {
-    const insets = displayInsets(shot, insetsFor(screen, layout, width, height, closeUp, covered))
+    const insets = displayInsets(shot, insetsFor(screen, layout, width, height, cover))
     Object.assign(stage.outlook, { layout, width, height, insets })
-  }, [stage, screen, layout, width, height, closeUp, covered, shot])
+  }, [stage, screen, layout, width, height, cover, shot])
 
   useEffect(() => {
     host.current = {

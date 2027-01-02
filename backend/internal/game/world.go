@@ -5,8 +5,10 @@ import (
 	"slices"
 )
 
-// One event a game touches everybody. Its rounds are counted from the first dream.
+// One event a game touches everybody. Its rounds are counted from the first dream or, where that takes longer, from so many rounds after
+// somebody first left The Grind.
 const (
+	worldWaits   = 8
 	worldArrives = 3
 	worldEnds    = 6
 
@@ -41,7 +43,7 @@ type worldEvent struct {
 // turnWorld moves the event on at the start of a round.
 func (g *Game) turnWorld() {
 	s := &g.state
-	if s.Closing == nil {
+	if s.World == nil && !g.worldDue() { // once begun, it runs its course even if the table plays on
 		return
 	}
 	if s.World == nil {
@@ -54,13 +56,29 @@ func (g *Game) turnWorld() {
 	w.Left = max(0, w.Left-1)
 	switch w.round {
 	case worldArrives:
-		w.Phase, w.Body, w.Left, w.DreamOff = worldOn, w.event.On, worldEnds-worldArrives, worldDreamOff
-		g.log("", fmt.Sprintf("%s Dreams nobody has bought cost %d%% less from now on.", w.Body, w.DreamOff))
+		w.Phase, w.Body, w.Left = worldOn, w.event.On, worldEnds-worldArrives
+		g.log("", w.Body)
+		g.cheapenDreams()
 		g.billEverybody()
 	case worldEnds:
 		w.Phase, w.Body = worldOver, w.event.Over
 		g.log("", w.Body)
 	}
+}
+
+func (g *Game) worldDue() bool {
+	return g.state.Encore == nil && (g.dreamt || g.firstOut > 0 && g.state.Race.Round >= g.firstOut+worldWaits)
+}
+
+// cheapenDreams takes something off every dream once the event has arrived and somebody has theirs. It is there to help the others catch up,
+// so it waits until there is somebody to catch.
+func (g *Game) cheapenDreams() {
+	w := g.state.World
+	if w == nil || w.round < worldArrives || !g.dreamt || w.DreamOff > 0 {
+		return
+	}
+	w.DreamOff = worldDreamOff
+	g.log("", fmt.Sprintf("Dreams nobody has bought cost %d%% less from now on.", w.DreamOff))
 }
 
 // eventOnIn tells whether the event will be on once this many more rounds have begun.
@@ -79,12 +97,13 @@ func (g *Game) billEverybody() {
 	}
 }
 
-// worldCut is what the event takes from a payday in The Good Life, which is more for each hotel.
+// worldCut is what the event takes from a payday in The Good Life, which is more for each hotel. It never pays somebody whose
+// things lose money.
 func (g *Game) worldCut(p *Player) int {
 	if !g.eventOnIn(0) {
 		return 0
 	}
-	cut := p.OuterIncome * min(worldMostCut, p.deeds.stakes*worldPerHotel) / 100
+	cut := max(0, p.OuterIncome) * min(worldMostCut, p.hotels()*worldPerHotel) / 100
 	return min(g.softened(p, cut), max(0, p.Finances.Cashflow))
 }
 
@@ -114,6 +133,9 @@ func (g *Game) worldTakes(p *Player, cost int, why string) {
 
 // readyForWorld says what a player did that prepared them for this event, if anything.
 func (g *Game) readyForWorld(p *Player) string {
+	if e, i := p.perk(dreamReady); i >= 0 {
+		return e.Lines[0]
+	}
 	kinds := p.deeds.kinds
 	if p.Ring == ringInner {
 		kinds = p.kindsOwned()
@@ -172,5 +194,5 @@ func (g *Game) markDown() {
 func (g *Game) dreamBought(id string) bool {
 	wanted := func(p *Player) bool { return p.DreamID == id }
 	return slices.ContainsFunc(g.state.Players, wanted) &&
-		!slices.ContainsFunc(g.state.Players, func(p *Player) bool { return wanted(p) && p.Fame == nil })
+		!slices.ContainsFunc(g.state.Players, func(p *Player) bool { return wanted(p) && !p.hasDream() })
 }

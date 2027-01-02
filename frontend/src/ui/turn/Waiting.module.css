@@ -1,28 +1,160 @@
-/* A band across the foot of the panel, so that somebody else's card is not mistaken for one to answer. */
+/* A strip across the foot of the card in the colour of whoever is waited for, so that it is not mistaken for one to answer. */
 .waiting {
   display: flex;
   flex: none;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
-  padding: 10px 14px;
-  background: var(--plum);
-  font-weight: 600;
+  min-height: 48px;
+  padding: 8px 24px;
+  background: var(--plaster);
+  color: var(--ink-strip);
+  font-weight: 700;
+  line-height: 20px;
 }
 
 .who {
   flex: 1;
   min-width: 0;
-  padding-left: 2px;
+  overflow-wrap: anywhere;
 }
 
-.time,
-.urgent {
-  color: var(--lamplight);
+.time {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
 }
 
-.urgent {
-  font-size: 15px;
+:global([data-form='upright']) .waiting,
+:global([data-form='side']) .waiting {
+  min-height: 36px;
+  padding: 6px 16px;
+}
+
+/* On paper it is the foot of the card itself. */
+:global([data-card]):has([data-paper]) > .waiting {
+  margin-top: -10px;
+}
+
+.last {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  color: var(--words);
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.last strong {
+  font: 400 15px/20px var(--krona);
+}
+
+/* On a card that is dealt it takes the edge below the answers and the room under the card, as an answer that moved in the last seconds would be
+   pressed by mistake. */
+:global([data-card='dealt']) > .last {
+  position: absolute;
+  right: 0;
+  bottom: -20px;
+  left: 0;
+  padding: 4px 24px 8px;
+  background: var(--ground);
+}
+
+:global([data-card='dealt']):has([data-paper]) > .last {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:global([data-form='upright'] [data-card='dealt']) > .last {
+  bottom: -14px;
+  padding: 2px 16px 4px;
+  font-size: 14px;
+}
+
+@media (max-width: 1023px) {
+  :global([data-form='laptop'] [data-card='dealt']) > .last,
+  :global([data-form='laptop'] [data-card='dealt']) > .last strong {
+    padding-inline: 0;
+    font-size: 14px;
+  }
+
+  :global([data-form='laptop'] [data-card='dealt']) > .last {
+    padding-inline: 20px;
+  }
+}
+
+:global([data-form='upright'] [data-card='dealt']) > .last strong {
+  font-size: 14px;
+}
+
+/* The roofline runs out from the right, and leaves a thin line behind. */
+:global([data-card='dealt']:not(:has([data-paper])))::before,
+:global([data-card='dealt'] [data-paper])::before {
+  transform-origin: left;
+}
+
+:global([data-card='dealt']):has(> .last):not(:has([data-paper]))::before,
+:global([data-card='dealt']):has(> .last) :global([data-paper])::before {
+  transform: scaleX(var(--left, 1));
+  transition: transform 1s linear;
+}
+
+:global([data-card='dealt']):has(> .last) :global([data-paper])::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 2px;
+  background: var(--plaster);
+}
+
+/* With less motion it is shorter every five seconds, and at once. */
+:global([data-card='dealt']):has(> .last[data-still])::before,
+:global([data-card='dealt']):has(> .last[data-still]) :global([data-paper])::before {
+  transition: none;
+}
+
+/* On its side a card has its words at the left, and the time stands under them. */
+:global([data-form='side'] [data-card='dealt']):has([data-paper]) > .last {
+  right: auto;
+  bottom: 12px;
+  left: 18px;
+  flex-direction: column;
+  width: 206px;
+  padding: 4px 0 0;
+}
+
+:global([data-form='side'] [data-card='dealt']):has(> .last) :global([data-paper]) > :first-child {
+  padding-bottom: 46px;
+}
+
+/* With a note below the card it stands below that. */
+:global([data-form='side'] [data-card='dealt']):has(:global([data-paper] ~ *)) > .last {
+  position: static;
+  flex-direction: row;
+  width: auto;
+  padding: 2px 14px;
+}
+
+:global([data-form='side'] [data-card='dealt']):has(:global([data-paper] ~ *)):has(> .last) :global([data-paper]) > :first-child {
+  padding-bottom: 0;
+}
+
+/* One line on the narrowest phones too. */
+@media (max-width: 379px) {
+  :global([data-form='upright'] [data-card='dealt']) > .last {
+    gap: 0 5px;
+    padding-inline: 8px;
+  }
+
+  :global([data-form='upright'] [data-card='dealt']) > .last strong {
+    font: 700 14px/20px var(--albert);
+  }
+}
+
+/* Of a roll it is said over the dice, where no card may lie. */
+:global([data-card='small']) > .last {
+  padding: 6px 14px;
+  background: var(--paper);
+  color: var(--ink);
 }

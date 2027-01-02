@@ -36,7 +36,11 @@ func TestLobbyRules(t *testing.T) {
 	if err := g.AddPlayer("g", "Seventh", false); !errors.Is(err, ErrRoomFull) {
 		t.Fatalf("seventh player: %v", err)
 	}
+	refused(t, g.Start("a")) // while Ben is still choosing
+	refused(t, g.SetReady("nobody", true))
+	must(t, g.SetReady("b", true))
 	must(t, g.Start("a"))
+	refused(t, g.SetReady("b", false))
 	if err := g.AddPlayer("h", "Late", false); !errors.Is(err, ErrStarted) {
 		t.Fatalf("late player: %v", err)
 	}
@@ -46,6 +50,23 @@ func TestLobbyRules(t *testing.T) {
 	refused(t, g.SetPiece("a", "piano", Colours[7]))
 	refused(t, g.SetDream("a", "starbonne"))
 	refused(t, g.Rematch("a"))
+}
+
+func TestNobodyWhoIsAwayHoldsUpTheStart(t *testing.T) {
+	g := lobby(t, 3)
+	must(t, g.AddPlayer("bot", "Bot", true))
+	must(t, g.SetReady("p1", false))
+	refused(t, g.Start("p0"))
+	g.SetConnected("p1", false)
+	must(t, g.Start("p0"))
+}
+
+func TestANewHostIsReadyByPressingStart(t *testing.T) {
+	g := lobby(t, 3)
+	must(t, g.SetReady("p1", false))
+	g.RemovePlayer("p0")
+	equal(t, "host", g.state.HostID, "p1")
+	must(t, g.Start("p1"))
 }
 
 func TestStartNeedsTwo(t *testing.T) {
@@ -95,10 +116,10 @@ func TestLeavingInTurnCountsEachRoundOnce(t *testing.T) {
 	for seat, rounds := range []int{0, 0, 1} {
 		g := table(t, 3)
 		g.state.TurnID = g.state.Players[seat].ID
-		g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+		g.state.Closing = &Closing{Left: 9}
 		reports, bank := g.round, g.state.Rates.DecisionIn
 		g.RemovePlayer(g.state.TurnID)
-		equal(t, fmt.Sprintf("seat %d: rounds of the ending", seat), mostRounds-g.state.Closing.Most, rounds)
+		equal(t, fmt.Sprintf("seat %d: rounds of the ending", seat), 9-g.state.Closing.Left, rounds)
 		equal(t, fmt.Sprintf("seat %d: investor reports", seat), g.round-reports, rounds)
 		equal(t, fmt.Sprintf("seat %d: rounds at the bank", seat), bank-g.state.Rates.DecisionIn, rounds)
 	}
@@ -106,10 +127,10 @@ func TestLeavingInTurnCountsEachRoundOnce(t *testing.T) {
 
 func TestARoundStillEndsWhenTheRestMissTheirTurns(t *testing.T) {
 	g := table(t, 3)
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds}
+	g.state.Closing = &Closing{Left: 9}
 	g.state.Players[1].SkipTurns, g.state.Players[2].SkipTurns = 1, 1
 	g.RemovePlayer(g.state.Players[0].ID)
-	equal(t, "rounds of the ending", mostRounds-g.state.Closing.Most, 1)
+	equal(t, "rounds of the ending", 9-g.state.Closing.Left, 1)
 }
 
 func TestRemoveWaitingSellerReleasesTheCard(t *testing.T) {
@@ -149,10 +170,13 @@ func TestRematchKeepsChoices(t *testing.T) {
 	p.Pos = g.plotOf(dream) - 1
 	g.moveOuter(p, 2)
 	do(t, g, p, Action{Type: "buy"})
+	g.startClosing(closingCalled, "")
 	g.finish()
 	equal(t, "winner", g.state.WinnerID, p.ID)
 	equal(t, "pending", len(g.Pending()), 0)
 	refused(t, g.Rematch("p1"))
+	refused(t, g.Rematch("p0")) // they are still being shown the end
+	g.StopWatching()
 	must(t, g.Rematch("p0"))
 	again := g.player(p.ID)
 	equal(t, "phase", g.state.Phase, phaseLobby)
@@ -162,6 +186,8 @@ func TestRematchKeepsChoices(t *testing.T) {
 	equal(t, "winner cleared", g.state.WinnerID, "")
 	equal(t, "scores cleared", len(g.state.Scores), 0)
 	equal(t, "nothing closing", g.state.Closing == nil, true)
+	refused(t, g.Start("p0")) // everybody says again that they are ready
+	everybodyReady(t, g)
 	must(t, g.Start("p0"))
 	if g.state.Log[0].Seq <= seq {
 		t.Fatal("log numbers must keep rising across a rematch")
@@ -185,6 +211,7 @@ func TestTheResultSurvivesTheWinnerLeaving(t *testing.T) {
 	p.Pos = g.plotOf(p.DreamID) - 1
 	g.moveOuter(p, 1)
 	do(t, g, p, Action{Type: "buy"})
+	g.startClosing(closingCalled, "")
 	g.finish()
 	g.RemovePlayer(p.ID)
 	equal(t, "phase", g.state.Phase, phaseOver)
@@ -193,6 +220,7 @@ func TestTheResultSurvivesTheWinnerLeaving(t *testing.T) {
 	equal(t, "dream", g.state.Winner.DreamID, p.DreamID)
 	equal(t, "stamps", len(g.state.Winner.Stamps), 13)
 	equal(t, "host", g.state.HostID, other.ID)
+	g.StopWatching()
 	must(t, g.Rematch(other.ID))
 	equal(t, "cleared for the next game", g.state.Winner == nil, true)
 }

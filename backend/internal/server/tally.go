@@ -50,6 +50,9 @@ func (s *Server) report(ctx context.Context) {
 }
 
 func (s *Server) logActivity() {
+	if heard := s.rooms.TakeHeard(); heard.Turns > 0 || len(heard.Answers) > 0 { // before the line that a release looks for last
+		slog.Info("what the tables taught us", "turns", heard.Turns, "seconds", heard.Seconds, "answers", heard.Answers)
+	}
 	rooms, conns, refusals := s.rooms.Open(), s.visitors.count(), s.tally.take()
 	slog.Info("activity", "rooms", rooms, "connections", conns, "refusals", refusals)
 	if refusals["server_full"] > 0 {

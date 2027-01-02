@@ -125,8 +125,10 @@ func (g *Game) haggle(p *Player, amount int) error {
 		return refuse("choose one of the offers on the card")
 	}
 	h := &Haggle{Asked: card.Price, Offered: amount, Answer: answerFirm}
-	card.Haggle, card.Offers = h, nil
-	p.deeds.checks++
+	card.Haggle, card.Offers, p.Haggled = h, nil, true
+	if !card.Sayso {
+		p.deeds.checks++
+	}
 	switch floor := g.seller.floor; {
 	case amount >= floor:
 		h.Answer = answerYes
@@ -135,6 +137,7 @@ func (g *Game) haggle(p *Player, amount int) error {
 	case g.chance(walkChance(card.Price, floor, amount)):
 		h.Answer, card.Floor = answerGone, floor
 		g.log(p.ID, fmt.Sprintf("%s offered %s for %s. The seller sold it to somebody else.", p.Name, pounds(amount), card.Title))
+		g.tell(Happening{Kind: saysDealLost, PlayerID: p.ID, Result: card.Class})
 	default:
 		if meet := tens(floor + (card.Price-floor)*g.between(20, 60)/100); meet >= floor && meet < card.Price {
 			h.Answer = answerMeet
@@ -167,11 +170,22 @@ func (g *Game) revealFloor(card *Card) {
 	}
 }
 
-// walkAway tells a player who haggled and still said no how low the seller would have gone.
+// walkAway tells a player who did not buy how low the seller would have gone, if they haggled, and what a big deal really was.
 func (g *Game) walkAway(p *Player) {
 	card := g.state.Card
-	if p.ID != g.state.TurnID || card.Haggle == nil || card.Taken || card.gone() {
+	if p.ID != g.state.TurnID || card.Taken {
 		return
 	}
-	g.log(p.ID, fmt.Sprintf("%s left %s. The seller would have taken %s.", p.Name, card.Title, pounds(g.seller.floor)))
+	news, did := "", "left"
+	if card.gone() {
+		did = "missed"
+	} else if card.Haggle != nil {
+		news = fmt.Sprintf(" The seller would have taken %s.", pounds(g.seller.floor))
+	}
+	if card.Sayso {
+		news += " " + g.dealt.truly()
+	}
+	if news != "" {
+		g.logPrivately(p, fmt.Sprintf("%s %s %s.%s", p.Name, did, card.Title, news), "")
+	}
 }

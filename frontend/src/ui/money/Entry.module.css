@@ -1,0 +1,159 @@
+/* The picture and the button are as high as the two lines between them. */
+.entry {
+  --picture: 64px;
+
+  display: grid;
+  grid-template:
+    'picture name sum action' auto
+    'picture detail sum action' auto
+    'picture more more more' auto / auto minmax(0, 1fr) auto auto;
+  align-content: center;
+  min-height: calc(var(--picture) + 4px);
+  padding: 2px 0;
+  line-height: 20px;
+}
+
+.picture {
+  grid-area: picture;
+  align-self: start;
+  margin-right: 14px;
+}
+
+.picture svg {
+  display: block;
+  width: var(--picture);
+}
+
+.name {
+  grid-area: name;
+  align-self: end;
+  padding-top: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  grid-area: detail;
+  color: var(--quiet);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sum {
+  grid-area: sum;
+  padding: 7px 0 0 12px;
+  text-align: right;
+}
+
+.sum b {
+  display: block;
+  font: 400 18px/24px var(--krona);
+}
+
+.sum span {
+  color: var(--quiet);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.action {
+  grid-area: action;
+  align-self: start;
+  padding: 8px 0 0 14px;
+}
+
+.action > button {
+  min-width: 80px;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-width: 2px;
+  font-weight: 700;
+}
+
+.more {
+  display: grid;
+  grid-area: more;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 4px 0 8px;
+}
+
+/* The figure goes under the name where a longer button or a narrower page takes its place, and always on a phone on its side. */
+.stacked,
+:global([data-form='side']) .entry,
+:global([data-form='upright']) .acts {
+  grid-template:
+    'picture name action' auto
+    'picture sum action' auto
+    'picture detail detail' auto
+    'picture more more' auto / auto minmax(0, 1fr) auto;
+}
+
+:global([data-form='side']) .entry,
+:global([data-form='upright']) .entry {
+  --picture: 48px;
+}
+
+:global(:is([data-form='side'], [data-form='upright'])) .entry {
+  padding-block: 6px;
+}
+
+.stacked .name,
+:global([data-form='side']) .name,
+:global([data-form='upright']) .acts .name {
+  padding-top: 0;
+}
+
+.stacked .sum,
+:global([data-form='side']) .sum,
+:global([data-form='upright']) .acts .sum {
+  padding: 0;
+  text-align: left;
+}
+
+.stacked .sum b,
+:global([data-form='side']) .sum b,
+:global([data-form='upright']) .acts .sum b {
+  display: inline;
+  font: 700 16px/22px var(--albert);
+}
+
+.stacked .action {
+  width: 130px;
+  padding-top: 2px;
+}
+
+.stacked .action > button {
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 8px;
+  font-size: 15px;
+}
+
+:global([data-form='side']) .action,
+:global([data-form='upright']) .action {
+  padding-top: 2px;
+}
+
+@media (max-width: 1263px) {
+  .entry {
+    --picture: 48px;
+  }
+}
+
+@media (max-width: 1263px) {
+  :global([data-form='laptop']) .entry {
+    min-height: 48px;
+    padding: 0;
+  }
+
+  :global([data-form='laptop']) .name {
+    padding-top: 3px;
+  }
+
+  :global([data-form='laptop']) .sum {
+    padding-top: 2px;
+  }
+}

@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	botBigDealCash = 11_000
+	botBigDealCash = 13_000
 	// botReserve is the cash a bot keeps back, as a share of a month's expenses.
 	botReservePercent = 40
 	// A deal must return this share of its deposit each month, or be cheap leverage on a big asset.
@@ -48,11 +48,19 @@ func botRepayment(p *Player) (Action, bool) {
 // escapeLoan finds the next debt to clear when cash on hand is enough to buy the player's way out of The Grind.
 func escapeLoan(p *Player) *Loan {
 	gap := p.Finances.Expenses - p.Finances.Passive
-	if gap < 0 || p.dearOwed() > p.Cash { // which costs the most for its size, so it is first in the order below
+	if gap < 0 || p.dearOwed() > p.Cash { // which has to be cleared before any other
 		return nil
 	}
 	loans := slices.Clone(p.Loans)
-	slices.SortFunc(loans, func(a, b Loan) int { return cmp.Compare(b.Payment*a.Balance, a.Payment*b.Balance) })
+	slices.SortFunc(loans, func(a, b Loan) int {
+		switch dearLoanID { // tax that is nearly paid off costs even more for its size
+		case a.ID:
+			return -1
+		case b.ID:
+			return 1
+		}
+		return cmp.Compare(b.Payment*a.Balance, a.Payment*b.Balance)
+	})
 	cash := p.Cash
 	var first *Loan
 	for i, l := range loans {
@@ -71,7 +79,7 @@ func escapeLoan(p *Player) *Loan {
 	return nil
 }
 
-func botSale(p *Player, card *Card) (Action, bool) {
+func (g *Game) botSale(p *Player, card *Card) (Action, bool) {
 	for _, h := range p.Holdings {
 		if !card.wants(h) {
 			continue
@@ -79,6 +87,9 @@ func botSale(p *Player, card *Card) (Action, bool) {
 		sell := card.Mult >= botGoodMult && card.proceeds(h, h.Qty) > h.Cashflow*botSaleMonths
 		if card.Kind == kindShares {
 			sell = card.Price > h.Price && card.Price*2 >= card.High
+		}
+		if p.Ring == ringOuter {
+			sell = g.botTakesOffer(p, card, h)
 		}
 		if sell {
 			return Action{Type: "sell", HoldingID: h.ID, Qty: h.Qty}, true
@@ -96,7 +107,7 @@ func botShares(p *Player, card *Card) Action {
 	return Action{Type: "buy", Qty: qty}
 }
 
-func botAsset(p *Player, card *Card) Action {
+func (g *Game) botAsset(p *Player, card *Card) Action {
 	if card.Cashflow <= 0 || card.Worth < card.Price {
 		return Action{Type: "done"}
 	}
@@ -106,6 +117,9 @@ func botAsset(p *Player, card *Card) Action {
 	}
 	if p.Cash >= card.Cost {
 		return Action{Type: "buy"}
+	}
+	if !g.lending() {
+		return Action{Type: "done"}
 	}
 	if a, ok := botRemortgage(p.Remortgages, card.Cost-p.Cash, card.Cashflow/2); ok {
 		return a

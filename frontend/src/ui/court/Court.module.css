@@ -1,0 +1,51 @@
+.heading {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.facts > div {
+  padding-left: 10px;
+  border-left: 3px solid var(--faint);
+}
+
+.facts dt {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--words);
+  line-height: 1.4;
+}
+
+.facts .unknown {
+  color: var(--quiet);
+}
+
+.how {
+  margin-top: 8px;
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.case {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.case + .case {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+

@@ -50,14 +50,14 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 	}
 	must(t, g.Start("p0"))
 	out := countedGame{best: map[string][2]int{}, met: map[string]int{}, reputations: map[int][]int{}}
-	ready, behind, sizes, leader, round := map[string]bool{}, map[string]int{}, map[string]int{}, "", 0
+	ready, behind, sizes, leader, round, owner := map[string]bool{}, map[string]int{}, map[string]int{}, "", 0, ""
 	for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
 		id := g.Pending()[0]
 		p := g.player(id)
 		if h.prepare != nil {
 			h.prepare(g.player("p1"))
 		}
-		a, card, closing := g.BotAction(id), g.state.Card, g.state.Closing != nil
+		a, card := g.BotAction(id), g.state.Card
 		if card.isProblem() && card.unanswered() {
 			from, option := card.Publicity.Problem, g.bestAnswer(p, 1<<40)
 			out.met[fmt.Sprintf("%s %d", from.Group, from.Size)]++
@@ -68,7 +68,7 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 				n[1]++
 			}
 			out.best[kind] = n
-			if id == g.state.Closing.FirstID && p.landings == problemEvery {
+			if id == owner && p.landings == problemEvery {
 				out.firstProblems[0]++
 				if g.choices(p) == 1 {
 					out.firstProblems[1]++
@@ -83,15 +83,15 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 				a.Option = h.letter(g, p)
 			}
 		}
-		known := p.Fame != nil
-		if c := g.state.Closing; c != nil && c.Most != round && len(g.state.Scores) > 0 {
-			round, leader = c.Most, g.state.Scores[0].PlayerID
+		known := p.hasDream()
+		if c := g.state.Closing; c != nil && c.Left != round && len(g.state.Scores) > 0 {
+			round, leader = c.Left, g.state.Scores[0].PlayerID
 		}
 		must(t, g.Apply(id, a))
 		if p.Cash < 0 {
 			t.Fatalf("seed %d: %s has %d", seed, id, p.Cash)
 		}
-		if p.Fame == nil || known {
+		if !p.hasDream() || known {
 			continue
 		}
 		for _, r := range p.Relying {
@@ -100,8 +100,9 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 		if card.Cost < g.dream(p.DreamID).Price && p.Cash < g.dream(p.DreamID).Price-card.Cost {
 			out.discounted++
 		}
-		if !closing {
-			out.homes, out.firms, out.stakes, out.backed = p.deeds.homes, p.deeds.firms+p.deeds.grown, p.deeds.stakes, len(p.deeds.backed)
+		if owner == "" {
+			owner = id
+			out.homes, out.firms, out.stakes, out.backed = p.deeds.homes, p.deeds.firms+p.deeds.grown, p.hotels(), len(p.deeds.backed)
 			out.paydays, out.cashNow = p.OuterIncome, p.Cash
 			out.lead = g.state.Scores[0].Total - g.state.Scores[1].Total
 			for _, o := range g.state.Players {
@@ -118,19 +119,19 @@ func playCounted(t *testing.T, seed uint64, players int, h habit) countedGame {
 	if out.stalled {
 		return out
 	}
-	first := g.state.Closing.FirstID
+	first := owner
 	out.won, out.first, out.firstWon = g.state.WinnerID == "p1", first == "p1", g.state.WinnerID == first
 	out.unbought = !g.state.Winner.Bought
 	out.overtaken, out.readyThatDay = leader != g.state.WinnerID, len(ready)
 	for _, p := range g.state.Players {
 		if stamps, was := behind[p.ID]; was {
-			for i, so := range []bool{true, p.Fame != nil, p.Ring == ringOuter, len(p.Stamps) > stamps} {
+			for i, so := range []bool{true, p.hasDream(), p.Ring == ringOuter, len(p.Stamps) > stamps} {
 				if so {
 					out.behind[i]++
 				}
 			}
 		}
-		if p.Fame == nil {
+		if !p.hasDream() {
 			continue
 		}
 		out.dreams++
@@ -157,7 +158,7 @@ func shareOf(cost int, r *Problem, p *Player) string {
 	switch cost {
 	case 0:
 		return "free"
-	case troubleAnswer{Cost: costFull}.price(r.Size, p.OuterIncome):
+	case troubleAnswer{Cost: costFull}.price(r.Size, p.Scale):
 		return costFull
 	}
 	return costHalf

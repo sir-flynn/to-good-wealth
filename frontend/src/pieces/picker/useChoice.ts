@@ -40,12 +40,16 @@ export function useChoice(confirmed: Choice, onChange: (piece: Choice['piece'], 
     return () => window.clearTimeout(id)
   }, [draft, piece, colour])
 
+  const shown = draft ?? confirmed
+  const before = useRef(shown)
+  before.current = shown
+
   const choose = useCallback((next: Choice) => {
+    remember(next, before.current)
     setDraft(next)
-    remember(next)
     queued.current = next
     if (!timer.current) flush()
   }, [flush])
 
-  return { shown: draft ?? confirmed, choose }
+  return { shown, choose }
 }

@@ -8,7 +8,8 @@ import (
 
 // answerable gives a player something to answer for in every group at once, and leaves them unprepared.
 func answerable(p *Player) {
-	p.deeds.homes, p.deeds.firms, p.deeds.bells, p.deeds.stakes, p.deeds.backed = 3, 2, 1, 3, []string{"a", "b"}
+	p.deeds.homes, p.deeds.firms, p.deeds.bells, p.deeds.backed = 3, 2, 1, []string{"a", "b"}
+	ownHotels(p, 3)
 	wed(p, true, false, true)
 }
 
@@ -74,7 +75,7 @@ func checkCounting(t *testing.T, g *Game) {
 				t.Fatalf("%s has an impossible line: %+v", p.ID, r)
 			}
 		}
-		if n := p.Next; n != nil && (n.Size < 1 || n.Size > biggestSize || (n.In == 0) != (p.Fame == nil) || n.In > problemEvery) {
+		if n := p.Next; n != nil && (n.Size < 1 || n.Size > biggestSize || (n.In == 0) != !p.hasDream() || n.In > problemEvery) {
 			t.Fatalf("%s has an impossible problem coming: %+v", p.ID, n)
 		}
 		owned := 0
@@ -83,7 +84,7 @@ func checkCounting(t *testing.T, g *Game) {
 				owned++
 			}
 		}
-		equal(t, "stakes", p.deeds.stakes, owned)
+		equal(t, "stakes", p.hotels(), owned)
 	}
 	if c := g.state.Card; c != nil && c.Publicity != nil && (c.Kind == kindLetter || c.Kind == kindProblem) {
 		if len(c.Publicity.Costs) != len(c.Publicity.Answers) || slices.Min(c.Publicity.Costs) != 0 || c.Publicity.Problem == nil {
@@ -106,7 +107,7 @@ func checkWorld(t *testing.T, g *Game) {
 	case w.round >= worldArrives:
 		want = worldOn
 	}
-	if g.state.Closing == nil || w.Phase != want || w.Lines == nil || w.Left < 0 || (w.Left == 0) != (want == worldOver) || (w.DreamOff > 0) != (want != worldComing) {
+	if w.Phase != want || w.Lines == nil || w.Left < 0 || (w.Left == 0) != (want == worldOver) || (w.DreamOff > 0) != (want != worldComing && g.dreamt) {
 		t.Fatalf("impossible event in round %d: %+v", w.round, w)
 	}
 	for _, l := range w.Lines {
@@ -154,11 +155,14 @@ func TestWhatIsForetoldComes(t *testing.T) {
 			for seed := range uint64(30) {
 				g := newBotGame(t, seed, players)
 				must(t, g.Start("p0"))
-				for g.inPlay() {
+				for g.inPlay() && g.state.TurnNo <= players*simTurnsPerPlayer {
+					if seed%2 == 0 {
+						g.firstOut = 0 // so that the event waits for the first dream. Otherwise it is nearly always over by then, and brings nobody a problem
+					}
 					id := g.Pending()[0]
 					p, phase := g.player(id), g.state.Phase
 					var coming *Next
-					if p.Fame != nil && phase == phaseRoll {
+					if p.hasDream() && phase == phaseRoll {
 						coming = p.Next
 					}
 					must(t, g.Apply(id, g.BotAction(id)))
@@ -189,6 +193,7 @@ func TestWhatIsForetoldComes(t *testing.T) {
 			if problems == 0 || letters == 0 || events == 0 {
 				t.Errorf("%d problems, %d of them from the event, and %d letters: not a useful mix", problems, events, letters)
 			}
+			t.Logf("%d problems, %d of them from the event, and %d letters", problems, events, letters)
 		})
 	}
 }

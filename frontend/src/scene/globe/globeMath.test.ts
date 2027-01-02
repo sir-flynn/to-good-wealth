@@ -1,7 +1,7 @@
-import { Vector3 } from 'three'
+import { Quaternion, Vector3 } from 'three'
 import { expect, it } from 'vitest'
 import { PLACES } from '../places'
-import { facing, gatherPins, placeVector } from './globeMath'
+import { drifting, facing, gatherPins, placeVector, yawOf } from './globeMath'
 
 const VIEW = new Vector3(-0.4, 0.5, 0.8).normalize()
 
@@ -22,4 +22,14 @@ it('gathers every real place into pins that stand clear of each other', () => {
   pins.forEach((pin, i) => {
     pins.slice(i + 1).forEach(other => expect(pin.root.distanceTo(other.root)).toBeGreaterThan(0.06))
   })
+})
+
+it.each([-3, -1.9, 0, 0.7, 3])('goes on drifting from where it was left, %f round', yaw => {
+  expect(Math.cos(yawOf(drifting(yaw)) - yaw)).toBeCloseTo(1, 6)
+})
+
+it('drifts on from the nearest it can come to however a journey left it', () => {
+  const left = facing(56, -4, VIEW)
+  const nearest = left.angleTo(drifting(yawOf(left)))
+  for (let yaw = 0; yaw < 6.3; yaw += 0.1) expect(left.angleTo(drifting(yaw, new Quaternion()))).toBeGreaterThanOrEqual(nearest - 1e-6)
 })

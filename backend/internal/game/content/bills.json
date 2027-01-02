@@ -1,12 +1,12 @@
 [
   {"title": "The boiler has opinions", "body": "It chose the coldest morning to share them.", "cost": 650},
-  {"title": "Flat tyre, then another", "body": "The pothole has its own postcode.", "cost": 220},
+  {"title": "Flat tyre, then another", "body": "The pothole has its own postcode.", "cost": 220, "car": true},
   {"title": "School trip", "body": "Not even your child. You were just nearby when the form went round.", "cost": 60},
   {"title": "The dentist found something", "body": "The dentist is thrilled. You are numb.", "cost": 280},
   {"title": "Your phone met the pavement", "body": "Screen side down, as tradition demands.", "cost": 190},
   {"title": "A wedding in peak season", "body": "Train, hotel, toaster. You wish them every happiness.", "cost": 480},
   {"title": "The washing machine walks out", "body": "It crossed the kitchen on its final spin.", "cost": 360},
-  {"title": "Failed its MOT", "body": "The mechanic drew breath through his teeth for a full nine seconds.", "cost": 540},
+  {"title": "Failed its MOT", "body": "The mechanic drew breath through his teeth for a full nine seconds.", "cost": 540, "car": true},
   {"title": "Energy catch-up bill", "body": "Your estimated readings were, it turns out, optimistic.", "cost": 310},
   {"title": "A leak from upstairs", "body": "There is no upstairs. That is the worrying part.", "cost": 720},
   {"title": "The dog ate a sock", "body": "The dog is fine. The sock cost more than the sofa.", "cost": 590},
@@ -16,5 +16,17 @@
   {"title": "Broken fence", "body": "The wind took it to number 14. They would like it collected.", "cost": 260},
   {"title": "Laptop and a cup of tea", "body": "They were never meant to be together.", "cost": 780},
   {"title": "Locked out", "body": "The locksmith took forty seconds and charged for a career.", "cost": 130},
-  {"title": "Bathroom sealant", "body": "A ten-pound job. Then you lifted the tile.", "cost": 430}
+  {"title": "Bathroom sealant", "body": "A ten-pound job. Then you lifted the tile.", "cost": 430},
+  {"title": "The windscreen wiper stops", "body": "The motor has gone, halfway across, in the rain. You drive home with your head out of the window like a happy dog.", "cost": 140, "car": true},
+  {"title": "Half a windscreen wiper", "body": "The blade left on the motorway. The arm carried on without it, drawing a neat half circle on the glass.", "cost": 70, "car": true},
+  {"title": "Water where there was none", "body": "It has come through the kitchen light. You have never needed the big saucepan so much.", "cost": 610},
+  {"title": "The shower lets go", "body": "It came off the wall in your hand, and brought four tiles and some of the wall.", "cost": 390},
+  {"title": "The gate follows the fence", "body": "Another windy night. You find it three gardens along, looking pleased.", "cost": 275},
+  {"title": "Somebody sat on the tablet", "body": "It was under the cushion. The cushion is fine.", "cost": 340},
+  {"title": "The dog ate the remote control", "body": "The vet can hear the television change channels. So can the waiting room.", "cost": 560},
+  {"title": "The exhaust falls off", "body": "You heard it go. So did everybody as far as the roundabout.", "cost": 330, "car": true},
+  {"title": "The car will not start", "body": "It is the battery. You had left one small light on, to find your keys.", "cost": 155, "car": true},
+  {"title": "A passport in a hurry", "body": "Yours ran out in March. You found out at the end of a very long queue.", "cost": 210},
+  {"title": "A birthday you forgot", "body": "Next-day flowers cost four times as much as flowers.", "cost": 95},
+  {"title": "The right ticket, the wrong day", "body": "The train manager was very kind about it. The new ticket was not.", "cost": 335}
 ]

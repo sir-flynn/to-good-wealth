@@ -38,6 +38,7 @@ func finished(t *testing.T, m *Manager) (host, guest *Session, hostView, guestVi
 	must(t, host.AddBot())
 	must(t, host.SetDream("aqualot"))
 	must(t, host.SetPiece("yacht", hostView.state().Players[0].Colour))
+	must(t, guest.SetReady(true))
 	must(t, host.Start())
 	must(t, host.room.locked(func() error {
 		host.room.game.State().Phase = "over"

@@ -1,0 +1,109 @@
+/* As high as what is in it, with the white roofline of a card that is dealt. */
+.sheet {
+  position: fixed;
+  width: auto;
+  flex-direction: column;
+  height: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  outline: 2px solid var(--dusk);
+  background: var(--ground);
+  pointer-events: auto;
+}
+
+.sheet[open] {
+  display: flex;
+}
+
+.sheet::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: -28px;
+  height: var(--roofline);
+  background: #fff;
+}
+
+.sheet::backdrop {
+  background: rgb(46 26 71 / 35%);
+}
+
+.title {
+  flex: none;
+  padding: 24px 28px 8px;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.lost {
+  flex: none;
+  padding: 8px 28px;
+  background: var(--words);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 0 28px 14px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+.sheet .close {
+  --press: var(--plum);
+
+  flex: none;
+  border-color: var(--dusk);
+  background: var(--dusk);
+  color: var(--plaster);
+  font-weight: 700;
+  min-height: 48px;
+  margin: 10px 28px 22px;
+}
+
+.sheet:not([data-form='laptop'])::before {
+  left: 0;
+  height: 6px;
+}
+
+.sheet:not([data-form='laptop']) .title {
+  padding: 14px 16px 6px;
+  font-size: 21px;
+}
+
+.sheet:not([data-form='laptop']) .body {
+  padding-inline: 16px;
+}
+
+.sheet:not([data-form='laptop']) .close {
+  margin: 8px 16px 12px;
+}
+
+/* On its side height is dear, so the way out stands beside the name. */
+.sheet[data-form='side'] .close {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.sheet[data-form='side'] .title {
+  min-height: 56px;
+  padding-right: 110px;
+}

@@ -12,6 +12,7 @@ type Manager struct {
 	timings  Timings
 	maxRooms int
 	slot     slot.Slot
+	heard    hearsay
 
 	mu       sync.Mutex
 	rooms    map[string]*Room

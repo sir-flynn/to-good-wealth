@@ -1,0 +1,14 @@
+/* Over the things, which can still be opened through it, and under the card. */
+.cloth {
+  position: fixed;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #2e1a47b3;
+  pointer-events: none;
+}
+
+.cloth ~ article {
+  z-index: 2;
+}

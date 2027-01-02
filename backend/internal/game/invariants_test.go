@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -13,13 +14,22 @@ import (
 func checkInvariants(t *testing.T, g *Game) {
 	t.Helper()
 	s := g.state
-	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || s.Scores == nil || len(s.Log) > maxLogEntries {
+	if s.Players == nil || s.Waiting == nil || s.Log == nil || s.Dreams == nil || s.Companies == nil || s.Endings == nil || s.Scores == nil || s.Happenings == nil || s.Suits == nil || len(g.Public().Log) > maxLogEntries {
 		t.Fatal("state has a nil or overlong list")
+	}
+	for _, p := range s.Players {
+		own := slices.DeleteFunc(slices.Clone(g.Private(p.ID).Log), func(e LogEntry) bool { return e.Part == 0 })
+		if len(own) > maxLogEntries {
+			t.Fatalf("%s has %d lines that nobody else gets", p.Name, len(own))
+		}
 	}
 	colours := map[string]bool{}
 	checkRates(t, g)
 	for _, p := range s.Players {
 		checkPlayer(t, p)
+		checkGoodLife(t, g, p)
+		checkWorks(t, g, p)
+		checkGifts(t, g, p)
 		if colours[p.Colour] {
 			t.Fatalf("two players share %s", p.Colour)
 		}
@@ -33,6 +43,12 @@ func checkInvariants(t *testing.T, g *Game) {
 	checkBoard(t, g)
 	checkLegacy(t, g)
 	checkCounting(t, g)
+	checkCasino(t, g)
+	checkEnding(t, g)
+	checkRows(t, g)
+	checkQuarters(t, g)
+	checkLandmarks(t, g)
+	checkBacking(t, g)
 	if (s.Phase == phaseCard) != (len(s.Waiting) > 0) || (s.Phase == phaseCard && s.Card == nil) {
 		t.Fatalf("phase %s with card %v and waiting %v", s.Phase, s.Card, s.Waiting)
 	}
@@ -89,6 +105,9 @@ func checkPlayer(t *testing.T, p *Player) {
 	if p.Loans == nil || p.Holdings == nil || p.Stamps == nil || p.CashMoves == nil || len(p.CashMoves) > maxCashMoves || p.Credit.Marks == nil {
 		t.Fatalf("%s has a nil list", p.ID)
 	}
+	if p.Asleep && p.Connected {
+		t.Fatalf("%s is in bed and at the table", p.ID)
+	}
 	if p.Cash < 0 || p.SkipTurns < 0 || p.BoostTurns < 0 || p.Children > maxChildren {
 		t.Fatalf("impossible player: %+v", p)
 	}
@@ -117,9 +136,14 @@ func checkPlayer(t *testing.T, p *Player) {
 			t.Fatalf("bad holding: %+v", h)
 		}
 	}
+	checkPlots(t, p)
 	checkDear(t, p)
 	checkCover(t, p)
 	checkCraze(t, p)
+	checkTax(t, p)
+	checkVAT(t, p)
+	checkLetters(t, p)
+	checkHonour(t, p)
 	if f := p.Fame; f != nil && (f.Reputation < 0 || f.Reputation > topReputation || f.Past == nil || len(f.Past) > maxAppearances || p.Ring != ringOuter) {
 		t.Fatalf("impossible public life: %+v", f)
 	}
@@ -135,27 +159,85 @@ func checkPlayer(t *testing.T, p *Player) {
 	}
 }
 
+func checkLetters(t *testing.T, p *Player) {
+	t.Helper()
+	b := p.letterbox
+	if len(b.letters) > mostLetters || len(b.letters)+b.older != b.came {
+		t.Fatalf("%s has %d letters and %d older ones, of %d", p.ID, len(b.letters), b.older, b.came)
+	}
+	for i, l := range b.letters {
+		if l.No != b.older+i+1 || l.Round < 1 || l.Title == "" || l.Body == "" || strings.Contains(l.Body, "{") {
+			t.Fatalf("%s has a bad letter: %+v", p.ID, l)
+		}
+	}
+}
+
 // randomAction mixes legal moves with nonsense: wrong types, wild numbers and other people's things.
 func randomAction(rng *rand.Rand, g *Game, id string) Action {
 	pick := func(options ...string) string { return options[rng.IntN(len(options))] }
 	numbers := []int{0, 1, 2, 3, 5, 10, 1_000, 2_000, 10_000, -1, -1_000, 1<<63 - 1, -1 << 63}
 	number := func() int { return numbers[rng.IntN(len(numbers))] }
 	a := Action{
-		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "marry", "part", "answer", "done", "steal"),
+		Type: pick("roll", "choose", "buy", "sell", "borrow", "repay", "invest", "divest", "insure", "settle", "haggle", "check", "fix", "remortgage", "pension", "checkout", "giveUp", "goHome", "fly", "fly", "marry", "part", "answer", "done", "steal", "improve", "quickSale", "plead", "sue", "sue", "forgive", "gift", "quickSale", "vote", "carryOn", "bet", "lastChoice", "stopHere", "watched", "buyDream", "setAside", "sendReturn", "registerVat", "tellMinistry", "comeHome", "buildPart", "buildPart", "backQuarter", "answerHonour", "answerHonour"),
 		Dice: rng.IntN(5), Size: pick(sizeSmall, sizeBig, ""), Qty: number(), Amount: number(), Owed: number(),
-		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, "car", "card", "yacht"),
+		Option: rng.IntN(6) - 1, LoanID: pick(bankLoanID, dearLoanID, taxLoanID, "car", "card", "yacht"),
+	}
+	if a.Type == "gift" || a.Type == "receive" {
+		a.ToID = g.state.Players[rng.IntN(len(g.state.Players))].ID
+		a.Ref = pick("swan", "a yacht", "")
+		if rng.IntN(3) == 0 {
+			a.Option = slices.Index(giftKinds, giftSeat)
+		}
+		if gifts := g.player(id).Gifts; len(gifts) > 0 && rng.IntN(2) == 0 {
+			a.Type, a.Ref = "receive", gifts[len(gifts)-1].ID
+		}
+		if to := g.player(a.ToID); a.Option == 0 && a.Type == "gift" && len(weekendsFor(g.player(id), to)) > 0 {
+			a.Ref = weekendsFor(g.player(id), to)[0].ID
+		}
+	}
+	if grounds := g.player(id).Grounds; len(grounds) > 0 && (a.Type == "sue" || a.Type == "forgive") {
+		a.Ref = grounds[rng.IntN(len(grounds))].ID
+	}
+	if rng.IntN(400) == 0 { // or most games would end early
+		a.Type = "callTime"
+	}
+	if a.Type == "buildPart" {
+		a.Ref = pick(landmarkFerry, landmarkTram, landmarkLookout, landmarkWorkshop, "castle")
+	}
+	if g.lastQuestion() && rng.IntN(2) == 0 {
+		a.Type = pick("backQuarter", "done")
+	}
+	if a.Type == "fly" {
+		a.Option = rng.IntN(outerSize+4) - 2
+	}
+	if a.Type == "stopHere" && rng.IntN(20) > 0 {
+		a.Type = "done"
+	}
+	if s := g.caseToAnswer(g.player(id)); s != nil && rng.IntN(2) == 0 {
+		a.Type, a.Ref = "plead", s.ID
 	}
 	if a.Type == "borrow" && rng.IntN(2) == 0 {
 		a = g.player(id).borrowing((1 + rng.IntN(12)) * loanStep)
 	}
 	if len(g.state.Companies) > 0 {
-		a.CompanyID = g.state.Companies[rng.IntN(len(g.state.Companies))].ID
+		l := g.state.Companies[rng.IntN(len(g.state.Companies))]
+		a.CompanyID, a.Price, a.Held = l.ID, number(), number()
+		if rng.IntN(4) > 0 { // as somebody would who had looked
+			a.Price, a.Held = l.Price, g.player(id).sharesIn(l.ID)
+		}
 	}
-	if c := g.state.Card; c != nil && c.unanswered() && rng.IntN(2) == 0 { // or most questions would never be answered
+	if c := g.state.Card; c != nil && c.asks() && rng.IntN(2) == 0 { // or most questions would never be answered
 		a.Type = "answer"
+	}
+	if r := g.state.Row; r != nil && rng.IntN(4) > 0 {
+		a.Ref = cmp.Or(a.Ref, r.ID)
 	}
 	if c := g.state.Card; c != nil && len(c.Offers) > 0 && rng.IntN(3) > 0 {
 		a.Amount = c.Offers[rng.IntN(len(c.Offers))]
+	}
+	if c := g.state.Card; c != nil && c.Casino != nil && rng.IntN(3) > 0 {
+		stakes := append([]int{c.Casino.Table}, c.Casino.Stakes...)
+		a = Action{Type: pick("bet", "bet", "done"), Option: rng.IntN(5) - 1, Qty: rng.IntN(40) - 1, Amount: stakes[rng.IntN(len(stakes))]}
 	}
 	owner := g.state.Players[rng.IntN(len(g.state.Players))]
 	if cover := owner.Insurance.Policies; len(cover) > 0 {
@@ -190,16 +272,44 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 			}
 		}
 	})
+	t.Cleanup(func() {
+		for _, what := range []string{"grounds", "suits", "votes", "playing on", "row that came to anything"} {
+			if _, seen := endings.Load(what); !seen && !t.Failed() {
+				t.Errorf("no game had any %s", what)
+			}
+		}
+	})
 	for seed := range uint64(24) {
 		t.Run(fmt.Sprintf("seed %d", seed), func(t *testing.T) {
 			t.Parallel()
 			rng := rand.New(rand.NewPCG(seed, 99))
 			g := newBotGame(t, seed, 2+int(seed%5))
 			must(t, g.Start("p0"))
+			if seed%3 == 0 { // with people, who may call time and play on
+				for _, p := range g.state.Players {
+					p.Bot = false
+				}
+			}
+			if seed%2 == 0 { // or most games would end with hardly anybody in The Good Life long enough to meet there
+				for _, p := range g.state.Players {
+					wellOff(p)
+					g.crossOver(p)
+					for i := range p.Holdings {
+						p.Holdings[i].ID += "-" + p.ID
+					}
+				}
+				g.takeStock(g.state.TurnID)
+			}
 			accepted, rejected := 0, 0
 			for range 2_500 {
-				if !g.inPlay() {
+				if !g.inPlay() && !playsOn(g) {
 					break
+				}
+				if seed%3 == 0 && rng.IntN(150) == 0 {
+					p := g.state.Players[rng.IntN(len(g.state.Players))]
+					if rng.IntN(4) > 0 || g.GoToBed(p.ID) != nil {
+						g.SetConnected(p.ID, !p.Connected)
+					}
 				}
 				strikeAgain(rng, g, &endings)
 				id := g.state.Players[rng.IntN(len(g.state.Players))].ID
@@ -219,6 +329,22 @@ func TestRandomPlayKeepsTheRules(t *testing.T) {
 					t.Fatal("a refused move changed the game")
 				}
 				checkInvariants(t, g)
+				checkCourt(t, g)
+				if g.court.last > 0 {
+					endings.Store("grounds", true)
+				}
+				if len(g.state.Suits) > 0 {
+					endings.Store("suits", true)
+				}
+				if r := g.state.Row; r != nil && r.Came != nil {
+					endings.Store("row that came to anything", true)
+				}
+				if g.state.Encore != nil {
+					endings.Store("playing on", true)
+				}
+				if g.state.Call != nil {
+					endings.Store("votes", true)
+				}
 				if len(g.state.Players) > 1 && rng.IntN(800) == 0 {
 					g.RemovePlayer(g.state.Players[rng.IntN(len(g.state.Players))].ID)
 					checkInvariants(t, g)
@@ -235,6 +361,10 @@ func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 	g := newBotGame(t, 5, 3)
 	must(t, g.Start("p0"))
 	g.craze.struck = "p0"
+	began := map[string]bool{}
+	for _, h := range g.player("p0").Holdings {
+		began[h.ID] = true
+	}
 	for range 3_000 {
 		if !g.inPlay() {
 			return
@@ -246,7 +376,7 @@ func TestIdlePlayersNeverBlockOrSpend(t *testing.T) {
 			continue
 		}
 		must(t, g.Apply(id, g.IdleAction(id)))
-		if len(p.Holdings) > 0 || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" && s.Name != stampFamous }) {
+		if slices.ContainsFunc(p.Holdings, func(h Holding) bool { return !began[h.ID] }) || slices.ContainsFunc(p.Stamps, func(s Stamp) bool { return s.PlaceID == "" && s.Name != stampFamous }) {
 			t.Fatal("an absent player spent by choice")
 		}
 	}

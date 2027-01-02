@@ -2,20 +2,28 @@ import { isReloading, otherPageAt, reloadIfReplaced, reloadOnPurpose } from '../
 import { carry, dropCarried, takeCarried, type Entry } from './carried'
 import { sayFarewell } from './farewell'
 import { onForeground } from './foreground'
+import { happenedSince, newestOf } from './happenings'
 import { invitedRoom, roomPath, showRoom } from './invite'
 import { leaveNotice, takeNotice } from './notice'
-import type { ClientMessage, GameState, ServerMessage } from './protocol'
+import { setApart } from './apart'
+import { putTogether } from './own'
+import type { ClientMessage, GameState, Happening, Letters, Mine, ServerMessage } from './protocol'
 import { ENDED, EVICTED, explainGreeting, OFFLINE, seatLost, TAKEN, UNREACHABLE, type Greeting } from './refusals'
 import {
   departures, forgetSession, knownSessions, noteDeparture, releaseSession, saveSession, type Session,
 } from './session'
-import { createSocket, PLAYING_ELSEWHERE, REMOVED, type Socket } from './socket'
+import { ASLEEP, createSocket, PLAYING_ELSEWHERE, REMOVED, type Socket } from './socket'
 import { createTabs } from './tabs'
 
 export interface ConnectionState {
   status: 'idle' | 'connecting' | 'open' | 'reconnecting'
   state: GameState | null
+  mine: Mine | null // what only this player may see
+  letters: Letters | null // theirs from the Ministry, once they have asked for them
+  happened: Happening[] // what came with this state that the page has not shown. Nothing on arriving or coming back
   myId: string | null
+  bed: string | null // the code of the game this player has gone to bed from, while the page says good night
+  newSeat: boolean // just taken, not come back to, until the lobby has seen to it
   error: string | null
   warning: string | null // from a server about to stop. Unlike an error it stays through moves and reconnections
 }
@@ -33,6 +41,8 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
   let played = false // we have held this seat since the page loaded
   let moving = false // the table is on its way to a newer release, and the end of its last game is still on show
   let arriving: string | null = null // who we are there, once its first state replaces that game
+  let shown: number | null = null // the latest thing the board was told, or null for a page that has just arrived
+  let asleep: Session | null = null // the seat they went to bed from, for as long as the page says good night
   let choice = 0 // counts what the player and the server decide, so that a slow check can tell it has been overtaken
 
   const tabs = createTabs({
@@ -44,9 +54,9 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     choice += 1
     dropCarried()
     socket?.close()
-    socket = session = greeting = null
+    socket = session = greeting = asleep = null
     awaiting = seated = played = moving = false
-    set({ status: 'idle', state: null, myId: null, error, warning: null })
+    set({ status: 'idle', state: null, mine: null, letters: null, happened: [], myId: null, bed: null, newSeat: false, error, warning: null })
   }
 
   function stepAside() {
@@ -65,7 +75,8 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     awaiting = seated = false
     session = entry.type === 'rejoin' ? { code: entry.code, token: entry.token, was: entry.was } : null
     greeting = entry.type === 'rejoin' ? null : entry
-    set({ error: null, warning: null, ...(!moving && { status: 'connecting' }) })
+    asleep = null
+    set({ error: null, warning: null, bed: null, ...(!moving && { status: 'connecting' }) })
 
     const code = entry.type === 'create' ? undefined : entry.code
     const other = reloads < MOST_RELOADS ? await otherPageAt(roomPath(code ?? null)) : null
@@ -90,7 +101,16 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     else if (greeting && failures >= FIRST_CONTACT_TRIES) reset(UNREACHABLE)
   }
 
+  /** The seat stays theirs, so its key is kept for when they come back. */
+  function goodNight() {
+    const seat = session
+    reset()
+    asleep = seat
+    set({ bed: seat?.code ?? null })
+  }
+
   function dismiss(code: number) {
+    if (code === ASLEEP) return goodNight()
     if (code === PLAYING_ELSEWHERE) stepAside()
     else endGame(code === REMOVED ? EVICTED : ENDED)
   }
@@ -118,22 +138,34 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
     switch (message.type) {
       case 'joined': {
         session = { code: message.code, token: message.token, was: session?.was }
+        const newSeat = greeting !== null
         greeting = null
         awaiting = false
+        shown = null
         seated = played = true
         saveSession(session)
         tabs.announce(session.token)
         socket?.settle(session.code)
         showRoom(session.code)
         arriving = moving ? message.playerId : null // the last game knew them by another id
-        set({ status: 'open', error: null, ...(!moving && { myId: message.playerId }) })
+        set({ status: 'open', error: null, letters: null, newSeat, ...(!moving && { myId: message.playerId }) })
         catchUp()
         break
       }
-      case 'state':
-        set({ state: message.state, ...(arriving && { myId: arriving }) })
+      case 'state': {
+        const told = setApart({ state: message.state, own: message.mine })
+        set({
+          ...putTogether(told.state, told.own), happened: happenedSince(shown, message.state.happenings),
+          ...(!message.mine?.letters && { letters: null }), // a new game, which begins with none
+          ...(arriving && { myId: arriving }),
+        })
+        shown = newestOf(message.state.happenings, shown)
         if (arriving) moving = false
         arriving = null
+        break
+      }
+      case 'letters':
+        set({ letters: { letters: message.letters, older: message.older } })
         break
       case 'moved':
         if (greeting?.type === 'join') { // by an old link, so there is no seat yet
@@ -215,6 +247,8 @@ export function createConnection(set: (patch: Partial<ConnectionState>) => void)
         void enter(message)
       } else if (message.type === 'leave') {
         leave()
+      } else if (message.type === 'rejoin') { // the page never knows its own token, so this is only ever getting up again
+        if (asleep) void enter({ type: 'rejoin', ...asleep })
       } else if (seated) {
         socket?.send(message)
       } else if (!moving) {

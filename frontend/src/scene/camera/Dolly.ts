@@ -56,7 +56,7 @@ export class Dolly {
     if (!shot.follow || (!piece && !waiting)) this.goal.set(...view.centre)
     else if (piece) this.goal.copy(piece).setY(view.centre[1])
     this.chasing ||= Boolean(shot.follow && piece)
-    const catchUp = this.chasing ? Math.min(seconds, KEEP_UP_SECONDS) : seconds
+    const catchUp = shot.follow && this.chasing ? Math.min(seconds, KEEP_UP_SECONDS) : seconds
     this.aim.forEach((axis, i) => target.setComponent(i, spring(axis, this.goal.getComponent(i), catchUp, delta)))
 
     spherical.set(

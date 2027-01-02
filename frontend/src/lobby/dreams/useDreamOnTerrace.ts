@@ -1,18 +1,13 @@
 import { useEffect } from 'react'
 import type { DreamId } from '../../net/protocol'
-import { view } from '../../scene/store'
-import { useSceneInView } from '../../ui/useLayout'
+import { useBoard, view } from '../../scene/store'
+import { useAway } from '../../scene/world/away'
 
-/** Long enough that a run of quick choices only sculpts the last. */
-const PAUSE_MS = 200
-
-/** Shows the dream being chosen on the terrace. On a phone the panels hide the scene, so the picture has to do. */
+/** Shows the chosen dream on the terrace while the papers are folded away. Before that they cover it, and its picture has to do. */
 export function useDreamOnTerrace(dreamId: DreamId, settled: boolean) {
-  const inView = useSceneInView()
-  useEffect(() => {
-    if (!inView) return
-    const timer = window.setTimeout(() => view(dreamId, settled), PAUSE_MS)
-    return () => window.clearTimeout(timer)
-  }, [inView, dreamId, settled])
+  const alone = useBoard((board) => board.alone)
+  const away = useAway((world) => world.folded) // they come back to the dream that they set off from
+  const inView = alone && !away
+  useEffect(() => { if (inView) view(dreamId, settled) }, [inView, dreamId, settled])
   useEffect(() => (inView ? () => view(null) : undefined), [inView])
 }

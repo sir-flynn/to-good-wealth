@@ -1,0 +1,67 @@
+.standings {
+  background: var(--ground);
+  container-type: inline-size;
+}
+
+.standings > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.finisher[open] {
+  background: var(--slip);
+}
+
+.finisher > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  padding: 0 12px;
+  font-size: 17px;
+  line-height: 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Safari draws its own triangle. */
+.finisher > summary::-webkit-details-marker {
+  display: none;
+}
+
+.finisher > summary:hover {
+  background: var(--press);
+}
+
+.finisher > summary:focus-visible {
+  outline-offset: -3px; /* inside, where what scrolls does not cut it */
+}
+
+.finisher > summary > strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.finisher[open] > summary > strong {
+  font-weight: 700;
+}
+
+.finisher > summary > :nth-last-child(2) {
+  font-size: 18px;
+}
+
+.finisher[open] > summary svg {
+  rotate: 180deg;
+}
+
+.place {
+  flex: none;
+  width: 16px;
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+.finisher > div {
+  padding: 2px 12px 10px;
+}

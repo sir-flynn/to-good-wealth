@@ -1,68 +1,146 @@
-/* The double rule that closes a set of accounts. Two by two on a phone, unless the text is set too large for that. */
-.headlines {
+.top {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
-  gap: 10px 18px;
-  padding-bottom: 8px;
-  border-bottom: 4px double var(--lamplight);
+  flex: none;
+  column-gap: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
-/* Whatever stands below the double rule keeps clear of it. */
-.headlines + p {
-  margin-top: 10px;
+/* Net worth is read first and stands across from the cash, out of its way. */
+.grind {
+  grid-template:
+    'label worth' 22px
+    'most borrow' auto / minmax(0, 1fr) auto;
+  padding-bottom: 20px;
+}
+
+.grind .worth {
+  justify-self: end;
 }
 
 .label {
+  grid-area: label;
+  color: var(--quiet);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.most {
+  grid-area: most;
+}
+
+.grind .most {
+  grid-column: 1 / 2;
+}
+
+.worth,
+.cash {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  min-height: 24px;
-  color: var(--soft);
+  align-items: baseline;
+  gap: 8px;
+  color: var(--quiet);
   font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
 }
 
-.figure {
+.worth {
+  grid-area: worth;
+}
+
+.worth b,
+.cash b {
+  color: var(--words);
+  font-weight: 700;
+}
+
+.grind > .borrow {
+  position: relative;
+  z-index: 1; /* over the reach of the question mark above it */
+  grid-area: borrow;
+  place-self: center end;
+  min-width: 104px;
+  min-height: 44px;
+  border-width: 2px;
+  font-weight: 700;
+}
+
+.goodLife {
+  grid-template:
+    'label label' 22px
+    'most most' auto
+    'cash worth' auto / 1fr auto;
+  padding-bottom: 14px;
+}
+
+.cash {
+  grid-area: cash;
+  flex-wrap: wrap;
+}
+
+.goodLife .worth {
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.each {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title {
+  flex: none;
   font-size: 18px;
+  line-height: 24px;
 }
 
+:global([data-form='upright']) .grind {
+  padding-bottom: 14px;
+}
+
+:global([data-form='upright']) .grind > .borrow {
+  min-width: 96px;
+}
+
+/* How far there is to go. */
 .progress {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
-  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
 }
 
-/* Side by side where each bar has room for its caption on one line. */
-.bars {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
-  gap: 5px 12px;
+.paid {
+  display: block;
+  height: 18px;
+  background: var(--plum);
 }
 
-.bars p {
-  margin-top: 3px;
+.paid > span {
+  display: block;
+  height: 100%;
+  background: var(--lamplight);
 }
 
-.togo {
-  color: var(--quiet);
-  font-size: 14px;
-  line-height: 1.35;
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
 }
 
-@container (min-width: 620px) {
-  .headlines {
-    grid-template-columns: repeat(3, auto) minmax(0, 1.4fr);
-    gap: 32px;
-  }
-
-  .figure {
-    font-size: 21px;
-  }
+/* A narrow laptop has the same with less room between. */
+:global([data-tabs='top']) .each {
+  gap: 10px;
 }
 
-@container (min-width: 1000px) {
-  .headlines {
-    gap: 56px;
-  }
+:global([data-tabs='top']) .grind {
+  padding-bottom: 12px;
+}
+
+:global([data-form='laptop'][data-tabs='top']) .progress {
+  gap: 3px;
 }

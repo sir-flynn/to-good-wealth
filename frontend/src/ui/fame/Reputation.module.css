@@ -1,0 +1,31 @@
+.whole {
+  height: 100%;
+}
+
+.figure {
+  margin-bottom: 12px;
+  font: 400 21px/1.2 var(--krona);
+}
+
+.figure b {
+  font-size: 44px;
+  font-weight: 400;
+}
+
+.whole [role='img'] {
+  height: 10px;
+  background: var(--plum);
+}
+
+.next {
+  margin-top: 8px;
+}
+
+.court {
+  container-type: inline-size;
+}
+
+/* On paper, where the words of a case are ink. */
+.court dl dd {
+  color: var(--words);
+}

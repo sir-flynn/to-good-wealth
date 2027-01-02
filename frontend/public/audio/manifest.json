@@ -195,6 +195,20 @@
    "music/sting-baby.mp3?v=8da937f7"
   ]
  },
+ "sting-honour": {
+  "type": "music",
+  "name": "Knighthood",
+  "files": [
+   "music/sting-honour.mp3?v=e30ea869"
+  ]
+ },
+ "sting-honour-lost": {
+  "type": "music",
+  "name": "Title lost",
+  "files": [
+   "music/sting-honour-lost.mp3?v=2f0d643c"
+  ]
+ },
  "sting-giving": {
   "type": "music",
   "name": "Giving back",
@@ -1253,6 +1267,35 @@
    "sfx/win-cheers.mp3?v=02111063"
   ]
  },
+ "honour-letter": {
+  "type": "sfx",
+  "name": "Letter in confidence",
+  "files": [
+   "sfx/honour-letter.mp3?v=23545a69"
+  ]
+ },
+ "honour-draw": {
+  "type": "sfx",
+  "name": "Sword drawn",
+  "files": [
+   "sfx/honour-draw.mp3?v=87c363b4"
+  ]
+ },
+ "honour-touch": {
+  "type": "sfx",
+  "name": "Sword on a shoulder",
+  "files": [
+   "sfx/honour-touch-1.mp3?v=6b78d7ec",
+   "sfx/honour-touch-2.mp3?v=b517a06f"
+  ]
+ },
+ "honour-applause": {
+  "type": "sfx",
+  "name": "Applause in a hall",
+  "files": [
+   "sfx/honour-applause.mp3?v=bf7c194c"
+  ]
+ },
  "splash": {
   "type": "sfx",
   "name": "Pool splash",
@@ -1272,6 +1315,23 @@
   "name": "Palm rustle",
   "files": [
    "sfx/palm-tap.mp3?v=da5f6dca"
+  ]
+ },
+ "speech": {
+  "type": "sfx",
+  "name": "A speech",
+  "files": [
+   "sfx/speech-1.mp3?v=908fcbd4",
+   "sfx/speech-2.mp3?v=8d33537c",
+   "sfx/speech-3.mp3?v=42618850",
+   "sfx/speech-4.mp3?v=42b75588"
+  ]
+ },
+ "speech-close": {
+  "type": "sfx",
+  "name": "The end of a speech",
+  "files": [
+   "sfx/speech-close.mp3?v=bc92acaf"
   ]
  }
 }

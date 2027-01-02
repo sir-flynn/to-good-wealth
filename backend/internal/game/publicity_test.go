@@ -11,7 +11,7 @@ func known(t *testing.T, g *Game, style string) *Player {
 	t.Helper()
 	p := current(g)
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	p.Fame.Style = style
 	return p
 }
@@ -307,25 +307,12 @@ func TestTheEnd(t *testing.T) {
 		buyDream(t, g, p)
 		equal(t, "still playing", g.state.Phase, phaseCard)
 		equal(t, "one dream each", p.Fame.Reputation, startReputation)
-		equal(t, "what is left to earn", g.state.Closing.Worth, Worth{Freedom: freedomPoints, Stamp: stampPoints, Reputation: startReputation})
+		equal(t, "nothing ends for it", g.state.Closing == nil, true)
 		equal(t, "what a dream brings", g.state.Scores[0].Dream, g.state.Scores[0].DreamWorth)
 		equal(t, "and would bring the other", g.state.Scores[1].DreamWorth > 0 && g.state.Scores[1].Dream == 0, true)
-		for range mostRounds - 1 {
-			equal(t, "over early", g.closeRound(), false)
-		}
-		equal(t, "over at last", g.closeRound(), true)
+		g.startClosing(closingCalled, "")
+		g.finish()
 		equal(t, "winner", g.state.WinnerID, p.ID)
-	})
-	t.Run("everybody is out", func(t *testing.T) {
-		g := table(t, 2)
-		p := current(g)
-		other := after(g, p)
-		sendOut(other, 0)
-		buyDream(t, g, p)
-		for range leastRounds - 1 {
-			equal(t, "over early", g.closeRound(), false)
-		}
-		equal(t, "over", g.closeRound(), true)
 	})
 	t.Run("the best score wins, whoever was first", func(t *testing.T) {
 		g := table(t, 2)
@@ -335,11 +322,12 @@ func TestTheEnd(t *testing.T) {
 		do(t, g, p, Action{Type: "done"})
 		buyDream(t, g, other)
 		p.Fame.Reputation, other.Fame.Reputation = 5, 95
+		g.startClosing(closingCalled, "")
 		g.finish()
 		equal(t, "winner", g.state.WinnerID, other.ID)
 		equal(t, "points", g.state.Winner.Points, g.state.Scores[0].Total)
 		s := g.state.Scores[0]
-		equal(t, "total", s.Total, s.Freedom+s.Dream+s.Stamps+s.Reputation)
+		equal(t, "total", s.Total, s.Freedom+s.Dream+s.Empire+s.Reputation)
 	})
 	t.Run("who was first outlives them leaving", func(t *testing.T) {
 		for _, over := range []bool{false, true} {
@@ -349,6 +337,7 @@ func TestTheEnd(t *testing.T) {
 			buyDream(t, g, p)
 			do(t, g, p, Action{Type: "done"})
 			buyDream(t, g, other)
+			g.startClosing(closingFlag, p.ID)
 			if over {
 				g.finish()
 			}
@@ -362,13 +351,13 @@ func TestTheEnd(t *testing.T) {
 			equal(t, "still scored", slices.ContainsFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID && s.DreamTurn == p.DreamTurn }), over)
 		}
 	})
-	t.Run("a dream is bought once", func(t *testing.T) {
+	t.Run("a dream is bought once", func(t *testing.T) { // and is a place like any other from then on
 		g := table(t, 2)
 		p := current(g)
 		buyDream(t, g, p)
 		do(t, g, p, Action{Type: "done"})
 		p.Cash, p.Pos = 90_000_000, g.plotOf(p.DreamID)-1
 		g.moveOuter(p, 1)
-		equal(t, "an invitation, not a dream", g.state.Card.Kind, kindPublicity)
+		equal(t, "nobody sells it again", g.state.Card.Kind != kindDream, true)
 	})
 }

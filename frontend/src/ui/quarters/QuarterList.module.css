@@ -1,0 +1,40 @@
+.quarters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The name beside the words where there is room for both, and else over them. */
+.quarters li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  line-height: 22px;
+}
+
+.quarters strong {
+  flex: 0 0 112px;
+  font-weight: 600;
+}
+
+.words {
+  position: relative;
+  flex: 1 1 230px;
+  min-width: 0;
+  padding-left: 22px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  display: flex; /* a swatch has no size in a line of words */
+}
+
+/* A quarter of their own is told apart by its words too. */
+.mine strong {
+  color: var(--note);
+  font-weight: var(--note-weight);
+}

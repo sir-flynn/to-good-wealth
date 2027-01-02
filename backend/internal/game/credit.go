@@ -97,9 +97,11 @@ func (p *Player) notePayday() {
 
 // noteCleared is not told about One Question Loans. Clearing that earns nothing, or borrowing and repaying on one turn would.
 func (p *Player) noteCleared(loanID string) {
-	if loanID == bankLoanID {
+	switch loanID {
+	case bankLoanID:
 		p.habits.bankLoan = true
-	} else {
+	case taxLoanID: // or tax paid late would do more for a score than tax paid on time
+	default:
 		p.habits.otherLoan = true
 	}
 }
@@ -158,8 +160,8 @@ func (g *Game) reviewCredit(p *Player) {
 	p.habits = habits{held: h.held}
 	p.refresh()
 	if after := bandOf(c.Score); after != before {
-		g.log(p.ID, fmt.Sprintf("%s now has a credit score of %d, which is %s. The bank charges them %s a month for each %s.",
-			p.Name, c.Score, after.name, pounds(bankPayment(p, loanStep, p.Rate)), pounds(loanStep)))
+		g.logPrivately(p, fmt.Sprintf("%s now has a credit score of %d, which is %s. The bank charges them %s a month for each %s.",
+			p.Name, c.Score, after.name, pounds(bankPayment(p, loanStep, p.Rate)), pounds(loanStep)), "")
 	}
 }
 
@@ -182,7 +184,7 @@ func (g *Game) mark(p *Player, why string, points int) {
 		top = max(thinScore, c.Score)
 	}
 	change := min(top, max(minScore, c.Score+points)) - c.Score
-	if change == 0 && points != 0 {
+	if change == 0 && points != 0 || change > 0 && p.tight.inCar {
 		return
 	}
 	c.Score += change

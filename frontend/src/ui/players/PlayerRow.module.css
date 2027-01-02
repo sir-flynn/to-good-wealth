@@ -1,24 +1,136 @@
 .row {
+  position: relative;
+  background: var(--dusk);
+  border-left: 6px solid var(--own);
+}
+
+.playing,
+.yours {
+  border-bottom: 5px solid var(--plaster);
+}
+
+.yours {
+  border-bottom-color: var(--lamplight);
+}
+
+.head {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 0 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 44px 11px 12px;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.head:hover {
+  background: var(--plum);
+}
+
+.head:focus-visible {
+  outline-offset: -4px;
 }
 
 .line {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 10px;
 }
 
-/* A long dream drops to a line of its own on a narrow phone, rather than squeezing what is beside it. */
-.about {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 10px;
+.name {
+  min-width: 0;
+  color: var(--words);
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.line > strong {
-  flex: 1;
+.medal {
+  display: flex;
+  gap: 8px;
+}
+
+.bot {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.points,
+.place {
+  flex: none;
+}
+
+.points b {
+  color: var(--words);
+  font: 400 18px/20px var(--krona);
+}
+
+.busy {
+  color: var(--words);
+  font-weight: 700;
+}
+
+.yours .busy {
+  color: var(--lamplight);
+}
+
+.head > :nth-last-child(2):not(.busy, .line) {
+  margin-top: 7px;
+}
+
+.arrow {
+  position: absolute;
+  top: calc(50% - 11px);
+  right: 12px;
+  color: var(--words);
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 16px 14px 12px;
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 24px;
+}
+
+.facts dt {
+  flex: none;
+  color: var(--quiet);
+}
+
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.next {
+  color: var(--quiet);
+  line-height: 21px;
+}
+
+/* A phone on its side has the width for two beside each other, and little height. */
+:global([data-form='side']) .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 28px;
 }

@@ -18,7 +18,7 @@ func TestHowBigEachGroupIs(t *testing.T) {
 		{groupStaff, func(n int) { p.deeds.firms, p.deeds.grown = n/2, n-n/2 }, []int{0, 1, 2, 2, 3, 3}},
 		{groupSavers, func(n int) { p.deeds.bells = n }, []int{0, 2, 3, 3}},
 		{groupMoney, func(n int) { p.deeds.trusted, p.deeds.backed = n/2, make([]string, n-n/2) }, []int{0, 1, 2, 2, 3, 3}},
-		{groupGuests, func(n int) { p.deeds.stakes = n }, []int{0, 1, 1, 2, 2, 3, 3}},
+		{groupGuests, func(n int) { ownHotels(p, n) }, []int{0, 1, 1, 2, 2, 3, 3}},
 	} {
 		for n, want := range tc.sizes {
 			p.deeds = deeds{}
@@ -69,7 +69,7 @@ func TestAdviceFitsTheTimeLeft(t *testing.T) {
 	sendOut(p, 0)
 	equal(t, "too late", advice(groupTenants), "It would have been smaller if you had insured your home. Insurers teach people to keep records.")
 	equal(t, "still time to give", advice(groupTown), "It is a size smaller once you give something away.")
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "no more time", advice(groupTown), "It would have been smaller if you had given something away.")
 	p.Children = 1
 	equal(t, "nothing to be done about growing up", advice(groupFamily), "")
@@ -110,9 +110,9 @@ func TestTheTownWaitsForTheDream(t *testing.T) {
 	equal(t, "first in line", *g.next(p, g.relying(p)), Next{Group: groupTown, Name: "The town", Size: 2})
 	p.deeds.homes = 0
 	sendOut(p, 0)
-	g.becomeKnown(p)
+	winDream(g, p)
 	equal(t, "alone, with a dream", len(g.relying(p)), 1)
-	equal(t, "two landings away", g.next(p, g.relying(p)).In, problemEvery)
+	equal(t, "eight landings away", g.next(p, g.relying(p)).In, problemEvery)
 }
 
 func TestADeedIsNotedOnce(t *testing.T) {
@@ -121,9 +121,9 @@ func TestADeedIsNotedOnce(t *testing.T) {
 	p.Cash = 1_000_000
 	l := g.state.Companies[0]
 	for range 2 {
-		do(t, g, p, Action{Type: "invest", CompanyID: l.ID, Qty: 1})
+		do(t, g, p, g.trading(p, "invest", l.ID, 1))
 	}
-	do(t, g, p, Action{Type: "invest", CompanyID: g.state.Companies[1].ID, Qty: 1})
+	do(t, g, p, g.trading(p, "invest", g.state.Companies[1].ID, 1))
 	equal(t, "different companies", len(p.deeds.backed), 2)
 	equal(t, "on the wire at once", find(p.Relying, groupMoney).Why, "you backed 2 companies")
 
@@ -187,7 +187,7 @@ func TestEveryPreparationIsRemembered(t *testing.T) {
 	})
 	t.Run("a rate fixed", func(t *testing.T) {
 		g, p := borrower(t)
-		p.deeds.stakes = 3
+		ownHotels(p, 3)
 		smaller(t, g, p, groupGuests, func() { do(t, g, p, Action{Type: "fix"}) })
 	})
 	t.Run("a business insured", func(t *testing.T) {
@@ -215,8 +215,8 @@ func TestEveryPreparationIsRemembered(t *testing.T) {
 			p.refresh()
 			g.escapeIfFree(p)
 			equal(t, "out", p.Ring, ringOuter)
-			p.OuterIncome, p.deeds.stakes = 100_000, 2
-			p.refresh()
+			p.Holdings, p.Pension.Pot = []Holding{}, 100_000/pensionScale
+			ownHotels(p, 2)
 			equal(t, "what the event takes", g.worldCut(p), tc.cost)
 		})
 	}
@@ -256,7 +256,7 @@ func TestACardSaysWhomItWouldLift(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
 	home := Card{Kind: kindProperty, Class: "terrace"}
-	equal(t, "the first home", *g.lifts(p, &home), Lift{Name: "Old tenants", Size: 1})
+	equal(t, "the first home", *g.lifts(p, &home), Lift{Name: "Tenants", Size: 1})
 	p.deeds.homes = 1
 	if g.lifts(p, &home) != nil {
 		t.Fatal("the second changes nothing")

@@ -5,7 +5,7 @@ import "testing"
 func TestChoosingAPension(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	for _, rate := range []int{-2, 0, 3, 10, 1 << 62, -1 << 63} {
+	for _, rate := range []int{-2, 0, 3, 8, 1 << 62, -1 << 63} {
 		refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: rate}))
 	}
 	refused(t, g.Apply(after(g, p).ID, Action{Type: "pension", Amount: 5}))
@@ -14,9 +14,9 @@ func TestChoosingAPension(t *testing.T) {
 	do(t, g, p, Action{Type: "pension", Amount: 0})
 	equal(t, "back to normal", p.Finances.Cashflow, 1_000)
 
-	p.Living = 2_300 // leaves 200 a month, which covers 5% but not 8%
+	p.Living = 2_300 // leaves 200 a month, which covers 5% but not 10%
 	p.refresh()
-	refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: 8}))
+	refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: pensionMaxRate}))
 	do(t, g, p, Action{Type: "pension", Amount: 5})
 	g.state.Phase = phaseChoose
 	refused(t, g.Apply(p.ID, Action{Type: "pension", Amount: 0}))
@@ -28,14 +28,14 @@ func TestChoosingAPension(t *testing.T) {
 func TestPaydayFillsThePot(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	do(t, g, p, Action{Type: "pension", Amount: 8})
+	do(t, g, p, Action{Type: "pension", Amount: pensionMaxRate})
 	g.innerPayday(p)
-	equal(t, "cash", p.Cash, 5_760)
-	equal(t, "own", p.Pension.Own, 240)
+	equal(t, "cash", p.Cash, 5_700)
+	equal(t, "own", p.Pension.Own, 300)
 	equal(t, "the match stops at 2%", p.Pension.Employer, 180)
-	equal(t, "pot", p.Pension.Pot, 420)
+	equal(t, "pot", p.Pension.Pot, 480)
 	g.innerPayday(p)
-	equal(t, "it grows, then takes more", p.Pension.Pot, 420*(100+p.Pension.Growth)/100+420)
+	equal(t, "it grows, then takes more", p.Pension.Pot, 480*(100+p.Pension.Growth)/100+480)
 	if p.Pension.Growth == 0 || p.Pension.News == "" {
 		t.Error("the year went unreported")
 	}
@@ -97,7 +97,7 @@ func TestRedundancyAndFreshStartLeaveThePotAlone(t *testing.T) {
 func TestAPensionDoesNotHoldAnyoneInTheGrind(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	do(t, g, p, Action{Type: "pension", Amount: 8})
+	do(t, g, p, Action{Type: "pension", Amount: pensionMaxRate})
 	g.innerPayday(p)
 	cash, pot := p.Cash, p.Pension.Pot
 	p.Holdings = []Holding{{ID: "h", Kind: kindProperty, Cashflow: 2_001, Qty: 1}}
@@ -105,7 +105,7 @@ func TestAPensionDoesNotHoldAnyoneInTheGrind(t *testing.T) {
 	g.escapeIfFree(p)
 	equal(t, "ring", p.Ring, ringOuter)
 	equal(t, "cash", p.Cash, cash+2_001*outerIncomeMultiple+pot*pensionScale)
-	equal(t, "paid", p.Pension.Paid, pot*pensionScale)
+	equal(t, "nothing is paid out at once, but it pays", p.Pension.Paid, pot*pensionScale)
 	equal(t, "nothing more goes in", p.Finances.Pension, 0)
 }
 
@@ -124,7 +124,7 @@ func TestHindsightReplaysTheSameYears(t *testing.T) {
 	p.years = flatYears(0, 0, 500, 500)
 	p.Pension.Pot = replay(p.years)
 	equal(t, "pot", p.Pension.Pot, 1_000*110/100+1_000)
-	g.payPension(p)
+	g.endPension(p)
 	equal(t, "waited", p.Pension.Waited, 2)
 	equal(t, "cost of not waiting", p.Pension.SoonerCost, 1_000)
 	equal(t, "sooner", p.Pension.Sooner, 4_641*pensionScale)
@@ -132,7 +132,7 @@ func TestHindsightReplaysTheSameYears(t *testing.T) {
 
 	q := after(g, p)
 	q.years = flatYears(0, 0)
-	g.payPension(q)
+	g.endPension(q)
 	equal(t, "nothing saved, nothing paid", q.Cash, 5_000)
 	equal(t, "what 2% would have made", q.Pension.Sooner, 504*pensionScale)
 	equal(t, "for", q.Pension.SoonerCost, 120)

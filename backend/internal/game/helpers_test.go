@@ -29,14 +29,23 @@ func equal[T comparable](t *testing.T, what string, got, want T) {
 	}
 }
 
-// lobby seats p0 (the host) and others, all human.
+// lobby seats p0 (the host) and others, all human and ready to start.
 func lobby(t *testing.T, players int) *Game {
 	t.Helper()
 	g := New("TEST", rand.New(rand.NewPCG(1, 2)))
+	g.state.Race.HeadStart = false // most tests want to know exactly what somebody owns
 	for i := range players {
 		must(t, g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Player %d", i), false))
 	}
+	everybodyReady(t, g)
 	return g
+}
+
+func everybodyReady(t *testing.T, g *Game) {
+	t.Helper()
+	for _, p := range g.state.Players {
+		must(t, g.SetReady(p.ID, true))
+	}
 }
 
 // table starts a game and gives everyone the same plain finances: 3,000 in, 2,000 out, 5,000 in the bank.
@@ -78,10 +87,20 @@ func do(t *testing.T, g *Game, p *Player, a Action) {
 	must(t, g.Apply(p.ID, a))
 }
 
-// sendOut moves a player to The Good Life with the given cash and a 100,000 payday.
+// sendOut moves a player to The Good Life with the given cash and nothing but a pension, which pays 100,000 every payday.
 func sendOut(p *Player, cash int) {
-	p.Ring, p.Pos, p.Cash, p.OuterIncome = ringOuter, 0, cash, 100_000
+	p.Ring, p.Pos, p.Cash = ringOuter, 0, cash
+	p.Pension = Pension{Pot: 100_000 / pensionScale}
 	p.Holdings, p.Loans = []Holding{}, []Loan{}
+	p.refresh()
+}
+
+// ownHotels gives a player this many hotels, and no others. They bring in nothing, so that the sums stay easy.
+func ownHotels(p *Player, n int) {
+	p.Holdings = slices.DeleteFunc(p.Holdings, func(h Holding) bool { return h.Kind == kindHotel })
+	for i := range n {
+		p.Holdings = append(p.Holdings, Holding{ID: fmt.Sprintf("hotel-test-%d", i), Kind: kindHotel, Name: "A hotel", Qty: 1})
+	}
 	p.refresh()
 }
 
@@ -95,4 +114,16 @@ func spaceOf(spaces []Space, kind string) int {
 	return slices.IndexFunc(spaces, func(s Space) bool { return s.Kind == kind })
 }
 
+// honourDice are those that only honours are decided by.
+func honourDice(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 13)) }
+
 func freshDice(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 3)) }
+
+// winDream gives a player their dream without a card, and so a reputation.
+func winDream(g *Game, p *Player) {
+	p.DreamTurn, g.dreamt = g.state.TurnNo, true
+	g.becomeKnown(p)
+}
+
+// better is how much better people think of a player than on the day they arrived in The Good Life.
+func better(p *Player) int { return p.Fame.Reputation - startReputation }

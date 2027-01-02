@@ -9,12 +9,13 @@ export interface ActionSender { act: (action: GameAction) => void; busy: boolean
 
 /**
  * Sends a move and holds the controls until the server answers. The second half of a double tap would otherwise land on
- * whatever has just taken the first button's place, so presses straight after an answer are ignored.
+ * whatever has just taken the first button's place, so presses straight after an answer are ignored. An answer says which
+ * card it is for, as it is drawn, so that it is never taken for the answer to one that came meanwhile.
  */
-export function useAction(): ActionSender {
+export function useAction(card?: string): ActionSender {
   const send = useGame((s) => s.send)
   const clearError = useGame((s) => s.clearError)
-  const offline = useGame((s) => s.status !== 'open')
+  const refusing = useGame((s) => s.status !== 'open' || Boolean(s.state?.pause?.on)) // or nothing would be accepted
   const [busy, setBusy] = useState(false)
   const readyAt = useRef(0)
 
@@ -39,9 +40,9 @@ export function useAction(): ActionSender {
       if (performance.now() < readyAt.current) return
       clearError() // so that being refused twice for the same reason still counts as an answer
       setBusy(true)
-      send(action)
+      send(action.type === 'answer' && card ? { ...action, card } : action)
     },
-    [send, clearError],
+    [send, clearError, card],
   )
-  return { act, busy: busy || offline }
+  return { act, busy: busy || refusing }
 }

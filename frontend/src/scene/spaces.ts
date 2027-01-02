@@ -8,6 +8,8 @@ export const ringCount = (ring: Ring) => (ring === 'inner' ? INNER_COUNT : OUTER
 
 /** Dream spaces in the order they come round the ring. The server says which dream is on each. */
 export const DREAM_SPACES = [4, 9, 12, 20, 25, 28]
+/** Where a big deal waits. The other spaces that nothing else is on are hotels. */
+const OUTER_DEALS = [7, 17, 27]
 const OUTER_VISITS = [2, 5, 10, 13, 18, 21, 26, 29]
 const INNER_SINGLES: Record<number, SpaceKind> = { 4: 'giving', 12: 'baby', 20: 'redundancy' }
 
@@ -23,6 +25,7 @@ function innerKind(i: number): SpaceKind {
 function outerKind(i: number): SpaceKind {
   if (i % 8 === 0) return 'payday'
   if (DREAM_SPACES.includes(i)) return 'dream'
+  if (OUTER_DEALS.includes(i)) return 'deal'
   if (i % 16 === 6) return 'setback'
   if (i % 16 === 14) return 'giving'
   return OUTER_VISITS.includes(i) ? 'visit' : 'venture'

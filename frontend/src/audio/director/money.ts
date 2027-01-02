@@ -1,4 +1,5 @@
 import type { GameState, Holding, Player } from '../../net/protocol'
+import { TIMES } from '../../ui/table/times'
 import { find, type Change, type Cue } from './cue'
 import { ring, type Travel } from './travel'
 
@@ -15,12 +16,14 @@ export function moneyCues(change: Change, travel: Travel | null, at: number): Cu
   const cues = [
     ...paydayCues(after, change.after, travel),
     ...loanCues(before, after, at),
-    ...holdingCues(before, after, change.after, at),
+    ...holdingCues(before, after, change, at),
     ...ventureCues(change, before, after, at),
   ]
   const delta = after.cash - before.cash
   const giving = change.after.card?.kind === 'giving'
-  if (!cues.length && delta && !giving) cues.push(plain(delta, after, at + 200))
+  const dealt = change.after.card && change.after.card.id !== change.before.card?.id
+  const seen = at + (change.calm ? 0 : TIMES.slip + (dealt ? TIMES.dealt : 0)) // as its slip stops and the figure changes
+  if (!cues.length && delta && !giving) cues.push(plain(delta, after, seen))
   return cues
 }
 
@@ -50,17 +53,26 @@ function loanCues(before: Player, after: Player, at: number): Cue[] {
   return cues
 }
 
-function holdingCues(before: Player, after: Player, state: GameState, at: number): Cue[] {
+/** Something the listener owned has gone and brought them nothing: a company that went bust, or a business that closed. */
+function isLost(kind: Holding['kind'], { before, after, myId }: Change): boolean {
+  if (kind === 'business') return after.card?.effect === 'close' && after.card.id !== before.card?.id
+  const known = new Set(before.endings?.map(({ id }) => id))
+  return kind === 'shares' && (after.endings ?? []).some(({ id, kind: how, stakes }) =>
+    how === 'bust' && !known.has(id) && stakes.some(({ playerId, kept }) => playerId === myId && kept > 0))
+}
+
+function holdingCues(before: Player, after: Player, change: Change, at: number): Cue[] {
   const count = (player: Player, kind: Holding['kind']) =>
     player.holdings.reduce((sum, holding) => (holding.kind === kind ? sum + holding.qty : sum), 0)
   const cues: Cue[] = []
   for (const kind of ['property', 'business', 'shares'] as const) {
     const delta = count(after, kind) - count(before, kind)
     if (delta > 0) cues.push({ id: `buy-${kind}`, at })
-    if (delta < 0) {
+    if (delta < 0 && isLost(kind, change)) cues.push({ id: 'money-out', at })
+    else if (delta < 0) {
       cues.push({ id: kind === 'shares' ? 'sell-shares' : 'sell-asset', at }, plain(Math.abs(after.cash - before.cash), after, at + 500))
     }
-    if (delta > 0 && kind !== 'shares' && isStrongDeal(state)) cues.push({ id: 'sting-deal', at: at + 500 })
+    if (delta > 0 && kind !== 'shares' && isStrongDeal(change.after)) cues.push({ id: 'sting-deal', at: at + 500 })
   }
   return cues
 }

@@ -1,0 +1,20 @@
+.figure b {
+  color: var(--words);
+  font: 400 20px/28px var(--krona);
+}
+
+.came {
+  color: var(--words);
+  font-weight: 600;
+}
+
+:global([data-form='upright']) .figure b,
+:global([data-form='side']) .figure b {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+/* A phone held upright has little room, and what came of it is the news. */
+:global([data-form='upright']) .words:has(~ .came) {
+  display: none;
+}

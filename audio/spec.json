@@ -224,6 +224,22 @@
   "prompt": "Tender music box and celesta lullaby phrase with a soft string chord. D major, warm Rhodes, nylon guitar and soft strings, instrumental, no vocals."
  },
  {
+  "id": "sting-honour",
+  "name": "Knighthood",
+  "when": "Somebody is honoured, over the short ceremony on the board",
+  "type": "music",
+  "secs": 12,
+  "prompt": "Stately ceremonial piece for a small orchestra, about 12 seconds, 76 BPM, D major. Opens softly on low strings and two horns, then warm brass and full strings carry a memorable rising four-note melody, broad and dignified, with one gentle timpani roll into a resolved, glowing final chord. Gracious and sincere, with a hint of a smile, never pompous. An original melody: no anthem, no known march, no hymn, no snare drum. Purely instrumental, no vocals, no choir."
+ },
+ {
+  "id": "sting-honour-lost",
+  "name": "Title lost",
+  "when": "A name falls too low, and a title is taken back",
+  "type": "music",
+  "secs": 4,
+  "prompt": "Very short low turn in B minor: one soft horn plays the first notes of a stately rising melody, falters and turns downwards, over low cellos and a muted timpani tap, ending quietly on a dark held chord. Dignified and regretful, not comic. Purely instrumental, no vocals."
+ },
+ {
   "id": "sting-giving",
   "name": "Giving back",
   "when": "A gift is made",
@@ -1563,6 +1579,42 @@
   "prompt": "Two sturdy water glasses clinking together, bright, then happy sigh"
  },
  {
+  "id": "honour-letter",
+  "name": "Letter in confidence",
+  "when": "Opening the letter from the Cabinet Office",
+  "type": "sfx",
+  "secs": 2,
+  "takes": 1,
+  "prompt": "Heavy envelope opened slowly with a paper knife, then one sheet of thick paper drawn out and unfolded, close, in a quiet room. No voices, no music."
+ },
+ {
+  "id": "honour-draw",
+  "name": "Sword drawn",
+  "when": "The ceremony begins",
+  "type": "sfx",
+  "secs": 1.3,
+  "takes": 1,
+  "prompt": "Light ceremonial sword drawn slowly and softly from a leather scabbard, gentle ring of steel that fades, large quiet room. No clash, no battle, no voices."
+ },
+ {
+  "id": "honour-touch",
+  "name": "Sword on a shoulder",
+  "when": "The sword touches one side, and then the other",
+  "type": "sfx",
+  "secs": 0.6,
+  "takes": 2,
+  "prompt": "Flat of a light steel blade laid gently once on the shoulder of a thick wool coat, soft cloth pat with the faintest metallic shimmer, close and quiet"
+ },
+ {
+  "id": "honour-applause",
+  "name": "Applause in a hall",
+  "when": "The ceremony ends",
+  "type": "sfx",
+  "secs": 6,
+  "takes": 1,
+  "prompt": "Warm polite applause from about a hundred seated guests in a large hall with a thick carpet and heavy curtains, gentle and even, swelling a little and then dying away. No cheering, no whistles, no voices, no music."
+ },
+ {
   "id": "splash",
   "name": "Pool splash",
   "when": "Tapping the pool",
@@ -1588,5 +1640,23 @@
   "secs": 1,
   "takes": 1,
   "prompt": "Palm fronds shaken briefly, dry rustle"
+ },
+ {
+  "id": "speech",
+  "name": "A speech",
+  "when": "Each phrase of a speech, when somebody gives in The Good Life",
+  "type": "sfx",
+  "secs": 0.8,
+  "takes": 4,
+  "prompt": "Solo trombone with a plunger mute, wah-wah, imitating one short spoken phrase of four syllables, warm, friendly and dignified, mid-low pitch in D major, close and dry, then silence. No human voice, no other instruments, no drums."
+ },
+ {
+  "id": "speech-close",
+  "name": "The end of a speech",
+  "when": "The last phrase of it",
+  "type": "sfx",
+  "secs": 1.3,
+  "takes": 1,
+  "prompt": "Solo trombone with a plunger mute, wah-wah, imitating the last words of a kind speech: three short rising syllables, then one warm held high note that ends gently, D major, close and dry. No human voice, no other instruments, no drums."
  }
 ]

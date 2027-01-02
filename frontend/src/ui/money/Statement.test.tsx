@@ -4,6 +4,9 @@ import type { GameState, Player } from '../../net/protocol'
 import { sheetTabs } from '../logic/sheetTabs'
 import { holding, player, state } from '../logic/testState'
 import { OpenedPanel } from '../OpenedPanel'
+import { placesFor } from '../table/places'
+import { PlacesContext } from '../table/usePlaces'
+import type { PageName } from './pages'
 import { Statement } from './Statement'
 
 const loans = [
@@ -24,7 +27,7 @@ it('groups what there is for each stage of the game', () => {
   expect(sheetTabs(player())).toEqual(['Accounts', 'Borrowing', 'Pension and cover'])
   expect(sheetTabs(player({ partner }))).toEqual(['Accounts', 'Borrowing', 'Pension and cover', 'Partner'])
   expect(sheetTabs(player({ ring: 'outer' }))).toEqual(['Accounts'])
-  expect(sheetTabs(player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } }))).toEqual(['Accounts', 'Reputation', 'Looking back', 'Partner'])
+  expect(sheetTabs(player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } }))).toEqual(['Accounts', 'Looking back', 'Partner'])
 })
 
 it('lists each loan once, with its repayment', () => {
@@ -32,7 +35,7 @@ it('lists each loan once, with its repayment', () => {
   const read = words(page)
   for (const { name } of loans) expect(times(read, name)).toBe(1)
   for (const amount of ['£2,400', '£31,000', '£5,000', '£96 a month', '£180 a month']) expect(times(read, amount)).toBe(1)
-  expect(page).toContain('aria-label="Repay Car finance, £2,400"')
+  expect(page).toContain('aria-label="Repay Car finance, £2,400, and save £96 a month"')
   expect(read).toContain('£28,000 short of repaying')
   expect(read).toContain('Repay £3,000, save £300 a month')
   expect(times(read, 'Loan payments')).toBe(1)
@@ -47,7 +50,7 @@ it('calls mortgages other only when there is one on the home', () => {
 
 it('ties every tab to its part, by ids that exist', () => {
   const tied = (page: string) => [...page.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)].flatMap(([, ids]) => ids.split(' '))
-  for (const me of [player({ partner }), player({ ring: 'outer', fame, partner, pension: { ...pension, sooner: 900 } })]) {
+  for (const me of [player({ partner }), player({ ring: 'outer', fame, partner, cashMoves: [{ change: 900, why: 'Payday' }], pension: { ...pension, sooner: 900 } })]) {
     const page = markup(me)
     expect(tied(page).length).toBeGreaterThan(8)
     for (const id of tied(page)) expect(page).toContain(` id="${id}"`)
@@ -56,14 +59,36 @@ it('ties every tab to its part, by ids that exist', () => {
 
 it('leads with net worth, cash, what is left and how far there is to go', () => {
   const page = words(markup(player({ cash: 3000, loans: [loans[0]] })))
-  expect(page).toMatch(/Net worth \? £600 Cash £3,000 Left each payday \? £1,000 Leaving The Grind \? £1,001 a month to go/)
+  expect(page).toMatch(/Net worth \? £600 Cash £3,000 Borrow Each payday Comes in \? £2,000 .* Goes out \? £1,000 .* Left each payday \? \+£1,000 .*To leave The Grind \? .*£0 passive £1,001 to go £1,000 expenses/)
 })
 
 it('keeps the bank shut outside a player\'s own turn, and says when it opens', () => {
-  const page = words(markup(player({ loans, credit }), { turnId: 'bea' }))
-  expect(page).toContain('You can repay on your own turn.')
-  expect(page).toContain('You can borrow on your own turn.')
+  const me = player({ loans, credit })
+  const page = words(renderToStaticMarkup(<Statement state={state([me, player({ id: 'bea', name: 'Bea' })], { phase: 'roll', turnId: 'bea' })} me={me} onClose={() => {}} />))
+  expect(page).toContain("It is Bea's turn. You can repay on yours.")
+  expect(page).toContain("It is Bea's turn. You can borrow on yours.")
   expect(page).not.toMatch(/Repay £|Borrow £/)
+})
+
+it('does not tell a player to wait for their turn while they have it and are choosing a deal', () => {
+  const page = words(markup(player({ loans, credit, pension, remortgages: [] }), { phase: 'choose', waiting: [] }))
+  expect(page).toContain('Choose a deal first. Then you can repay.')
+  expect(page).toContain('Choose a deal first. Then you can borrow.')
+  expect(page).not.toMatch(/own turn|on yours/)
+})
+
+it('leads from borrowing to repaying, and gives the credit score beside what is owed', () => {
+  const page = words(markup(player({ loans, credit })))
+  expect(page).toContain('Repay what you owe, £38,400')
+  expect(page).toContain('Credit score 500, Fair')
+  expect(words(markup(player({ credit })))).not.toContain('Repay what you owe')
+})
+
+it('says which repayment would get a player out', () => {
+  const near = (passive: number) => player({ loans: [loans[0]], cash: 5000, finances: { passive, income: 2000, expenses: 1000, cashflow: 1000 } })
+  expect(words(markup(near(920)))).toMatch(/£96 a month, at 4% a month Repay That gets you out of The Grind at the start of your next turn\./)
+  expect(words(markup(near(900)))).not.toContain('That gets you out')
+  expect(words(markup(near(1001)))).not.toContain('That gets you out') // already on the way
 })
 
 it('shows a loan that cannot be carried: what it takes, how long savings last, and that it comes first', () => {
@@ -90,12 +115,54 @@ it('lists the latest changes in cash, newest first', () => {
 it('has no tabs when there is only one part to show', () => {
   const page = markup(player({ ring: 'outer', cash: 90_000, outerIncome: 400_000, finances: { passive: 400_000, income: 400_000, expenses: 0, cashflow: 400_000 } }))
   expect(page).not.toContain('role="tab"')
-  expect(words(page)).toMatch(/£90k of £\S+ 0 of 8 stamps/)
+  expect(words(page)).toMatch(/Cash £90,000/)
 })
 
 it('opens at borrowing for somebody the bank has just turned down', () => {
   const me = player({ loans, credit })
   const open = (page: string) => page.match(/aria-selected="true"[^>]*>([^<]+)</)?.[1]
-  expect(open(markup(me))).toBe('Accounts')
+  expect(open(markup(me))).toBe('Your money')
   expect(open(renderToStaticMarkup(<OpenedPanel name="borrowing" state={state([me], { phase: 'roll' })} me={me} onClose={() => {}} />))).toBe('Borrowing')
+})
+
+/** The book on the table, in a window of this size. */
+const onTable = (me: Player, [width, height]: [number, number], at?: PageName) => renderToStaticMarkup(
+  <PlacesContext value={{ width, height, places: placesFor(width, height) }}><Statement state={state([me], { phase: 'roll' })} me={me} at={at} onClose={() => {}} /></PlacesContext>)
+const tabsOf = (page: string) => [...page.matchAll(/aria-selected="(true|false)"[^>]*>([^<]+)</g)].map(([, on, name]) => (on === 'true' ? `[${name}]` : name))
+const hidden = (page: string) => [...page.matchAll(/id="([^"]+)-page"[^>]* hidden=""/g)].map(([, id]) => id.replace(/^_.*_\d*/, ''))
+
+it('has a tab for each page on a laptop, and on a phone one for each of the first two and one for the rest', () => {
+  const me = player({ loans, pension, partner, cashMoves: [{ change: 1, why: 'Payday' }] })
+  expect(tabsOf(onTable(me, [1366, 768]))).toEqual(['[Your money]', 'Pension', 'Cover', 'Borrowing', 'Cash', 'You and Kit'])
+  for (const size of [[390, 664], [844, 390]] as [number, number][]) {
+    expect(tabsOf(onTable(me, size))).toEqual(['[Each month]', 'What you own', 'More'])
+    expect(tabsOf(onTable(me, size, 'What you own'))).toEqual(['Each month', '[What you own]', 'More'])
+    expect(tabsOf(onTable(me, size, 'Borrowing'))).toEqual(['Each month', 'What you own', '[More]'])
+    expect(hidden(onTable(me, size))).toContain('What-you-own')
+    expect(hidden(onTable(me, size, 'What you own'))).toContain('Your-money')
+  }
+})
+
+it('ties the tabs of a phone to what they open', () => {
+  for (const at of ['Your money', 'What you own', 'Cover'] as const) {
+    const page = onTable(player({ loans, pension }), [390, 844], at)
+    const ids = [...page.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)].map(([, id]) => id)
+    expect(ids.length).toBeGreaterThan(5)
+    for (const id of ids) expect(page).toContain(` id="${id}"`)
+  }
+})
+
+it('says how each thing owned in The Grind is known, and the way it is sold', () => {
+  const shares = holding({ id: 's', kind: 'shares', class: 'CRMP', name: 'Crumpet Logic', price: 12, qty: 230, mortgage: 0, cashflow: 0 })
+  const page = words(markup(player({ cash: 1000, home: 90_000, holdings: [shares, holding({ worth: 120_000 })], ministry: undefined })))
+  for (const said of ['Crumpet Logic 230 shares Bought at £12 each, £2,760 in all', 'Flat £200 a month Worth £120,000, £90,000 mortgage', 'Your home £90,000 Pays you nothing', 'Total with cash £213,760', 'Shares sell when a card for the same company comes up, property and businesses when a buyer calls.']) expect(page).toContain(said)
+  expect(words(markup(player({ holdings: [holding()] })))).toContain('Property and businesses sell when a buyer calls.')
+  expect(words(markup(player()))).not.toContain('a buyer calls')
+})
+
+it('draws a month that loses money without a part that stays', () => {
+  const page = markup(player({ finances: { passive: 0, income: 2000, expenses: 2500, cashflow: -500 } }))
+  expect(words(page)).toContain('Left each payday ? -£500')
+  expect(page).not.toContain('background:#ffb469')
+  expect(markup(player())).toContain('background:#ffb469')
 })

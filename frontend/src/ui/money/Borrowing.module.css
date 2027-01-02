@@ -1,0 +1,13 @@
+/* What a loan would take is said in the colour of whatever it stands on. */
+.terms {
+  padding-block: 8px;
+}
+
+.terms strong {
+  color: var(--words);
+}
+
+/* So that the question mark of one line is not under that of the next. */
+.terms > span:last-child {
+  padding-top: 10px;
+}

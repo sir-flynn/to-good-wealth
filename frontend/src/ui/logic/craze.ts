@@ -1,4 +1,5 @@
-import type { Craze, CrazeCard, CrazeMinutes, GameState, Player } from '../../net/protocol'
+import type { CardKind, Craze, CrazeCard, CrazeMinutes, GameState, Player } from '../../net/protocol'
+import { isAffair } from './cardMoney'
 import { rolled } from './dice'
 
 /** What the clock says, in the middle of a sentence. */
@@ -23,12 +24,23 @@ const isFamous = (craze?: Craze): craze is Craze => Boolean(craze && !craze.ende
 /** The gift has just been made, and is being celebrated on the board. */
 export const isBeingGiven = ({ card, legacy }: Pick<GameState, 'card' | 'legacy'>) => Boolean(legacy && card?.craze?.outcome)
 
-/** A turn of fame and a problem have more to read than any other card, so the panel makes room for them. Once it is a gift, the board needs the room more. */
-export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card?.craze || state.card?.kind === 'problem') && !moving && !isBeingGiven(state)
+const MOST_IN_BRIEF = 3 // answers to a question from the press, before they leave no room for the question
+
+/** A turn of fame, a problem, a question with a fourth answer, a big deal, something to mend, the last money and an evening at the casino have more to read than any other card, so the panel makes room for them. Once it is a gift, the board needs the room more. */
+export const isLongRead = (state: GameState, moving: boolean) => state.phase === 'card' && Boolean(state.card && (state.card.craze || state.card.kind === 'problem' || state.card.kind === 'caller' || (state.card.publicity?.answers.length ?? 0) > MOST_IN_BRIEF || state.card.sayso || state.card.kind === 'backing' || isAffair(state.card))) && !moving && !isBeingGiven(state)
+
+/** They have facts to weigh up beside their words. */
+const OFFERS = new Set<CardKind | undefined>(['approach', 'meeting'])
+
+/** Whether a card that is out has the whole width of a phone on its side, where it needs that to be read. */
+export const needsWidth = (state: GameState) => isLongRead(state, false) || OFFERS.has(state.card?.kind) || Boolean(state.card?.publicity && !state.card.publicity.outcome)
 
 /** The one rule on the first card, then the hint that goes with each question. */
-export const ruleFor = ({ step, how }: CrazeCard, mine: boolean) =>
-  mine || step > 1 ? how : 'Each turn, one answer doubles their time. The longer it lasts, the more it is worth.'
+export function ruleFor({ step, how, ladder }: CrazeCard, mine: boolean) {
+  if (mine || step > 1) return how
+  const most = ladder[ladder.length - 1]
+  return `Each turn, one answer doubles their time. The longer it lasts, the more it is worth${most ? `. ${most.name}: ${most.worth}` : ''}.`
+}
 
 /** For the line under a player's name, while it lasts. */
 export function fameStatus({ craze }: Player): string | null {
@@ -91,7 +103,7 @@ export function crazeAnnouncement(state: GameState, myId: string): string {
   if (outcome) {
     const result = crazeResult(card.craze, player, mine)
     if (!mine && player.craze?.ended === 'given') return `${result} Every bill is halved for everybody, and so is putting a letter right, for the rest of the game.`
-    return [result, !mine && `${player.name} was told:`, outcome.text, outcome.ending].filter(Boolean).join(' ')
+    return mine ? [result, outcome.text, outcome.ending].filter(Boolean).join(' ') : result
   }
   const roll = lastRoll?.playerId === turnId ? `${mine ? 'You' : player.name} rolled ${rolled(lastRoll)}. ` : ''
   return `${roll}${timeInHand(player, mine)} ${card.title}.${waiting.includes(myId) ? ' Waiting for you.' : ''}`

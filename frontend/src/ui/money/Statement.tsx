@@ -1,44 +1,37 @@
 import type { ReactNode } from 'react'
 import type { GameState, Player } from '../../net/protocol'
-import { Column } from '../common/Column'
-import { Dialog } from '../common/Dialog'
-import { Tabs } from '../common/Tabs'
-import { ReputationStory } from '../fame/ReputationStory'
 import { bankOpen } from '../logic/loans'
 import { sheetTabs, type SheetTab } from '../logic/sheetTabs'
-import { CountingOnYou } from '../relying/CountingOnYou'
 import { PartnerDetail } from '../romance/PartnerDetail'
 import { useAction } from '../turn/useAction'
 import { Accounts } from './Accounts'
+import { Book } from './Book'
 import { Borrowing } from './Borrowing'
 import { CashChanges } from './CashChanges'
-import { Headlines } from './Headlines'
+import { Cover } from './Cover'
 import { LookingBack } from './LookingBack'
-import { PensionAndCover } from './PensionAndCover'
-import styles from './Statement.module.css'
+import { Part } from '../table/Pages'
+import { Spread } from './Page'
+import { type PageName, pagesOf } from './pages'
+import { Pension } from './Pension'
 
-interface Props { state: GameState; me: Player; onClose: () => void; at?: SheetTab }
+interface Props { state: GameState; me: Player; onClose: () => void; at?: SheetTab | PageName }
 
-/** A player's whole finances: the figures that matter most, then one part at a time. */
+/** The bank book: a player's whole finances, from the two pages that matter most to what earlier choices came to. */
 export function Statement({ state, me, onClose, at }: Props) {
   const { act, busy } = useAction()
   const canBank = bankOpen(state, me)
-  const parts: Record<SheetTab, () => ReactNode> = {
-    Accounts: () => <Accounts state={state} me={me} act={act} busy={busy} />,
-    Cash: () => <CashChanges moves={me.cashMoves ?? []} />,
-    Borrowing: () => <Borrowing state={state} me={me} canBank={canBank} act={act} busy={busy} />,
-    'Pension and cover': () => <PensionAndCover state={state} me={me} canBank={canBank} act={act} busy={busy} />,
-    Reputation: () => me.fame && <ReputationStory fame={me.fame} goodwill={me.goodwill} />,
+  const all = { state, me, act, busy }
+  const contents: Record<PageName, () => ReactNode> = {
+    'Your money': () => <Accounts {...all} />,
+    'What you own': () => null, // the other half of the first
+    Pension: () => <Pension {...all} />,
+    Cover: () => <Cover {...all} canBank={canBank} />,
+    Borrowing: () => <Borrowing {...all} canBank={canBank} />,
+    Cash: () => <Spread left={<CashChanges moves={me.cashMoves ?? []} />} picture="kind:payday" />,
     'Looking back': () => <LookingBack me={me} />,
-    'Counting on you': () => <CountingOnYou state={state} me={me} />,
-    Partner: () => me.partner && <Column title={`You and ${me.partner.name}`}><PartnerDetail me={me} partner={me.partner} /></Column>,
+    Partner: () => me.partner && <Spread left={<Part title={`You and ${me.partner.name}`}><PartnerDetail me={me} partner={me.partner} /></Part>} picture="kind:meeting" />,
   }
-  return (
-    <Dialog title="Your balance sheet" wide onClose={onClose}>
-      <div className={styles.statement}>
-        <Headlines state={state} me={me} onShowDream={onClose} />
-        <Tabs label="Parts of your balance sheet" start={at} tabs={sheetTabs(me).map((name) => ({ name, content: parts[name]() }))} />
-      </div>
-    </Dialog>
-  )
+  const pages = pagesOf(sheetTabs(me), me).map((name) => ({ name, label: name === 'Partner' && me.partner ? `You and ${me.partner.name}` : name, content: contents[name]() }))
+  return <Book state={state} cash={me.cash} pages={pages} start={at === 'Accounts' ? 'Your money' : at as PageName} onClose={onClose} />
 }

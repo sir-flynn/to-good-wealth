@@ -1,0 +1,62 @@
+/* Whatever stands here is one of several answers, all of one size and none dearer-looking than another. */
+.answers {
+  --edge: 0px;
+  --fade: 0px; /* nothing passes beneath them on a paper */
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.answers :global(.button) {
+  min-height: 54px;
+  padding: 4px 8px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+:global([data-form='side']) .answers :global(.button) {
+  min-height: 46px;
+  padding: 2px 6px;
+  font-size: 16px;
+  line-height: 18px;
+}
+
+:global([data-form='upright']) .answers :global(.button) {
+  min-height: 52px;
+  padding-inline: 5px;
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .answers.answers :global(.button) {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 960px) and (max-height: 640px) {
+  .answers :global(.button) {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+
+  :global([data-paper]):has(.answers) :global(h1) {
+    font-size: 19px;
+  }
+
+  /* All that is between the words and the answers is a little nearer. */
+  :global([data-paper]):has(.answers) > div > :global([data-part]):has(> .answers) {
+    padding-top: 14px;
+  }
+}
+
+@media (max-width: 739px) {
+  :global([data-form='side']) .answers.answers {
+    gap: 4px;
+  }
+
+  :global([data-form='side']) .answers.answers :global(.button) {
+    min-height: 44px;
+  }
+}

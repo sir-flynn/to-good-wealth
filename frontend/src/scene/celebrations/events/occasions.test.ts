@@ -42,6 +42,12 @@ describe('what is celebrated', () => {
 
   it.each(['property', 'business', 'shares'] as const)('lights the space for %s bought', (kind) => expect(saidYes({ kind })).toEqual(['deal']))
 
+  it('leaves what has a building to the town it stands in, and nothing else', () => {
+    const inTown = (patch: Parameters<typeof card>[0]) => occasionsIn(change(table({}, { card: card(patch) }), table({}, { card: card({ ...patch, taken: true }) })), (id) => id === 'me').found.map(({ celebration }) => celebration.kind)
+    expect([inTown({ kind: 'property' }), inTown({ kind: 'business' }), inTown({ kind: 'company', effect: 'grow' })]).toEqual([[], [], []])
+    expect([inTown({ kind: 'shares' }), inTown({ kind: 'venture' }), inTown({ kind: 'company', effect: 'float' })]).toEqual([['deal'], ['deal'], ['bell']])
+  })
+
   it('lights the mark on a venture, and then its stamp', () => {
     const before = table({ ring: 'outer', pos: 1 }, { card: card({ kind: 'venture' }) })
     const after = table({ ring: 'outer', pos: 1, stamps: stamps(1) }, { card: card({ kind: 'venture', taken: true }), outer: outer('me') })
@@ -86,8 +92,9 @@ describe('what is celebrated', () => {
     const escaped = occasionsIn(change(game({ players: [player('me', { pos: 21 })] }), game({ players: [player('me', { ring: 'outer', stamps: stamps(1) })] })))
     expect(escaped.found.map(({ celebration }) => celebration)).toEqual([{ kind: 'escape', from: { ring: 'inner', pos: 21 }, colour: '#F4E9EF', mine: true }])
     const fame = { reputation: 50, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] }
-    expect(saidYes({ kind: 'dream' }, { fame })).toEqual(['dream'])
-    expect(kinds(table({ fame }), table({ fame }))).toEqual([])
+    expect(saidYes({ kind: 'dream' }, { fame, dreamTurn: 1 })).toEqual(['dream'])
+    expect(kinds(table({ fame, dreamTurn: 1 }), table({ fame, dreamTurn: 1 }))).toEqual([])
+    expect(kinds(table({}), table({ fame }))).toEqual([]) // only becoming known
   })
 
   const craze = (patch: Partial<Craze> = {}): Craze => ({ name: 'The Plain Bill', caption: '', minutes: 15, left: 3, past: [], ...patch })
@@ -114,11 +121,32 @@ describe('what is celebrated', () => {
     expect(kinds(table({ craze: famous }), table({ craze: { ...famous, ended: 'kept' } }))).toEqual([])
   })
 
+  it('has a speech for every gift in The Good Life, after the stamp when there is one', () => {
+    const at = (me: Partial<Player>, taken = false) => table({ ring: 'outer', pos: 14, ...me }, { card: card({ kind: 'giving', cost: 100_000, taken }) })
+    const { found } = occasionsIn(change(at({}), at({ stamps: stamps(1) }, true)))
+    expect(found.map(({ celebration }) => celebration)).toEqual([
+      { kind: 'stamp', spot: { ring: 'outer', pos: 14 }, mine: true },
+      { kind: 'speech', spot: { ring: 'outer', pos: 14 }, colour: '#F4E9EF', phrases: 3, mine: true },
+    ])
+    expect(found[1].at).toBeGreaterThan(found[0].at)
+    expect(kinds(at({ stamps: stamps(1) }), at({ stamps: stamps(1) }, true))).toEqual(['speech'])
+    expect(kinds(at({ ring: 'inner' }), at({ ring: 'inner', stamps: stamps(1) }, true))).toEqual(['stamp'])
+  })
+
   it('ends with one display, for whoever won', () => {
     const over = game({ phase: 'over', winnerId: 'bea' })
     expect(occasionsIn(change(game(), over)).found).toEqual([{ celebration: { kind: 'win', mine: false }, at: 0 }])
     expect(kinds(over, { ...over })).toEqual([])
     expect(kinds(over, game({ phase: 'lobby' }))).toEqual([])
+  })
+
+  it('waits for the finale, counts a shared win, and does not end twice', () => {
+    const result = { winnerIds: ['bea', 'me'], scores: [], decided: 'shared' as const, loose: [], epilogues: [] }
+    const over = game({ phase: 'over', winnerId: 'bea', result })
+    const showing = { ...over, result: { ...result, watching: ['me', 'bea'] } }
+    expect(kinds(game(), showing)).toEqual([])
+    expect(occasionsIn(change(showing, over)).found).toEqual([{ celebration: { kind: 'win', mine: true }, at: 0 }])
+    expect(kinds(game({ encore: { rounds: 4 } }), over)).toEqual([])
   })
 
   it('says nothing as a game starts', () => expect(kinds(game({ phase: 'lobby' }), table({ ring: 'outer', stamps: stamps(3) }))).toEqual([]))

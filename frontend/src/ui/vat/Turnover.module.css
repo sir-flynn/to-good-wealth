@@ -1,0 +1,13 @@
+.turnover {
+  display: grid;
+  gap: 4px;
+}
+
+.line {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}

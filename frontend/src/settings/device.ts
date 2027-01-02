@@ -1,4 +1,4 @@
-import type { Level } from './levels'
+import type { Level, Quality } from './levels'
 
 export interface Device {
   renderer: string // GPU name, empty when the browser hides it
@@ -19,6 +19,9 @@ const FOUR_K = 3840 * 2160
 /** Drawing on the processor, where smoothing edges costs half as much again. */
 export const drawsInSoftware = () => SOFTWARE.test(rendererName())
 
+/** The strongest graphics chip in a laptop is also the hottest, so only somebody who chose the top level gets it asked for. */
+export const chipFor = (chosen: Quality): WebGLPowerPreference => (chosen === 'ultra' ? 'high-performance' : 'default')
+
 /** A sensible place for Auto to start; measured frame time corrects it from there. */
 export function guessLevel(device: Device): Level {
   const { renderer, cores, memory, touch, pixels } = device
@@ -37,8 +40,12 @@ export const isCramped = ({ touch, memory }: Pick<Device, 'touch' | 'memory'>) =
 /** The highest level Auto may climb to: Ultra is for those who ask for it, or whose graphics card is known to manage it. */
 export const highestLevel = (renderer: string): Level => (POWERFUL.test(renderer) ? 'ultra' : 'high')
 
-function rendererName(): string {
-  const gl = document.createElement('canvas').getContext('webgl2')
+let known: string | undefined
+/** Asked once: it takes a canvas of its own, and the card stays the same. */
+const rendererName = () => (known ??= askRenderer())
+
+function askRenderer(): string {
+  const gl = globalThis.document?.createElement('canvas').getContext('webgl2')
   if (!gl) return ''
   const info = gl.getExtension('WEBGL_debug_renderer_info')
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')

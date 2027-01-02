@@ -1,21 +1,55 @@
-import { useState, type ReactNode } from 'react'
+import { createContext, type ReactNode, useContext, useEffect, useId } from 'react'
 import { Button } from '../common/Button'
-import { Dialog } from '../common/Dialog'
+import { Mark } from '../table/Slip'
+import { Dealt, type DealtCard } from './Dealt'
 import styles from './Decision.module.css'
+import { useSettled } from './settled'
 
-interface Props { title: string; detail: string; /** Names the sheet that opens. */ sheet: string; /** The rest of it. Closing the sheet leaves things as they are. */ children: ReactNode | ((close: () => void) => ReactNode) }
+type Inside = ReactNode | ((close: () => void) => ReactNode)
 
-/** One thing to settle before rolling, as a line that opens the rest of it. Settling it takes the line away, and the sheet with it. */
-export function Decision({ title, detail, sheet, children }: Props) {
-  const [open, setOpen] = useState(false)
-  const close = () => setOpen(false)
+/** The cards that can be dealt just now, by their names, each as often as it is on the page. */
+const there: string[] = []
+export const isThere = (name: string) => there.includes(name)
+
+/** What the slips of a thing call the card, by which a press on the thing deals it. */
+export const DealtName = createContext('')
+
+interface Props extends Pick<DealtCard, 'form' | 'emblem' | 'figures'> {
+  /** Where no `DealtName` says it. */
+  name?: string
+  title: string
+  detail: string
+  /** Beside the title. */
+  mark?: ReactNode
+  /** Names the card that is dealt. */
+  sheet: string
+  /** What there is to read. Closing the card leaves things as they are. */
+  children: Inside
+  /** What there is to choose, which stays in view under that. */
+  answers?: Inside
+}
+
+/** One thing to settle before rolling, as a slip that deals the card of it. Settling it takes the slip away, and the card with it. */
+export function Decision({ name, title, detail, mark, sheet, children, answers, ...card }: Props) {
+  const made = useId()
+  const given = useContext(DealtName)
+  const id = name || given || made
+  const open = useSettled(({ deal }) => deal === id)
+  useEffect(() => () => { if (useSettled.getState().deal === id) useSettled.setState({ deal: '' }) }, [id]) // or the next of its kind would lie open
+  useEffect(() => {
+    there.push(id)
+    return () => { there.splice(there.indexOf(id), 1) }
+  }, [id])
+  const close = () => useSettled.setState({ deal: '' })
+  const inside = (part: Inside) => (typeof part === 'function' ? part(close) : part)
   return (
     <li>
-      <Button className={styles.decision} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <span className={styles.title}>{title}</span>
-        <span className={styles.detail}>{detail}</span>
+      <Button className={styles.decision} aria-haspopup="dialog" onClick={() => useSettled.setState({ deal: id })}>
+        {mark ?? <span className={styles.mark}><Mark /></span>}
+        <span className={styles.told}><span className={styles.title}>{title}</span>
+        <span className={styles.detail}>{detail}</span></span>
       </Button>
-      {open && <Dialog title={sheet} onClose={close}><div className={styles.sheet}>{typeof children === 'function' ? children(close) : children}</div></Dialog>}
+      {open && <Dealt {...card} title={sheet} onClose={close} words={inside(children)} answers={inside(answers)} />}
     </li>
   )
 }

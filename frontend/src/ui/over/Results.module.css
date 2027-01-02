@@ -1,0 +1,10 @@
+.why {
+  margin-top: 4px;
+  color: var(--quiet);
+  line-height: 22px;
+}
+
+.host {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}

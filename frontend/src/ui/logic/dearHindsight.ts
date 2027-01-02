@@ -1,6 +1,7 @@
 import { money } from '../../net/money'
 import type { DearLoan, GameState, Player } from '../../net/protocol'
 import { DEAR_LENDER } from './borrowing'
+import { sinceTheirRoll } from './closing'
 import { listOf, plural } from './words'
 
 function costOf({ lent, cost, paydays, bank = 0, bankCost = 0, ended }: DearLoan): string {
@@ -34,9 +35,9 @@ export const dearHindsight = (loan: DearLoan): string =>
 /** Every such loan, the one still owed first and then the latest. */
 export const dearLoans = ({ dear }: Player): DearLoan[] => (dear ? [...(dear.now ? [dear.now] : []), ...dear.past.toReversed()] : [])
 
-/** A loan that came to this end within the last round of the table. */
+/** A loan that came to this end since this player last rolled. */
 export const justOver = (state: GameState, me: Player, how: DearLoan['ended']): DearLoan | undefined =>
-  me.dear?.past.findLast(({ ended, turn }) => ended === how && state.turnNo - turn <= state.players.length)
+  me.dear?.past.findLast(({ ended, turn }) => ended === how && sinceTheirRoll(state, me, turn))
 
 /** For the start of a turn: how a loan turned out, once it has been paid off here or on the way out of The Grind. */
 export function dearNews(state: GameState, me: Player): string | null {

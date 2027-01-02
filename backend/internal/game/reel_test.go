@@ -20,7 +20,7 @@ type moments struct {
 }
 
 // hidden is what the reel never shows and so leaves out, emptied rather than dropped.
-var hidden = []string{"log", "companies", "endings"}
+var hidden = []string{"log", "companies", "endings", "happenings"}
 
 func (m *moments) note(t *testing.T, name string, g *Game) {
 	t.Helper()
@@ -28,6 +28,8 @@ func (m *moments) note(t *testing.T, name string, g *Game) {
 	must(t, err)
 	var now map[string]json.RawMessage
 	must(t, json.Unmarshal(encoded, &now))
+	delete(now, "passed") // the other player's turns are missed only for the telling
+	delete(now, "result") // it has an ending of its own
 	for _, key := range hidden {
 		now[key] = json.RawMessage("[]")
 	}
@@ -107,6 +109,7 @@ func (r *reel) ringTheBell(t *testing.T, m *moments) {
 	r.endTurn(t)
 
 	r.later(17, 6_000)
+	r.you.lastNews = newsOther // in those turns the trailer had news of another kind
 	stack(t, r.decks.company[stageGrowing], func(e companyEvent) bool { return e.Title == "Ring the bell" })
 	r.throw(t, 4)
 	m.note(t, "bell", r.Game)
@@ -141,31 +144,28 @@ func (r *reel) goToDinner(t *testing.T, m *moments) {
 func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	t.Helper()
 	dream := r.dream(r.you.DreamID)
-	for _, pos := range []int{1, 7, 15, 19, 23} {
+	for _, pos := range []int{1, 3, 15, 19, 23} {
 		space := &r.state.Outer[pos]
-		space.OwnerID = r.you.ID
-		r.you.deeds.stakes++
-		r.you.OuterIncome += space.Income
+		r.holdStake(r.you, pos)
 		r.you.stamp(placeStamp(space.Place))
 	}
 	for _, pos := range []int{5, 10, 13} {
 		r.you.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.you.refresh()
-	sendOut(r.rival, 4_700_000)
-	for _, pos := range []int{3, 11, 17, 27, 31} {
+	sendOut(r.rival, 2_400_000)
+	r.becomeKnown(r.rival)
+	for _, pos := range []int{11, 31} {
 		space := &r.state.Outer[pos]
-		space.OwnerID = r.rival.ID
-		r.rival.deeds.stakes++
-		r.rival.OuterIncome += space.Income
+		r.holdStake(r.rival, pos)
 		r.rival.stamp(placeStamp(space.Place))
 	}
-	for _, pos := range []int{2, 5, 10, 13, 18, 21, 26, 29} {
+	for _, pos := range []int{2, 3, 5, 10, 13, 15, 18, 19, 21, 26, 29} {
 		r.rival.stamp(placeStamp(r.state.Outer[pos].Place))
 	}
 	r.rival.refresh()
-	r.rival.Pos = 13
-	r.later(23, dream.Price-r.you.OuterIncome+1_050_000) // with enough kept back for a real choice when the first problem comes
+	r.rival.Pos = 7
+	r.later(23, dream.Price-r.you.OuterIncome+2_050_000) // with enough kept back for a real choice when the first problem comes
 	r.state.TurnNo += 80
 
 	m.note(t, "nearly", r.Game)
@@ -175,9 +175,10 @@ func (r *reel) buyTheDream(t *testing.T, m *moments) {
 	do(t, r.Game, r.you, Action{Type: "buy"})
 	m.note(t, "dreamBought", r.Game)
 
-	r.rival.SkipTurns = 0
+	// So that the problem is the one the reel tells, and comes before the event does.
+	r.rival.SkipTurns, r.you.faced, r.you.landings = 0, []string{"check-in", "two-weddings", "the-sheets"}, problemEvery-1
 	asked, shut := false, false
-	for r.inPlay() {
+	for r.inPlay() && r.state.TurnNo <= 2*simTurnsPerPlayer {
 		id := r.Pending()[0]
 		must(t, r.Apply(id, r.BotAction(id)))
 		if card := r.state.Card; !asked && card.isProblem() && card.unanswered() && r.state.TurnID == r.you.ID {

@@ -1,0 +1,54 @@
+/* Cut from a newspaper: two rules across the top, and the headline under them. */
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 14px 6px;
+  border: 0;
+  background: linear-gradient(var(--words) 0 2px, transparent 2px 4px, var(--words) 4px 5px, transparent 5px) var(--ground);
+  color: var(--words);
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+}
+
+button.line {
+  cursor: pointer;
+}
+
+button.line:hover {
+  background-color: var(--press);
+}
+
+.line:focus-visible {
+  outline-offset: -4px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.clock {
+  flex: none;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.on {
+  color: var(--note);
+  font-weight: 600;
+}
+
+.mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  outline: 1px solid var(--dusk);
+  background: var(--lamplight);
+}

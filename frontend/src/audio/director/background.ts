@@ -1,8 +1,10 @@
+import { hasDream } from '../../net/hasDream'
 import { priceNow } from '../../net/priceNow'
+import { towardsDream } from '../../ui/logic/progress'
 import type { Dream, GameState } from '../../net/protocol'
 import type { Layers } from '../ambience'
 import type { Playlist } from '../playlists'
-import { find } from './cue'
+import { find, hasWon, isWatching } from './cue'
 import { DREAM_SOUNDS, PLACE_SOUNDS } from './places'
 
 export interface Sky {
@@ -20,7 +22,7 @@ const isLate = ({ phase }: Sky) => phase === 'dusk' || phase === 'night'
 export function musicFor(state: GameState | null, myId: string | null, sky: Sky, stretch: boolean): Programme {
   if (!state) return { playlist: 'title', scene: 'title' }
   if (state.phase === 'lobby') return { playlist: 'lobby', scene: 'lobby' }
-  if (state.phase === 'over') return { playlist: state.winnerId === myId ? 'victory' : 'results', scene: 'over' }
+  if (state.phase === 'over') return { playlist: hasWon(state, myId) && !isWatching(state, myId) ? 'victory' : 'results', scene: 'over' }
   if (stretch) return { playlist: 'final-stretch', scene: 'stretch' }
   if (find(state, myId)?.ring === 'outer') return { playlist: isLate(sky) ? 'good-life-evening' : 'good-life-day', scene: 'outer' }
   return { playlist: isLate(sky) ? 'grind-late' : 'grind-day', scene: 'inner' }
@@ -32,7 +34,7 @@ export function isFinalStretch(state: GameState | null, already: boolean): boole
   const [money, short] = already ? [0.5, 2] : [0.75, 1]
   return state.players.some((player) => {
     const dream = state.dreams.find((d) => d.id === player.dreamId)
-    return !!dream && !player.fame && player.ring === 'outer' && player.cash >= priceNow(dream) * money && player.stamps.length >= dream.stamps - short
+    return !!dream && !hasDream(player) && player.ring === 'outer' && towardsDream(player) >= priceNow(dream) * money && player.stamps.length >= dream.stamps - short
   })
 }
 

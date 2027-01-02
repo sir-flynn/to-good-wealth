@@ -1,48 +1,18 @@
 package game
 
-import (
-	"fmt"
-)
-
-// escapeIfFree moves a player to The Good Life once their assets cover every outgoing.
-func (g *Game) escapeIfFree(p *Player) {
-	if p.Ring != ringInner || p.Finances.Passive <= p.Finances.Expenses {
-		return
-	}
-	p.deeds.kinds = p.kindsOwned()
-	g.cashOut(p)
-	g.endCover(p)
-	g.endStay(p, stayEscaped)
-	g.payPension(p)
-	p.OuterIncome = p.Finances.Passive * outerIncomeMultiple
-	p.pay(p.OuterIncome, "First payday in The Good Life")
-	g.settleDear(p)
-	p.Ring, p.Pos, p.EscapedTurn = ringOuter, 0, g.state.TurnNo
-	p.Holdings, p.Loans = []Holding{}, []Loan{}
-	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s has escaped The Grind.", p.Name))
-}
-
 func (g *Game) moveOuter(p *Player, steps int) {
+	p.casinoWait, p.taxWait = max(0, p.casinoWait-1), max(0, p.taxWait-1)
 	paid := 0
 	for range steps {
 		p.Pos = (p.Pos + 1) % outerSize
-		space := g.state.Outer[p.Pos]
-		if space.Kind == kindPayday {
-			cut := g.worldCut(p)
-			paid = p.Finances.Cashflow - cut
-			p.pay(p.Finances.Cashflow, "Payday")
-			_, why := owesGuests(g, p)
-			g.worldTakes(p, cut, why)
-			g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(paid)))
-			g.monthInHotel(p)
-			g.monthTogether(p)
+		if g.state.Outer[p.Pos].Kind == kindPayday {
+			paid = g.outerPayday(p)
 		}
 		if g.dreamInReach(p) {
 			break
 		}
 	}
-	if !g.dreamInReach(p) && g.crazeTurn(p) {
+	if !g.dreamInReach(p) && (g.crazeTurn(p) || g.rowTurn(p, paid)) {
 		return
 	}
 	g.landOuter(p, paid)
@@ -50,19 +20,13 @@ func (g *Game) moveOuter(p *Player, steps int) {
 
 // dreamInReach is standing in front of one's own dream with enough to buy it, which comes before everything else.
 func (g *Game) dreamInReach(p *Player) bool {
-	return p.Fame == nil && g.state.Outer[p.Pos].DreamID == p.DreamID && g.canBuyDream(p)
-}
-
-func (g *Game) canBuyDream(p *Player) bool {
-	d := g.dream(p.DreamID)
-	return p.Cash >= g.dreamPrice(d) && len(p.Stamps) >= d.Stamps
+	return !p.hasDream() && g.state.Outer[p.Pos].DreamID == p.DreamID && g.canBuyDream(p)
 }
 
 // landOuter acts on the space the player stopped at; paid is the latest payday, for a landing on one.
 func (g *Game) landOuter(p *Player, paid int) {
 	space := &g.state.Outer[p.Pos]
-	if p.Fame != nil {
-		g.meetPublic(p, space)
+	if p.hasDream() && g.meetPublic(p, space) {
 		return
 	}
 	switch space.Kind {
@@ -70,37 +34,54 @@ func (g *Game) landOuter(p *Player, paid int) {
 		if g.offerResidency(p, paid) || g.meet(p, paid) {
 			return
 		}
-		card := momentCard(kindPayday, "goodPayday")
-		card.Cashflow = paid
-		g.show(p, card)
+		g.affairs(p)
+	case kindDeal:
+		g.offerBigDeal(p)
 	case kindVisit:
-		g.show(p, Card{
-			Kind: kindVisit, Title: space.Label, Body: outingBody(*space.Place), Place: space.Place, Cost: space.Price,
-		})
+		g.visit(p, space)
 	case kindVenture:
 		g.landVenture(p, space)
 	case kindGiving:
 		g.offerGiving(p, "founding")
 	case kindSetback:
 		if !g.post(p) {
-			g.show(p, momentCard(kindLetter, "quietPost"))
+			g.affairs(p)
 		}
 	case kindDream:
-		if space.DreamID == p.DreamID || !g.post(p) {
+		if space.DreamID == p.DreamID && !p.hasDream() {
 			g.landDream(p, space)
+		} else if !g.post(p) {
+			g.affairs(p)
 		}
 	}
 }
 
+func (g *Game) visit(p *Player, space *Space) {
+	g.show(p, Card{
+		Kind: kindVisit, Title: space.Label, Body: outingBody(*space.Place), Place: space.Place, Cost: g.visitCost(space.Price),
+	})
+}
+
+// landDream is reaching one's own dream. Whoever is too early may put some of the price down, and need not come back. If they do, it is a
+// landing like any other, as there is nothing left to do there until they can buy it.
 func (g *Game) landDream(p *Player, space *Space) {
-	name := "dreamOther"
-	if space.DreamID == p.DreamID {
-		name = "dreamWaiting"
-		if g.canBuyDream(p) {
-			name = "dreamReady"
+	if p.Reserved > 0 && !g.canBuyDream(p) {
+		if g.post(p) {
+			return
+		}
+		if p.hasAffairs() || p.movingAsked() {
+			g.affairs(p)
+			return
 		}
 	}
+	name, reserve := "dreamReady", g.toReserve(p)
+	switch {
+	case reserve > 0:
+		name = "dreamWaiting"
+	case !g.canBuyDream(p):
+		name = "dreamReserved"
+	}
 	card := momentCard(kindDream, name)
-	card.Title, card.Cost = space.Label, space.Price
+	card.Title, card.Cost, card.Reserve = space.Label, g.dreamToPay(p), reserve
 	g.show(p, card)
 }

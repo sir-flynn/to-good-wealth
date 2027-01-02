@@ -15,7 +15,7 @@ Run one small server in London, with CloudFront in front of it on the Free flat-
 | Domain, $16 a year | $1.33 | $1.33 |
 | **Total a month** | **about $13** | **about $13** |
 
-With 20% VAT that is about $15. "Modest" means 1,000 new visitors and 200 four-player games of 45 minutes: about 18 GB of the plan's 100 GB, at 15 MB a visitor (an estimate) plus a measured 4 MB per player-hour.
+With 20% VAT that is about $15. "Modest" means 1,000 new visitors and 200 four-player games of 45 minutes: about 18 GB of the plan's 100 GB, at 15 MB a visitor (an estimate) plus 4 MB per player-hour, as measured in December 2026. Both are higher since: the state of a game has grown, and each flight to a real place adds a few MB. Measure them again in the first weeks, and watch the traffic and processor alarms.
 
 Why this one:
 - **The bill is nearly fixed.** The Free plan [never charges for extra traffic](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html), and traffic from the server to CloudFront is free.
@@ -105,7 +105,7 @@ One distribution, one origin (`origin.<domain>`, HTTP, port 8080), two behaviour
 - **Idle limit:** CloudFront closes a socket after [10 minutes without data from the server](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html). The 25-second ping prevents that. AWS documents no maximum lifetime; step 9 tests 90 minutes.
 
 ## 6. Network and permissions
-- **Between the programs:** the front desk listens on 8080 and the two game servers on 8081 and 8082, which the security group keeps closed. Each also has a control address, 9081 or 9082, for the release scripts and the other slot. That one asks for no key, so the server refuses to open it anywhere but on the machine itself.
+- **Between the programs:** the front desk listens on 8080 and the two game servers on 8081 and 8082. Only the front desk speaks to those, so they listen on the machine itself (`LISTEN_HOST` in `infra/server/config`), and the security group keeps the ports closed as well. That is so from the first bundle that knows `LISTEN_HOST`, on a server made with that setting. An older bundle still starts there, so rolling back works, but it listens on every address, and only the security group and the origin key protect it. Each also has a control address, 9081 or 9082, for the release scripts and the other slot. That one asks for no key, so the server refuses to open it anywhere but on the machine itself.
 - **Inbound:** port 8080 only, from AWS's list of CloudFront addresses. No SSH; the owner gets a shell through Session Manager. **Outbound:** port 443 only.
 - **Secret origin header.** That address list covers every CloudFront customer. Someone could point their own distribution at our server and [rewrite `X-Forwarded-For`](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html), which would defeat the per-visitor limits. So our distribution [adds `X-Origin-Key`](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html), and the server answers 403 without it. The only exception is `/healthz` asked from the machine itself. The key never enters the repo, a bundle, a command line, or a stack's outputs or metadata; `deploy.sh` passes it through a private temporary file. To rotate it: add the new key beside the old, do a full release, wait for the older release to close, as it does not know the new key, update `edge`, remove the old key, then do another full release. Until that last one the server still accepts the old key.
 - **Server role:** an inline policy, not AWS's standard one, which can [read every parameter in the account](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonSSMManagedInstanceCore.html). It allows Session Manager and release commands, the game's own parameters, reading bundles, writing the "current" pointer, and its own log group.
@@ -117,10 +117,24 @@ One distribution, one origin (`origin.<domain>`, HTTP, port 8080), two behaviour
 **Accepted compromise:** CloudFront to the server is plain HTTP. It carries nicknames, seat tokens and the origin key, but no passwords or payments. Revisit this if accounts or payments ever arrive.
 
 ## 7. Releases
-All tests run on each pull request and each push to `main`. A release is a button in GitHub Actions, never automatic. Rollback is the same button with an older commit. It has three separate jobs:
+All tests run on each pull request and each push to `main`. A release is a button in GitHub Actions, never automatic. Rollback is the same button with an older commit. It has four separate jobs:
 1. **Look:** checks that the commit is on `main`, and whether its bundle is already stored. If so the build and upload are skipped, so a retry or a rollback uses the stored one.
-2. **Build:** read-only access to the repo and no AWS sign-in. It runs `npm ci --ignore-scripts` where the build allows, and makes one bundle: the arm64 server and front desk, and the page, about 50 MB.
-3. **Deploy:** signs in to AWS, uploads the bundle as one object with its SHA-256 checksum attached (a single `s3api put-object` with `--checksum-sha256` and `--if-none-match '*'`, because `aws s3 cp` splits large files and stores a different checksum), and runs the release document. It installs nothing.
+2. **Ask whether Check and the rehearsal passed:** unless the bundle is stored, the newest full run of `check.yml` on exactly that commit must have passed, and so must the last rehearsal of the server (`rehearse.yml`) up to it. It has no AWS sign-in, and may only read the repo and its runs.
+3. **Build:** read-only access to the repo and no AWS sign-in. It runs `npm ci --ignore-scripts` where the build allows, and makes one bundle: the arm64 server and front desk, and the page, about 50 MB.
+4. **Deploy:** signs in to AWS, uploads the bundle as one object with its SHA-256 checksum attached (a single `s3api put-object` with `--checksum-sha256` and `--if-none-match '*'`, because `aws s3 cp` splits large files and stores a different checksum), and runs the release document. It installs nothing.
+
+**What counts as passed** is decided by `.github/scripts/checked.mjs`, which has tests of its own:
+- Only a run from a push or started by hand counts. The weekly run looks only for vulnerabilities, and a pull request's run tests what a merge would give.
+- The newest one decides, by when it last started. So a failure after a pass refuses the commit, one that is still going has to be waited for, and a run that is started again counts from then.
+- **The rehearsal** takes about 20 minutes, so it runs only when the server's scripts, the front desk or the game server has changed. For any other commit the last one before it on `main` decides, so a failure holds up every later commit until it is cured or a new rehearsal passes. It is played on the last commit of a push. Release that one, and not one from the middle.
+- **A commit with no run:** a push that changes only documents or designs starts none, and a push of several commits tests only the last. The refusal gives the commands that start one. GitHub runs a workflow on a branch and not on a commit, so an older commit gets a branch of its own until its run has passed.
+- **A rollback asks nothing**, as long as the bundle is stored. It was stored only after its commit had passed here, or before this was asked (31 December 2026), and nobody but the owner can delete or replace it. Asking again could refuse the one good release on a bad day, when tests fail for a reason of their own or GitHub has deleted an old run. A rollback to a commit that was never stored is a new build, and has to pass like any other. There is no box to tick that skips the question.
+- **A release that failed halfway:** start a new one from the Release button. "Re-run failed jobs" in GitHub does not ask again, so it would miss a test that has failed since.
+
+**When Check fails for a reason outside the code.** `govulncheck` asks a live list, so a commit that passed yesterday can fail today. Take the first of these that works:
+1. Update Go or the package, if a cure is out.
+2. Go back to a stored bundle, if that is good enough for now.
+3. If a cure is out for neither and something worse has to be put right today, make an exception for that one notice, by its number, in the `vulnerabilities` job of `check.yml`. Every other notice must still fail; `govulncheck` has no setting for this, so read its `-format json` result. Write beside it why the game is safe enough meanwhile and the day it ends, have it reviewed, and put it on `main` with the urgent change. Check then has to pass as always. Take it out as soon as a cure is out.
 
 So a bad dependency cannot reach AWS from the build. It could still slip code into the bundle, but that code runs only as the unprivileged game user: the install script and service files come from the owner's stack, and nothing in a bundle runs as root. All actions are pinned to a full commit. **Write access to `main` still means control of the game.**
 
@@ -145,10 +159,10 @@ A full release goes like this:
 4. Switch, check again through the front desk, and move the `current` pointer in the bucket.
 5. Retire the old release. A table there that asks to play again is moved to the new release, under a new code. The old code goes on working: the older server sends whoever uses it to the new table, and once that one has closed, the newer server does.
 
-Every minute the server looks whether the retired release can close. It closes with its last room, or after 6 hours, and its players are told 10 minutes before. Whoever comes back or joins after that is told too. An abandoned room closes itself after 10 minutes.
+Every minute the server looks whether the retired release can close. It closes with its last room, or after 6 hours, and its players are told 10 minutes before. Whoever comes back or joins after that is told too. An abandoned room closes itself after 10 minutes, or 10 minutes after the end of a pause, which lasts 30 at most. It goes sooner if its creator's address has as many games open as it may and wants another: after 1 minute, or 5 during a pause.
 
 - **What still ends games:** force, the 6 hours, a reboot for an OS update after 14 nights put off, replacing the server, and a crash.
-- **Why only two:** memory. The micro has 1 GB, of which the system and its two agents need about 250 MB. Each game server may use 240 MB and the front desk 220 MB. Measured on a desktop, a player costs about 0.1 MB in the game server and 0.13 MB at the front desk, so the 1,200 players of two full releases need some 300 MB in all. The front desk lets in 1,500 sockets, about 200 MB, and answers 503 beyond that. A flood is therefore turned away, instead of using up the memory of the one program that every player depends on.
+- **Why only two:** memory. The micro has 1 GB, of which the system and its two agents need about 250 MB. Each game server may use 240 MB and the front desk 220 MB. Measured on a desktop, a player costs about 0.1 MB in the game server and 0.13 MB at the front desk, so the 1,200 players of two full releases need some 300 MB in all. The front desk lets in 1,500 sockets, about 200 MB, and answers 503 beyond that. A flood is therefore turned away, instead of using up the memory of the one program that every player depends on. People who stop reading cost more, but only for the 10 seconds until they are cut off, and no more the longer they take: the server keeps the state that is on its way to each of them, of up to 82 KB, and the newest one, which the whole table shares. With all 600 people in 100 full rooms stopped at once that came to about 100 MB (measured on 31 December 2026), or 1 MB a room.
 - **OS updates:** at first boot and nightly at 04:30, unless either release has a room or a connection open. A server that runs but does not answer counts as busy. The check is made again just before a reboot in case a game began during the update. A reboot that is put off is tried again the next night. The command is `dnf upgrade --releasever=latest`, then a reboot if needed. Without that flag each image is [locked to its own version](https://docs.aws.amazon.com/linux/al2023/ug/deterministic-upgrades-usage.html) and reports "Nothing to do". After 14 nights put off it goes ahead.
 - **Code updates:** Dependabot covers Go, npm and Actions. `govulncheck` runs with the tests and weekly on `main`. Aim to release a reachable high-severity fix within 7 days.
 
@@ -163,7 +177,7 @@ Every minute the server looks whether the retired release can close. It closes w
 | Server beyond repair, or zone lost | Owner flips `ActiveSubnet` |
 
 - **Heartbeat:** once a minute the server requests the public `https://<domain>/healthz` and logs the result, with the OS version and days since the last successful update. This tests DNS, certificate, CloudFront, origin key, front desk and current release together. It does not see a retired release that is in trouble; the watchdog does. Route 53 health checks would use 1.3 million requests a month, more than the plan's allowance.
-- **Logs:** each slot, the front desk and the scripts write to their own files, and the CloudWatch agent sends them on, kept 30 days. The copies on the server go within 30 days too, as the privacy page promises. They hold no personal data. The Free plan has no CloudFront access logs.
+- **Logs:** each slot, the front desk and the scripts write to their own files, and the CloudWatch agent sends them on, kept 30 days. The copies on the server go within 30 days too, as the privacy page promises. They hold no personal data. Besides the activity counts there is a line now and then with what the tables taught us: how many turns people took, the seconds those took in all, and how many chose each answer to the two questions after a game. The Free plan has no CloudFront access logs.
 - **London alarms, by email:** (1) no good heartbeat for 5 minutes, with [missing data treated as failure](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html) so a dead server still raises it; (2) players turned away because either release is full; (3) processor credits low while the processor is busy, as a new server starts with none; (4) no successful OS update for 16 days.
 - **us-east-1 alarms:** (5) over 3 GB, or (6) over 30,000 requests, in one hour through CloudFront; (7) over 10 GB in a day, for a slow leak that stays under the hourly line. AWS's own 50% email may come too late. All seven alarms fit the free allowance.
 
@@ -191,7 +205,7 @@ Every minute the server looks whether the retired release can close. It closes w
 The server rehearsal needs Docker and about 20 minutes. `rehearse.yml` runs it in GitHub when `infra/server/`, `infra/rehearsal/`, `game.yaml` or the front desk changes. No Dockerfile is needed for the game itself.
 
 ## 11. Build steps
-Steps 2 and 3 are done. Nothing from step 6 on has begun.
+The game has been live since December 2026, so these steps are kept as the record of how it was set up.
 
 | Step | How it is checked |
 | --- | --- |
@@ -230,7 +244,7 @@ Steps 2 and 3 are done. Nothing from step 6 on has begun.
 | Which email for the account, alerts and privacy page? | **Decided** for alerts: one on the game's own domain. It still works when the server is down, because Google handles the mail, but losing the domain or its DNS zone would silence it. The privacy page shows `hello@togoodwealth.com`, so that mailbox must exist before launch |
 | Who does the privacy page say runs the game? | **Decided:** Flynn Robinson, who makes things as FLYNNINC, which is not a registered business |
 | Fixed bill or fully private server? | **Decided:** fixed bill (design A), with the budget alert at $20 a month |
-| Who may release? | Only you, by button. On GitHub's free plan a private repository has no approval step or branch protection, so anyone with write access can release |
+| Who may release? | Only you, by button. Whoever has write access to the repository could press it, so nobody else has that |
 
 ## Other sources
 - CloudFront: [plan subscription](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-pricingplanmanager-subscription.html), [WebSockets](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.html), [edge function limits](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-function-restrictions-all.html), [address list](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html), [metrics](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/programming-cloudwatch-metrics.html), [pay-as-you-go prices](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/), [firewall prices](https://aws.amazon.com/waf/pricing/), [rate rules](https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html)

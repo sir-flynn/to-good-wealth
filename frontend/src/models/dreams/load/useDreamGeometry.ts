@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { reloadIfReplaced } from '../../../newRelease'
+import { keepAsking } from '../../../spare'
 import type { Detail } from '../../materials/solid'
 import { modelGeometry, type ModelGeometry } from '../../sculpt/model'
 import { createDreamCache, type Loan } from './dreamCache'
 import type { SculptureId } from './loadDream'
-import { persist } from './persist'
 import { buildPlinth } from './plinth'
 import { sculpt } from './workshop'
 
@@ -12,10 +11,31 @@ import { sculpt } from './workshop'
 const KEPT = 14
 /** How long a plot waits for somebody else to stop changing their mind. */
 const SETTLE_MS = 1_000
-/** By now it is worth asking whether the files have been replaced by a new release. */
-const SUSPICIOUS = 3
 
 const cache = createDreamCache(sculpt, KEPT)
+
+/** How many plots show each dream by now, in whatever detail. */
+const standing = new Map<SculptureId, number>()
+
+/** Whether somebody who comes closer to a dream finds it there: it stands already, or is ready to. */
+export const isThere = (dreamId: SculptureId, detail: Detail) => standing.has(dreamId) || cache.has(dreamId, detail)
+
+/** Has a dream made, and kept for whoever shows it. Returns how to stop asking. */
+export function fetchDream(dreamId: SculptureId, detail: Detail, onThere: () => void): () => void {
+  let loan: Loan | undefined
+  const giveBack = () => {
+    loan?.giveBack()
+    loan = undefined
+  }
+  const stop = keepAsking('dreams', async () => {
+    giveBack()
+    await (loan = cache.borrow(dreamId, detail)).model
+  }, onThere)
+  return () => {
+    stop()
+    giveBack()
+  }
+}
 
 /** `shown` is the dream that `model` is of, which lags behind the one asked for. Undefined until the first arrives. */
 interface Ready { shown?: SculptureId | null; model: ModelGeometry | null; loan?: Loan }
@@ -52,10 +72,7 @@ export function useDreamGeometry(dreamId: SculptureId | null, detail: Detail, ne
       }
     }
     const start = () => {
-      stop = persist(attempt, (failures) => {
-        setReady((last) => (last.shown === dreamId ? last : barePlinth()))
-        if (failures === SUSPICIOUS) void reloadIfReplaced()
-      })
+      stop = keepAsking('dreams', attempt, () => {}, () => setReady((last) => (last.shown === dreamId ? last : barePlinth())))
     }
     const settled = near || !shown.current || shown.current === dreamId || cache.has(dreamId, detail)
     const timer = setTimeout(start, settled ? 0 : SETTLE_MS)
@@ -68,5 +85,15 @@ export function useDreamGeometry(dreamId: SculptureId | null, detail: Detail, ne
   }, [dreamId, detail, near])
 
   useEffect(() => () => ready.loan?.giveBack(), [ready])
+  useEffect(() => {
+    const { shown: here } = ready
+    if (!here) return
+    standing.set(here, (standing.get(here) ?? 0) + 1)
+    return () => {
+      const left = standing.get(here)! - 1
+      if (left) standing.set(here, left)
+      else standing.delete(here)
+    }
+  }, [ready])
   return ready
 }

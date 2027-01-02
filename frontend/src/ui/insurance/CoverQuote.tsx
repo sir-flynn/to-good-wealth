@@ -4,7 +4,7 @@ import { BuyButton } from '../afford/BuyButton'
 import { CashAgainst } from '../afford/CashAgainst'
 import { FactList } from '../common/FactList'
 import text from '../common/text.module.css'
-import { quoteFacts, withoutCover } from '../logic/insurance'
+import { coverWorth, quoteFacts } from '../logic/insurance'
 import type { ActionSender } from '../turn/useAction'
 import styles from './Insurance.module.css'
 
@@ -16,9 +16,10 @@ export function CoverQuote({ quote, me, open, act, busy }: Props) {
   const short = quote.premium - spare
   return (
     <div className={styles.cover}>
+      <p><strong>{coverWorth(quote, me)}</strong></p>
       <p><strong>{quote.name}.</strong> {quote.about} <span className={text.quiet}>{quote.print}</span></p>
       <FactList facts={quoteFacts(quote)} />
-      <p className={text.body}>{withoutCover(quote, me)} Rolling turns it down.</p>
+      <p className={text.quiet}>Rolling turns it down.</p>
       {open && short > 0 && (
         <>
           <CashAgainst has={`Each payday leaves you ${money(spare)}`} have={spare} need={quote.premium} />

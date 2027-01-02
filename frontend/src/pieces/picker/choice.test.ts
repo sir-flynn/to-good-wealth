@@ -1,6 +1,22 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { COLOURS } from '../../net/protocol'
-import { surprise } from './choice'
+import { recall, remember, surprise } from './choice'
+
+describe('the last choice', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is only what the player changed, not what they were dealt', () => {
+    const kept = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) })
+    const [usual, dealt, other] = COLOURS
+    remember({ piece: 'jet', colour: usual }, { piece: 'horse', colour: dealt })
+    expect(recall()).toEqual({ piece: 'jet', colour: usual })
+    remember({ piece: 'swan-pedalo', colour: dealt }, { piece: 'jet', colour: dealt }) // somebody else had the usual colour
+    expect(recall()).toEqual({ piece: 'swan-pedalo', colour: usual })
+    remember({ piece: 'piano', colour: other }, { piece: 'piano', colour: dealt })
+    expect(recall()).toEqual({ piece: 'swan-pedalo', colour: other })
+  })
+})
 
 describe('surprise', () => {
   const current = { piece: 'horse', colour: COLOURS[0] } as const

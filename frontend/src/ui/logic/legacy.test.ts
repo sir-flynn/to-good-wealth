@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 import type { Craze, Legacy } from '../../net/protocol'
-import { forTheBuyer, forTheRest } from './dreamNews'
-import { scoreLine } from './fame'
+import { forTheRest } from './dreamNews'
+import { sourcesOf } from './points'
 import { fameStory, legacyStory, newLegacy } from './legacy'
-import { card, player, stamps, state } from './testState'
+import { card, player, race, score, state } from './testState'
 
 const legacy: Legacy = { name: 'The Plain Bill', line: 'What you owe, on one side of paper.', by: 'Bea', byId: 'bea', colour: '', turn: 5, worth: 7000, saved: 4310 }
 const [me, bea] = [player(), player({ id: 'bea', name: 'Bea' })]
@@ -38,17 +38,15 @@ test('the last screen tells how it went, whoever won and whoever has left', () =
 })
 
 test('the points for it are named', () => {
-  const score = { playerId: 'bea', name: 'Bea', freedom: 20, dream: 0, stamps: 0, reputation: 0, lasting: 15, total: 35 }
-  expect(scoreLine(score, state([me, bea], { legacy }))).toBe('20 for leaving The Grind and 15 for the Plain Bill')
+  const named = sourcesOf(score('bea', 'Bea', { freedom: 10, lasting: 5, total: 15 })).map(({ name, points }) => `${name} ${points}`)
+  expect(named).toEqual(['Freedom 10', 'Built for everybody 5'])
 })
 
-test('saying nothing is remembered on the day of the dream', () => {
-  const closing = { least: 8, most: 14, worth: { freedom: 20, stamp: 3, reputation: 40 } }
-  const score = { name: '', freedom: 20, dream: 0, dreamWorth: 70, stamps: 24, reputation: 30, total: 74 }
-  const scores = [{ ...score, playerId: 'me' }, { ...score, playerId: 'bea' }]
-  const silent = player({ ring: 'outer', cash: 7_000_000, stamps: stamps(8), craze: craze({ ended: 'silent', mark: 10 }) })
+test('somebody who said nothing is promised no points for a name on the day they leave The Grind', () => {
+  const scores = [score('me', ''), score('bea', '')]
+  const silent = player({ craze: craze({ ended: 'silent', mark: 10 }) })
   const said = (facts: { words: string }[]) => facts.map(({ words }) => words).join(' ')
-  expect(said(forTheRest(state([silent, bea], { closing, scores }), silent, bea))).toContain('and 30 for reputation.')
-  const buyer = { ...silent, fame: { reputation: 30, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [] } }
-  expect(said(forTheBuyer(state([buyer, bea], { closing, scores }), buyer))).toContain('Saying nothing about that bad offer cost you 10.')
+  const words = said(forTheRest(state([silent, bea], { race: race(), closing: { left: 11 }, scores }), silent, bea))
+  expect(words).toContain('Leave The Grind.')
+  expect(words).not.toContain('reputation')
 })

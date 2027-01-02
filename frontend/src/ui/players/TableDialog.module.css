@@ -1,0 +1,44 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flag {
+  position: absolute;
+  top: calc(15px + var(--safe-top));
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 18px/24px var(--krona);
+}
+
+.flag svg {
+  color: var(--lamplight);
+}
+
+.race.race {
+  min-height: 52px;
+  border: 2px solid var(--plaster);
+  background: var(--dusk);
+}
+
+:global([data-form='side']) .flag {
+  top: calc(36px + var(--safe-top));
+  right: auto;
+  left: 14px;
+}
+
+:global([data-form='side']) .race.race {
+  min-height: 46px;
+}
+
+/* From the place card down to what hangs under it. */
+.neck {
+  position: absolute;
+  bottom: 100%;
+  height: 6px;
+  border-left: 8px solid;
+  background: var(--dusk);
+}

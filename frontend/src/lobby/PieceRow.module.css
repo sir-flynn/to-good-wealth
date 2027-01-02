@@ -1,0 +1,69 @@
+.piece {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.picture {
+  flex: none;
+  width: 64px;
+  height: 52px;
+  overflow: hidden;
+  background: var(--plum);
+}
+
+.canvas {
+  display: block;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  line-height: 22px;
+}
+
+.words > span {
+  display: block;
+}
+
+.label {
+  color: var(--quiet);
+}
+
+.name {
+  font-weight: 700;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 1px solid var(--quiet);
+  vertical-align: -1px;
+}
+
+.piece .change {
+  flex: none;
+  min-height: 48px;
+  border-width: 2px;
+  font-weight: 700;
+}
+
+@media (orientation: portrait), (max-width: 959px), (max-height: 559px) {
+  .piece {
+    gap: 10px;
+  }
+
+  .picture {
+    width: 52px;
+  }
+
+  .piece .change {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+}

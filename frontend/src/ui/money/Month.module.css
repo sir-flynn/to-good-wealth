@@ -1,0 +1,215 @@
+.month {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 16px;
+}
+
+.comes,
+.goes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comes {
+  flex: none;
+  width: 164px;
+}
+
+.goes {
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  color: var(--quiet);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+/* Its columns are too narrow for a paragraph. */
+.month [role='tooltip'] {
+  width: 280px;
+}
+
+.beside {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 180px;
+}
+
+.goes .beside,
+.payday {
+  gap: 16px;
+}
+
+.stack {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  width: 64px;
+}
+
+.stack > i {
+  min-height: 2px;
+  flex-basis: 0;
+}
+
+.stack > .rest {
+  min-height: 0;
+}
+
+/* What is at the top of the bar stands at the top, and what is at its foot at the foot. */
+.sources {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sources,
+.legend {
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.sources .amount {
+  display: block;
+}
+
+.told {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.legend {
+  display: grid;
+  gap: 4px;
+}
+
+.legend > li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding-left: 22px;
+}
+
+.legend > li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--part);
+}
+
+.legend > li > span:first-child {
+  flex: 1;
+  min-width: min-content;
+}
+
+.amount {
+  flex: none;
+}
+
+.legend small,
+.sources small {
+  flex: 0 0 100%;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.left {
+  margin-top: auto;
+}
+
+.payday {
+  min-height: 110px;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .keeps {
+  font-size: 15px;
+}
+
+.keeps {
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.income {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 2px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
+/* As the drawings have it, where there is the height and there are few enough. */
+@media (min-height: 740px) and (min-width: 1264px) {
+  .month .legend:not(:has(> :nth-child(6))) {
+    gap: 12px;
+  }
+}
+
+:global([data-form='upright']) .month {
+  gap: 10px;
+}
+
+:global([data-form='upright']) .comes {
+  width: 130px;
+}
+
+:global([data-form='upright']) .stack {
+  width: 46px;
+}
+
+:global([data-form='upright']) :is(.beside, .payday) {
+  gap: 10px;
+}
+
+:global([data-form='side']) .comes {
+  width: 128px;
+}
+
+:global([data-form='side']) .beside {
+  min-height: 150px;
+}
+
+@media (max-width: 1263px) {
+  :global([data-form='laptop']) .comes {
+    width: 144px;
+  }
+
+  :global([data-form='laptop']) .stack {
+    width: 56px;
+  }
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .month :is(.legend, .sources) {
+  font-size: 15px;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .legend > li {
+  padding-left: 18px;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .legend > li::before {
+  width: 10px;
+  height: 10px;
+}
+
+:global([data-form='side']) .stack {
+  width: 36px;
+}

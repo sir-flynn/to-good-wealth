@@ -1,0 +1,55 @@
+# Bakes the maps of chosen places on GitHub's machine, to see that anybody can make them again from the open sources. Started by hand.
+# It holds no secrets and may write nowhere. Its files are thrown away: this repository is public, so keeping them as artifacts
+# would publish them, which is for the owner to decide. GitHub offers it only once this file is on the main branch. The places round
+# Gleneagles, which are all of Britain and Denmark, cannot be made here, as it does not fetch the maps of Gleneagles: it says so at once.
+name: Bake
+
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: Places from frontend/world/sites.json, with spaces between
+        required: true
+        default: seven-wonders
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bake # one at a time, out of politeness to the servers that we ask
+
+jobs:
+  bake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SITES: ${{ inputs.sites }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts
+        working-directory: frontend/tools/world/bake
+      - name: Take only names that could be places
+        run: '[[ "$SITES" =~ ^[a-z0-9][a-z0-9-]*(\ [a-z0-9][a-z0-9-]*)*$ ]]'
+      - name: See that they need no map made elsewhere
+        run: |
+          read -ra sites <<< "$SITES"
+          node tools/world/bake/bake.mjs ready -- "${sites[@]}"
+      - name: Download, gather and make
+        run: |
+          read -ra sites <<< "$SITES"
+          for job in outlines pins gather make; do
+            node tools/world/bake/bake.mjs "$job" --to "$RUNNER_TEMP/places" -- "${sites[@]}"
+          done
+      - name: Say what was made
+        run: ls -l "$RUNNER_TEMP/places/made"

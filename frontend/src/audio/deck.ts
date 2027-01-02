@@ -1,8 +1,8 @@
 import type { Graph } from './graph'
 import { fileUrl } from './manifest'
 
-/** A tenth of a second of nothing, for unlocking the element on iOS. */
-const SILENCE = `data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAAC${'AgI'.repeat(355)}`
+/** A tenth of a second of nothing, for unlocking the element on iOS and waking the sound device. */
+export const SILENCE = `data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAAC${'AgI'.repeat(355)}`
 
 /** One streamed music player. Two of them make a crossfade. */
 export class Deck {

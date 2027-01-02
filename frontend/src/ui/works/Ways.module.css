@@ -1,0 +1,42 @@
+.ways {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ways button {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.fact,
+.gives,
+.harm {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.fact {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+strong.fact {
+  font-weight: 600;
+}
+
+.harm {
+  color: var(--note);
+}

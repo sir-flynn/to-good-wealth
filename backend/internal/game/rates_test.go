@@ -179,6 +179,7 @@ func TestRematchForgetsTheBank(t *testing.T) {
 	rateBecomes(g, topRate)
 	g.state.Phase = phaseOver
 	must(t, g.Rematch("p0"))
+	everybodyReady(t, g)
 	must(t, g.Start("p0"))
 	equal(t, "rate", g.state.Rates.Base, startRate)
 	checkRates(t, g)
@@ -262,6 +263,7 @@ func freshStarts(t *testing.T, seed uint64, frozen bool) (host, bots int) {
 }
 
 func TestMovingRatesDoNotTrapAnybody(t *testing.T) {
+	t.Parallel()
 	const games = 200
 	counts := map[bool][2]int{}
 	for _, frozen := range []bool{true, false} {

@@ -25,23 +25,35 @@ func (g *Game) roll(p *Player, count int) error {
 		}
 		return refuse("roll between %d and %d dice this turn", low, high)
 	}
+	if g.caseToAnswer(p) != nil {
+		return refuse("answer the case first, and then you can roll")
+	}
 	if p.BoostTurns > 0 {
 		p.BoostTurns--
 	}
-	g.passOnQuote(p)
+	g.setOff(p)
 	dice, total := make([]int, count), 0
 	for i := range dice {
 		dice[i] = g.rng.IntN(6) + 1
 		total += dice[i]
 	}
 	throw := &Roll{Seq: g.nextID(), PlayerID: p.ID, Dice: dice, Ring: p.Ring, From: p.Pos}
-	g.state.LastRoll = throw
+	g.state.LastRoll, p.Rolled = throw, g.state.TurnNo
 	g.log(p.ID, fmt.Sprintf("%s rolled %d.", p.Name, total))
 	if p.Ring == ringInner {
+		p.sinceTreat++
 		g.moveInner(p, total)
 	} else {
 		g.moveOuter(p, total)
 	}
 	throw.To = p.Pos
 	return nil
+}
+
+// setOff puts away whatever a player could have settled or read before this move.
+func (g *Game) setOff(p *Player) {
+	g.passGrounds(p)
+	p.readPost()
+	g.passOnQuote(p)
+	g.returnUnopened(p)
 }

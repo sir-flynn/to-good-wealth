@@ -21,7 +21,7 @@ func TestEscapeAtStartOfTurn(t *testing.T) {
 	equal(t, "position", p.Pos, 0)
 	equal(t, "income", p.OuterIncome, 200_100)
 	equal(t, "cash", p.Cash, 205_100)
-	equal(t, "holdings", len(p.Holdings), 0)
+	equal(t, "holdings come too", len(p.Holdings), 1)
 	equal(t, "stamps carry over", len(p.Stamps), 1)
 	equal(t, "escaped this turn", p.EscapedTurn, g.state.TurnNo)
 	refused(t, g.Apply(p.ID, Action{Type: "roll", Dice: 1}))
@@ -123,7 +123,10 @@ func TestDreamStop(t *testing.T) {
 			equal(t, "card", g.state.Card.Kind, kindDream)
 			err := g.Apply(p.ID, Action{Type: "buy"})
 			if !tc.legal {
-				refused(t, err)
+				must(t, err)
+				equal(t, "only reserved", p.Reserved, d.Price/10)
+				equal(t, "and not theirs", p.hasDream(), false)
+				refused(t, g.Apply(p.ID, Action{Type: "buy"}))
 				return
 			}
 			must(t, err)
@@ -141,8 +144,8 @@ func TestOnlyYourOwnDream(t *testing.T) {
 	fillPassport(p, 20)
 	p.Pos = slices.IndexFunc(g.state.Outer, func(s Space) bool {
 		return s.Kind == kindDream && s.DreamID != p.DreamID
-	}) - 1
-	g.moveOuter(p, 1)
+	})
+	g.landDream(p, &g.state.Outer[p.Pos])
 	refused(t, g.Apply(p.ID, Action{Type: "buy"}))
 }
 

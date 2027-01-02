@@ -1,0 +1,115 @@
+/* Under the mark at the edge of a wide window, as the place cards stand beside it. */
+.column {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  pointer-events: auto;
+}
+
+/* Behind the mark as well, so that they are one piece, which hangs from the edge as the cards do. */
+.column::before {
+  content: '';
+  position: absolute;
+  inset: -66px 0 100%;
+  z-index: -1;
+  background: var(--ground);
+}
+
+.column button,
+.row button,
+.turn {
+  position: relative;
+  height: 44px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-left: 6px solid transparent;
+  background: var(--ground);
+  color: var(--words);
+  font: 500 14px/16px var(--albert);
+  text-align: left;
+  cursor: pointer;
+}
+
+.column button:hover,
+.row button:hover,
+.turn:hover {
+  background: var(--press);
+}
+
+/* Where the camera is. */
+.column [aria-current],
+.row [aria-current] {
+  border-left-color: var(--plaster);
+  background: var(--press);
+  font-weight: 700;
+}
+
+.column [aria-disabled],
+.row [aria-disabled] {
+  color: var(--quiet);
+  cursor: not-allowed;
+}
+
+.column button[data-loud],
+.turn[data-loud] {
+  background: var(--lamplight);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+:is(.column, .row) button:focus-visible,
+.turn:focus-visible {
+  outline-offset: -4px;
+}
+
+.why {
+  margin: 0;
+  padding: 0 6px 10px 14px;
+  color: var(--quiet);
+  font: 500 14px/16px var(--albert);
+  overflow-wrap: anywhere;
+}
+
+.small {
+  display: contents;
+}
+
+/* On a phone it is a part of the corner, with the others beside it or under it. */
+.turn {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+}
+
+/* As high as the row it stands in, and joined to the corner. */
+:global([data-form='side']) .turn {
+  box-shadow: 0 -4px 0 var(--ground), 4px 0 0 var(--ground);
+}
+
+:global([data-form='side']) .turn[data-loud] {
+  box-shadow: 0 -4px 0 var(--lamplight);
+}
+
+.row {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--ground);
+  pointer-events: auto;
+}
+
+.row button {
+  width: 92px;
+}
+
+.row .why {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  padding-block: 4px 8px;
+}

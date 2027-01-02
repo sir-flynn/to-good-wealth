@@ -1,0 +1,124 @@
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 22px;
+}
+
+.made {
+  font-weight: 600;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin-top: 6px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.parts li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.parts i {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-right: 3px;
+}
+
+.parts i:not([style]) {
+  border: 1.5px dashed var(--quiet);
+}
+
+.none {
+  color: var(--quiet);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  margin: -11px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--note);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.more[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.moments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 2px;
+}
+
+.moments li {
+  overflow-wrap: anywhere;
+}
+
+.moments li > span:first-child {
+  margin-right: 2px;
+  color: var(--quiet);
+}
+
+.rest {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rest[hidden] {
+  display: none;
+}
+
+.later {
+  padding-left: 12px;
+  border-left: 4px solid color-mix(in srgb, var(--own, var(--mauve)) 82%, var(--ink));
+}
+
+.later p:first-child {
+  color: var(--quiet);
+}
+
+.later p + p {
+  margin-top: 3px;
+}
+
+@container (max-width: 400px) {
+  .parts {
+    gap: 0 16px;
+  }
+}

@@ -1,0 +1,51 @@
+.how {
+  display: block;
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.line {
+  display: contents;
+}
+
+/* The words keep to the line of their button on a phone, over two lines if they must. */
+.line.line > div > p {
+  flex-basis: 120px;
+}
+
+/* Clear of the ways to look, which stand at the end of it. */
+:global([data-form='side']) .line.line > div {
+  padding-right: 212px;
+}
+
+/* Empty but for its buttons, so a hand between them turns the board. */
+.foot {
+  position: absolute;
+  display: flex;
+  flex-flow: row wrap-reverse;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.foot > * {
+  pointer-events: auto;
+}
+
+.fold {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--ground);
+  color: var(--words);
+  cursor: pointer;
+}
+
+.fold:hover {
+  color: var(--note);
+}

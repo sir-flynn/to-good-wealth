@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { defaultChoices } from './defaults'
-import { guessLevel, highestLevel, isCramped, type Device } from './device'
+import { defaultChoices, knownVisits } from './defaults'
+import { chipFor, guessLevel, highestLevel, isCramped, type Device } from './device'
+import { withLightMaps } from './compact'
+import { PRESETS } from './quality'
 import { Governor } from './governor'
 import type { Level } from './levels'
 import { RenderScale } from './renderScale'
 import { leaveTopLevel, setAutoLevel, useSettings } from './store'
 
 const laptop: Device = { renderer: '', cores: 8, memory: 8, touch: false, pixels: 1920 * 1080 }
+
+it('asks for the strongest graphics chip only for somebody who chose the top level', () => {
+  expect(chipFor('ultra')).toBe('high-performance')
+  for (const chosen of ['auto', 'low', 'medium', 'high'] as const) expect(chipFor(chosen)).toBe('default')
+})
 
 describe('guessLevel', () => {
   it.each<[string, Partial<Device>, Level]>([
@@ -144,4 +151,14 @@ describe('store', () => {
   it('starts calm for reduced motion', () => {
     expect(defaultChoices(true)).toMatchObject({ sky: 'dusk', weather: false, reducedMotion: true })
   })
+})
+
+it('has fine maps from the medium level up, and light ones where memory is short', () => {
+  expect((['low', 'medium', 'high', 'ultra'] as const).map((level) => PRESETS[level].maps)).toEqual(['light', 'fine', 'fine', 'fine'])
+  expect(withLightMaps(PRESETS.high)).toEqual({ ...PRESETS.high, maps: 'light', place: 'phone' })
+})
+
+it('goes to see what it would by default when what was kept about the towns means nothing', () => {
+  expect(['mine', 'none', 'all'].map(knownVisits)).toEqual(['mine', 'none', 'all'])
+  expect(['some', null, 3, undefined].map(knownVisits)).toEqual(['all', 'all', 'all', 'all'])
 })

@@ -3,6 +3,8 @@ const PAUSE_MS = 60_000
 const MOST_RELOADS = 2
 const ASK_AGAIN_MS = 3_000
 const GO_AHEAD_MS = 3_000
+const LOOK_AGAIN_MS = 500
+const QUIET_MS = 5_000
 const ENTRY = /<script type="module"[^>]* src="([^"]+)"/
 
 let reloading = false
@@ -10,8 +12,18 @@ let reloading = false
 /** True once this page is on its way out, though it runs on until the next one arrives. */
 export const isReloading = () => reloading
 
+/** From here on nothing can be opened, as it would only vanish. */
+function shut() {
+  const swallow = (event: Event) => {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  for (const kind of ['pointerdown', 'click', 'keydown']) window.addEventListener(kind, swallow, { capture: true })
+}
+
 function goAgain() {
   reloading = true
+  shut()
   location.reload()
 }
 
@@ -81,13 +93,36 @@ export async function reloadIfReplaced(prepare?: () => boolean) {
   if (latest && running && latest !== running) reload(latest, prepare)
 }
 
-/** Part of the page itself is missing, which only a reload can mend. Waits for the server, so as not to land on an error page. */
-async function mend() {
-  for (let pause = ASK_AGAIN_MS; ; pause = Math.min(pause * 2, PAUSE_MS)) {
-    const latest = await latestEntry()
-    if (latest && reload(latest)) return
-    await new Promise((resolve) => setTimeout(resolve, pause))
+/**
+ * Whether a reload would take something from the player: a sheet they are reading, a card or a turn of their own, an offer half made, which only this
+ * page knows, or somebody else's move that they are watching.
+ */
+const isBusy = () => document.querySelector('dialog[open], [data-yours], [data-going]') !== null
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Until nothing has gone on for a while. Somebody who has just closed a sheet is about to do something else. */
+async function quiet() {
+  for (let since = Date.now(); Date.now() - since < QUIET_MS;) {
+    await wait(LOOK_AGAIN_MS)
+    if (isBusy()) since = Date.now()
   }
 }
 
-export const mendMissingParts = () => window.addEventListener('vite:preloadError', () => void mend(), { once: true })
+let mending = false
+
+/**
+ * A part is missing without which nobody can play, and only a reload can mend that. Waits for the server, so as not to land on an error page, and
+ * until the player is not busy. Nothing that the game can do without may ask for this: see spare.ts.
+ */
+export async function mendPage() {
+  if (mending) return
+  mending = true
+  for (let pause = ASK_AGAIN_MS; ; pause = Math.min(pause * 2, PAUSE_MS)) {
+    await quiet()
+    const latest = await latestEntry()
+    if (latest && reload(latest, () => !isBusy())) break
+    await wait(pause)
+  }
+  mending = false
+}

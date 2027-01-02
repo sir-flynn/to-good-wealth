@@ -1,9 +1,16 @@
 .decision.decision {
-  display: block;
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
   width: 100%;
   min-height: 44px;
   padding: 5px 12px 6px;
   text-align: left;
+}
+
+.told {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .title,
@@ -11,16 +18,32 @@
   display: block;
 }
 
-.sheet {
-  --edge: calc(28px + var(--safe-bottom)); /* what the dialog keeps below, which its final buttons reach over */
-
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .detail {
   color: var(--soft);
   font-size: 14px;
   font-weight: 400;
+}
+
+/* The square for what has not been opened yet, as on the things. */
+.mark {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  width: 9px;
+  height: 9px;
+  margin-top: 7px;
+}
+
+.mark > i {
+  position: static;
+  display: block;
+}
+
+/* A phone has room for one line of each slip. The rest of it is on its card. */
+:is(:global([data-form='upright']), :global([data-form='side'])) .detail:not(:only-child) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

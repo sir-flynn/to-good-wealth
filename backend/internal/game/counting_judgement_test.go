@@ -9,7 +9,7 @@ import (
 
 const judgementGames = 12_000 // fewer leave the closest of these to luck
 
-func dearest(g *Game, p *Player) int {
+func dearestAnswer(g *Game, p *Player) int {
 	costs, best := g.state.Card.Publicity.Costs, 0
 	for i, c := range costs {
 		if c <= p.Cash && (costs[best] > p.Cash || c > costs[best]) {
@@ -53,7 +53,7 @@ func TestReadingAndPreparingPay(t *testing.T) {
 		{name: "as a bot"},
 		{name: "reads well", problem: func(g *Game, p *Player) int { return g.bestAnswer(p, p.Cash) }},
 		{name: "always free", problem: free},
-		{name: "always the dearest", problem: dearest},
+		{name: "always the dearest", problem: dearestAnswer},
 		{name: "prepared", prepare: prepared(true)},
 		{name: "unprepared", prepare: prepared(false)},
 		{name: "reads letters", letter: readLetter},

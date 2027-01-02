@@ -1,0 +1,5 @@
+.mark {
+  position: relative; /* what its hidden words hang from */
+  flex: none;
+  color: var(--honour, var(--lamplight));
+}

@@ -1,0 +1,24 @@
+.buys,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.buys li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.35;
+}
+
+.buys li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.points {
+  flex: none;
+  color: var(--note);
+  font-weight: 700;
+}

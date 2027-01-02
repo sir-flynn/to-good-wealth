@@ -26,6 +26,7 @@ func (g *Game) AddPlayer(id, name string, bot bool) error {
 	if g.state.HostID == "" && !bot {
 		g.state.HostID = id
 	}
+	g.plant()
 	return nil
 }
 
@@ -76,6 +77,16 @@ func (g *Game) SetPiece(id, piece, colour string) error {
 	return nil
 }
 
+// SetReady notes that a person has finished choosing, or has not after all. Lobby only.
+func (g *Game) SetReady(id string, on bool) error {
+	p, err := g.lobbyPlayer(id)
+	if err != nil {
+		return err
+	}
+	p.Ready = on
+	return nil
+}
+
 func (g *Game) lobbyPlayer(id string) (*Player, error) {
 	p := g.player(id)
 	if p == nil {
@@ -94,24 +105,42 @@ func (g *Game) RemovePlayer(id string) {
 		return
 	}
 	s := &g.state
+	g.told.newMove()
 	leaver := s.Players[i]
 	s.Players = slices.Delete(s.Players, i, i+1)
 	g.freeStakes(id)
+	g.forgetGiver(id)
 	if s.HostID == id {
 		g.passHost()
 	}
 	if s.LastRoll != nil && s.LastRoll.PlayerID == id {
 		s.LastRoll = nil
 	}
-	if !g.inPlay() {
+	if s.Phase == phaseLobby {
+		g.plant()
 		return
 	}
+	g.leaveContract(id)
+	g.leaveCourt(id) // even once the game is over, since the table may play on
+	for _, gr := range leaver.Grounds {
+		delete(g.court.facts, gr.ID)
+	}
+	if s.Phase == phaseOver {
+		g.lookedAway(id)
+		return
+	}
+	g.noteLeaver(leaver)
 	g.log("", fmt.Sprintf("%s has left the game.", leaver.Name))
 	switch {
 	case len(s.Players) == 0:
 		s.Phase, s.TurnID, s.Card, s.Waiting = phaseOver, "", nil, []string{}
+	case g.lastQuestion():
+		if s.TurnID == id {
+			s.TurnID = s.Players[0].ID // there are no more turns, but every page looks for whoever has it
+		}
+		g.stopWaitingFor(id)
 	case s.TurnID == id:
-		g.handOver(i, i == 0) // their round had already begun
+		g.handOver(i, i == 0, false) // their round had already begun
 	case s.Phase == phaseCard:
 		g.stopWaitingFor(id)
 	}

@@ -8,7 +8,7 @@
 
 <p align="center">
   Two to six players, or just you and some bots.<br>
-  Free, in the browser, on a laptop or a phone. No account needed.<br>
+  Free, in the browser, on a laptop or a phone.<br>
   New to it? <a href="https://togoodwealth.com/about">Watch how it works</a>, on the board itself, in a little over a minute.
 </p>
 
@@ -23,7 +23,8 @@
 ---
 
 You start in **The Grind**: a salary, some loans and not much left on payday. Build enough income to leave it, and you reach
-**The Good Life**. Then buy your dream.
+**The Good Life**. Then buy your dream, and race the others
+to a flag.
 
 There is one catch. Money alone does not win. You also need a passport full of stamps from places worth going, so somebody who only
 ever saved will lose to somebody who also went out for dinner.
@@ -44,7 +45,9 @@ ever saved will lose to somebody who also went out for dinner.
    We named them because we like them. None is connected with the game or endorses it, and every price and offer is invented.
 4. **Live The Good Life.** Bigger money, bigger problems, and your dream waiting across the water.
 5. **Look after your name.** Once you have your dream, people know who you are. While the others catch up, you face interviews, leaks, awards and your own family.
-   How you played decides what sort of public figure you are. Most points wins.
+   How you played decides what sort of public figure you are.
+6. **Race to the flag.** Freedom, your dream, what you built and your good name all bring points, and everybody can see everybody's. Once somebody reaches
+   the flag there is a last lap, with one more turn each. Then any secrets come out, and there is a podium, and a look at how it all turned out ten years on. Most points wins.
 
 ## What you pick up along the way
 
@@ -54,9 +57,10 @@ Every lesson is a decision with your own money on the table. Afterwards, the gam
 
 | | You decide | You learn |
 | --- | --- | --- |
-| **Investor reports** | Hold, sell or buy more | A headline moves the price. The figures under it matter more |
+| **The stock market** | Hold, sell or buy more | A headline moves the price. The figures under it matter more |
 | **Haggling** | How low to offer | Everything has a lowest price, and pushing too hard can lose it |
 | **Scams** | Trust a stranger, or check first | One warning sign settles nothing. Several do |
+| **Letters about tax** | Pay, ask for time, or bin a false one | A seal can be copied. Read the words |
 | **Insurance** | Which risks to cover | What you could pay for yourself may not need a policy |
 | **Interest rates** | Fix, or stay variable | What a forecast is worth, and what certainty costs |
 | **Borrowing** | How much, and from whom | A loan you cannot carry each month is paid for out of your savings, while they last |
@@ -116,7 +120,7 @@ If the phone cannot connect, let port 8080 through the computer's firewall.
 | [`frontend/`](frontend/README.md) | React and three.js. Every building, boat and playing piece is modelled in code |
 | [`backend/`](backend/README.md) | One Go program that holds the rules, the bots and every game in memory |
 | [`infra/`](infra/README.md) | The AWS hosting behind [togoodwealth.com](https://togoodwealth.com), as CloudFormation. The reasons are in [docs/HOSTING.md](docs/HOSTING.md) |
-| [`docs/`](docs) | [Rules](docs/RULES.md) and [design direction](docs/DESIGN.md) |
+| [`docs/`](docs) | [Rules](docs/RULES.md), [design direction](docs/DESIGN.md), and [how to build a place](docs/PLACES.md) |
 
 The balance is tested by bots: they play 600 whole games at each table size, and the test fails if any price of dream wins too often.
 
@@ -139,6 +143,8 @@ Settings such as `PORT` are listed in the [backend README](backend/README.md#run
 cd backend && go vet ./... && go test ./internal/game && go test -race ./...
 cd frontend && npm run typecheck && npm test
 cd frontend && npx playwright install chromium-headless-shell && npm run smoke    # a short game in a real browser
+cd frontend && npm run smoke:phones    # a whole game between two people on phones, by touch alone
+cd frontend && npx playwright install firefox webkit && SMOKE_BROWSER=webkit npm run smoke:bots    # the same for others, against a bot, on three screens
 ```
 
 </details>
@@ -152,7 +158,7 @@ The places come from a Google map. Export it as KML, then:
 scripts/import_places.py --exclude private-places.txt map.kml > backend/internal/game/content/places.json
 ```
 
-List any place that should stay private in `private-places.txt`, one name to a line; git ignores that file. Rebuild both halves afterwards: the server deals the places and the globe pins them.
+List any place that should stay private in `private-places.txt`, one name to a line, with a latitude and a longitude behind it if you like; git ignores that file. Rebuild both halves afterwards: the server deals the places and the globe pins them.
 
 </details>
 

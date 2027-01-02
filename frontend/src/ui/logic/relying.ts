@@ -1,6 +1,6 @@
 import { shortMoney } from '../../net/money'
 import type { GameState, Player, Relying } from '../../net/protocol'
-import { turnsLeft } from './closing'
+import { rollsLeft } from './closing'
 
 const SIZES = ['no trouble', 'small', 'large', 'very large']
 
@@ -33,7 +33,7 @@ export function whenNext(state: GameState, player: Player): string | null {
   if (!next || next.in === 0) return null
   const playing = state.turnId === player.id
   const rolling = playing && state.phase === 'roll'
-  if (next.in > turnsLeft(state, player) - (playing && !rolling ? 1 : 0)) return null
+  if (next.in > rollsLeft(state, player)) return null
   const turns = next.in - (rolling ? 1 : 0)
   return turns === 0 ? 'this turn' : turns === 1 ? 'next turn' : `in ${turns} turns`
 }
@@ -47,12 +47,14 @@ export function nextInLine(state: GameState, player: Player): { when: string; wh
   return when ? { when: `Next problem, ${when}`, who: named(next) } : null
 }
 
+const TO_THE_PRESS = 5 // landings to the next problem, when this one is for the press
 const inFull = (cost?: number) => (cost ? `, ${shortMoney(cost)} to put it all right` : '')
 
-/** Before a roll by somebody who has their dream. */
+/** Before a roll by somebody who has their dream. Every eighth landing is a problem, and halfway to it come the press. */
 export function problemAhead(state: GameState, me: Player): string | null {
   const { next } = me
   const when = whenNext(state, me)
   if (!next || !when) return null
-  return `${when === 'this turn' ? 'This turn' : 'The press are waiting, and next turn'} brings a problem: ${named(next)}${inFull(next.cost)}.`
+  const press = next.in === TO_THE_PRESS ? 'The press are waiting. ' : ''
+  return `${press}${when === 'this turn' ? 'This turn brings a problem' : `A problem comes ${when}`}: ${named(next)}${inFull(next.cost)}.`
 }

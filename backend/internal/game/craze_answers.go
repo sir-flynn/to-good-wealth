@@ -6,7 +6,7 @@ const (
 	crazeSign      = 0  // the answer to a large cheque that a bad offer punishes
 	crazeKeptPrice = 40 // months of what it makes, for one somebody keeps
 	crazeClass     = "own idea"
-	silenceMark    = 10 // off the reputation of somebody who said nothing, on the day they get their dream
+	silenceMark    = 10 // off the reputation of somebody who said nothing, from the day they arrive in The Good Life, or at once if they have
 )
 
 // lastChoice is a way to end it, with the sum on its button and what choosing it does.
@@ -111,7 +111,7 @@ func (g *Game) endCraze(p *Player, c lastChoice) {
 	x.end(c.ended)
 	switch c.ended {
 	case crazeKept:
-		p.keepCraze(g.holdingID(), monthly)
+		g.keepCraze(p, monthly)
 		g.log(p.ID, fmt.Sprintf("%s kept %s.", p.Name, called))
 	case crazeSold:
 		g.log(p.ID, fmt.Sprintf("%s sold %s for %s.", p.Name, called, pounds(c.cash)))
@@ -124,20 +124,26 @@ func (g *Game) endCraze(p *Player, c lastChoice) {
 		g.log(p.ID, fmt.Sprintf("%s put it right.", p.Name))
 	case crazeSilent:
 		x.Mark = silenceMark
+		if p.Fame != nil {
+			g.adjust(p, -silenceMark)
+		}
 		g.log(p.ID, fmt.Sprintf("%s is saying nothing.", p.Name))
 	}
 }
 
-// keepCraze makes a business of it, or a bigger payday for somebody who has left The Grind.
-func (p *Player) keepCraze(id string, monthly int) {
-	if p.Ring == ringOuter {
-		p.OuterIncome += monthly * outerIncomeMultiple
-	} else {
-		worth := monthly * crazeKeptPrice
-		p.Holdings = append(p.Holdings, Holding{
-			ID: id, Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1,
-		})
+// keepCraze makes a business of it, of a size to suit the ring its owner is in.
+func (g *Game) keepCraze(p *Player, monthly int) {
+	worth := monthly * crazeKeptPrice
+	h := Holding{
+		ID: g.holdingID(), Kind: kindBusiness, Class: crazeClass, Name: p.Craze.Name, Price: worth, Worth: worth, Cashflow: monthly, Qty: 1, Plot: p.freePlot(),
 	}
+	if p.Ring == ringOuter {
+		h.carry(0, nil)   // not shares, so neither matters
+		h.brought = false // it began out here
+	}
+	p.Holdings = append(p.Holdings, h)
+	g.settleIn(p, p.holding(h.ID), standsHere)
+	g.tellOf(p, h, Happening{Kind: saysDealBought, Amount: h.Price, Result: "fame"})
 	p.refresh()
 }
 

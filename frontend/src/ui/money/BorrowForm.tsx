@@ -11,6 +11,7 @@ import { askingCost } from '../logic/credit'
 import { borrowLimit, LOAN_STEP, monthlyPayment } from '../logic/loans'
 import { runwayOf } from '../logic/runway'
 import type { ActionSender } from '../turn/useAction'
+import styles from './Borrowing.module.css'
 
 /** Any amount that somebody would lend. Who that is and what it would do to every month stand above the button, to be passed on the way to it. */
 export function BorrowForm({ me, canBank, act, busy }: ActionSender & { me: Player; canBank: boolean }) {
@@ -24,10 +25,10 @@ export function BorrowForm({ me, canBank, act, busy }: ActionSender & { me: Play
   return (
     <>
       <Sources me={me} />
-      {!canBank ? <p className={text.quiet}>You can borrow on your own turn.</p> : (
+      {canBank && (
         <>
           <QuantityStepper label="Amount to borrow" value={amount} max={most} unit={LOAN_STEP} onChange={setWanted} />
-          {(dear > 0 || runway) && <p className={text.quiet}><Lenders me={me} amount={amount} />{runway && <RunwayThen runway={runway} />}</p>}
+          {(dear > 0 || runway) && <p className={`${text.quiet} ${styles.terms}`}><Lenders me={me} amount={amount} />{runway && <RunwayThen runway={runway} />}</p>}
           <BorrowButton amount={amount} me={me} act={act} busy={busy} />
           <p className={text.quiet}>{askingCost(me)}</p>
         </>

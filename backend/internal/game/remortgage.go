@@ -109,6 +109,8 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 		return refuse("you can only remortgage on your own turn, before rolling or with a card in front of you")
 	case p.Ring != ringInner:
 		return refuse("there are no loans in The Good Life")
+	case !g.lending():
+		return refuse("nobody lends anything once the last lap has been called")
 	}
 	at := slices.IndexFunc(p.Remortgages, func(r Remortgage) bool { return r.ID == id })
 	if at < 0 {
@@ -136,7 +138,7 @@ func (g *Game) remortgage(p *Player, id string, owed int) error {
 	p.habits.asked = true
 	p.deeds.risks++
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, theirs, pounds(q.Cash), pounds(q.Fee)))
+	g.logPrivately(p, fmt.Sprintf("%s remortgaged %s and took out %s, after a fee of %s.", p.Name, theirs, pounds(q.Cash), pounds(q.Fee)), "")
 	return nil
 }
 

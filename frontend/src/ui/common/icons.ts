@@ -36,6 +36,8 @@ const KINDS: Record<CardKind, IconPaths> = {
   dream: { stroke: 'M12 66 H88 M32 80 H68 M50 14 V26 M20 26 L28 34 M80 26 L72 34', fill: 'M28 58 A22 22 0 0 1 72 58 Z' },
   problem: { stroke: 'M50 16 V74 C50 86 34 86 34 74 M12 52 C12 6 88 6 88 52 Z' },
   letter: { stroke: 'M12 46 V88 H88 V46 L50 72 Z M24 54 V12 H76 V54 M38 28 H62 M38 42 H62' },
+  hobby: { stroke: `M38 74 V24 L82 14 V64 M38 38 L82 28 ${circle(27, 75, 11)} ${circle(71, 65, 11)}` },
+  favour: { stroke: 'M12 66 H88 M32 80 H68 M50 14 V26 M20 26 L28 34 M80 26 L72 34', fill: 'M28 58 A22 22 0 0 1 72 58 Z' }, // their dream, since that is who asks
   visit: plane,
   approach: envelope,
   venture: bell,
@@ -43,6 +45,15 @@ const KINDS: Record<CardKind, IconPaths> = {
   meeting: { stroke: `${circle(38, 56, 22)} ${circle(62, 56, 22)} M50 14 V26 M38 18 L42 28 M62 18 L58 28` },
   publicity: { stroke: 'M38 20 C38 6 62 6 62 20 V44 C62 58 38 58 38 44 Z M24 42 C24 78 76 78 76 42 M50 70 V88 M34 88 H66' },
   craze: { stroke: `${circle(50, 50, 36)} M50 26 V50 L68 60` },
+  repair: { stroke: 'M20 80 L56 44 M50 24 L76 50 M44 30 L62 12 L88 38 L70 56 Z' },
+  casino: { stroke: `${circle(50, 50, 36)} ${circle(50, 50, 14)} M50 14 V36 M50 64 V86 M14 50 H36 M64 50 H86` },
+  row: { stroke: 'M22 12 V90 M22 16 H88 L74 40 L88 64 H22' },
+  car: { stroke: `M10 66 V50 L24 46 L34 28 H66 L78 46 L90 50 V66 Z ${circle(30, 68, 9)} ${circle(70, 68, 9)}` },
+  tax: { stroke: 'M12 24 H88 V78 H12 Z M22 48 H56 V66 H22 Z M70 34 H78 V42 H70 Z' },
+  last: house,
+  sealed: envelope,
+  caller: { stroke: 'M10 78 H90 M28 78 V20 H72 V78 M28 62 H72' },
+  backing: { stroke: `${circle(50, 50, 36)} M50 14 V86 M14 50 H86` }, // the ring in its four quarters
 }
 
 const CATEGORIES: Record<PlaceCategory, IconPaths> = {
@@ -64,7 +75,11 @@ const TOOLS = {
   players: { stroke: `${circle(36, 34, 14)} M12 82 C12 56 60 56 60 82 M62 22 C78 22 78 48 64 48 M70 58 C82 60 88 70 88 82` },
   down: { stroke: 'M20 36 L50 66 L80 36' },
   up: { stroke: 'M20 64 L50 34 L80 64' },
+  wide: { stroke: 'M14 36 V14 H36 M64 14 H86 V36 M86 64 V86 H64 M36 86 H14 V64' },
+  near: { stroke: 'M36 14 V36 H14 M86 36 H64 V14 M64 86 V64 H86 M14 64 H36 V86' },
+  flag: { stroke: 'M24 90 V12', fill: 'M28 14 C44 4 56 26 82 14 V54 C56 66 44 44 28 54 Z' },
   pause: { fill: 'M28 20 H42 V80 H28 Z M58 20 H72 V80 H58 Z' },
+  honour: { stroke: `M30 8 L42 44 M70 8 L58 44 ${circle(50, 66, 24)}`, fill: 'M50 50 L54.5 60 L65 61 L57 68 L59.5 79 L50 73 L40.5 79 L43 68 L35 61 L45.5 60 Z' },
   play: { fill: 'M30 18 L80 50 L30 82 Z' },
 } satisfies Record<string, IconPaths>
 

@@ -1,0 +1,10 @@
+.fit {
+  container-type: inline-size;
+}
+
+/* A digit in Krona is about 0.84 as wide as it is high. */
+.fit > span {
+  display: block;
+  font: 400 clamp(14px, 100cqi / (var(--letters) * 0.84), var(--most)) / 1.3 var(--krona);
+  white-space: nowrap;
+}

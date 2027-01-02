@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
-import type { Player, Residency } from '../../net/protocol'
+import type { Gift, Ground, Player, Residency, Suit } from '../../net/protocol'
 import { isCrowded, openDecisions } from './decisions'
 import { player, state } from './testState'
 
-const quote = { plan: 'p', name: '', about: '', print: '', premium: 45, months: 6, excess: 0, limit: 600, loss: 700, typical: 300, claims: 5, customers: 10 }
+const quote = { plan: 'p', name: '', about: '', print: '', for: '', premium: 45, months: 6, excess: 0, limit: 600, loss: 700, typical: 300, claims: 5, customers: 10 }
 const stay = (months: Residency['months']): Residency => ({
   place: { id: 'inn', name: 'The Inn', category: 'hotel', lat: 0, lng: 0 }, nightly: 100, nights: 4, cost: 400, longest: 6, months, spent: 400, brought: 0,
 })
@@ -31,4 +31,16 @@ it('leaves out what is not open yet, or is settled', () => {
   expect(open({})).toEqual([])
   expect(open({ residency: stay([]) })).toEqual([])
   expect(open({ partner: { ...everything.partner!, status: 'married' } })).toEqual([])
+})
+
+it('asks about one thing from the others at a time, and a case comes first', () => {
+  const suit: Suit = {
+    id: 's1', kind: 'stay', fromId: 'bea', toId: player().id, what: '', harm: 1, fee: 1, seen: '', settle: 1, sorry: 1, costs: 1, lose: 1, phase: 'served',
+  }
+  const gift: Gift = { id: 'g1', fromId: 'bea', kind: 'garden', note: '' }
+  const ground: Ground = { id: 'g2', kind: 'works', byId: 'bea', what: '', harm: 1, left: 2, seen: '', fee: 1, win: 1, lose: 1 }
+  const asked = (suits: Suit[], patch: Partial<Player>) => openDecisions(state([], { suits }), player(patch))
+  expect(asked([suit], { gifts: [gift], grounds: [ground] })).toEqual(['suit'])
+  expect(asked([{ ...suit, phase: 'over' }], { gifts: [gift], grounds: [ground] })).toEqual(['gift'])
+  expect(asked([{ ...suit, toId: 'bea' }], { gifts: [{ ...gift, answered: 'kept' }], grounds: [ground] })).toEqual(['grounds'])
 })

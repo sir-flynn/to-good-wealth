@@ -1,0 +1,76 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 130px;
+}
+
+/* A mark for each page, as wide as it is long. */
+.progress {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 4px;
+  height: 6px;
+}
+
+.progress i {
+  flex-basis: 0;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.progress b {
+  display: block;
+  height: 100%;
+  background: var(--lamplight);
+}
+
+.progress .now {
+  transform-origin: left;
+  animation: fill linear backwards;
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.line {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.moving {
+  animation: arrive 400ms ease-out;
+}
+
+/* One line after another, so that each is read. */
+.moving .line {
+  animation: arrive 500ms ease-out backwards;
+}
+
+.moving .line:nth-of-type(3) {
+  animation-delay: 1200ms;
+}
+
+.moving .line:nth-of-type(4) {
+  animation-delay: 2400ms;
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+}
+
+@keyframes fill {
+  from { transform: scaleX(0); }
+}
+
+:global([data-form='side']) .page {
+  gap: 8px;
+  min-height: 0;
+}
+
+:global([data-form='side']) .line {
+  font-size: 16px;
+}

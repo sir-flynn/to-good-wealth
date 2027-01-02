@@ -19,12 +19,12 @@
 
 .short {
   padding: 0 7px;
-  background: var(--plaster);
-  color: var(--dusk);
+  background: var(--words);
+  color: var(--ground);
 }
 
 .enough {
-  color: var(--lamplight);
+  color: var(--note);
 }
 
 /* Lamplight for the cash there is. What is missing is hatched, so that the gap does not depend on colour. */

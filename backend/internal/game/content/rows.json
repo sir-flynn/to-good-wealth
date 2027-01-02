@@ -1,0 +1,171 @@
+{
+  "countries": ["Perrimund", "Quorrow"],
+  "terms": "It pays {now} today and {each} each payday, for about {paydays} paydays until the papers speak. The trouble then costs most people about {trouble}. You cannot leave early.",
+  "sign": "Sign it",
+  "refuse": "No, thank you",
+  "signed": "Signed. {each} comes with each payday, until the papers have something to say.",
+  "refused": "You said no, and nothing comes of it. It is a fair choice, not a mistake.",
+  "wait": "You will hear {when}.",
+  "lapsed": "The last lap has been called, so this has lapsed. It costs you nothing.",
+  "lost": "The letter never found you.",
+  "unanswered": "The last lap came first, so you never had to answer.",
+  "untested": "The last lap came before {here} had anything to say.",
+  "undecided": "The last lap came before anybody had answered {here}, and it let the matter drop.",
+  "unsigned": "{here} found nobody to sign, and has taken its contract elsewhere.",
+  "said": {"nothing": "Said nothing", "away": "Was away"},
+  "stories": [
+    {
+      "id": "breakfast",
+      "things": "jars",
+      "pays": "Marmalade for {here}",
+      "row": "The row over marmalade",
+      "contract": {
+        "title": "Marmalade, by the shipload",
+        "body": "{here} would like marmalade with your name on the jar. It would like nearly all of it."
+      },
+      "papers": "{here}'s own marmalade makers have marched to the capital. It was a short march, and sticky.",
+      "notice": {
+        "title": "A matter of national importance",
+        "body": "{here} buys nearly all your marmalade. It has now discovered that marmalade is a matter of national importance."
+      },
+      "strong": [
+        "The new tax has a number, 80%, and the customs office has printed the form.",
+        "Your last two lorries were turned round at the border. One driver has finished the crossword."
+      ],
+      "weak": [
+        "There is to be a committee. It meets on the 14th, to agree a date for the committee.",
+        "A minister called foreign marmalade an outrage, over breakfast. It was on his toast at the time."
+      ],
+      "answers": [
+        {
+          "label": "Find other buyers now", "now": 80, "if": 0,
+          "comes": "You had moved the jars by the Friday. It cost a good deal, and then it was over.",
+          "not": "Nothing came of it. You now have eleven customers, and sleep well."
+        },
+        {
+          "label": "Fill a warehouse there first", "now": 32, "if": 80,
+          "comes": "The warehouse sold out at the old price. After that there was only the warehouse.",
+          "not": "You own a great deal of marmalade, in a very nice warehouse."
+        },
+        {
+          "label": "Carry on as you are", "now": 0, "if": 160,
+          "comes": "The tax lasted a year. The jars, the rent and forty people still had to be paid.",
+          "not": "The committee found that peel does not count, and went home."
+        }
+      ],
+      "silent": {
+        "now": 16, "if": 160,
+        "comes": "You said nothing, and so did your buyers.",
+        "not": "It blew over. Your buyers had wondered whether you had."
+      },
+      "away": 2,
+      "came": "{here} has put a tax of 80% on other people's marmalade.",
+      "passed": "{here} has decided that it can live with other people's marmalade.",
+      "lesson": "One customer is not a business. It is a job with jars.",
+      "more": ["{here} asks because its own makers have jars to sell too."]
+    },
+    {
+      "id": "hinges",
+      "things": "gates",
+      "pays": "Hinges from {here}",
+      "row": "The row over hinges",
+      "contract": {
+        "title": "All your hinges",
+        "body": "{here} makes the best hinge in the world. It will sell you every hinge you need at a price nobody else gets, if you buy from nobody else."
+      },
+      "papers": "{here} is asking where its hinges end up. Mostly on gates, say people close to a gate.",
+      "notice": {
+        "title": "Your hinges are now a policy",
+        "body": "All your hinges come from {here}, which has fallen out with {other} about something larger. Hinges have been mentioned."
+      },
+      "strong": [
+        "Large hinges need a permit from Monday. The permit office has a door, a desk and nobody at it until spring.",
+        "Two of your crates have come back from the docks. The label says “Pending”, in very good handwriting."
+      ],
+      "weak": [
+        "The government is minded to consider hinges. It has been minded to consider doorbells for eleven years.",
+        "A newspaper says that hinges are next. It said the same about soup. Your crates came on Tuesday, as usual."
+      ],
+      "answers": [
+        {
+          "label": "Take on a second supplier", "now": 80, "if": 0,
+          "comes": "The second supplier's hinges squeak. They are also here.",
+          "not": "You have two suppliers and one worry fewer."
+        },
+        {
+          "label": "Fill the shed with hinges", "now": 32, "if": 80,
+          "comes": "The shed lasted until June. June did not last.",
+          "not": "You will not need another hinge in your lifetime."
+        },
+        {
+          "label": "Carry on as you are", "now": 0, "if": 160,
+          "comes": "You have nine hundred gates, and they are all walls.",
+          "not": "Hinges are still allowed. They have moved on to latches."
+        }
+      ],
+      "silent": {
+        "now": 16, "if": 160,
+        "comes": "By the time you rang, there was a queue. You were behind a man with one door.",
+        "not": "It blew over. The hinge works had stopped expecting to hear from you."
+      },
+      "away": 2,
+      "came": "{here} has stopped selling its hinges abroad.",
+      "passed": "{here} will go on selling hinges to anybody with a door.",
+      "lesson": "A backup is a cost until the day it is a rescue.",
+      "more": ["{here} asks because it would rather not hold up a door that it disapproves of."]
+    },
+    {
+      "id": "permits",
+      "things": "locks",
+      "pays": "Quiet locks for {other}",
+      "row": "The row over permits",
+      "contract": {
+        "title": "Quiet locks",
+        "body": "{other} would like thousands of your quiet locks. The quiet part is made in {here}, which has not thought about it yet."
+      },
+      "papers": "{here} has noticed how quiet some locks are. It would like to know who is being quiet, and why.",
+      "notice": {
+        "title": "One permit, two governments",
+        "body": "{here} will let you go on selling to {other}, for one pound in every eight. {other} has its own view of locks that needed permission."
+      },
+      "strong": [
+        "{other}'s shops have had a letter asking which locks carry {here}'s stamp. Two have cleared the shelf.",
+        "{other} has ordered nine thousand locks from a firm of its own, and paid for them."
+      ],
+      "weak": [
+        "A minister in {other} told a dinner that stamps on locks are vulgar. His department ordered forty more on Thursday.",
+        "{other} will look into stamps on the 14th, once it has finished looking into envelopes. Your next order came early."
+      ],
+      "answers": [
+        {
+          "label": "Take the permit, and pay the share", "now": 20, "if": 140,
+          "comes": "{here} has given permission. {other} has not.",
+          "not": "The locks went through. The stamp was admired."
+        },
+        {
+          "label": "Make a plainer lock that needs no permit", "now": 48, "if": 60,
+          "comes": "The new lock clicks. Some shops took it, and some had stopped taking yours at all.",
+          "not": "The new lock clicks. Nobody has mentioned it but you."
+        },
+        {
+          "label": "Leave {other}, and sell nearer home", "now": 80, "if": 0,
+          "comes": "You were out before the shelves were cleared. It was not cheap, and it was quiet.",
+          "not": "The locks would have been fine. So are you."
+        }
+      ],
+      "silent": {
+        "now": 120, "if": 0,
+        "comes": "No permit, no locks. The form was two pages.",
+        "not": "No permit, no locks. The form was two pages."
+      },
+      "away": 2,
+      "came": "{other} will not buy a lock that needed {here}'s permission.",
+      "passed": "{here} and {other} have agreed to say no more about locks.",
+      "lesson": "Permission from one side is not permission from the other.",
+      "more": [
+        "{here} asks for its share because it paid for the science in the quiet part, and would not like to meet it on the other side of a door.",
+        "{other} asks because it would like some of its locks to be its own."
+      ]
+    }
+  ]
+}

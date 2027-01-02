@@ -1,25 +1,47 @@
-import type { GameState, Player } from '../net/protocol'
-import { Reputation } from './fame/Reputation'
-import { HowToPlay } from './help/HowToPlay'
-import { InvestorReports } from './investor/InvestorReports'
-import { Statement } from './money/Statement'
+import { type ReactNode, Suspense } from 'react'
+import { PartBoundary } from '../PartBoundary'
 import type { PanelName } from './panels'
-import { Passport } from './passport/Passport'
-import { TableDialog } from './players/TableDialog'
-import { WorldDialog } from './world/WorldDialog'
+import { BorrowingSheet } from './table/sheets/borrowing'
+import { CountingSheet } from './table/sheets/counting'
+import { CourtSheet } from './table/sheets/court'
+import { DreamSheet } from './table/sheets/dream'
+import { HelpSheet } from './table/sheets/help'
+import { InvestorSheet } from './table/sheets/investor'
+import { LandmarksSheet } from './table/sheets/landmarks'
+import { LettersSheet } from './table/sheets/letters'
+import { OwnedSheet } from './table/sheets/owned'
+import { PassportSheet } from './table/sheets/passport'
+import { PlateSheet } from './table/sheets/plate'
+import type { SheetProps } from './table/sheets/props'
+import { RaceSheet } from './table/sheets/race'
+import { ReputationSheet } from './table/sheets/reputation'
+import { RowSheet } from './table/sheets/row'
+import { StatementSheet } from './table/sheets/statement'
+import { TableSheet } from './table/sheets/table'
+import { WorldSheet } from './table/sheets/world'
 
-interface Props { name: PanelName; state: GameState; me: Player; onClose: () => void }
+/** Each has a file of its own, so that whoever changes one opens no other. */
+export const SHEETS: Record<PanelName, (props: SheetProps) => ReactNode> = {
+  statement: StatementSheet,
+  borrowing: BorrowingSheet,
+  owned: OwnedSheet,
+  counting: CountingSheet,
+  court: CourtSheet,
+  dream: DreamSheet,
+  plate: PlateSheet,
+  reputation: ReputationSheet,
+  world: WorldSheet,
+  row: RowSheet,
+  passport: PassportSheet,
+  investor: InvestorSheet,
+  race: RaceSheet,
+  table: TableSheet,
+  letters: LettersSheet,
+  landmarks: LandmarksSheet,
+  help: HelpSheet,
+}
 
-export function OpenedPanel({ name, state, me, onClose }: Props) {
-  switch (name) {
-    case 'statement': return <Statement state={state} me={me} onClose={onClose} />
-    case 'borrowing': return <Statement state={state} me={me} onClose={onClose} at="Borrowing" />
-    case 'counting': return <Statement state={state} me={me} onClose={onClose} at="Counting on you" />
-    case 'world': return <WorldDialog state={state} me={me} onClose={onClose} />
-    case 'passport': return <Passport state={state} me={me} onClose={onClose} />
-    case 'investor': return <InvestorReports state={state} me={me} onClose={onClose} />
-    case 'table': return <TableDialog state={state} myId={me.id} onClose={onClose} />
-    case 'reputation': return <Reputation state={state} me={me} onClose={onClose} />
-    case 'help': return <HowToPlay onClose={onClose} />
-  }
+export function OpenedPanel({ name, ...props }: SheetProps & { name: PanelName }) {
+  const Sheet = SHEETS[name]
+  return <PartBoundary problem="This did not load. Reload to see it. Your place is safe." onLeave={props.onClose}><Suspense><Sheet {...props} /></Suspense></PartBoundary>
 }

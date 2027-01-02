@@ -1,0 +1,131 @@
+.dealt,
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dealt {
+  flex: 0 1 auto;
+  margin-top: auto; /* on its side its place is higher than most cards */
+}
+
+/* On the smallest phones a question to the table and what it asks about scroll together. */
+@media (max-width: 359px) {
+  .card[data-card='small'] {
+    --overhang: 0px;
+
+    overflow-y: auto;
+  }
+
+  .card[data-card='small']:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+
+  .card[data-card='small'] > div {
+    flex: none;
+  }
+}
+
+/* Its room is over the board, which can be turned wherever the card does not reach. */
+.aside {
+  justify-content: center;
+  pointer-events: none;
+}
+
+.aside[data-foot] {
+  justify-content: flex-end;
+}
+
+.card {
+  --panel-padding: 30px 24px 22px;
+
+  flex: 0 1 auto;
+  pointer-events: auto;
+}
+
+.card[data-card='small'] {
+  --panel-padding: 26px 18px 16px;
+  --overhang: 20px;
+  --panel-gap: 10px;
+}
+
+.card[data-tight] {
+  --roofline: 6px;
+  --panel-padding: 18px 16px 12px;
+  --panel-gap: 10px;
+  --overhang: 12px;
+}
+
+.cash {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.cash b {
+  color: var(--words);
+  font: 400 16px/20px var(--krona);
+}
+
+/* A tip cuts off the room for a thumb round its last words, so it gets more of that. */
+.card [class*='_tip_'] {
+  padding-bottom: 14px;
+}
+
+/* The answers stay in view over the end of what scrolls, so a control that the keyboard comes to has to stop above them. */
+.card[data-card='dealt'] > div {
+  scroll-padding-bottom: 170px;
+}
+
+/* A paper lies on the table itself, and what else there is to say stands above or below it. */
+.card:has([data-paper]) {
+  gap: 10px;
+  padding: 0;
+  background: none;
+}
+
+.card:has([data-paper])::before {
+  display: none;
+}
+
+.card:has([data-paper]) > :has(> [data-paper]) {
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+/* A paper fades its own words, and the dusk of this would lie over its answers. */
+.card:has([data-paper]) > :has(> [data-paper])::after {
+  display: none;
+}
+
+.card [data-paper] {
+  flex: 0 1 auto;
+}
+
+/* What is said beside it has dusk of its own to be read on. What is part of the paper, as the answers to a letter, does without, and a strip has a colour of its own. */
+.card:has([data-paper]) > :not(:has(> [data-paper]), [data-strip]),
+.card:has([data-paper]) > :has(> [data-paper]) > :not([data-paper], [data-part]) {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--ground);
+}
+
+/* The cash is one line, as height is what there is least of where it stands here. */
+.card:has([data-paper]) > .cash.cash {
+  margin-bottom: -4px;
+  padding: 2px 14px;
+}
+
+/* The answer that was chosen, for a moment before what comes of it. */
+.card :global(.button[data-given]) {
+  border-color: var(--plum) !important;
+  background: var(--plum) !important;
+  color: var(--plaster) !important;
+}

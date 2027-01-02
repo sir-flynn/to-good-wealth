@@ -10,29 +10,46 @@ func (g *Game) moveInner(p *Player, steps int) {
 			paid = g.innerPayday(p)
 		}
 	}
-	if g.crazeTurn(p) {
+	if g.crazeTurn(p) || g.driveOn(p) {
 		return
 	}
 	g.landInner(p, paid)
 }
 
-// innerPayday returns what was paid, because settling a negative payday can change the monthly figures.
+// What a payday is called beside the money, by whether there is anything left of it.
+const (
+	fullPayday  = "Payday"
+	shortPayday = "Short payday"
+)
+
+// innerPayday returns what came in or went out, because settling a negative payday can change the monthly figures.
 func (g *Game) innerPayday(p *Player) int {
+	g.monthOfHobby(p)
+	p.shaken = max(0, p.shaken-1)
 	month := g.monthOfCover(p)
-	flow := month.Cashflow
+	flow, till := month.Cashflow, p.vatInTill()
 	defer g.agePension(p, true, month.Pension)
+	p.haveHeldOn()
 	g.tallyDeal(p)
 	p.notePayday()
 	p.tallyDear()
 	g.monthInHotel(p) // first, so that anything it brings in helps to pay the bill
 	g.monthTogether(p)
-	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow)))
+	g.log(p.ID, fmt.Sprintf("Payday for %s: %s.", p.Name, pounds(flow+till)))
+	all := flow + p.saveOnHome()
+	p.pay(till, "VAT you have yet to pay") // first, or somebody would borrow for what it covers
 	if flow >= 0 {
-		p.pay(flow, "Payday")
+		p.pay(all, fullPayday)
+	} else if all >= 0 {
+		g.charge(p, -all, fullPayday)
 	} else {
-		g.charge(p, -flow, "Short payday")
+		g.charge(p, -all, shortPayday)
 	}
-	return flow
+	g.monthOfTax(p, flow)
+	g.monthOfVAT(p)
+	g.afterHobby(p)
+	g.nightsInCar(p)
+	return flow + till
 }
 
 // landInner acts on the space the player stopped at; paid is the latest payday, for a landing on one.
@@ -41,7 +58,7 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindOpportunity:
 		g.state.Phase = phaseChoose
 	case kindPayday:
-		if paid >= 0 && g.meet(p, paid) {
+		if paid >= 0 && (g.meet(p, paid) || g.treat(p, paid)) {
 			return
 		}
 		card := momentCard(kind, "payday")
@@ -53,27 +70,35 @@ func (g *Game) landInner(p *Player, paid int) {
 	case kindMarket:
 		offer := g.decks.market.draw()
 		buyer := Card{Kind: kind, Title: offer.Title, Body: offer.Body, Class: offer.Class, Mult: offer.Mult}
-		if !g.approached(p, buyer) {
+		if !g.approached(p, buyer) && !(g.unwanted(buyer) && g.treat(p, 0)) {
 			g.show(p, buyer)
 		}
 	case kindCompany:
 		g.landCompany(p)
 	case kindSplurge:
-		if g.offerResidency(p, 0) {
+		if g.offerResidency(p, 0) || g.offerHobby(p) {
 			return
 		}
-		place := g.drawSplurge(p)
-		g.show(p, Card{Kind: kind, Title: place.Name, Body: outingBody(place), Place: &place, Cost: outingCost(place)})
+		g.offerOuting(p, 0)
 	case kindGiving:
 		g.offerGiving(p, "giving")
 	case kindBill:
-		b := g.decks.bills.draw()
+		b := g.drawBill(p)
+		if !insurable(b) && (g.hardTimes(p) || g.carTrouble(p) || g.letterAtBill(p)) { // in place of one that no quote was priced on
+			return
+		}
 		due, saved := g.billCost(b.Cost)
+		body := b.Body
+		if b.Car {
+			mended := ""
+			due, saved, mended = g.garageBill(p, b.Cost)
+			body += mended
+		}
 		g.log(p.ID, fmt.Sprintf("%s paid a bill of %s.", p.Name, pounds(due)))
 		g.noteSaving(p, saved, "bill")
 		covered := g.claim(p, b.Title, due)
 		g.charge(p, due, b.Title)
-		g.show(p, Card{Kind: kind, Title: b.Title, Body: b.Body, Cost: due, Covered: covered, Saved: saved})
+		g.show(p, Card{Kind: kind, Title: b.Title, Body: body, Cost: due, Covered: covered, Saved: saved})
 	case kindBaby:
 		g.landBaby(p)
 	case kindRedundancy:
@@ -103,6 +128,7 @@ func (g *Game) landBaby(p *Player) {
 		g.show(p, momentCard(kindBaby, "fullHouse"))
 		return
 	}
+	p.indoors()
 	p.Children++
 	p.refresh()
 	g.log(p.ID, fmt.Sprintf("%s welcomed a baby.", p.Name))
@@ -112,13 +138,27 @@ func (g *Game) landBaby(p *Player) {
 	g.show(p, card)
 }
 
-// redundancyCost is a month of expenses without the hotel, which is only ever paid on a payday.
-func (p *Player) redundancyCost() int { return p.Finances.Expenses - p.hotelBill() }
+// redundancyCost is a month of expenses without the hotel, a hobby or tax in instalments, which are only ever paid on a payday.
+func (p *Player) redundancyCost() int {
+	cost := p.Finances.Expenses - p.hotelBill() - max(0, p.hobbyBill())
+	if l := p.loan(taxLoanID); l != nil {
+		cost -= l.Payment
+	}
+	return cost
+}
 
 func (g *Game) landRedundancy(p *Player) {
-	card := momentCard(kindRedundancy, "redundancy")
-	card.Cost = p.redundancyCost()
-	p.SkipTurns = turnsMissed
+	card, turns, cost := momentCard(kindRedundancy, "redundancy"), turnsMissed, p.redundancyCost()
+	switch {
+	case p.shaken > 0: // which is one turn already, so friends keep for another time
+		card, turns, cost = momentCard(kindRedundancy, "redundancyAgain"), turnsMissedAgain, cost/2
+	case p.use(learntFriends):
+		card, turns = momentCard(kindRedundancy, "redundancyWithFriends"), turnsMissed-1
+	}
+	p.shaken = shakenPaydays
+	p.tight.redundant = g.turnsTaken()
+	card.Cost = cost
+	p.SkipTurns, p.SkipWhy = turns, missesRedundancy
 	g.log(p.ID, fmt.Sprintf("%s was made redundant.", p.Name))
 	card.Covered = g.claim(p, kindRedundancy, card.Cost)
 	g.charge(p, card.Cost, "Redundancy")

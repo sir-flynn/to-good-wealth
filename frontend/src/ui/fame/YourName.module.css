@@ -1,0 +1,20 @@
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.ladder li {
+  padding: 4px;
+  border-top: 3px solid var(--line);
+  color: var(--quiet);
+  font-size: 14px;
+  text-align: center;
+}
+
+.ladder [aria-current] {
+  border-color: var(--lamplight);
+  background: var(--lamplight);
+  color: var(--dusk);
+  font-weight: 600;
+}

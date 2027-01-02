@@ -1,0 +1,44 @@
+/* Slips of paper on the table over the dice, and no card round them. */
+.slips.slips {
+  min-height: 0;
+  padding: 0;
+  overflow: hidden auto;
+  background: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mauve) transparent;
+}
+
+/* The picture's own slip has lifted it, which the buttons at the foot of the board do not know. */
+.slips[data-lifted] {
+  padding-top: 32px;
+}
+
+.all,
+.all ul:not(dialog *, [data-lying] *) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.all :global(.button):not(dialog *, [data-lying] *) {
+  outline-offset: -3px;
+  border-color: transparent;
+  background: var(--slip);
+}
+
+.all :global(.button):not(dialog *, [data-lying] *):hover {
+  background: var(--paper);
+}
+
+.said,
+.note {
+  padding: 8px 12px;
+  background: var(--slip);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* The frame would have the foot of this fade to dusk. */
+:global([data-card='small']) > div:has(> .slips)::after {
+  display: none;
+}

@@ -3,10 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import type { GameState, Player, World } from '../../net/protocol'
 import { LastDayNews } from '../over/LastDayNews'
-import { headlineOf, worldClock, worldEffect } from '../logic/world'
+import { piecesOf } from '../logic/slips/homes'
+import { worldClock, worldEffect } from '../logic/world'
 import { dream, player, state } from '../logic/testState'
 import { WorldLine } from './WorldLine'
-import { WorldNews } from './WorldNews'
 
 vi.hoisted(() => {
   globalThis.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia
@@ -14,10 +14,12 @@ vi.hoisted(() => {
 
 const words = (node: ReactNode) => renderToStaticMarkup(node).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 const world = (patch: Partial<World> = {}): World => ({ id: 'sea', title: 'The Narrow Sea', body: 'The Narrow Sea is shut. Everything costs more.', phase: 'on', left: 3, dreamOff: 15, lines: [], ...patch })
+/** On this player's own turn, on the slip of their bank book. */
+const told = (now: GameState, me: Player) => piecesOf({ ...now, phase: 'roll', turnId: me.id }, me, null).find(({ name }) => name === 'world')?.words
 const news = (event: World, me: Player, owned = false) => {
   const now = state([me], { world: event })
   if (owned) now.outer[0].ownerId = me.id
-  return words(<WorldNews state={now} me={me} world={event} />)
+  return told(now, me)
 }
 
 it('says when it comes, how long it stays and nothing once it is over', () => {
@@ -29,19 +31,14 @@ it('says when it comes, how long it stays and nothing once it is over', () => {
 })
 
 it('promises nothing that the game will not last long enough to see', () => {
-  const closing = { least: 2, most: 2, firstId: 'me' } as GameState['closing']
+  const closing = { left: 2, firstId: 'me' } as GameState['closing']
   const late = world({ phase: 'coming', left: 2 })
   const now = state([player({ ring: 'outer' })], { closing, world: late })
   expect(worldClock(late, now)).toBeNull()
   expect(worldEffect(late, now, now.players[0])).toBe('The game ends before it arrives.')
   expect(words(<WorldLine state={now} open={() => {}} />)).toBe('')
   expect(worldClock(world({ phase: 'coming', left: 1 }), now)).toBe('Arrives next round')
-  expect(worldClock(late, { ...now, closing: { ...closing!, least: 3, most: 3 } })).toBe('Arrives in 2 rounds')
-})
-
-it('has a headline', () => {
-  expect(headlineOf(world())).toEqual(['The Narrow Sea is shut.', ' Everything costs more.'])
-  expect(headlineOf(world({ body: 'It is shut.' }))).toEqual(['It is shut.', ''])
+  expect(worldClock(late, { ...now, closing: { ...closing!, left: 3 } })).toBe('Arrives in 2 rounds')
 })
 
 it('tells each player what it means for them', () => {
@@ -57,13 +54,14 @@ it('tells each player what it means for them', () => {
 it('says what waiting for a dream has saved, only to somebody who can still buy it', () => {
   const me = player({ ring: 'outer' })
   const now = state([me], { world: world(), dreams: [{ ...dream, now: 5_950_000 }] })
-  expect(words(<WorldNews state={now} me={me} world={world()} />)).toContain('Starbonne costs £5,950,000 until the end, down from £7,000,000.')
-  expect(words(<WorldNews state={now} me={player()} world={world()} />)).not.toContain('Starbonne')
+  expect(told(now, me)).toContain('Starbonne costs £5,950,000 until the end, down from £7,000,000.')
+  expect(told(now, player())).not.toContain('Starbonne')
 })
 
-it('says on the final screen what came out as the game ended', () => {
-  const fame = { reputation: 29, style: 'builder' as const, name: '', about: '', why: '', since: 1, past: [], news: { text: 'It has rained.', change: -9, about: 'A map', last: true } }
-  const seats = [player({ fame }), player({ id: 'bea', name: 'Bea', fame: { ...fame, news: { ...fame.news, last: undefined } } })]
-  expect(words(<LastDayNews state={state(seats)} myId="me" />)).toBe('On the last day, “A map” came back for you. It has rained. Reputation -9.')
-  expect(words(<LastDayNews state={state(seats)} myId="bea" />)).toContain('came back for Marlowe.')
+it('says on the final screen what came out as the game ended, to whom it was said', () => {
+  const seats = [player(), player({ id: 'bea', name: 'Bea' })]
+  const loose = [{ kind: 'news' as const, playerId: 'me', about: 'A map', text: 'You left it in the rain.', change: -9 }, { kind: 'suit' as const, playerId: 'bea', text: 'Case closed.' }]
+  const now = state(seats, { result: { winnerIds: ['bea'], scores: [], decided: 'dream', loose, epilogues: [] } })
+  expect(words(<LastDayNews state={now} myId="me" />)).toBe('“A map” came back for you. You left it in the rain. Reputation -9.')
+  expect(words(<LastDayNews state={now} myId="bea" />)).toBe('“A map” came back for Marlowe . Marlowe was told: “You left it in the rain.” Reputation -9.')
 })

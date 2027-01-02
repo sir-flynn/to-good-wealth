@@ -1,0 +1,58 @@
+.lines {
+  position: absolute;
+  pointer-events: auto;
+}
+
+/* Side by side on a phone, with the time under the name, so that both take one line of it. */
+:global(:is([data-form='upright'], [data-form='side'])) .lines:not([hidden]) {
+  display: flex;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines > div:empty {
+  display: none;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines button {
+  flex-wrap: wrap;
+  height: 100%;
+  padding: 4px 10px;
+  border-top: 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines button > span:last-child {
+  flex: 1 0 100%;
+}
+
+:global(:is([data-form='upright'], [data-form='side'])) .lines > button {
+  height: auto;
+}
+
+.lines[hidden] {
+  display: none;
+}
+
+/* Beside the ways to look there is less room for two of them. */
+:global([data-form='upright']) .lines:not([hidden]) button {
+  padding-inline: 6px;
+}
+
+/* Then the words need the room of the pennant too, which is only read out. */
+@media (max-width: 339px) {
+  :global([data-form='upright']) .lines:not([hidden]) button {
+    padding-inline: 4px;
+  }
+
+  :global([data-form='upright']) .lines svg {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}

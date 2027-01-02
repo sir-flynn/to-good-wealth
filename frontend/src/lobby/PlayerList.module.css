@@ -1,84 +1,82 @@
-.players {
-  margin-top: 24px;
+.title {
+  margin-bottom: 8px;
+  font-size: 18px;
 }
 
-.title {
-  margin-bottom: 4px;
-  font-size: 16px;
+.title:focus {
+  outline: none;
 }
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  min-height: 60px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.colour {
-  flex: none;
-  width: 12px;
-  height: 36px;
+  gap: 4px 12px;
+  min-height: 52px;
+  margin-bottom: 6px;
+  padding: 3px 0 3px 12px;
+  border-left: 8px solid;
+  box-shadow: inset 0 -1px var(--line), inset 1px 0 var(--quiet); /* a pale colour has an edge on paper too */
 }
 
 .who {
   flex: 1;
   min-width: 0;
-}
-
-.line {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  line-height: 1.35;
+  line-height: 20px;
 }
 
 .name {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.tag {
-  flex: none;
-  color: var(--quiet);
-  font-size: 14px;
-}
-
-/* One line each, so a full table still fits beside the start button. */
 .detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--soft);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-.change {
-  display: none;
-}
-
-/* Upright phones keep the choices further down the page. */
-@media (orientation: portrait) and (max-width: 767px) {
-  .change {
-    display: block;
-    flex: none;
-    min-height: 44px;
-    padding-inline: 14px;
-  }
-}
-
-.room {
-  margin-top: 10px;
   color: var(--quiet);
   font-size: 15px;
 }
 
-@media (orientation: landscape) and (max-width: 959px), (orientation: landscape) and (max-height: 559px) {
-  .players {
-    margin-top: 14px;
-  }
+.remove {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+/* The next free seat, as large as the rows of those who sit there. */
+.add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 12px;
+  border: 2px solid var(--dusk);
+  background: none;
+  color: var(--dusk);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.add > :not(.room) {
+  flex: none;
+}
+
+.add > .room {
+  margin-left: auto;
+  font-weight: 500;
+  text-align: right;
+}
+
+.room {
+  color: var(--quiet);
+}
+
+/* While nobody else is there. */
+.add[data-next] {
+  background: var(--dusk);
+  color: var(--plaster);
+}
+
+.add[data-next] > .room {
+  color: #cdb9d0;
 }

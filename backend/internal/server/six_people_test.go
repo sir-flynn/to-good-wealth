@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"testing"
-	"time"
 
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
 	"github.com/sir-flynn/to-good-wealth/backend/internal/room"
@@ -17,7 +17,7 @@ type seat struct {
 	id, token string
 }
 
-// table is a room of people with no bots, who must always all be shown the same game.
+// table is a room of people with no bots, who must always all be shown the same game, besides what each of them alone may know.
 type table struct {
 	t     *testing.T
 	code  string
@@ -38,7 +38,7 @@ func (tb *table) sit(client *testClient, name string) {
 	tb.everyoneSees(tb.seats)
 }
 
-// everyoneSees reads one message each and insists they are all the same state.
+// everyoneSees reads one message each and insists they are all the same state. What only one of them is told must be about a case of theirs.
 func (tb *table) everyoneSees(seats []*seat) *game.State {
 	tb.t.Helper()
 	var first []byte
@@ -47,6 +47,7 @@ func (tb *table) everyoneSees(seats []*seat) *game.State {
 		if err != nil {
 			tb.t.Fatal(err)
 		}
+		data = tb.withoutTheirOwn(s, data)
 		if first == nil {
 			first = data
 		} else if !bytes.Equal(first, data) {
@@ -85,6 +86,36 @@ func (tb *table) play(state *game.State) *game.State {
 	return tb.everyoneSees(seats)
 }
 
+// withoutTheirOwn checks the part of a message that is for one player's eyes, and takes it off.
+func (tb *table) withoutTheirOwn(s *seat, data []byte) []byte {
+	tb.t.Helper()
+	at := bytes.LastIndex(data, []byte(`,"mine":`))
+	if at < 0 {
+		return data
+	}
+	var r struct {
+		State *game.State `json:"state"`
+		Mine  struct {
+			game.Mine
+			Player game.Player `json:"player"`
+		} `json:"mine"`
+	}
+	if err := json.Unmarshal(data, &r); err != nil {
+		tb.t.Fatal(err)
+	}
+	if r.Mine.Player.ID != s.id {
+		tb.t.Fatalf("%s was sent all of %s", s.id, r.Mine.Player.ID)
+	}
+	for ref := range r.Mine.Evidence {
+		theirs := slices.ContainsFunc(r.State.Suits, func(c game.Suit) bool { return c.ID == ref && (c.FromID == s.id || c.ToID == s.id) })
+		theirs = theirs || slices.ContainsFunc(r.Mine.Player.Grounds, func(gr game.Ground) bool { return gr.ID == ref })
+		if !theirs {
+			tb.t.Fatalf("%s was told about %s, which is somebody else's", s.id, ref)
+		}
+	}
+	return append(slices.Clone(data[:at]), '}')
+}
+
 func (tb *table) dropAndReturn(s *seat, replacement *testClient) *game.State {
 	tb.t.Helper()
 	_ = s.ws.CloseNow()
@@ -118,12 +149,18 @@ func TestSixPeoplePlayAWholeGame(t *testing.T) {
 	seventh.send(map[string]any{"type": "join", "code": tb.code, "name": "Person 7"})
 	seventh.refused("room_full")
 
+	for _, s := range tb.seats[1:] {
+		s.send(map[string]any{"type": "setReady", "ready": true})
+		tb.everyoneSees(tb.seats)
+	}
 	tb.seats[0].send(map[string]any{"type": "start"})
 	state := tb.everyoneSees(tb.seats)
 	dropped := 0
-	for giveUp := time.Now().Add(2 * time.Minute); state.Phase != "over"; state = tb.play(state) {
-		if time.Now().After(giveUp) {
-			t.Fatalf("no winner by turn %d", state.TurnNo)
+	// People may play as badly as they like. The flag walks to them in the end, five points a round, and the last lap takes two rounds more.
+	lastRound := state.Race.Walks + state.Race.Flag/5 + 2
+	for ; state.Phase != "over"; state = tb.play(state) {
+		if state.Race.Round > lastRound {
+			t.Fatalf("no winner by round %d, on turn %d", state.Race.Round, state.TurnNo)
 		}
 		if dropped < people && state.TurnNo > (dropped+1)*turnsBetweenDrops {
 			state = tb.dropAndReturn(tb.seats[dropped], dial(t, web))

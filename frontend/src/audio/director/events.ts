@@ -1,9 +1,13 @@
 import { cardCues, declineCues } from './cards'
 import { companyCues } from './company'
 import { crazeCues } from './craze'
+import { honourCues } from './honours'
 import type { Change, Cue } from './cue'
 import { moneyCues } from './money'
 import { movementCues } from './movement'
+import { raceCues } from './race'
+import { rowCues } from './rows'
+import { speechCues } from './speech'
 import { stampCues } from './stamps'
 import { travelOf } from './travel'
 import { turnCues } from './turns'
@@ -12,7 +16,7 @@ import { worldCues } from './world'
 /** Two musical phrases at once is a muddle, so only the most important is kept. */
 const STINGS = [
   'sting-win', 'sting-other-wins', 'sting-escape', 'sting-fresh-start', 'sting-dream-ready', 'sting-redundancy', 'sting-baby',
-  'sting-setback', 'sting-giving', 'sting-deal', 'sting-stamp', 'sting-turn',
+  'sting-honour', 'sting-honour-lost', 'sting-setback', 'sting-giving', 'sting-deal', 'sting-stamp', 'sting-turn',
 ]
 
 export interface Moment { cues: Cue[]; arriveAt: number; rolled: boolean }
@@ -30,8 +34,12 @@ export function momentOf(change: Change): Moment {
     ...cardCues(change, arriveAt),
     ...declineCues(change, arriveAt),
     ...stampCues(change, arriveAt),
+    ...speechCues(change, arriveAt),
     ...crazeCues(change, arriveAt),
+    ...honourCues(change, arriveAt),
     ...worldCues(change, arriveAt),
+    ...rowCues(change, arriveAt),
+    ...raceCues(change, arriveAt),
     ...moneyCues(change, travel, arriveAt),
     ...turnCues(change, arriveAt),
   ]

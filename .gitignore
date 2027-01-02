@@ -4,11 +4,40 @@ node_modules
 # Build outputs
 dist/
 build/
+*.tsbuildinfo
+frontend/undefined/
 .next/
 backend/bin/
 *.exe
 *.test
 *.out
+
+# The world's maps: only the invented ones in frontend/world/test are kept here
+frontend/.world*/
+*.tar
+*.tar.*
+*.tgz
+*-openstreetmap.json*
+*.zip
+*.7z
+*.bak
+*.tif
+*.tiff
+*.jp2
+*.las
+*.laz
+*.zlas
+*.copc
+*.e57
+*.osm
+*.pbf
+*.geojson*
+*.gpkg
+*.shp
+*.hgt
+*.asc
+*.mbtiles
+*.pmtiles
 
 # Environment and secrets
 .env
@@ -24,5 +53,15 @@ Thumbs.db
 audio/raw/
 audio/final/
 
-# Names that must not appear on the board or in the repository
+# Names and positions that must not appear on the board or in the repository
 private-places.txt
+homes-private.md
+quiet-round-homes.json
+
+# Archives of the world's maps, and surveys
+world-*.tar
+*.laz
+*.las
+
+# Pictures of the house drawn to be looked at
+.house/

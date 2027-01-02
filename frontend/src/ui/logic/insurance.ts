@@ -1,6 +1,7 @@
 import { money } from '../../net/money'
 import type { GameState, Insurance, PastCover, Player, Policy, Quote } from '../../net/protocol'
 import type { Fact } from '../common/FactList'
+import { sinceTheirRoll } from './closing'
 import { LOAN_STEP, monthlyPayment } from './loans'
 import { plural } from './words'
 
@@ -18,12 +19,18 @@ export function quoteFacts({ premium, months, excess, limit, typical, claims, cu
   ]
 }
 
-/** What the worst of it would do to this player without cover. */
-export function withoutCover({ loss }: Quote, me: Player): string {
-  const { cash } = me
-  if (cash >= loss) return `The worst it covers costs ${money(loss)}. You could pay that yourself.`
-  const borrow = Math.ceil((loss - cash) / LOAN_STEP) * LOAN_STEP
-  return `The worst it covers costs ${money(loss)}. You would have to borrow ${money(borrow)}, at ${money(monthlyPayment(me, borrow))} a month.`
+/** What the worst of it would do to this player without cover, and with it. */
+export function coverWorth(quote: Quote, me: Player): string {
+  const { loss, limit, excess } = quote
+  const share = loss - Math.min(limit, Math.max(0, loss - excess))
+  const without = `Without cover, ${quote.for} could cost you ${money(loss)}. ${aboutPaying(loss, me)}`
+  return `${without} With it, you would pay ${share > 0 ? money(share) : 'nothing'}.`
+}
+
+function aboutPaying(loss: number, me: Player): string {
+  if (me.cash >= loss) return 'You could pay that yourself.'
+  const borrow = Math.ceil((loss - me.cash) / LOAN_STEP) * LOAN_STEP
+  return `You would have to borrow ${money(borrow)}, at ${money(monthlyPayment(me, borrow))} a month.`
 }
 
 export function policyLine({ live, months, premium, left, limit, excess }: Policy): string {
@@ -35,7 +42,7 @@ export function policyLine({ live, months, premium, left, limit, excess }: Polic
 export const toDate = ({ paid, claimed }: Policy) => `Paid ${money(paid)} so far, claimed ${money(claimed)}.`
 
 /** What taking cover, or turning it down, came to in the end. A bad result is not the same as a bad decision. */
-export function coverHindsight({ name, taken, paid, claimed }: PastCover): string {
+export function coverHindsight({ name, for: what, taken, paid, claimed }: PastCover): string {
   const gap = money(Math.abs(claimed - paid))
   if (taken) {
     if (claimed === 0) return `You paid ${money(paid)} for ${name} and never claimed. That is not a mistake by itself: you paid not to worry.`
@@ -43,12 +50,13 @@ export function coverHindsight({ name, taken, paid, claimed }: PastCover): strin
     if (claimed === paid) return `You paid ${money(paid)} for ${name} and got exactly that back.`
     return `You paid ${money(paid)} for ${name} and it paid you ${money(claimed)}. Being covered cost you ${gap}.`
   }
-  if (claimed === 0) return `You turned down ${name}. It would have cost ${money(paid)} and paid nothing. You kept the money.`
-  if (claimed > paid) return `You turned down ${name}. It would have cost ${money(paid)} and paid ${money(claimed)}. Going without cost you ${gap} this time.`
-  if (claimed === paid) return `You turned down ${name}. It would have paid back exactly what it cost.`
-  return `You turned down ${name}. It would have cost ${money(paid)} and paid ${money(claimed)}. Covering yourself saved you ${gap}.`
+  const refused = `You turned down ${name}, cover for ${what}`
+  if (claimed === 0) return `${refused}, and never needed it. You kept the ${money(paid)} it would have cost.`
+  const then = `${refused}, and then it happened. Cover would have cost ${money(paid)} and paid you`
+  if (claimed === paid) return `${then} the same.`
+  return `${then} ${money(claimed)}. ${claimed > paid ? `Going without cost you ${gap} this time.` : `Going without saved you ${gap}.`}`
 }
 
 /** Cover that ended since this player last rolled. */
 export const justEnded = (state: GameState, me: Player): PastCover[] =>
-  me.ring === 'inner' ? coverOf(me).past.filter(({ turn }) => state.turnNo - turn <= state.players.length) : []
+  me.ring === 'inner' ? coverOf(me).past.filter(({ turn }) => sinceTheirRoll(state, me, turn)) : []

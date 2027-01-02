@@ -29,6 +29,7 @@ type plan struct {
 	Name          string   `json:"name"`
 	About         string   `json:"about"`
 	Print         string   `json:"print"`
+	For           string   `json:"for"` // fits before "could cost you"
 	Covers        []string `json:"covers"`
 	Excess        int      `json:"excess"`        // in pounds
 	ExcessPercent int      `json:"excessPercent"` // of the biggest loss it covers
@@ -57,26 +58,43 @@ func (g *Game) hazards(p *Player, pl plan) (found []hazard, spaces int) {
 	c := content()
 	switch pl.Kind {
 	case planIncome:
-		return []hazard{{1, p.redundancyCost()}}, 1
+		return p.jobHazards(), 1
 	case planBusiness:
-		owned := p.businesses()
-		for _, h := range owned {
+		due, rising := p.nextInBusiness()
+		for _, h := range due {
 			events := slices.DeleteFunc(slices.Clone(c.company), func(e companyEvent) bool { return e.Stage != h.Stage })
+			chance := chanceOfNews(events, rising) / float64(len(due))
 			for _, e := range events {
 				if e.Effect == effectCost && slices.Contains(pl.Covers, e.Title) {
-					found = append(found, hazard{1 / float64(len(events)*len(owned)), tens(h.Price * e.Percent / 100)})
+					found = append(found, hazard{chance, tens(h.Price * e.Percent / 100)})
 				}
 			}
 		}
 		return found, 3
 	}
-	for _, b := range c.bills {
+	bills := billsFor(p)
+	for _, b := range bills {
 		if slices.Contains(pl.Covers, b.Title) {
 			due, _ := g.billCost(b.Cost)
-			found = append(found, hazard{1 / float64(len(c.bills)), due})
+			found = append(found, hazard{1 / float64(len(bills)), due})
 		}
 	}
 	return found, 3
+}
+
+// jobHazards is what losing a job would cost on each of the two laps that cover lasts, and how likely each cost is. Soon after the last
+// time it is only half. A quote comes at one payday and its cover begins at the next, and losing a job on the first lap halves the second.
+func (p *Player) jobHazards() []hazard {
+	half := landingChance
+	if p.shaken > shakenPaydays-3 {
+		half = 1
+	}
+	if p.shaken > 1 {
+		half++
+	}
+	half /= 2
+	cost := p.redundancyCost()
+	return slices.DeleteFunc([]hazard{{1 - half, cost}, {half, cost / 2}}, func(h hazard) bool { return h.chance == 0 })
 }
 
 func payout(loss, excess, limit int) int { return min(limit, max(0, loss-excess)) }
@@ -88,7 +106,7 @@ func (g *Game) price(p *Player, pl plan) *Quote {
 	for _, h := range hazards {
 		worst = max(worst, h.loss)
 	}
-	q := &Quote{Plan: pl.ID, Name: pl.Name, About: pl.About, Print: pl.Print, Months: coverMonths, Loss: worst, Customers: customers}
+	q := &Quote{Plan: pl.ID, Name: pl.Name, About: pl.About, Print: pl.Print, For: pl.For, Months: coverMonths, Loss: worst, Customers: customers}
 	q.Excess = pl.Excess + tens(worst*pl.ExcessPercent/100)
 	q.Limit = min(worst-q.Excess, tens(worst*pl.Share/100))
 	if q.Limit <= 0 {
@@ -128,9 +146,9 @@ func (g *Game) offerCover(p *Player) {
 	}
 }
 
-func (g *Game) policyFrom(q *Quote) Policy {
+func (g *Game) policyFrom(p *Player, q *Quote) Policy {
 	return Policy{
-		ID: fmt.Sprintf("policy-%d", g.nextID()), Plan: q.Plan, Name: q.Name, Print: q.Print,
+		ID: g.ownID(p, "policy"), Plan: q.Plan, Name: q.Name, Print: q.Print,
 		Premium: q.Premium, Excess: q.Excess, Limit: q.Limit, Months: coverMonths, Left: coverMonths,
 	}
 }
@@ -145,10 +163,10 @@ func (g *Game) insure(p *Player) error {
 	case p.Finances.Cashflow < q.Premium:
 		return refuse("that premium would leave you losing money every month")
 	}
-	p.Insurance.Policies = append(p.Insurance.Policies, g.policyFrom(q))
+	p.Insurance.Policies = append(p.Insurance.Policies, g.policyFrom(p, q))
 	p.Insurance.Quote = nil
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s took out %s for %s a month.", p.Name, q.Name, pounds(q.Premium)))
+	g.logPrivately(p, fmt.Sprintf("%s took out %s for %s a month.", p.Name, q.Name, pounds(q.Premium)), "")
 	return nil
 }
 
@@ -173,14 +191,14 @@ func (g *Game) settle(p *Player, policyID string) error {
 	c.Paid += due
 	c.Left = 0
 	p.refresh()
-	g.log(p.ID, fmt.Sprintf("%s paid %s to finish the premiums on %s.", p.Name, pounds(due), c.Name))
+	g.logPrivately(p, fmt.Sprintf("%s paid %s to finish the premiums on %s.", p.Name, pounds(due), c.Name), "")
 	return nil
 }
 
 // passOnQuote follows a quote the player rolled away from as if they had taken it, so they can hear how that turned out.
 func (g *Game) passOnQuote(p *Player) {
 	if q := p.Insurance.Quote; q != nil {
-		g.declined[p.ID] = append(g.declined[p.ID], g.policyFrom(q))
+		g.declined[p.ID] = append(g.declined[p.ID], g.policyFrom(p, q))
 		p.Insurance.Quote = nil
 	}
 }
@@ -243,12 +261,12 @@ func (g *Game) remember(p *Player, c Policy, taken bool) {
 		return
 	}
 	past := &p.Insurance.Past
-	*past = append(*past, PastCover{ID: c.ID, Name: c.Name, Taken: taken, Paid: c.Paid, Claimed: c.Claimed, Turn: g.state.TurnNo})
+	*past = append(*past, PastCover{ID: c.ID, Name: c.Name, For: content().plan(c.Plan).For, Taken: taken, Paid: c.Paid, Claimed: c.Claimed, Turn: g.state.TurnNo})
 	if extra := len(*past) - maxPast; extra > 0 {
 		*past = slices.Delete(*past, 0, extra)
 	}
 	if taken {
-		g.log(p.ID, fmt.Sprintf("%s's cover from %s has ended: %s in premiums, %s in claims.", p.Name, c.Name, pounds(c.Paid), pounds(c.Claimed)))
+		g.logPrivately(p, fmt.Sprintf("%s's cover from %s has ended: %s in premiums, %s in claims.", p.Name, c.Name, pounds(c.Paid), pounds(c.Claimed)), "")
 	}
 }
 
@@ -266,11 +284,19 @@ func (g *Game) claim(p *Player, cause string, loss int) int {
 			if i == 0 {
 				total += paid
 				p.payToward(paid, "Claim on "+c.Name, moneyCover)
-				g.log(p.ID, fmt.Sprintf("%s paid %s %s.", c.Name, p.Name, pounds(paid)))
+				g.logPrivately(p, fmt.Sprintf("%s paid %s %s.", c.Name, p.Name, pounds(paid)), "")
 			}
 		}
 	}
 	return total
+}
+
+// paidUpCover is whether a player has live cover on a home or a business, which goes on protecting them in The Good Life.
+func (p *Player) paidUpCover() bool {
+	return slices.ContainsFunc(p.Insurance.Policies, func(c Policy) bool {
+		kind := content().plan(c.Plan).Kind
+		return c.Live && (kind == planHome || kind == planBusiness)
+	})
 }
 
 // endCover stops all of a player's cover at once, on a fresh start or on leaving The Grind. Nothing more is owed.

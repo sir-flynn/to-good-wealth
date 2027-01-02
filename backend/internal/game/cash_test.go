@@ -7,7 +7,7 @@ func TestEveryChangeInCashHasItsReason(t *testing.T) {
 	for seed := range uint64(8) {
 		g := newBotGame(t, seed, 2+int(seed%4))
 		must(t, g.Start("p0"))
-		for g.inPlay() {
+		for g.inPlay() && g.state.TurnNo <= 5*simTurnsPerPlayer {
 			before := map[string]int{}
 			for _, p := range g.state.Players {
 				before[p.ID], p.CashMoves = p.Cash, []CashMove{}

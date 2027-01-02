@@ -1,0 +1,168 @@
+.laid {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.laid > article {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.narrow {
+  width: 304px;
+  align-self: flex-end;
+}
+
+.under {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+/* What is said about a paper, and is no part of it. */
+.slip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 190px;
+  margin-top: 12px;
+  padding: 9px 14px 10px;
+  overflow: hidden auto;
+  background: var(--slip);
+  color: var(--words);
+  font-size: 15px;
+  line-height: 20px;
+  scrollbar-width: thin;
+}
+
+.slip:empty {
+  display: none;
+}
+
+.laid > .slip:first-child {
+  margin: 0 0 12px;
+}
+
+.slip p {
+  color: var(--words);
+}
+
+.answers {
+  flex: none;
+  padding-top: 12px;
+}
+
+/* Every answer on dusk of its own, its name at the left and what it means at the right. */
+.answers > div {
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.answers > div::before {
+  display: none;
+}
+
+.answers.answers button {
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.answers.answers button:not([class*='primary'], [class*='_icon'], [role='tooltip'] *) {
+  background: var(--dusk);
+}
+
+.answers.answers button:hover:not(:disabled, [aria-disabled='true']):not([class*='primary']) {
+  background: var(--plum);
+}
+
+/* Paragraphs one under another, in the words of a card. */
+.told {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:global([data-form='upright']) .narrow,
+:global([data-form='side']) .narrow {
+  width: auto;
+  align-self: stretch;
+}
+
+:global([data-form='upright']) .answers {
+  padding-top: 10px;
+}
+
+:global([data-form='upright']) .slip {
+  max-height: 170px;
+  margin-top: 10px;
+}
+
+/* On its side the paper stands at the left, and what can be done with it at the right. */
+:global([data-form='side']) .laid {
+  display: grid;
+  grid-template: 'above above' auto 'paper under' minmax(0, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr);
+  flex: 0 1 auto;
+  align-items: end;
+  column-gap: 12px;
+}
+
+:global([data-form='side']) .laid > article {
+  grid-area: paper;
+  max-height: 100%;
+}
+
+:global([data-form='side']) .under {
+  grid-area: under;
+  min-height: 0;
+  max-height: 100%;
+}
+
+:global([data-form='side']) .laid > .slip:first-child {
+  grid-area: above;
+  max-height: 84px;
+  margin-bottom: 8px;
+}
+
+:global([data-form='side']) .slip {
+  flex: 0 1 auto;
+  margin-top: 0;
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:global([data-form='side']) .answers {
+  padding-top: 8px;
+}
+
+:global([data-form='side']) .answers.answers button {
+  font-size: 15px;
+}
+
+@media (max-height: 660px) {
+  .answers.answers.answers :global(.button.button) {
+    min-height: 44px;
+    padding-block: 0;
+  }
+
+  .answers > div {
+    gap: 6px;
+  }
+
+  .answers {
+    padding-top: 8px;
+  }
+}
+
+/* Beside a letter each answer has a line of its own, whoever has dressed it for a card. */
+:global([data-form='side']) .answers.answers.answers :global(.button.button:not(.button-primary)) {
+  flex: 1 1 100%;
+  justify-content: start;
+}

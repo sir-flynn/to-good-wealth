@@ -1,0 +1,51 @@
+.past {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.games {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.games th {
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.games th,
+.games td {
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.games :is(th, td):nth-child(n + 4) {
+  padding-right: 0;
+  text-align: right;
+}
+
+.asked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-self: stretch;
+  padding: 10px 14px 12px;
+  background: var(--press);
+}
+
+.asked p {
+  flex: 1 1 100%;
+}
+
+.asked button {
+  flex: 1;
+}
+
+.gone:focus {
+  outline: none;
+}

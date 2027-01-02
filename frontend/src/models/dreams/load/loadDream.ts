@@ -1,8 +1,8 @@
 import type { DreamId } from '../../../net/protocol'
 import type { ModelBuilder } from '../../sculpt/model'
 
-/** Aqualot lies at anchor, too large for a plinth, so she has a sculpture for the open water and a berth for her plot. */
-export type SculptureId = DreamId | 'aqualot-at-sea' | 'aqualot-berth'
+/** Aqualot lies at anchor, too large for a plinth, so she has a sculpture for the open water, a plainer one for when she is seen from the board, and a berth for her plot. */
+export type SculptureId = DreamId | 'aqualot-at-sea' | 'aqualot-afar' | 'aqualot-berth'
 
 /** One chunk for each dream, fetched only when it is about to be shown. */
 const FILES = import.meta.glob<Record<string, ModelBuilder>>(['../*.ts', '!../yacht*.ts', '!../*.test.ts'])

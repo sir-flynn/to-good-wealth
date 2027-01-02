@@ -48,14 +48,18 @@ describe('groundWaterAt', () => {
   })
 
   it('never jumps, and only rises in wet spells and falls in dry ones', () => {
+    const wrong: string[] = [] // an expect for each of a million values would take most of a minute
+    let a = groundWaterAt(0, SEED)
     for (let now = 0; now < SPELL_MS * 400; now += STEP) {
-      const [a, b] = [groundWaterAt(now, SEED), groundWaterAt(now + STEP, SEED)]
+      const b = groundWaterAt(now + STEP, SEED)
       const direction = wet(Math.floor(now / SPELL_MS)) ? 1 : -1
       for (const name of ['film', 'depth'] as const) {
-        expect(Math.abs(b[name] - a[name])).toBeLessThan(0.09)
-        expect((b[name] - a[name]) * direction).toBeGreaterThan(-1e-6)
-        expect(b[name]).toBeLessThanOrEqual(1)
+        const change = b[name] - a[name]
+        const fine = Math.abs(change) < 0.09 && change * direction > -1e-6 && b[name] <= 1
+        if (!fine) wrong.push(`${name} at ${now}: ${a[name]} to ${b[name]}`)
       }
+      a = b
     }
+    expect(wrong).toEqual([])
   }, 30_000)
 })

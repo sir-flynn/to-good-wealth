@@ -58,6 +58,11 @@ export class Sculptor {
     return this.indices.length === 0
   }
 
+  /** What has been sculpted so far, for looking at without welding it into a geometry first: three numbers to a point, and three points to a triangle. */
+  get soFar(): { points: readonly number[]; corners: readonly number[] } {
+    return { points: this.positions, corners: this.indices }
+  }
+
   build(): BufferGeometry {
     const geometry = new BufferGeometry()
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3))

@@ -14,12 +14,27 @@ type record struct {
 	seats, won, fresh int
 	// loans from One Question Loans that left somebody losing money every month, and how many of those ended in a fresh start
 	losing, sunk int
+	// how many left The Grind, and the turns of their own that took them together
+	out, outAfter int
 }
 
 func (r record) winRate() float64   { return float64(r.won) * 100 / float64(r.seats) }
 func (r record) freshEach() float64 { return float64(r.fresh) / float64(r.seats) }
 
+func (r record) escapeTurns() float64 { return float64(r.outAfter) / float64(max(1, r.out)) }
+
 func (r record) sunkRate() float64 { return float64(r.sunk) * 100 / float64(max(1, r.losing)) }
+
+// ifLent has somebody who would borrow go on without it, once the last lap has been called and nobody lends.
+func ifLent(g *Game, p *Player, a Action) Action {
+	switch {
+	case g.lending() || a.Type != "borrow" && a.Type != "remortgage":
+		return a
+	case g.state.Phase == phaseRoll:
+		return Action{Type: "roll", Dice: g.botDice(p)}
+	}
+	return Action{Type: "done"}
+}
 
 // contest plays many games between policies and returns the record of each, in the order given. Turn order is drawn by the engine.
 func contest(t *testing.T, games int, policies ...policy) []record {
@@ -36,7 +51,7 @@ func contest(t *testing.T, games int, policies ...policy) []record {
 		throw, losing, past := 0, map[string]bool{}, map[string]string{}
 		for g.inPlay() && g.state.TurnNo <= len(policies)*simTurnsPerPlayer {
 			p := g.player(g.Pending()[0])
-			a := policies[seat[p.ID]](g, p)
+			a := ifLent(g, p, policies[seat[p.ID]](g, p))
 			if err := g.Apply(p.ID, a); err != nil {
 				t.Fatalf("seed %d: %+v refused: %v", seed, a, err)
 			}
@@ -62,6 +77,12 @@ func contest(t *testing.T, games int, policies ...policy) []record {
 					}
 				}
 				losing[p.ID] = false
+			}
+		}
+		for _, p := range g.state.Players {
+			if p.EscapedTurn > 0 {
+				records[seat[p.ID]].out++
+				records[seat[p.ID]].outAfter += p.EscapedTurn / len(policies)
 			}
 		}
 		if g.state.WinnerID != "" {
@@ -108,7 +129,7 @@ func allIn(g *Game, me *Player) Action {
 		}
 		best := slices.MaxFunc(g.state.Companies, func(a, b Listing) int { return a.score() - b.score() })
 		if spare := me.Cash + 2*me.Finances.Cashflow; spare >= best.Price {
-			return Action{Type: "invest", CompanyID: best.ID, Qty: spare / best.Price}
+			return g.trading(me, "invest", best.ID, spare/best.Price)
 		}
 		return Action{Type: "roll", Dice: 1}
 	}
@@ -123,7 +144,7 @@ func flutter(g *Game, me *Player) Action {
 	for _, h := range me.Holdings {
 		if l := slices.IndexFunc(g.state.Companies, func(l Listing) bool { return l.ID == h.Class }); l >= 0 && me.dearOwed() > 0 {
 			if d := me.Dear.Now; d.Turn < g.state.TurnNo {
-				return Action{Type: "divest", CompanyID: h.Class, Qty: h.Qty}
+				return g.trading(me, "divest", h.Class, h.Qty)
 			}
 			return Action{Type: "roll", Dice: 1}
 		}
@@ -135,7 +156,7 @@ func flutter(g *Game, me *Player) Action {
 	case me.dearOwed() == 0 && me.Dear.Room > 0:
 		return me.borrowing(me.bankLimit() + me.Dear.Room)
 	case me.Dear.Now != nil && me.Dear.Now.Turn == g.state.TurnNo && me.Cash >= g.state.Companies[i].Price:
-		return Action{Type: "invest", CompanyID: g.state.Companies[i].ID, Qty: me.Cash / g.state.Companies[i].Price}
+		return g.trading(me, "invest", g.state.Companies[i].ID, me.Cash/g.state.Companies[i].Price)
 	}
 	return asBot(g, me)
 }
@@ -207,8 +228,15 @@ func goUnder(times int, wed bool) policy {
 		}
 		l := g.state.Companies[0]
 		if me.Finances.Cashflow < 0 && me.Cash >= l.Price {
-			return Action{Type: "invest", CompanyID: l.ID, Qty: me.Cash / l.Price}
+			return g.trading(me, "invest", l.ID, me.Cash/l.Price)
 		}
 		return Action{Type: "roll", Dice: 1}
 	}
+}
+
+// fromBothSeats is how often the first policy beats the second, in percent, over this many games from each seat. The seats are not alike: two
+// bots that play the same way win 53% and 47%, perhaps because fame prefers the seat of a person.
+func fromBothSeats(t *testing.T, games int, a, b policy) float64 {
+	t.Helper()
+	return (contest(t, games, a, b)[0].winRate() + contest(t, games, b, a)[1].winRate()) / 2
 }

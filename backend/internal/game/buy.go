@@ -2,8 +2,8 @@ package game
 
 import "slices"
 
-// buy accepts the card on the table, whatever kind of yes it is asking for.
-func (g *Game) buy(p *Player, qty int) error {
+// buy accepts the card on the table, whatever kind of yes it is asking for. Option is where a big deal is to stand, and nothing to any other card.
+func (g *Game) buy(p *Player, qty, option int) error {
 	card := g.state.Card
 	switch {
 	case g.state.Phase != phaseCard:
@@ -23,12 +23,20 @@ func (g *Game) buy(p *Player, qty int) error {
 	if err := g.mayAccept(p, card, qty); err != nil {
 		return err
 	}
+	if card.Sayso && option != standsHere && option != standsNext {
+		return refuse("it can stand in this quarter or the next one round")
+	}
+	if card.Reserve > 0 {
+		g.reserve(p, card)
+		return nil
+	}
 	p.pay(-card.Cost, card.Title)
 	card.Taken = true
 	p.saidYes(card)
+	defer g.spendDays(p, card.Days)
 	switch card.Kind {
 	case kindProperty, kindBusiness:
-		g.buyAsset(p, card)
+		g.buyAsset(p, card, option)
 	case kindSplurge, kindVisit:
 		g.goOut(p, card)
 	case kindGiving:
@@ -38,7 +46,8 @@ func (g *Game) buy(p *Player, qty int) error {
 	case kindVenture:
 		g.buyStake(p, card)
 	case kindDream:
-		g.dreamCome(p)
+		g.dreamCome(p, card.Cost)
+		g.beginDream(p)
 	case kindApproach:
 		g.unmask(p, true)
 	case kindResidency:
@@ -63,9 +72,11 @@ func (g *Game) mayAccept(p *Player, card *Card, qty int) error {
 		return refuse("there is only one of these")
 	case card.Kind == kindDream && g.state.Outer[p.Pos].DreamID != p.DreamID:
 		return refuse("this is somebody else's dream")
-	case card.Kind == kindDream && p.Fame != nil:
+	case card.Kind == kindDream && p.hasDream():
 		return refuse("you already have your dream")
-	case card.Kind == kindDream && len(p.Stamps) < g.dream(p.DreamID).Stamps:
+	case card.Reserve > 0 && card.Reserve <= p.Cash:
+		return nil // the rest of the money and the stamps can come later
+	case card.Kind == kindDream && g.stampsShort(p) > 0 && card.Reserve == 0:
 		return refuse("you need more stamps in your passport first")
 	case card.Cost > p.Cash:
 		return refuse("you do not have enough cash")

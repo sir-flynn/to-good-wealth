@@ -1,0 +1,60 @@
+.pages {
+  height: 100%;
+}
+
+.pages:focus {
+  outline: none;
+}
+
+.opening {
+  height: 100%;
+}
+
+.opening[hidden] {
+  display: none;
+}
+
+/* A phone has one page at a time, as long as what is on it. */
+:global(dialog:not([data-form='laptop'])) .pages {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  height: auto;
+  min-height: 100%;
+}
+
+:global(dialog:not([data-form='laptop'])) .opening:not([hidden]) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  height: auto;
+}
+
+:global(dialog:not([data-form='laptop'])) .opening > :last-child {
+  flex: 1 0 auto;
+}
+
+/* Everything else there is in the book, on a phone. */
+.rest {
+  padding: 8px 16px 16px;
+}
+
+.back {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 6px 16px -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--note);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back svg {
+  rotate: 90deg;
+}

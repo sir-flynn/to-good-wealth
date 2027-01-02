@@ -7,7 +7,13 @@ const anyOf = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.le
 
 export const sameChoice = (a: Choice, b: Choice) => a.piece === b.piece && a.colour === b.colour
 
-export function remember(choice: Choice) {
+/** Only what the player changed. A piece they were dealt, or a colour they had to settle for, does not replace the one they like. */
+export function remember(next: Choice, before: Choice) {
+  const usual = recall()
+  const choice = {
+    piece: next.piece === before.piece ? usual?.piece ?? next.piece : next.piece,
+    colour: next.colour === before.colour ? usual?.colour ?? next.colour : next.colour,
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify(choice))
   } catch {

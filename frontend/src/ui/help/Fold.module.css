@@ -19,7 +19,7 @@
 }
 
 .title:hover {
-  color: var(--lamplight);
+  color: var(--note);
 }
 
 .fold[open] .title svg {

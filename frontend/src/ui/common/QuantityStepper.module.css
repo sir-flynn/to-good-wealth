@@ -1,6 +1,7 @@
+/* How high it is can be said by whoever stands it beside something. */
 .row {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .row .nudge,
@@ -8,28 +9,34 @@
   flex: none;
   min-width: 44px;
   min-height: 44px;
-  height: 44px;
+  height: var(--step-high, 44px);
   padding: 0;
+  border-width: 2px;
+  font-weight: 700;
 }
 
 .row .nudge {
-  font-size: 20px;
-}
-
-.row .max {
-  padding: 0 10px;
+  font-size: 22px;
 }
 
 .input {
   flex: 1;
   min-width: 0;
-  height: 44px;
-  border: 1.5px solid var(--quiet);
+  height: var(--step-high, 44px);
+  padding: 0;
+  border: solid var(--faint);
+  border-width: 0 0 2px; /* a line to write on */
   border-radius: 0;
   background: transparent;
-  color: var(--plaster);
-  font-weight: 600;
+  color: var(--words);
+  font-size: 17px;
+  font-weight: 700;
   text-align: center;
   -webkit-user-select: text;
   user-select: text;
+}
+
+.long {
+  font-size: 16px; /* smaller, and an iPhone zooms in on it */
+  letter-spacing: -0.03em;
 }

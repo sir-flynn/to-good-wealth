@@ -1,6 +1,7 @@
 import type { Legacy, Player } from '../../net/protocol'
 import { TableNews } from '../closing/TableNews'
 import { legacyFacts, legacyStory } from '../logic/legacy'
+import { Emblem } from '../table/emblems/Emblem'
 
 interface Props { legacy: Legacy; me: Player; onCarryOn: () => void }
 
@@ -9,7 +10,8 @@ export function LegacyNews({ legacy, me, onCarryOn }: Props) {
   const giver = legacy.byId === me.id ? 'You have' : `${legacy.by} has`
   return (
     <TableNews
-      title={`${giver} changed the rules`} subtitle={`${legacy.name} belongs to everybody now.`} icon="kind:bill"
+      emblem={<Emblem name="bill" square />}
+      title={`${giver} changed the rules`} subtitle={`${legacy.name} belongs to everybody now.`}
       about={legacyStory(legacy, me)} facts={legacyFacts(legacy, me)} onCarryOn={onCarryOn}
     />
   )

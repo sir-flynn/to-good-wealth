@@ -1,0 +1,16 @@
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: -8px;
+  overflow-wrap: anywhere;
+}
+
+/* A long name breaks, and the word after it never does. */
+.name small {
+  flex: none;
+}
+
+.name > span {
+  min-width: 0;
+}

@@ -1,0 +1,66 @@
+/* The button is the block, and the die lies on top of it. */
+.block {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.block .roll {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 68px;
+  padding-inline: 6px;
+  font: 400 17px/22px var(--krona);
+}
+
+.block[data-choosing] .roll {
+  font: 700 17px/22px var(--albert);
+}
+
+.block .roll[aria-disabled='true'] {
+  background: var(--ground);
+}
+
+.die {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 84px;
+  translate: -50%;
+}
+
+.block[data-choosing] .die {
+  width: 52px;
+}
+
+/* There the die lies beside the words. */
+:global([data-form='upright']) .block .roll,
+.block[data-flat] .roll {
+  min-height: 66px;
+}
+
+:global([data-form='upright']) .block .die,
+.block[data-flat] .die {
+  position: static;
+  width: 40px;
+  translate: none;
+}
+
+:global([data-form='upright']) .block[data-choosing] .die,
+.block[data-choosing][data-flat] .die {
+  width: 30px;
+}
+
+:global([data-form='upright']) .block[data-choosing] .roll {
+  white-space: nowrap;
+}
+
+/* Side by side in the width of one. */
+:global([data-form='side']) .block[data-flat] .roll {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+:global([data-form='side']) .block[data-choosing][data-flat] .die {
+  display: none;
+}

@@ -1,5 +1,5 @@
 [
-  {"name": "Barista", "salary": 1900, "tax": 230, "living": 780, "perChild": 90, "savings": 3500, "loans": [
+  {"name": "Barista", "walks": true, "salary": 1900, "tax": 230, "living": 780, "perChild": 90, "savings": 3500, "loans": [
     {"id": "student", "name": "Student loan", "balance": 9000, "payment": 45}, {"id": "card", "name": "Credit card", "balance": 1500, "payment": 45}]},
   {"name": "Florist", "salary": 2150, "tax": 290, "living": 860, "perChild": 100, "savings": 3500, "loans": [
     {"id": "car", "name": "Van finance", "balance": 4000, "payment": 110}, {"id": "card", "name": "Credit card", "balance": 1500, "payment": 45}]},
@@ -19,8 +19,8 @@
     {"id": "home", "name": "Mortgage", "balance": 160000, "payment": 800}, {"id": "student", "name": "Student loan", "balance": 24000, "payment": 120}, {"id": "card", "name": "Credit card", "balance": 4000, "payment": 120}]},
   {"name": "Solicitor", "salary": 6400, "tax": 1750, "living": 1850, "perChild": 250, "savings": 3400, "loans": [
     {"id": "home", "name": "Mortgage", "balance": 190000, "payment": 950}, {"id": "car", "name": "Car finance", "balance": 13000, "payment": 320}, {"id": "card", "name": "Credit card", "balance": 5000, "payment": 150}]},
-  {"name": "GP", "salary": 7600, "tax": 2300, "living": 2100, "perChild": 290, "savings": 3400, "loans": [
+  {"name": "GP", "higher": true, "salary": 7600, "tax": 2300, "living": 2100, "perChild": 290, "savings": 3400, "loans": [
     {"id": "home", "name": "Mortgage", "balance": 224000, "payment": 1120}, {"id": "car", "name": "Car finance", "balance": 14000, "payment": 350}, {"id": "student", "name": "Student loan", "balance": 40000, "payment": 200}]},
-  {"name": "Airline pilot", "salary": 9200, "tax": 2950, "living": 2500, "perChild": 340, "savings": 4000, "loans": [
+  {"name": "Airline pilot", "higher": true, "salary": 9200, "tax": 2950, "living": 2500, "perChild": 340, "savings": 4000, "loans": [
     {"id": "home", "name": "Mortgage", "balance": 270000, "payment": 1350}, {"id": "car", "name": "Car finance", "balance": 20000, "payment": 480}, {"id": "card", "name": "Credit card", "balance": 7000, "payment": 210}]}
 ]

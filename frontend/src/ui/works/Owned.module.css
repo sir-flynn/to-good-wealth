@@ -1,0 +1,10 @@
+/* Focus lands here only so that it is read out, and there is nothing to press. */
+.said:focus {
+  outline: none;
+}
+
+.condition {
+  color: var(--note);
+  font-size: 15px;
+  font-weight: var(--note-weight);
+}

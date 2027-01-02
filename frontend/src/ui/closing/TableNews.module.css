@@ -1,85 +1,31 @@
-/* The one sort of panel that is lit up, because it changes the game for everybody. */
-.won {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--lamplight);
-  color: var(--dusk);
-  font-weight: 600;
-}
-
-.won > div {
-  min-width: 0;
-}
-
-.icon {
-  flex: none;
-}
-
 .goal {
+  color: var(--words);
   font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.facts {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.about {
-  line-height: 1.4;
+  font-weight: 700;
+  line-height: 22px;
 }
 
 .facts li {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
-  color: var(--soft);
-  line-height: 1.35;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  color: var(--words);
 }
 
 .figure {
-  color: var(--lamplight);
   font-size: 18px;
-  text-align: right;
 }
 
-@media (max-height: 760px) {
-  .won {
-    padding: 10px 14px;
-  }
-
-  .won h2 {
-    font-size: 18px;
-  }
-
-  .about,
-  .facts li {
-    font-size: 15px;
-  }
+/* On its side the facts stand over the answer, and are what scrolls there. */
+:global([data-form='side']) :global([data-part]):has(> .facts) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
 }
 
-@media (max-height: 500px) {
-  .won {
-    padding: 6px 12px;
-    line-height: 1.3;
-  }
-
-  .icon {
-    display: none;
-  }
-
-  .won h2,
-  .goal {
-    font-size: 16px;
-  }
-
-  .facts {
-    gap: 5px;
-  }
+:global([data-form='side']) .facts li {
+  line-height: 20px;
 }

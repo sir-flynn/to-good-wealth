@@ -10,7 +10,6 @@ func eventAt(t *testing.T, players int, id string, round int) (*Game, *Player) {
 	t.Helper()
 	g := table(t, players)
 	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
 	e := content().world[slices.IndexFunc(content().world, func(e worldEvent) bool { return e.ID == id })]
 	g.state.World = &World{ID: id, Title: e.Title, Phase: worldComing, Left: worldArrives, Lines: []WorldLine{}, event: e}
 	for range round {
@@ -25,8 +24,7 @@ func TestTheEventComesAndGoes(t *testing.T) {
 	if g.state.World != nil {
 		t.Fatal("nothing happens before the first dream")
 	}
-	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+	known(t, g, styleBuilder)
 	var id string
 	for i, want := range []struct {
 		phase     string
@@ -50,7 +48,7 @@ func TestEveryEventIsDrawn(t *testing.T) {
 	seen := map[string]bool{}
 	for range 100 {
 		g := table(t, 2)
-		g.state.Closing = &Closing{}
+		g.dreamt = true
 		g.rng = freshDice(uint64(len(seen)*100 + len(seen)))
 		for range 20 {
 			g.state.World = nil
@@ -101,7 +99,8 @@ func TestPaydaysDuringTheEvent(t *testing.T) {
 		{worldArrives, 6, 0, 70_000}, {worldArrives, 9, 0, 70_000}, {worldArrives, 1, 1, 97_500}, {worldArrives, 9, 1, 85_000}, {worldEnds, 4, 0, 100_000},
 	} {
 		g, p := eventAt(t, 2, worldSea, tc.round)
-		p.deeds.stakes, p.deeds.fixes = tc.stakes, tc.fixes
+		p.deeds.fixes = tc.fixes
+		ownHotels(p, tc.stakes)
 		p.Pos = 7
 		g.moveOuter(p, 1)
 		equal(t, "payday", p.Cash, tc.want)
@@ -116,7 +115,8 @@ func TestPaydaysDuringTheEvent(t *testing.T) {
 	g, p := eventAt(t, 2, worldSea, worldArrives)
 	other := after(g, p)
 	sendOut(other, 0)
-	other.deeds.stakes, other.Pos = 2, 7
+	ownHotels(other, 2)
+	other.Pos = 7
 	g.moveOuter(other, 1)
 	equal(t, "with or without a dream", other.Cash, 90_000)
 	equal(t, "and the card says what arrived", g.state.Card.Cashflow == 90_000 || g.state.Card.Kind != kindPayday, true)
@@ -127,7 +127,7 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 	p := known(t, g, styleBuilder)
 	other := after(g, p)
 	d := g.dream("starbonne")
-	g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+	g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
 	for range worldArrives - 1 {
 		g.turnWorld()
 	}
@@ -149,14 +149,16 @@ func TestDreamsCostLessFromTheEventOn(t *testing.T) {
 	equal(t, "to the end", g.state.Card.Cost, less)
 	do(t, g, other, Action{Type: "buy"})
 	equal(t, "paid", other.Cash, 0)
-	equal(t, "points by the full price", other.score(g).Dream, d.Price/dreamPointPound)
+	equal(t, "points as for any dream", other.score(g).Dream, dreamPoints)
 	equal(t, "nobody is left to buy it", d.Now, 0)
 	equal(t, "so it is back at its price", g.state.Outer[g.plotOf(d.ID)].Price, d.Price)
 	for _, o := range g.state.Dreams {
 		equal(t, "the rest are still down", o.Now > 0, o.ID != d.ID)
 	}
 	g.state.HostID = p.ID
+	g.startClosing(closingCalled, "")
 	g.finish()
+	g.StopWatching()
 	must(t, g.Rematch(p.ID))
 	if g.state.World != nil || slices.ContainsFunc(g.state.Dreams, func(d Dream) bool { return d.Now > 0 }) || len(g.player(p.ID).Relying) > 0 {
 		t.Fatal("a rematch starts afresh")
@@ -175,7 +177,7 @@ func TestTheLowerPriceIsEnoughToStopFor(t *testing.T) {
 			g := dreamTable(t, 2, "starbonne")
 			p := known(t, g, styleBuilder)
 			other, d := after(g, p), g.dream("starbonne")
-			g.state.Closing = &Closing{Least: leastRounds, Most: mostRounds, FirstID: p.ID}
+			g.state.Closing = &Closing{Left: 11, FirstID: p.ID}
 			for range worldArrives {
 				g.turnWorld()
 			}
@@ -194,10 +196,10 @@ func TestTheLowerPriceIsEnoughToStopFor(t *testing.T) {
 
 func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	g, p := eventAt(t, 2, worldMachines, worldArrives)
-	p.deeds.stakes = 5
+	ownHotels(p, 5)
 	in, _ := firstInLine(p, g.relying(p))
 	before := in.Group
-	p.landings = 1
+	p.landings = publicEvery - 1
 	n := g.next(p, g.relying(p))
 	equal(t, "coming", n.Group, groupWorld)
 	equal(t, "called", n.Name, "The clever machines")
@@ -207,8 +209,9 @@ func TestTheEventBringsItsOwnProblem(t *testing.T) {
 	equal(t, "size", from.Size, 3)
 	equal(t, "why", from.Why, "the clever machines have disappointed everybody, and you own 5 hotels")
 	equal(t, "takes nobody's turn", g.next(p, g.relying(p)).Group, before)
-	g.landOuter(p, 0)
-	g.landOuter(p, 0)
+	for range problemEvery - publicEvery {
+		g.landOuter(p, 0)
+	}
 	equal(t, "once", g.state.Card.Publicity.Problem.Group, before)
 }
 
@@ -218,7 +221,8 @@ func TestHowBigTheEventIsForSomebody(t *testing.T) {
 		stakes, fixes, want int
 		eased               bool
 	}{{1, 0, 1, false}, {1, 1, 1, false}, {3, 0, 2, false}, {3, 1, 1, true}, {5, 1, 2, true}, {9, 0, 3, false}} {
-		p.deeds.stakes, p.deeds.fixes = tc.stakes, tc.fixes
+		p.deeds.fixes = tc.fixes
+		ownHotels(p, tc.stakes)
 		r := g.reached(p)
 		equal(t, "size", r.Size, tc.want)
 		equal(t, "eased", r.Eased != "", tc.eased)
@@ -229,7 +233,7 @@ func TestHowBigTheEventIsForSomebody(t *testing.T) {
 func TestTheEventsProblemIsForHotelOwners(t *testing.T) {
 	g, p := eventAt(t, 2, worldSea, worldArrives)
 	p.deeds.homes = 5
-	for _, landings := range []int{0, 1} {
+	for _, landings := range []int{0, publicEvery - 1, problemEvery - 1} {
 		p.landings = landings
 		equal(t, "foretold", g.next(p, g.relying(p)).Group, groupTenants)
 	}
@@ -243,20 +247,34 @@ func TestWhatIsComingKnowsWhenTheEventIs(t *testing.T) {
 		round, landings int
 		rolled, event   bool
 	}{
-		{worldArrives - 2, 1, false, false}, // this turn, two rounds early
-		{worldArrives - 1, 1, false, false}, // this turn, a round early
-		{worldArrives - 1, 1, true, true},   // the next turn, once it has arrived
-		{worldArrives - 1, 0, false, true},  // the turn after this one
-		{worldEnds - 1, 1, false, true},     // this turn, the last of it
-		{worldEnds - 1, 0, false, false},    // the turn after, too late
-		{worldEnds, 1, false, false},
+		{worldArrives - 2, problemEvery - 1, false, false}, // this turn, two rounds early
+		{worldArrives - 1, problemEvery - 1, false, false}, // this turn, a round early
+		{worldArrives - 1, problemEvery - 1, true, true},   // the next turn, once it has arrived
+		{worldArrives - 1, publicEvery - 2, false, true},   // the turn after this one
+		{worldEnds - 1, publicEvery - 1, false, true},      // this turn, the last of it
+		{worldEnds - 1, publicEvery - 2, false, false},     // the turn after, too late
+		{worldEnds, publicEvery - 1, false, false},
 	} {
 		g, p := eventAt(t, 2, worldCards, tc.round)
-		p.landings, p.deeds.stakes = tc.landings, 1
+		p.landings = tc.landings
+		ownHotels(p, 1)
 		g.state.Phase = phaseRoll
 		if tc.rolled {
 			g.state.Phase, p.landings = phaseCard, tc.landings
 		}
 		equal(t, "the event", g.next(p, g.relying(p)).Group == groupWorld, tc.event)
 	}
+}
+
+func TestTheEventNeverPaysSomebodyWhoIsLosingMoney(t *testing.T) {
+	g, p := eventAt(t, 2, worldSea, worldArrives)
+	sendOut(p, 200_000)
+	g.state.World.Lines = []WorldLine{} // what it cost them in The Grind
+	p.Holdings = []Holding{{ID: "pit", Kind: kindProperty, Name: "A money pit", Cashflow: -160_000, Qty: 1, Plot: at(0)}}
+	ownHotels(p, 1)
+	equal(t, "payday", p.OuterIncome, -60_000)
+	equal(t, "what the event takes", g.worldCut(p), 0)
+	equal(t, "what they get", g.outerPayday(p), -60_000)
+	equal(t, "cash", p.Cash, 140_000)
+	equal(t, "nothing said about it", len(g.state.World.Lines), 0)
 }

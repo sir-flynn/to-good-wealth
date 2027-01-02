@@ -1,10 +1,26 @@
 package game
 
+import "slices"
+
 // IdleAction is the neutral move for someone who is away: it keeps the game going and never spends by choice.
 func (g *Game) IdleAction(id string) Action {
 	switch g.state.Phase {
 	case phaseRoll:
-		if p := g.player(id); p != nil && p.Ring == ringOuter {
+		p := g.player(id)
+		if p != nil && (p.playedFor() || p.Resting) {
+			for _, settle := range []func(*Player) (Action, bool){botTax, botVAT} { // or they would come back to fines for every payday they missed
+				if a, ok := settle(p); ok {
+					return a
+				}
+			}
+			if p.mustCheckOut() { // or they would come back to living in Britain, and all the tax that they had put off
+				return Action{Type: "checkout"}
+			}
+		}
+		if p != nil && p.Ring == ringOuter {
+			if s := g.caseToAnswer(p); s != nil {
+				return Action{Type: "plead", Ref: s.ID, Option: pleadSilent}
+			}
 			return Action{Type: "roll", Dice: 2}
 		}
 		return Action{Type: "roll", Dice: 1}
@@ -23,7 +39,18 @@ func (g *Game) BotAction(id string) Action {
 	}
 	switch g.state.Phase {
 	case phaseRoll:
+		for _, decide := range []func(*Player) (Action, bool){g.botCourt, g.botGifts, g.botReserve, g.botPart, g.botWorks, botTax, botVAT} {
+			if a, ok := decide(p); ok {
+				return a
+			}
+		}
 		if a, ok := g.botCheckOut(p); ok {
+			return a
+		}
+		if a, ok := g.botHobby(p); ok {
+			return a
+		}
+		if a, ok := g.botSelling(p); ok {
 			return a
 		}
 		if a, ok := botRomance(p); ok {
@@ -32,7 +59,7 @@ func (g *Game) BotAction(id string) Action {
 		if a, ok := botRepayment(p); ok {
 			return a
 		}
-		if a, ok := botRefinance(p); ok {
+		if a, ok := botRefinance(p); ok && g.lending() {
 			return a
 		}
 		if a, ok := g.botFix(p); ok {
@@ -54,10 +81,30 @@ func (g *Game) BotAction(id string) Action {
 		}
 		return Action{Type: "choose", Size: sizeSmall}
 	}
-	if a, ok := botSale(p, g.state.Card); ok {
+	if g.state.Card.Kind == kindBacking {
+		return g.botBacking(p)
+	}
+	if a, ok := g.botHonour(p); ok { // once they have rolled, so that their piece stays where it is while the table sees them honoured
 		return a
 	}
-	if a, ok := botRelease(p); ok {
+	if g.state.Card.Kind == kindLast {
+		return Action{Type: "lastChoice", Option: slices.Index(lastChoices, botLasts[p.Style])}
+	}
+	if p.ID == g.state.TurnID {
+		if a, ok := g.botAffairs(p, g.state.Card); ok {
+			return a
+		}
+	}
+	if a, ok := g.botRow(p, g.state.Card); ok {
+		return a
+	}
+	if a, ok := g.botAsked(p, g.state.Card); ok {
+		return a
+	}
+	if a, ok := g.botSale(p, g.state.Card); ok {
+		return a
+	}
+	if a, ok := botRelease(p); ok && g.lending() {
 		return a
 	}
 	if p.ID == g.state.TurnID && g.state.Card.unanswered() {
@@ -66,6 +113,10 @@ func (g *Game) BotAction(id string) Action {
 			return g.botCraze(p, g.state.Card)
 		case kindLetter:
 			return g.botLetter(p)
+		case kindRepair:
+			return g.botMend(p)
+		case kindCaller:
+			return Action{Type: "answer", Option: callerNo}
 		}
 		return g.botAnswer(p)
 	}

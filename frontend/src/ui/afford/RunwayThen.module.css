@@ -1,8 +1,9 @@
 .line {
   display: block;
+  margin-top: 5px; /* clear of the question mark above it */
 }
 
 .loss {
-  color: var(--plaster);
+  color: var(--words);
   font-weight: 600;
 }

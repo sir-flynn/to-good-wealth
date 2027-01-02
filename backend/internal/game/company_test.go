@@ -111,6 +111,7 @@ func TestEveryStageHasGoodAndBadNews(t *testing.T) {
 
 // Floating should be a real prospect, not a rumour, and not a certainty either.
 func TestSomeCompaniesFloat(t *testing.T) {
+	t.Parallel()
 	const games = 200
 	floated := 0
 	for seed := range uint64(games) {

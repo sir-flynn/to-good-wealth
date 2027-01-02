@@ -2,7 +2,7 @@
 .runway {
   padding-left: 10px;
   border-left: 3px solid var(--lamplight);
-  color: var(--plaster);
+  color: var(--words);
   font-size: 15px;
   line-height: 1.35;
 }

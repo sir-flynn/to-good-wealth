@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameState, Player, Remortgage } from '../../net/protocol'
-import { CardStage } from '../card/CardStage'
+import { OnTable } from '../table/stages/testCard'
 import { SaleItem } from '../card/SaleItem'
 import { Button } from '../common/Button'
 import { card, holding, player, state } from '../logic/testState'
@@ -51,7 +51,7 @@ describe('remortgaging a home', () => {
 
   it('waits for the player\'s own turn, and says what it would bring', () => {
     const html = tab(player({ remortgages: [home] }), { turnId: 'bea' })
-    expect(words(html)).toContain('Up to £6,400, after a £3,600 fee, on your own turn.')
+    expect(words(html)).toContain('Up to £6,400, after a £3,600 fee.')
     expect(words(html)).not.toContain('Take £')
   })
 
@@ -110,7 +110,7 @@ describe('an open offer on a property', () => {
 
 describe('a buyer for a property', () => {
   const buyer = card({ kind: 'market', class: 'flat', mult: 150, title: 'The new tram stop' })
-  const page = (me: Player, patch: Partial<GameState> = {}) => markup(<CardStage card={buyer} state={state([me], { card: buyer, ...patch })} me={me} {...idle} />)
+  const page = (me: Player, patch: Partial<GameState> = {}) => markup(<OnTable card={buyer} state={state([me], { card: buyer, ...patch })} me={me} {...idle} />)
 
   it('is a choice between selling, borrowing against it and keeping it', () => {
     const html = page(player({ holdings: [holding()], remortgages: [flat] }))

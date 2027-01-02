@@ -1,19 +1,24 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import styles from './App.module.css'
 import { Backdrop } from './Backdrop'
-import { Lobby } from './lobby/Lobby'
 import { Welcome } from './lobby/Welcome'
 import type { Phase } from './net/protocol'
 import { useGame } from './net/store'
 import { PartBoundary } from './PartBoundary'
+import { partOf } from './part'
 import { closeReel, connect, useReelOpen, watchAddress } from './reel/door'
 import { Opening } from './reel/Opening'
+import { Reel } from './reel/part'
 import type { Screen } from './scene/camera/insets'
+import { useAway } from './scene/world/away'
+import { useWorldly } from './scene/world/useWay'
+import { spare } from './spare'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
-const AudioDirector = lazy(() => import('./audio/AudioDirector').then((module) => ({ default: module.AudioDirector })))
-const Reel = lazy(() => import('./reel/Reel').then((module) => ({ default: module.Reel })))
-const Hud = lazy(() => import('./ui/Hud').then((module) => ({ default: module.Hud })))
+const AudioDirector = spare('sound', () => import('./audio/AudioDirector'), 'AudioDirector')
+const WorldPanels = spare('world', () => import('./scene/world/WorldPanels'), 'WorldPanels')
+const Lobby = partOf(() => import('./lobby/Lobby'), 'Lobby', { needed: true })
+const Hud = partOf(() => import('./ui/Hud'), 'Hud', { needed: true })
 
 function screenFor(phase: Phase | undefined): Screen {
   if (!phase) return 'welcome'
@@ -43,11 +48,27 @@ export function App() {
 }
 
 function Screens({ screen }: { screen: Screen }) {
+  // after the first page is there, and before anybody has typed their name or started
+  useEffect(() => {
+    if (screen === 'welcome') Lobby.fetch()
+    if (screen === 'lobby') Hud.fetch()
+  }, [screen])
   if (screen === 'welcome') return <Welcome />
-  if (screen === 'lobby') return <Lobby />
+  return <Table screen={screen} />
+}
+
+/** The panels of the lobby or the game stay as they are, out of sight and out of reach, while this player looks at somewhere else. */
+function Table({ screen }: { screen: Screen }) {
+  const away = useAway((world) => world.place !== null)
+  const worldly = useWorldly()
   return (
-    <PartBoundary problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
-      <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}><Hud /></Suspense>
-    </PartBoundary>
+    <>
+      <div className={styles.table} data-away={away || undefined} inert={away}>
+        <PartBoundary key={screen === 'lobby' ? 'lobby' : 'game'} problem="Part of the game did not load. Your seat is safe, so reload to carry on.">
+          <Suspense fallback={<p role="status" className={styles.loading}>Setting the table…</p>}>{screen === 'lobby' ? <Lobby /> : <Hud />}</Suspense>
+        </PartBoundary>
+      </div>
+      {worldly && <PartBoundary><Suspense><WorldPanels playing={screen === 'game'} lobby={screen === 'lobby'} /></Suspense></PartBoundary>}
+    </>
   )
 }

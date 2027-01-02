@@ -198,6 +198,7 @@ func TestSlowClientDoesNotHoldUpTheRoom(t *testing.T) {
 	limits := DefaultLimits()
 	limits.SendQueue, limits.MessageBurst, limits.DreamBurst = 4, 1e6, 1e6
 	limits.AddressBurst = 1e6
+	limits.WriteTimeout = time.Second // states never fill its queue, so this is what ends it
 	timings := room.DefaultTimings()
 	timings.ShowEvery = 0
 	web := startServer(t, Config{}, limits, timings)

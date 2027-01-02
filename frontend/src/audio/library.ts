@@ -1,6 +1,6 @@
 import { loadManifest, type Manifest } from './manifest'
 
-/** Which files exist for each cue. Until it has loaded, and for any cue never recorded, the answer is none. */
+/** Which files exist for each cue. Until it has loaded, and for a cue never recorded, the answer is none. */
 export class Library {
   private manifest: Manifest = {}
   readonly ready = loadManifest().then((manifest) => {

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import spec from '../../../audio/spec.json'
+import recorded from '../../public/audio/manifest.json'
 import { defaultChoices } from '../settings/defaults'
+import { Library } from './library'
 import { draw, PLAYLIST_IDS, tracksOf } from './playlists'
 import { seamless } from './seamless'
 import { Variations } from './variations'
@@ -76,10 +78,32 @@ describe('busLevels', () => {
   })
 })
 
+describe('recordings', () => {
+  const library = async (manifest: object) => {
+    vi.stubGlobal('fetch', async () => Response.json(manifest))
+    const made = new Library()
+    await made.ready
+    vi.unstubAllGlobals()
+    return made
+  }
+
+  it('are heard for their own cue only', async () => {
+    const some = await library({ giving: { type: 'sfx', name: 'giving', files: ['sfx/giving.mp3'] } })
+    expect(some.files('giving')).toEqual(['sfx/giving.mp3'])
+    expect(some.files('card-in')).toEqual([])
+    expect((await library({})).files('giving')).toEqual([])
+  })
+
+  it('are there for every cue in the spec, in all its takes', () => {
+    const files = new Map(Object.entries(recorded).map(([id, cue]) => [id, cue.files.length]))
+    for (const { id, ...cue } of spec) expect(files.get(id), id).toBe(('takes' in cue && cue.takes) || 1)
+  })
+})
+
 describe('cue ids', () => {
   const sources = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true })
   const known = new Set(spec.map((cue) => cue.id))
-  const PREFIXES = '(?:ui|lobby|net|dice|car|board|camera|globe|card|choose|money|buy|sell|loan|bill|visit|dream|setback|timer|win|sting|amb|venture|passport)'
+  const PREFIXES = '(?:ui|lobby|net|dice|car|board|camera|globe|card|choose|money|buy|sell|loan|bill|visit|dream|setback|timer|win|sting|amb|venture|passport|honour)'
 
   it('all exist in the spec', () => {
     const own = Object.entries(sources).filter(([file]) => file.startsWith('./'))

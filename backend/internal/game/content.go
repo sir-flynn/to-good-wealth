@@ -18,6 +18,8 @@ type profession struct {
 	PerChild int    `json:"perChild"`
 	Savings  int    `json:"savings"`
 	Loans    []Loan `json:"loans"`
+	Walks    bool   `json:"walks"`  // to work, so has no car
+	Higher   bool   `json:"higher"` // pays the higher rate of tax on anything more
 }
 
 // deal is a property, a business or a share offer. For shares, Price and Cashflow are per share.
@@ -32,6 +34,9 @@ type deal struct {
 	Cashflow int    `json:"cashflow"`
 	Low      int    `json:"low"`
 	High     int    `json:"high"`
+	Worry    bool   `json:"worry"` // its words may put a careful reader off, though its figures are sound. Only the judge minds
+	// Others are more titles and stories for the very same thing. See wordings.go.
+	Others []moment `json:"others"`
 }
 
 type marketOffer struct {
@@ -45,6 +50,7 @@ type bill struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
 	Cost  int    `json:"cost"`
+	Car   bool   `json:"car"` // only for somebody who has one
 }
 
 type moment struct {
@@ -78,6 +84,28 @@ type library struct {
 	problems    problemContent
 	letters     letterContent
 	world       []worldEvent
+	rows        rowsContent
+	goodDeals   []bigDeal
+	casino      casinoContent
+	repairs     []repair
+	works       worksContent
+	court       courtContent
+	gifts       giftContent
+	standing    map[string]standingWords
+	ending      endingContent
+	car         carContent
+	tax         taxContent
+	taxFacts    taxFacts
+	vat         vatContent
+	advice      adviceContent
+	hobbies     []hobby
+	sleeping    sleepingContent
+	dreamLives  []dreamLife
+	quarters    []string
+	landmarks   []landmarkContent
+	backing     moment
+	judge       judgeContent
+	honours     honoursContent
 }
 
 // content is shared by every game and must never be modified.
@@ -108,6 +136,28 @@ var content = sync.OnceValue(func() *library {
 		problems:    mustRead[problemContent]("problems"),
 		letters:     mustRead[letterContent]("letters"),
 		world:       mustRead[[]worldEvent]("world"),
+		rows:        mustRead[rowsContent]("rows"),
+		goodDeals:   mustRead[[]bigDeal]("good_deals"),
+		casino:      mustRead[casinoContent]("casino"),
+		repairs:     mustRead[[]repair]("repairs"),
+		works:       mustRead[worksContent]("works"),
+		court:       mustRead[courtContent]("court"),
+		gifts:       mustRead[giftContent]("gifts"),
+		standing:    mustRead[map[string]standingWords]("standing"),
+		ending:      mustRead[endingContent]("ending"),
+		car:         mustRead[carContent]("car"),
+		tax:         mustRead[taxContent]("tax"),
+		taxFacts:    mustRead[taxFacts]("tax_facts"),
+		vat:         mustRead[vatContent]("vat"),
+		advice:      mustRead[adviceContent]("advice"),
+		hobbies:     mustRead[[]hobby]("hobbies"),
+		sleeping:    mustRead[sleepingContent]("sleeping"),
+		dreamLives:  mustRead[[]dreamLife]("dream_life"),
+		quarters:    mustRead[[]string]("quarters"),
+		landmarks:   mustRead[[]landmarkContent]("landmarks"),
+		backing:     mustRead[moment]("backing"),
+		judge:       mustRead[judgeContent]("judge"),
+		honours:     mustRead[honoursContent]("honours"),
 	}
 })
 

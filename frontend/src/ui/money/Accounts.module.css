@@ -1,52 +1,26 @@
-.grind,
-.goodLife {
+/* Whatever else the month has in it, each ruled off from the last. */
+.besides:empty {
+  display: none;
+}
+
+.besides {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 22px 32px;
+  flex: none;
+  gap: 12px;
 }
 
-/* What comes in stands beside what goes out, even on a phone, unless its text is set too large for that. */
-.month {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
-  gap: 18px;
+.besides > * {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
-/* Too narrow for a paragraph alone, so an explanation covers both. */
-.month [role='tooltip'] {
-  width: min(100cqi, 420px);
+.besides > :global(.button) {
+  padding-top: 8px;
+  border: 2px solid var(--button-line);
 }
 
-.month > :first-child [role='tooltip'] {
-  right: auto;
-}
-
-.month > :last-child [role='tooltip'] {
-  left: auto;
-}
-
-@container (min-width: 620px) {
-  .grind {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .month {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-
-  .goodLife {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-}
-
-@container (min-width: 1000px) {
-  .grind {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1.45fr);
-  }
-
-  .month {
-    grid-column: 1 / 3;
-    gap: 32px;
-  }
+.sold {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
 }

@@ -1,6 +1,7 @@
 package room
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/sir-flynn/to-good-wealth/backend/internal/game"
@@ -70,8 +71,13 @@ func (s *Session) withSeat(fn func(*seat) error) error {
 
 // change runs fn and, if it succeeds, shows everyone the result.
 func (s *Session) change(fn func() error) error {
-	return s.withSeat(func(*seat) error {
+	return s.withSeat(func(held *seat) error {
+		back := s.room.stirred(s.playerID, held)
 		if err := fn(); err != nil {
+			if back { // a move that came too late still shows that they are there
+				s.room.touch()
+				s.room.commit()
+			}
 			return err
 		}
 		s.room.touch()
@@ -116,6 +122,20 @@ func (s *Session) SetPiece(piece, colour string) error {
 	return s.choose(func() error { return s.room.game.SetPiece(s.playerID, piece, colour) })
 }
 
+func (s *Session) SetReady(on bool) error {
+	return s.choose(func() error { return s.room.game.SetReady(s.playerID, on) })
+}
+
+// SetLength chooses how long the race is to be, for the host. Everybody else is asked again whether they are ready.
+func (s *Session) SetLength(length string) error {
+	return s.hostInLobby(func() error { return fromEngine(s.room.game.SetLength(s.playerID, length)) })
+}
+
+// SetHeadStart chooses whether everybody begins with two small things that already pay them.
+func (s *Session) SetHeadStart(on bool) error {
+	return s.hostInLobby(func() error { return fromEngine(s.room.game.SetHeadStart(s.playerID, on)) })
+}
+
 func (s *Session) AddBot() error { return s.hostInLobby(s.room.addBot) }
 
 // RemovePlayer takes a bot or another person out of the lobby.
@@ -128,8 +148,39 @@ func (s *Session) RemovePlayer(id string) error {
 	})
 }
 
+// start begins a game, with towns of its own.
+func (r *Room) start(by string) error {
+	if err := r.game.Start(by); err != nil {
+		return fromEngine(err)
+	}
+	r.game.SetTownSeed(newTownSeed())
+	return nil
+}
+
 func (s *Session) Start() error {
-	return s.change(func() error { return fromEngine(s.room.game.Start(s.playerID)) })
+	return s.change(func() error { return s.room.start(s.playerID) })
+}
+
+// StartWithout takes out everybody who is not ready and starts, all at once, so that nobody can hold up a table by coming back. The host
+// names them, so that somebody who has only just arrived is not taken out unseen.
+func (s *Session) StartWithout(ids []string) error {
+	return s.hostInLobby(func() error {
+		choosing := s.room.game.StillChoosing()
+		if len(s.room.game.State().Players)-len(choosing) < game.MinPlayers {
+			return errTooFew
+		}
+		for _, p := range choosing {
+			if !slices.Contains(ids, p.ID) {
+				return errSomebodyNew
+			}
+		}
+		for _, p := range choosing {
+			if err := s.room.evict(p.ID); err != nil {
+				return err
+			}
+		}
+		return s.room.start(s.playerID)
+	})
 }
 
 // Rematch is the host's call, but anyone still here may make it when the host has gone.
@@ -148,7 +199,21 @@ func (s *Session) Rematch() error {
 }
 
 func (s *Session) Act(action game.Action) error {
-	return s.change(func() error { return fromEngine(s.room.game.Apply(s.playerID, action)) })
+	return s.change(func() error {
+		if s.room.paused() {
+			return errPaused
+		}
+		return fromEngine(s.room.game.Apply(s.playerID, action))
+	})
+}
+
+// SendLetters sends this player every letter the Ministry has written to them. It changes nothing, so it works during a pause and once the
+// game is over, and the others are told nothing.
+func (s *Session) SendLetters() error {
+	return s.withSeat(func(held *seat) error {
+		held.client.Send(encode(lettersMessage{Type: "letters", Letters: s.room.game.Letters(s.playerID)}))
+		return nil
+	})
 }
 
 // Leave gives up the seat for good.

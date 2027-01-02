@@ -1,11 +1,12 @@
 import { money } from '../../net/money'
-import type { DealResult, Forecast, Player, Rates } from '../../net/protocol'
+import type { DealResult, Forecast, Loan, Player, Rates } from '../../net/protocol'
 import type { Fact } from '../common/FactList'
-import { LOWEST_RATE, ratedPayments, TOP_RATE } from './loans'
+import { bankMargin, HOME_MARGIN, LOWEST_RATE, OPENING_RATE, ratedPayments, TOP_RATE } from './loans'
 import { plural } from './words'
 
 const POINT = 10 // the bank moves in whole points, and rates are in tenths
 const DECISION_ROUNDS = 4
+const TAX_MARGIN = 4 // interestOverBank in backend/internal/game/content/tax_facts.json
 
 export const percent = (tenths: number) => `${tenths / 10}%`
 
@@ -32,6 +33,37 @@ export function rateFacts(rates: Rates, me: Player): Fact[] {
     { label: 'Next decision', value: `In ${plural(rates.decisionIn, 'round')}`, explain: 'A round is one turn each. The bank then raises its rate by a point, cuts it by a point or leaves it alone.' },
     ...(owes(me) && !canFix(rates, me) ? [{ label: me.fixed ? 'Fixed deal ends' : 'Next fixed deals', value: `In ${plural(rates.dealsIn, 'round')}` }] : []),
   ]
+}
+
+export interface RateRow { name: string; base: number; adds: number; /** With how often it is charged. */ pays: string; /** What they pay now, rather than could. */ yours: boolean }
+
+/** How the price of a mortgage and of a bank loan is made up, as the player pays it and, where there is a choice or was one, the other way. A bank loan is there for whoever has none too, since it is what one would cost. */
+export function rateRows(rates: Rates, me: Player): RateRow[] {
+  const home = me.loans.some(({ id }) => id === 'home')
+  const at = (fixed: boolean, rate: number): RateRow[] => {
+    const yours = fixed === Boolean(me.fixed)
+    const kind = fixed ? ', fixed' : me.fixed ? ', variable' : ''
+    const row = (name: string, adds: number, each: string) => ({ name: `${name}${kind}`, base: rate, adds, pays: `${percent(rate + adds)} ${each}`, yours })
+    return [...(home ? [row('Mortgage', HOME_MARGIN, 'a year')] : []), row('Bank loan', bankMargin(me), 'a month')]
+  }
+  const variable = at(false, rates.base)
+  if (me.fixed) return [...at(true, me.rate ?? rates.fix), ...variable]
+  return canFix(rates, me) ? [...variable, ...at(true, rates.fix)] : variable
+}
+
+export const SHARE_BY_SCORE = 'Every lender adds a share of its own to the bank\'s rate. On a mortgage that is 2% a year for everybody. On a bank loan it is 6% a month with a Fair credit score, from 2% if yours is Excellent up to 10% if it is Poor. Look at how often each is charged: 10% a month is far dearer than 10% a year.'
+
+const tidy = (share: number) => `${Number(share.toFixed(2))}%`
+
+/** What a loan costs for as long as it is owed, by the year where a month's part would be too small to picture. */
+export function loanRate({ id, balance, payment }: Loan, me: Player): string {
+  const rate = me.rate ?? OPENING_RATE
+  const fixed = me.fixed ? ', fixed' : ''
+  if (id === 'home') return `${percent(rate + HOME_MARGIN)} a year${fixed}`
+  if (id === 'bank') return `${percent(rate + bankMargin(me))} a month${fixed}`
+  if (id === 'tax') return `the bank's rate plus ${TAX_MARGIN}% a year` // set on the day, and some of each payment clears what is owed
+  const monthly = (payment / balance) * 100
+  return monthly < 1 ? `${tidy(monthly * 12)} a year` : `${tidy(monthly)} a month`
 }
 
 /** The two choices side by side, as monthly payments. */
@@ -77,12 +109,15 @@ export function rateEffect(rates: Rates, { from, to }: NonNullable<Rates['last']
   return `Your payments go ${change > 0 ? 'up' : 'down'} ${money(Math.abs(change))} a month.`
 }
 
-/** What is worth hearing about at the start of a turn. Most turns, nothing is. */
-export function rateNews(rates: Rates, me: Player): string[] {
-  if (me.ring !== 'inner') return []
-  if (rates.offer) return me.lastDeal ? [dealHindsight(me.lastDeal), ...(me.lastDeal.fixed && !me.fixed && owes(me) ? [`Your fixed deal has ended, so you now follow the bank's rate, ${percent(rates.base)}.`] : [])] : []
+/** How the last deals turned out, at the start of a turn on which there are new ones. */
+export const dealNews = ({ offer }: Rates, { ring, lastDeal }: Player): string | null => (ring === 'inner' && offer && lastDeal ? dealHindsight(lastDeal) : null)
+
+/** What is new about the rate they pay, at the start of a turn. Most turns, nothing is. */
+export function rateNews(rates: Rates, me: Player): string | null {
+  if (me.ring !== 'inner') return null
+  if (rates.offer) return me.lastDeal?.fixed && !me.fixed && owes(me) ? `Your fixed deal has ended, so you now follow the bank's rate, ${percent(rates.base)}.` : null
   const { last } = rates
-  if (!last || !rateMoved(rates)) return []
+  if (!last || !rateMoved(rates)) return null
   const headline = `The bank's rate went ${last.to > last.from ? 'up' : 'down'} to ${percent(last.to)}.`
-  return [`${rateEffect(rates, last, me)} ${headline}`] // what it means for them first, in case the rest is out of view
+  return `${rateEffect(rates, last, me)} ${headline}` // what it means for them first, in case the rest is out of view
 }

@@ -1,0 +1,56 @@
+.course {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: var(--course, 6px);
+  background: var(--course-empty, var(--line));
+}
+
+.course > i {
+  height: 100%;
+  background: var(--own);
+}
+
+/* What can be lost again is striped, so that it is told apart without a second colour. */
+.course > .loose {
+  background: repeating-linear-gradient(115deg, var(--own) 0 3px, color-mix(in srgb, var(--own) 45%, var(--dusk)) 3px 5px);
+}
+
+/* On the way out of The Grind, which is no points until they are out. */
+.course > .out {
+  box-shadow: inset 0 0 0 1px var(--own);
+  background: transparent;
+}
+
+.course > .flag {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  translate: -2px;
+  background: var(--lamplight);
+}
+
+/* On paper, where a pale colour needs something dark round it. */
+.together {
+  height: 16px;
+  background: var(--plum);
+}
+
+.together > .loose {
+  position: relative;
+  background: repeating-linear-gradient(135deg, var(--own) 0 3px, var(--dusk) 3px 7px);
+  border-left: 1px solid var(--plum);
+}
+
+.together b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--plum);
+}
+
+.together > .out {
+  box-shadow: inset 0 0 0 2px var(--own);
+}

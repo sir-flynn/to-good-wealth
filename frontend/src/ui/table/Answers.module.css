@@ -1,0 +1,48 @@
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.answers .answer {
+  flex: 1 1 0;
+  min-width: 96px;
+  min-height: 54px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+:global([data-form='side']) .answer.answer {
+  min-height: 46px;
+  padding: 3px 8px;
+  font-size: 16px;
+}
+
+.stacked {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stacked .answer {
+  flex: none;
+  justify-content: space-between;
+  min-height: 52px;
+  text-align: left;
+}
+
+.price {
+  flex: none;
+}
+
+/* Heard, not seen: the other side of the button is pause enough on screen. */
+.pause {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.note {
+  margin-bottom: 8px;
+  color: var(--quiet);
+  font-size: 15px;
+}

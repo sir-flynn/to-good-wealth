@@ -1,0 +1,185 @@
+/* The folder is an `Opened` dressed as what it is: its cover, its two pages, and where its title, its way to the bank book and its close stand. */
+.folder {
+  --edge-of-page: 40px;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 100%;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.choices {
+  position: relative;
+  min-height: 0;
+  padding: 21px 0 0;
+  border-right: 2px solid var(--line);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+/* As on the page beside it, words fade where there are more of them. */
+.choices::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 20px;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
+}
+
+.shown {
+  min-width: 0;
+  min-height: 0;
+}
+
+.shown:focus {
+  outline: none;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin: 0 var(--edge-of-page);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.head h2,
+.part h2 {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.head > span {
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.head p {
+  grid-column: 1 / 3;
+}
+
+ul + .head {
+  margin-top: 19px;
+  padding-bottom: 7px;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 78px;
+  padding: 12px var(--edge-of-page);
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice:hover,
+.choice[aria-current] {
+  background: var(--band);
+}
+
+.choice[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  background: var(--dusk);
+}
+
+.choices .choice:focus-visible {
+  outline-offset: -4px;
+}
+
+.named {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.words {
+  color: var(--quiet);
+  line-height: 20px;
+}
+
+.sum {
+  flex: none;
+  font: 400 24px/32px var(--krona);
+}
+
+.note {
+  margin: 11px var(--edge-of-page) 0;
+}
+
+.part {
+  margin-top: 19px;
+}
+
+.choices .part h2 {
+  margin: 0 var(--edge-of-page);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.part .choice {
+  min-height: 66px;
+  padding-block: 8px;
+}
+
+.lessons {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* On the page itself, where the list of them is no list at the left. */
+.shown .part {
+  margin: 8px 0 0;
+}
+
+.shown .part .choice {
+  padding-inline: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* The tabs of a phone. */
+.tabs,
+.tabs > ul,
+.tabs li {
+  display: contents;
+}
+
+:global([data-form='laptop'][data-tabs='top']) .folder {
+  --edge-of-page: 24px;
+}
+
+:global([data-form='laptop'][data-tabs='top']) .folder article > * {
+  padding-inline: 24px;
+}
+
+/* A phone has one page. */
+:global(dialog:not([data-form='laptop'])) .folder {
+  display: flex;
+}
+
+:global(dialog:not([data-form='laptop'])) .shown {
+  flex: 1 1 0;
+}

@@ -1,0 +1,63 @@
+.card {
+  --wide: min(154px, calc((100vw - 442px) / 6));
+
+  position: fixed;
+  top: calc(62px + var(--safe-top));
+  left: calc(106px + var(--safe-left) + var(--seat) * (var(--wide) + 6px));
+  box-sizing: border-box;
+  width: 314px;
+  max-height: calc(100dvh - 80px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-top: 8px solid;
+  outline: 10px solid var(--dusk);
+  background: var(--ground);
+}
+
+@media (max-width: 1279px) {
+  .card {
+    --wide: calc((100vw - 280px) / 6);
+  }
+}
+
+.card::backdrop {
+  background: transparent;
+}
+
+.in {
+  display: grid;
+  gap: 8px;
+  padding: 16px 20px 20px;
+  line-height: 22px;
+}
+
+.name {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.name:focus {
+  outline: none;
+}
+
+.words,
+.label {
+  color: var(--quiet);
+}
+
+.picture {
+  margin-top: 4px;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ways button {
+  flex: 1 1 auto;
+}

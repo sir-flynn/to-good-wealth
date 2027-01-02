@@ -6,9 +6,11 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 60px;
-  padding: 7px calc(28px + var(--safe-right)) calc(7px + var(--safe-bottom)) 28px;
-  background: var(--lamplight);
-  color: var(--dusk);
+  padding: 7px calc(28px + var(--safe-right)) calc(7px + var(--safe-bottom)) var(--from-left, 28px);
+  border-top: 4px solid var(--lamplight);
+  background: var(--plaster);
+  color: var(--ink);
+  animation: arrive 0.3s ease-out;
 }
 
 .words {
@@ -39,9 +41,14 @@
   outline-color: var(--dusk);
 }
 
+/* In line with the button that closes the sheet. */
+:global([data-form='upright']) .bar {
+  padding-inline: 16px;
+}
+
 /* A bottom sheet is only as tall as what is in it, so there the bar stands on its roof instead. */
 @media (max-width: 640px) and (orientation: portrait) {
-  .bar {
+  .bar[data-roof] {
     position: absolute;
     right: 0;
     bottom: 100%;
@@ -50,12 +57,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .bar {
-    animation: arrive 0.3s ease-out;
-  }
-
-  @keyframes arrive {
-    from { opacity: 0; }
-  }
+@keyframes arrive {
+  from { opacity: 0; }
 }

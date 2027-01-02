@@ -32,6 +32,8 @@ type listed struct {
 	About string `json:"about"`
 }
 
+func (c listed) name() string { return c.Name }
+
 type ending struct {
 	Kind  string `json:"kind"`
 	Title string `json:"title"`
@@ -55,7 +57,7 @@ type investorDecks struct {
 func (g *Game) openMarket() {
 	c := content().investor
 	g.investor = investorDecks{
-		companies: newDeck(c.Companies, g.rng), cheerful: newDeck(c.Cheerful, g.rng), gloomy: newDeck(c.Gloomy, g.rng),
+		companies: freshDeck(g, c.Companies, listed.name), cheerful: newDeck(c.Cheerful, g.rng), gloomy: newDeck(c.Gloomy, g.rng),
 		endings: map[string]*deck[ending]{},
 	}
 	for _, kind := range []string{endingBoom, endingBuyout, endingBust} {
@@ -75,6 +77,7 @@ func (g *Game) newListing() (Listing, outlook) {
 	for slices.ContainsFunc(g.state.Companies, func(l Listing) bool { return l.ID == c.ID }) {
 		c = g.investor.companies.draw()
 	}
+	g.lately.note(c.name())
 	l := Listing{ID: c.ID, Name: c.Name, About: c.About, Price: 12 + g.rng.IntN(29), Reports: []Report{}}
 	o := outlook{sound: g.chance(50), left: minReports + g.rng.IntN(extraReports), sales: map[string]*Stake{}}
 	g.report(&l, &o)
@@ -135,11 +138,8 @@ func (g *Game) outcome(l *Listing, o *outlook) (kind string, price int) {
 	return endingBuyout, l.Price * g.between(105, 140) / 100
 }
 
-// publish brings news of one company each time round the table, while anybody can still invest.
+// publish brings news of one company each time round the table.
 func (g *Game) publish() {
-	if !slices.ContainsFunc(g.state.Players, func(p *Player) bool { return p.Ring == ringInner }) {
-		return
-	}
 	i := g.round % len(g.state.Companies)
 	g.round++
 	l, o := &g.state.Companies[i], &g.outlooks[i]
@@ -151,6 +151,7 @@ func (g *Game) publish() {
 	for _, p := range g.state.Players {
 		if h := p.stakeIn(l.ID); h != nil {
 			h.Worth = l.Price
+			p.refresh()
 		}
 	}
 	g.log("", fmt.Sprintf("Investor report from %s: %s. Shares are now %s.", l.Name, l.Reports[len(l.Reports)-1].Title, pounds(l.Price)))
@@ -166,18 +167,21 @@ func (g *Game) endListing(i int) {
 	} else {
 		g.log("", fmt.Sprintf("%s has been bought for %s a share.", l.Name, pounds(price)))
 	}
-	end := Ending{ID: fmt.Sprintf("ending-%d", g.nextID()), Name: l.Name, Kind: kind, Title: e.Title, Body: e.Body, Price: price, Stakes: []Stake{}}
+	end := Ending{ID: fmt.Sprintf("ending-%d", g.nextID()), Name: l.Name, Kind: kind, Title: e.Title, Body: e.Body, Price: price, Turn: g.state.TurnNo, Stakes: []Stake{}}
 	for _, p := range g.state.Players {
 		stake := Stake{PlayerID: p.ID}
 		if sold := o.sales[p.ID]; sold != nil {
 			stake = *sold
 		}
 		if h := p.stakeIn(l.ID); h != nil {
-			stake.Kept, stake.Paid = h.Qty, h.Price*h.Qty
+			held := h.ID
+			stake.Kept, stake.Paid = h.Qty, h.cost()
 			p.pay(price*h.Qty, l.Name+" was bought")
+			tax := g.takeGains(p, h, price*h.Qty, h.counted(), price*h.Qty)
 			p.dropStake(l.ID)
+			g.tell(Happening{Kind: saysSharesEnded, PlayerID: p.ID, HoldingID: held, Amount: price * stake.Kept, Result: kind})
 			if price > 0 {
-				g.log(p.ID, fmt.Sprintf("%s held on to %s and received %s.", p.Name, l.Name, pounds(price*stake.Kept)))
+				g.logSale(p, fmt.Sprintf("%s held on to %s and received %s", p.Name, l.Name, pounds(price*stake.Kept)), tax)
 			} else {
 				g.log(p.ID, fmt.Sprintf("%s held on to %s and lost %s.", p.Name, l.Name, pounds(stake.Paid)))
 			}
@@ -207,30 +211,16 @@ func (p *Player) dropStake(companyID string) {
 	p.refresh()
 }
 
-// tradable finds a company the player may deal in now: on their own turn, before rolling, in The Grind.
-func (g *Game) tradable(p *Player, companyID string) (int, error) {
-	i := slices.IndexFunc(g.state.Companies, func(l Listing) bool { return l.ID == companyID })
-	switch {
-	case g.state.Phase != phaseRoll:
-		return 0, refuse("you can only trade on your own turn, before rolling")
-	case p.Ring != ringInner:
-		return 0, refuse("you have left the stock market behind")
-	case i < 0:
-		return 0, refuse("that company is no longer listed")
-	}
-	return i, nil
-}
-
-func (g *Game) invest(p *Player, companyID string, qty int) error {
-	i, err := g.tradable(p, companyID)
-	if err != nil {
-		return err
-	}
+func (g *Game) invest(p *Player, i, qty int) error {
 	l := g.state.Companies[i]
+	if p.Ring == ringOuter && qty > p.shareRoom(&l) {
+		return refuse("in The Good Life you can hold up to one payday's worth of each company: %s", pounds(p.OuterIncome))
+	}
 	if err := g.buyShares(p, &Card{Class: l.ID, Title: l.Name, Price: l.Price}, qty); err != nil {
 		return err
 	}
 	p.stakeIn(l.ID).Worth = l.Price
+	p.refresh()
 	p.deeds.risks++
 	if !slices.Contains(p.deeds.backed, l.ID) {
 		p.deeds.backed = append(p.deeds.backed, l.ID)
@@ -238,12 +228,14 @@ func (g *Game) invest(p *Player, companyID string, qty int) error {
 	return nil
 }
 
-func (g *Game) divest(p *Player, companyID string, qty int) error {
-	i, err := g.tradable(p, companyID)
-	if err != nil {
-		return err
-	}
-	h := p.stakeIn(companyID)
+// shareRoom is how many more shares in a company somebody in The Good Life may buy. Without a limit, a player with millions could do nothing
+// better than read reports.
+func (p *Player) shareRoom(l *Listing) int {
+	return max(0, p.OuterIncome/l.Price-p.sharesIn(l.ID))
+}
+
+func (g *Game) divest(p *Player, i, qty int) error {
+	h := p.stakeIn(g.state.Companies[i].ID)
 	if h == nil {
 		return refuse("you do not own any of those shares")
 	}
@@ -265,17 +257,10 @@ func (g *Game) sellStake(p *Player, i, qty int) {
 	sold.Sold += qty
 	sold.Takings += paid
 	p.pay(paid, "Sold shares in "+l.Name)
-	if h.Qty -= qty; h.Qty == 0 {
+	tax := g.takeGains(p, h, paid, h.countedFor(qty), paid)
+	if h.letGo(qty); h.Qty == 0 {
 		p.dropStake(l.ID)
 	}
-	g.log(p.ID, fmt.Sprintf("%s sold %d shares in %s for %s.", p.Name, qty, l.Name, pounds(paid)))
-}
-
-// cashOut sells every stake at today's price, for a player leaving The Grind.
-func (g *Game) cashOut(p *Player) {
-	for i := range g.state.Companies {
-		if h := p.stakeIn(g.state.Companies[i].ID); h != nil {
-			g.sellStake(p, i, h.Qty)
-		}
-	}
+	p.refresh()
+	g.logSale(p, fmt.Sprintf("%s sold %d shares in %s for %s", p.Name, qty, l.Name, pounds(paid)), tax)
 }

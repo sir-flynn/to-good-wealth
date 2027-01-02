@@ -16,11 +16,12 @@ func (r *Room) hasCompany() bool {
 	return false
 }
 
-// watchSeats pauses an empty room, wakes it when somebody returns, and frees lobby seats left empty too long.
-// Seats are safe while the room is paused, so a host can leave the page to share the code.
+// watchSeats stops an empty room, wakes it when somebody returns, and frees lobby seats left empty too long. During a pause an empty room
+// is not forgotten: they said they would be back.
+// Seats are safe while the room is stopped, so a host can leave the page to share the code.
 func (r *Room) watchSeats(state *game.State) {
 	occupied := r.hasCompany()
-	playing := state.Phase != "lobby" && state.Phase != "over"
+	playing := underWay(state)
 	if playing && !occupied && r.occupied {
 		r.chargeMissing()
 	}
@@ -29,14 +30,17 @@ func (r *Room) watchSeats(state *game.State) {
 	}
 	if occupied && !r.occupied {
 		r.empty.disarm()
-		r.step = step{}
+		if !r.paused() {
+			r.step = step{}
+		}
 		r.restartGrace()
 	}
-	if !occupied && !r.empty.armed {
+	if !occupied && !r.paused() && !r.empty.armed {
 		r.arm(&r.empty, r.timings.Empty, r.close)
 	}
 	r.occupied = occupied
 	r.playing.Store(playing)
+	r.onPause.Store(r.paused())
 	if occupied {
 		r.emptySince.Store(0)
 	} else {
@@ -45,7 +49,13 @@ func (r *Room) watchSeats(state *game.State) {
 
 	for id, s := range r.seats {
 		if state.Phase == "lobby" {
-			s.away = 0
+			s.away, s.asleep = 0, false
+		}
+		if state.Result == nil {
+			s.told = nil
+		}
+		if !playing {
+			s.stir()
 		}
 		waiting := occupied && s.client == nil && state.Phase == "lobby"
 		if waiting && !s.gone.armed {
@@ -58,11 +68,11 @@ func (r *Room) watchSeats(state *game.State) {
 }
 
 // chargeMissing counts how long the table has waited for the players still missing, as the last one at it leaves. Without it, the whole
-// wait would begin again each time that one came back.
+// wait would begin again each time that one came back. Nobody waited for whoever is asleep.
 func (r *Room) chargeMissing() {
 	for _, s := range r.seats {
-		if s.client == nil {
-			s.away += time.Since(s.leftAt)
+		if s.client == nil && !s.asleep {
+			s.away += r.clock().Sub(s.leftAt)
 		}
 	}
 }
@@ -71,7 +81,7 @@ func (r *Room) chargeMissing() {
 func (r *Room) restartGrace() {
 	for _, s := range r.seats {
 		if s.client == nil {
-			s.leftAt = time.Now()
+			s.leftAt = r.clock()
 		}
 	}
 }
@@ -91,8 +101,11 @@ func (r *Room) removeHuman(id string) {
 }
 
 // patience is how long the table waits for somebody who has just dropped. A single drop is worth waiting for, but a connection that
-// comes and goes must not hold everybody up each time.
+// comes and goes must not hold everybody up each time. Nobody waits for somebody who has gone to bed.
 func (r *Room) patience(s *seat) time.Duration {
+	if s.asleep {
+		return 0
+	}
 	return max(r.timings.AbsentAgain, r.timings.Absent-s.away)
 }
 
@@ -100,10 +113,10 @@ func (r *Room) patience(s *seat) time.Duration {
 func (r *Room) attach(id string, s *seat, client Client) {
 	if s.client != nil {
 		s.client.Drop(DropReplaced)
-	} else if r.occupied && r.playing.Load() {
-		s.away += time.Since(s.leftAt)
+	} else if r.occupied && r.playing.Load() && !s.asleep {
+		s.away += r.clock().Sub(s.leftAt)
 	}
-	s.client = client
+	s.client, s.asleep = client, false
 	r.touch()
 	r.game.SetConnected(id, true)
 	client.Send(encode(joinedMessage{"joined", r.code, id, s.token}))
@@ -115,7 +128,7 @@ func (r *Room) attach(id string, s *seat, client Client) {
 
 func (r *Room) detach(id string, s *seat) {
 	s.client = nil
-	s.leftAt = time.Now()
+	s.leftAt = r.clock()
 	r.game.SetConnected(id, false)
 	r.commit()
 }

@@ -1,0 +1,7 @@
+/* On the narrowest cards it is heard, and there is no room to show it. */
+@media (min-width: 667px) and (max-width: 739px) and (max-height: 500px) {
+  .term {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

@@ -1,0 +1,64 @@
+/* Office paper: white, folded once, with nothing on it to say how much it matters. */
+.letter {
+  padding: 24px 28px 28px;
+  border: 1px solid var(--rule);
+  background: linear-gradient(var(--band), var(--band)) 0 55% / 100% 1px no-repeat #fff;
+  color: var(--words);
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
+
+.to {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 10px 0 12px;
+  font-size: 25px;
+  line-height: 32px;
+}
+
+.answers {
+  display: grid;
+  gap: 12px;
+}
+
+.answers button {
+  min-height: 54px;
+  border-width: 2px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+@media (min-width: 420px) {
+  .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 479px), (max-height: 500px) {
+  .letter {
+    padding: 14px 19px 16px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .title {
+    font-size: 21px;
+  }
+
+  .answers button {
+    min-height: 48px;
+  }
+}

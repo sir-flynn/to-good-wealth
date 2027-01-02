@@ -1,7 +1,6 @@
 package game
 
 import (
-	"fmt"
 	"iter"
 	"slices"
 )
@@ -30,7 +29,7 @@ func (p *Player) refreshDear() {
 	}
 	if p.Ring == ringOuter {
 		p.Dear.Limit, p.Dear.Room = 0, 0
-		if len(p.Dear.Past) == 0 {
+		if len(p.Dear.Past) == 0 && p.Dear.Now == nil {
 			p.Dear = nil
 		}
 		return
@@ -43,7 +42,7 @@ func (p *Player) refreshDear() {
 func (g *Game) noteDear(p *Player, amount int) {
 	d := p.Dear
 	if d.Now == nil {
-		d.Now = &DearLoan{ID: fmt.Sprintf("dear-%d", g.nextID()), Turn: g.state.TurnNo, Bought: []string{}}
+		d.Now = &DearLoan{ID: g.ownID(p, "dear"), Turn: g.state.TurnNo, Bought: []string{}}
 	}
 	d.Now.Lent += amount
 	g.shareWithBank(p)
@@ -97,16 +96,19 @@ func (p *Player) eachPurchase(holdingID string, visit func(*DearLoan, *purchase)
 
 // brought counts money that something owned has made or, below zero, cost.
 func (p *Player) brought(h *Holding, amount int) {
+	p.chose.brought(h.ID, amount)
 	p.eachPurchase(h.ID, func(l *DearLoan, b *purchase) { l.Brought += amount * b.qty / h.Qty })
 }
 
 // tookOut counts cash released from a property as part of what it cost coming back, since the bigger mortgage is paid when it is sold.
 func (p *Player) tookOut(h *Holding, cash int) {
+	p.chose.brought(h.ID, cash)
 	p.eachPurchase(h.ID, func(_ *DearLoan, b *purchase) { b.paid -= cash })
 }
 
 // parted counts what some or all of a holding was sold for, less what it had cost. Call it before the holding shrinks.
 func (p *Player) parted(h *Holding, qty, proceeds int) {
+	p.chose.settled(h.ID, proceeds)
 	left := qty
 	p.eachPurchase(h.ID, func(l *DearLoan, b *purchase) {
 		sold := min(left, b.qty)
@@ -132,6 +134,16 @@ func (p *Player) tallyDear() {
 	}
 	for i := range p.Holdings {
 		p.brought(&p.Holdings[i], p.Holdings[i].Cashflow)
+	}
+	p.chose.try(func() { p.chose.monthOf(p) })
+}
+
+// stopFollowing lets go of what the loans bought, on leaving The Grind. Sums out there are too big to set against a loan in here.
+func (p *Player) stopFollowing() {
+	p.chose.gotOut()
+	p.chose.settleAll(p)
+	for l := range p.dearLoans() {
+		l.purchases = nil
 	}
 }
 

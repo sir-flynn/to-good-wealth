@@ -5,19 +5,82 @@
   --plaster: #f4e9ef;
   --lamplight: #ffb469;
 
-  /* Quieter text on dusk, and the hairline between things on it. */
-  --soft: #e3d3e2;
-  --quiet: #cdb9d0;
-  --line: #5b4377;
+  /* The table and what lies on it. */
+  --table: #4a2f63;
+  --slip: #efe0cc;
+  --brass: #bc9a66;
+  --maroon: #7a4353;
+  --ink: #2b211b;
+  --ink-quiet: #66564b;
+  --rule: #d3c5b5;
+  --band: #f0e4d3; /* the foot of a page */
+  --ink-strip: #1f1611; /* on a player's own colour, where ink is not quite dark enough */
+
+  /* A letter from the Ministry: brown ink on paper, and red for its rubber stamp. */
+  --paper: #fbf6ea;
+  --paper-ink: #2b211b;
+  --paper-soft: #6b5544;
+  --paper-line: #d9cbb3;
+  --seal: #3f2413;
+  --seal-pane: #f4e9ef;
+  --envelope: #c08a4e;
+  --stamp: #a3262a;
 
   --krona: 'Krona One', 'Albert Sans Variable', sans-serif;
   --albert: 'Albert Sans Variable', system-ui, sans-serif;
+
+  --ease-table: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --roofline: 10px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* Colours by what they do. What is shared uses these alone. They are those of dusk, and of paper for whatever stands on [data-on='paper']. The nearest
+   one counts, so dusk can lie on paper again. */
+:root,
+[data-on='dusk'] {
+  --ground: var(--dusk);
+  --words: var(--plaster);
+  --soft: #e3d3e2;
+  --quiet: #cdb9d0;
+  --line: #5b4377; /* between one thing and the next */
+  --note: var(--lamplight); /* words that stand out */
+  --note-weight: 600;
+  --roof: var(--plaster);
+  --button-line: var(--quiet);
+  --faint: var(--mauve); /* the edge of a button that is out of reach, and a scrollbar */
+  --press: var(--plum); /* under a pointer */
+  --lit: var(--plaster); /* the one solid button, under a pointer */
+  --focus: var(--lamplight);
+}
+
+[data-on] {
+  color: var(--words);
+}
+
+[data-on='dusk'] {
+  color-scheme: dark;
+}
+
+[data-on='paper'] {
+  --ground: var(--paper);
+  --words: var(--ink);
+  --soft: var(--ink);
+  --quiet: var(--ink-quiet);
+  --line: var(--rule);
+  --note: var(--plum);
+  --note-weight: 700;
+  --roof: #fff;
+  --button-line: var(--dusk);
+  --faint: var(--ink-quiet);
+  --press: var(--slip);
+  --lit: var(--slip);
+  --focus: var(--plum);
+
+  color-scheme: light;
 }
 
 *,
@@ -43,7 +106,7 @@ body {
   margin: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  color: var(--plaster);
+  color: var(--words);
   font: 400 16px/1.5 var(--albert);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
@@ -88,8 +151,13 @@ label {
 }
 
 :focus-visible {
-  outline: 2px solid var(--lamplight);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+
+[data-on] :focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
 }
 
 .button {
@@ -100,18 +168,21 @@ label {
   min-height: 46px;
   margin: 0;
   padding: 8px 16px;
-  border: 1.5px solid var(--quiet);
+  border: 1.5px solid var(--button-line);
   border-radius: 0;
   background: transparent;
-  color: var(--plaster);
+  color: var(--words);
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
   cursor: pointer;
 }
 
-.button:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--plum);
+/* Not for a finger, after which a phone would leave the next button there looking pressed. */
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--press);
+  }
 }
 
 .button-primary {
@@ -120,17 +191,19 @@ label {
   color: var(--dusk);
 }
 
-.button-primary:hover:not(:disabled, [aria-disabled='true']) {
-  border-color: var(--plaster);
-  background: var(--plaster);
+@media (hover: hover) {
+  .button-primary:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--lit);
+    background: var(--lit);
+  }
 }
 
 .button-primary:focus-visible {
-  outline-color: var(--plaster);
+  outline-color: var(--words);
 }
 
 .button[aria-disabled='true'] {
-  border: 1.5px dashed var(--mauve);
+  border: 1.5px dashed var(--faint);
   background: transparent;
   color: var(--quiet);
   cursor: not-allowed;
@@ -141,4 +214,12 @@ label {
   background: transparent;
   color: var(--quiet);
   cursor: not-allowed;
+}
+
+/* With less motion nothing of the page moves. See settings/calm.ts. */
+:root[data-calm] *,
+:root[data-calm] *::before,
+:root[data-calm] *::after {
+  animation: none !important;
+  transition: none !important;
 }

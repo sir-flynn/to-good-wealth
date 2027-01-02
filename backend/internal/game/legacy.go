@@ -3,8 +3,6 @@ package game
 import "fmt"
 
 const (
-	legacyPoints = 10 // for giving it to everybody
-
 	labelPlainBill  = "Plain bill"
 	labelHalfLetter = "Half-price letter"
 )
@@ -45,5 +43,17 @@ func (g *Game) noteSaving(p *Player, saved int, what string) {
 		return
 	}
 	g.state.Legacy.Saved += saved
-	g.log(p.ID, fmt.Sprintf("%s took %s off %s's %s.", g.state.Legacy.Name, pounds(saved), p.Name, what))
+	g.log(p.ID, savingLine(g.state.Legacy, p, saved, what))
+}
+
+// noteLetterSaving tells somebody what it took off a letter from the Ministry. It stays out of what the table has saved, which would tell
+// the others that the letter asked for money, and how much.
+func (g *Game) noteLetterSaving(p *Player, saved int, what string) {
+	if saved != 0 {
+		g.logPrivately(p, savingLine(g.state.Legacy, p, saved, what), "")
+	}
+}
+
+func savingLine(l *Legacy, p *Player, saved int, what string) string {
+	return fmt.Sprintf("%s took %s off %s's %s.", l.Name, pounds(saved), p.Name, what)
 }

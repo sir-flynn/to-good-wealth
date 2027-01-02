@@ -1,6 +1,6 @@
 const PATH = '/play/'
 const OLD_PARAM = 'room' // links from before rooms had a path of their own
-const CODE_LENGTH = 5
+export const CODE_LENGTH = 5
 
 /** Upper case, and only what a code can contain, so pasted codes with spaces or dashes still work. */
 export const tidyCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH)

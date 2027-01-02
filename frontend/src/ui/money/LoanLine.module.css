@@ -1,30 +1,7 @@
-.cost {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.repay {
-  position: relative;
-  flex: none;
-  min-height: 36px;
-  margin-top: 4px;
-  padding: 4px 12px;
-}
-
-/* Room enough for a thumb, without pushing the lines apart. */
-.repay::after {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
 .part {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 6px 0;
 }
 
 .part > button {

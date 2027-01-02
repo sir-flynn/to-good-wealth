@@ -1,0 +1,287 @@
+/* One page of the folder: what there is to read, which scrolls, and what can be done, which does not. */
+.page {
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.told,
+.foot {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+.told > *,
+.foot > * {
+  flex: none;
+}
+
+.told {
+  flex: 1 1 0;
+  gap: 10px;
+  min-height: 0;
+  padding: 22px 40px 0;
+}
+
+/* Words fade at the edge where there are more of them, and the same strip is the space below the last. */
+.told::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 16px;
+  margin-top: -6px;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.header h2 {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 22px;
+  line-height: 29px;
+  overflow-wrap: break-word;
+}
+
+.price {
+  font: 400 30px/40px var(--krona);
+}
+
+.beside {
+  line-height: 20px;
+}
+
+.headline {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.facts {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 8px 0;
+  border: solid var(--line);
+  border-width: 1px 0;
+  line-height: 20px;
+}
+
+.facts dt {
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.fresh {
+  color: var(--words);
+  white-space: nowrap;
+}
+
+.fresh i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin: 0 7px 0 10px;
+  border: 1px solid var(--ink);
+  background: var(--lamplight);
+}
+
+.earlier summary {
+  min-height: 44px;
+  padding: 11px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.earlier ul {
+  display: grid;
+  gap: 12px;
+  padding: 2px 0 6px;
+}
+
+.earlier li > * {
+  display: block;
+}
+
+.foot {
+  --ground: var(--band);
+
+  flex: 0 1 auto;
+  gap: 10px;
+  max-height: 70%;
+  padding: 12px 40px 16px;
+  background: var(--ground);
+}
+
+.foot :global(.button) {
+  background: var(--paper);
+}
+
+.foot b,
+.told b {
+  font-weight: 700;
+}
+
+.cash {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.done {
+  color: var(--note);
+  font-size: 15px;
+  font-weight: var(--note-weight);
+  line-height: 20px;
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.share > div {
+  margin-top: 8px;
+}
+
+.share .header {
+  padding: 0;
+  border: 0;
+}
+
+.share .header h2 {
+  font-size: 18px;
+}
+
+.share .price {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+/* An upright phone with the bars of its browser: the figures are to be seen with the answers. */
+@media (max-height: 700px) and (max-width: 640px) {
+  .told.told {
+    gap: 7px;
+  }
+}
+
+/* A window so low that the two would leave each other nothing to show. */
+@media (max-height: 640px) and (min-width: 960px) {
+  .page {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .told,
+  .foot {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .told {
+    padding-top: 12px;
+  }
+}
+
+:global([data-form='laptop'][data-tabs='top']) .told {
+  padding-top: 12px;
+}
+
+/* The tab has the name already. */
+:global([data-form='upright']) .page > .told:not(.ended) > .header,
+:global([data-form='side']) .page > .told:not(.ended) > .header {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+}
+
+:global([data-form='upright']) .page > .told:not(.ended) > .header h2,
+:global([data-form='side']) .page > .told:not(.ended) > .header h2 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+:global([data-form='upright']) .page > .told > .header .price {
+  font-size: 35px;
+  line-height: 42px;
+}
+
+:global([data-form='upright']) .told {
+  padding: 10px 16px 0;
+}
+
+:global([data-form='upright']) .foot {
+  gap: 8px;
+  padding: 8px 16px 0;
+}
+
+/* On its side what can be done stands beside what there is to read. */
+:global([data-form='side']) .page {
+  flex-direction: row;
+}
+
+:global([data-form='side']) .told {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 10px 14px 0 18px;
+}
+
+:global([data-form='side']) .foot {
+  flex: 0 0 max(236px, 42%);
+  gap: 12px;
+  max-height: none;
+  padding: 12px;
+}
+
+:global([data-form='side']) .facts {
+  display: block;
+  padding: 4px 0;
+}
+
+:global([data-form='side']) .facts > div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+:global([data-form='side']) .facts dd {
+  text-align: right;
+}

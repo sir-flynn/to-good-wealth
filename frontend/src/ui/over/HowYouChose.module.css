@@ -1,0 +1,125 @@
+.fold {
+  border-top: 2px solid var(--words);
+}
+
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 0 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Safari draws its own triangle. */
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary:hover {
+  background: var(--press);
+}
+
+.fold > summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.fold h2 {
+  flex: 1;
+  font: 700 17px/22px var(--albert);
+}
+
+.only {
+  flex: none;
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+/* What is under it says so again. */
+@container paper (max-width: 420px) {
+  .only {
+    display: none;
+  }
+}
+
+.fold[open] > summary svg {
+  rotate: 180deg;
+}
+
+.chose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 12px 14px;
+  line-height: 22px;
+}
+
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.score > :first-child {
+  font-size: 42px;
+}
+
+.heading {
+  margin-bottom: 4px;
+  font: 700 16px/22px var(--albert);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+}
+
+.choices + .heading {
+  margin-top: 10px;
+}
+
+.choices li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.words {
+  display: block;
+  font-weight: 600;
+}
+
+.round {
+  color: var(--quiet);
+}
+
+.show {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.shown {
+  display: flex;
+  flex-direction: column;
+}
+
+.shown li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.shown li > :last-child {
+  flex: none;
+}

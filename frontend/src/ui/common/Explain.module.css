@@ -1,5 +1,5 @@
 /* The bubble hangs from the whole line it explains, never from a label within that line, which would squeeze it to a word a row. */
-:is(p, h3):has(.explain) {
+:is(p, h2, h3):has(.explain) {
   position: relative;
 }
 
@@ -10,15 +10,16 @@
 
 .button {
   position: relative;
+  display: inline-grid;
+  place-items: center;
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid var(--quiet);
+  border: 1px solid var(--button-line);
   border-radius: 50%;
   background: none;
   color: var(--soft);
-  font: 600 12px/1 inherit;
-  font-size: 12px;
+  font: 600 12px/1 var(--albert);
   cursor: help;
 }
 
@@ -26,24 +27,26 @@
 .button::after {
   content: '';
   position: absolute;
-  inset: -12px;
+  inset: -13px;
 }
 
 .button:hover,
 .button[aria-expanded='true'] {
-  border-color: var(--lamplight);
-  color: var(--lamplight);
+  border-color: var(--note);
+  color: var(--note);
 }
 
 .bubble {
   position: absolute;
-  z-index: 2;
+  z-index: 4; /* over the tabs of a sheet, which stay in view above what passes beneath them */
   top: 100%;
   left: 0;
-  right: 0;
+  right: 0; /* for a column at the right-hand edge, which lets go of the left */
+  width: 100%;
+  min-width: 240px; /* where the column is too narrow to read in */
   padding: 10px 14px;
-  background: var(--plaster);
-  color: var(--dusk);
+  background: var(--words);
+  color: var(--ground);
   font-family: var(--albert);
   font-size: 15px;
   font-weight: 400;

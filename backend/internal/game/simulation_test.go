@@ -37,7 +37,8 @@ func pickByTerms(g *Game) Dream {
 
 type simResult struct {
 	won            bool
-	turnsPerPlayer int
+	rounds         int
+	turnsPerPlayer int // with the second turns that some have
 	winningTerms   terms
 	winningSeat    int
 	winnerID       string
@@ -54,6 +55,7 @@ type simResult struct {
 func newBotGame(t *testing.T, seed uint64, players int) *Game {
 	t.Helper()
 	g := New("SIMS", rand.New(rand.NewPCG(seed, 7)))
+	g.GiveHonours(honourDice(seed)) // as every room does
 	must(t, g.AddPlayer("p0", "Host", false))
 	for i := 1; i < players; i++ {
 		must(t, g.AddPlayer(fmt.Sprintf("p%d", i), fmt.Sprintf("Bot %d", i), true))
@@ -96,7 +98,7 @@ func playBotsWith(t *testing.T, seed uint64, players int, look func(*Game)) simR
 	for x := range famous {
 		res.crazes = append(res.crazes, x.Ended)
 	}
-	res.turnsPerPlayer = g.state.TurnNo / players
+	res.rounds, res.turnsPerPlayer = g.state.Race.Round, g.state.TurnNo/players
 	if g.state.Phase == phaseOver {
 		res.won, res.winningTerms = true, termsOf(*g.dream(g.player(g.state.WinnerID).DreamID))
 		res.winningSeat, res.winnerID = g.indexOf(g.state.WinnerID), g.state.WinnerID
@@ -106,7 +108,7 @@ func playBotsWith(t *testing.T, seed uint64, players int, look func(*Game)) simR
 			if p.spouse() != nil {
 				res.married++
 			}
-			if p.Fame == nil {
+			if !p.hasDream() {
 				continue
 			}
 			res.dreams++
@@ -125,17 +127,13 @@ func median(values []int) int {
 	return values[len(values)/2]
 }
 
-// mostFirsts is how often, in percent, the first to a dream may go on to win at each size of table. It is a few points more than was meant,
-// for so few games. TestTheFirstToADreamCanStillLose, behind the balance tag, holds enough of them to the real figures.
-var mostFirsts = map[int]int{2: 98, 3: 92, 4: 88, 6: 78}
-
 func TestBotGamesAreBalanced(t *testing.T) {
 	manyGames(t)
 	for _, players := range []int{2, 3, 4, 6} {
 		t.Run(fmt.Sprintf("%d players", players), func(t *testing.T) {
 			t.Parallel()
 			games := max(simGames, players*simGamesPerSeat)
-			var turns, escapes []int
+			var rounds, turns, escapes []int
 			wins, picks := map[terms]int{}, map[terms]int{}
 			seats := make([]int, players)
 			won := 0
@@ -145,7 +143,7 @@ func TestBotGamesAreBalanced(t *testing.T) {
 			crazes, endings := 0, map[string]int{}
 			for seed := range uint64(games) {
 				r := playBots(t, seed, players)
-				turns = append(turns, r.turnsPerPlayer)
+				rounds, turns = append(rounds, r.rounds), append(turns, r.turnsPerPlayer)
 				escapes = append(escapes, r.escapeTurns...)
 				for d, n := range r.picks {
 					picks[d] += n
@@ -172,9 +170,9 @@ func TestBotGamesAreBalanced(t *testing.T) {
 					styles[s]++
 				}
 			}
-			mid := median(turns)
-			t.Logf("won %d/%d, turns per player: median %d, p10 %d, p90 %d; median escape %d",
-				won, games, mid, turns[games/10], turns[games*9/10], median(escapes))
+			mid := median(rounds)
+			t.Logf("won %d/%d, rounds: median %d, p10 %d, p90 %d; turns each: median %d; median escape %d",
+				won, games, mid, rounds[games/10], rounds[games*9/10], median(turns), median(escapes))
 			t.Logf("first to a dream won %d%%; dreams a game %.1f; marriages %.1f; styles %v; reputation median %d, p10 %d, p90 %d",
 				firsts*100/games, float64(dreams)/float64(games), float64(married)/float64(games), styles, median(reputations), reputations[len(reputations)/10], reputations[len(reputations)*9/10])
 			t.Logf("somebody became famous in %.1f%% of games: %v", float64(crazes)*100/float64(games), endings)
@@ -183,11 +181,9 @@ func TestBotGamesAreBalanced(t *testing.T) {
 				t.Errorf("too many stalled games: only %d of %d were won", won, games)
 			}
 			if mid < 40 || mid > 90 {
-				t.Errorf("median game is %d turns per player, want 40 to 90", mid)
+				t.Errorf("median game is %d rounds, want 40 to 90", mid)
 			}
-			if firsts*100 > games*mostFirsts[players] {
-				t.Errorf("the first to a dream won %d of %d games, want at most %d%%", firsts, games, mostFirsts[players])
-			}
+			checkFirsts(t, firsts, games, players)
 			checkDreamOdds(t, wins, picks)
 			checkSeatOdds(t, seats)
 		})
@@ -200,6 +196,16 @@ func checkFame(t *testing.T, crazes, games int) {
 	luck := 3 * math.Sqrt(0.25*0.75/float64(games))
 	if rate := float64(crazes) / float64(games); rate < 0.20-luck || rate > 0.27+luck {
 		t.Errorf("fifteen minutes of fame came in %d of %d games, want 20 to 27%%, give or take %.1f", crazes, games, luck*100)
+	}
+}
+
+// checkFirsts holds the first to a dream to what the design allows them, and allows for luck in so few games.
+func checkFirsts(t *testing.T, firsts, games, players int) {
+	t.Helper()
+	most := float64(firstsMayWin[players]) / 100
+	luck := 3 * math.Sqrt(most*(1-most)/float64(games))
+	if rate := float64(firsts) / float64(games); rate > most+luck {
+		t.Errorf("the first to a dream won %d of %d games, want at most %.0f%%, give or take %.1f", firsts, games, most*100, luck*100)
 	}
 }
 

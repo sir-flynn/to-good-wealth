@@ -1,17 +1,22 @@
+.help {
+  display: grid;
+  gap: 20px;
+}
+
 .goals {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 0 0 20px 22px;
-  color: var(--soft);
+  gap: 12px;
+  padding-left: 22px;
   list-style: decimal;
 }
 
 .goals strong {
-  color: var(--plaster);
+  display: block;
 }
 
 .folds {
+  grid-column: 1;
   border-bottom: 1px solid var(--line);
 }
 
@@ -24,7 +29,28 @@
 }
 
 .places {
-  padding-top: 16px;
+  order: 1;
   color: var(--quiet);
   font-size: 15px;
+}
+
+/* A wide sheet is an open book: how to win at the left, and everything else at the right. */
+@media (min-width: 740px) and (orientation: landscape) {
+  .help {
+    grid-template: 'goals folds' auto 'places folds' 1fr / minmax(0, 2fr) minmax(0, 3fr);
+    gap: 20px 40px;
+  }
+
+  .goals {
+    grid-area: goals;
+  }
+
+  .folds {
+    grid-area: folds;
+  }
+
+  .places {
+    grid-area: places;
+    order: 0;
+  }
 }

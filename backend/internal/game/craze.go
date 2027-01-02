@@ -124,7 +124,7 @@ func filled(text string, cash int) string {
 // stirCraze sometimes picks somebody to be famous, once the round's news is out. Nobody is told until that player next rolls.
 func (g *Game) stirCraze() {
 	round := g.round + 1
-	if g.craze.used || g.state.Closing != nil || round < crazeFrom || round > crazeUntil || g.rng.IntN(crazeOdds) != 0 {
+	if g.craze.used || g.closing() || g.dreamt || round < crazeFrom || round > crazeUntil || g.rng.IntN(crazeOdds) != 0 {
 		return
 	}
 	ready := slices.DeleteFunc(slices.Clone(g.state.Players), func(p *Player) bool { return !p.mayBeFamous() })
@@ -148,7 +148,7 @@ func (g *Game) crazeTurn(p *Player) bool {
 	}
 	if g.craze.struck == p.ID {
 		g.craze.struck = ""
-		if g.state.Closing == nil {
+		if !g.closing() && !g.dreamt {
 			g.becomeFamous(p)
 		}
 	}
@@ -183,7 +183,7 @@ func (g *Game) crazeCard(p *Player) Card {
 	case x.Left > 0:
 		turn := s.Turns[crazeTurns-x.Left]
 		g.craze.version = pick(g, turn.Versions)
-		card.Title, card.Body, face.How = turn.Title, g.craze.version.Body, turn.How
+		card.Title, card.Body, face.How = turn.Title, g.craze.version.Body, worthIn(turn.How, content().craze.Ladder[len(content().craze.Ladder)-1])
 		for _, a := range turn.Answers {
 			if a.Free != "" && len(p.businesses()) > 0 {
 				a.Cash, a.Detail = 0, a.Free
@@ -203,8 +203,12 @@ func (g *Game) crazeCard(p *Player) Card {
 func crazeLadder() []CrazeRung {
 	var out []CrazeRung
 	for _, r := range content().craze.Ladder {
-		worth := strings.NewReplacer("{sold}", pounds(r.Sold), "{kept}", pounds(r.Kept)).Replace(r.Worth)
-		out = append(out, CrazeRung{Minutes: r.Minutes, Name: r.Name, Worth: worth})
+		out = append(out, CrazeRung{Minutes: r.Minutes, Name: r.Name, Worth: worthIn(r.Worth, r)})
 	}
 	return out
+}
+
+// worthIn fills in what a rung is worth.
+func worthIn(text string, r rung) string {
+	return strings.NewReplacer("{sold}", pounds(r.Sold), "{kept}", pounds(r.Kept)).Replace(text)
 }

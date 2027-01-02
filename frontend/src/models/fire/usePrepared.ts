@@ -3,7 +3,7 @@ import { type RefObject, useEffect, useRef } from 'react'
 import type { Object3D } from 'three'
 import { useQuality } from '../../settings/quality'
 import { compileFor, elsewhere } from '../../scene/compile'
-import { finishes } from '../../scene/effects/composeFinish'
+import { finishes } from '../../scene/effects/finishing'
 
 /**
  * Becomes true once the shaders of something that joins the scene in mid-game are ready. Drawn any sooner, it would hold up
@@ -18,7 +18,7 @@ export function usePrepared(object: RefObject<Object3D | null>, version: unknown
   useEffect(() => {
     let current = true
     ready.current = false
-    if (object.current) void compileFor(offScreen ? elsewhere : null, gl, object.current, camera, scene).then(() => { if (current) ready.current = true })
+    if (object.current) void compileFor(offScreen ? elsewhere : null, gl, object.current, camera, scene, () => current).then(() => { if (current) ready.current = true })
     return () => { current = false }
   }, [object, version, offScreen, gl, scene, camera])
   return ready

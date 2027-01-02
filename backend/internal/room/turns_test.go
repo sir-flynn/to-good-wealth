@@ -92,12 +92,12 @@ func TestADroppedPlayerIsWaitedFor(t *testing.T) {
 		}
 		time.Sleep(149 * time.Second)
 		synctest.Wait()
-		if view.state().LastRoll != nil || view.player(gone.playerID).Missed.Turns != 0 {
+		if view.state().LastRoll != nil || gone.missed(t).Turns != 0 || view.told(`"playedFor"`) {
 			t.Fatal("moved too early")
 		}
 		time.Sleep(2 * time.Second)
 		synctest.Wait()
-		if view.state().LastRoll == nil || view.player(gone.playerID).Missed.Turns != 1 {
+		if view.state().LastRoll == nil || gone.missed(t).Turns != 1 || !view.told(`"playedFor":true`) {
 			t.Fatal("never moved for the absent player, or nobody was told")
 		}
 	})
@@ -187,6 +187,8 @@ func TestBotsPlayAWholeGame(t *testing.T) {
 			time.Sleep(10 * time.Minute)
 			synctest.Wait()
 		}
+		time.Sleep(timings.Finale) // nobody skips it
+		synctest.Wait()
 		must(t, host.Rematch())
 		if view.state().Phase != "lobby" || len(view.state().Players) != 4 {
 			t.Fatalf("rematch: phase %s, %d players", view.state().Phase, len(view.state().Players))

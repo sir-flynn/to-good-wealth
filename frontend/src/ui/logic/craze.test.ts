@@ -64,11 +64,11 @@ test('looks back at the turns, and says which one ended it', () => {
   expect(turnsSoFar(craze({ past, spoiled: true }))).toBe('Set it up, doubled. Sign it, ended it.')
 })
 
-test('asks for an answer once, then for nothing but Continue', () => {
+test('asks for an answer once, then for nothing but Carry on', () => {
   const me = famous()
   const asked = card({ kind: 'craze', craze: face() })
   expect(cardMoves(asked, state([me]), me).accept).toBe('answer')
-  expect(cardMoves({ ...asked, taken: true }, state([me]), me)).toMatchObject({ accept: null, finish: 'Continue' })
+  expect(cardMoves({ ...asked, taken: true }, state([me]), me)).toMatchObject({ accept: null, finish: 'Carry on' })
   expect(cardMoves(asked, state([me], { waiting: ['bea'], turnId: 'bea' }), me).finish).toBeNull()
 })
 
@@ -77,7 +77,7 @@ test('tells a screen reader who has been reached, and what came of it', () => {
     state([famous()], { card: card({ kind: 'craze', title: 'The post has arrived', taken: Boolean(outcome), craze: face(outcome) }), lastRoll: { seq: 1, playerId: 'me', dice: [4], ring: 'inner', from: 0, to: 4 } })
   expect(announcement(now(), 'me')).toBe('You rolled 4. You have 30 minutes of fame, and one turn left to use it. The post has arrived. Waiting for you.')
   expect(announcement(now({ doubled: true, minutes: 60 }), 'me')).toBe('Your time doubles: an hour. It rained.')
-  expect(announcement(now({ doubled: true, minutes: 60 }), 'bea')).toBe('Marlowe\'s time doubles: an hour. Marlowe was told: It rained.')
+  expect(announcement(now({ doubled: true, minutes: 60 }), 'bea')).toBe('Marlowe\'s time doubles: an hour.')
 })
 
 const legacy = { name: 'The Plain Bill', line: '', by: 'Marlowe', byId: 'me', colour: '', turn: 1, worth: 7000, saved: 0 }
@@ -86,6 +86,12 @@ test('tells everybody else what a gift changes, and keeps the story for whoever 
   const now = state([famous({ minutes: 120, left: 0, ended: 'given' })], { legacy, card: card({ kind: 'craze', taken: true, craze: face({ minutes: 120 }, 4) }) })
   expect(announcement(now, 'me')).toBe('You gave it to everybody. It rained.')
   expect(announcement(now, 'bea')).toBe('Marlowe gave it to everybody. Every bill is halved for everybody, and so is putting a letter right, for the rest of the game.')
+})
+
+test('a question from the press takes more room once a dream adds a fourth answer', () => {
+  const asked = (...answers: string[]) => state([player()], { card: card({ kind: 'publicity', publicity: { answers } }) })
+  expect(isLongRead(asked('Yes', 'No', 'Perhaps'), false)).toBe(false)
+  expect(isLongRead(asked('Yes', 'No', 'Perhaps', 'Nobody is in'), false)).toBe(true)
 })
 
 test('a gift hands the room for its card back to the board', () => {

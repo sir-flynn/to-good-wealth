@@ -1,0 +1,259 @@
+/* For a keyboard, which cannot press the globe. It is seen only while it is chosen, and by everybody while the whole bay is in view. */
+button.door {
+  position: fixed;
+  z-index: 2; /* over what is offered in the same spot, while it is chosen */
+  background: var(--ground);
+}
+
+button.door:not([style]) {
+  top: calc(100px + var(--safe-top));
+  left: calc(12px + var(--safe-left));
+}
+
+button.door:not(:focus-visible, [data-shown]) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 0 40px;
+  margin: 18px 0 24px;
+}
+
+.place {
+  display: flex;
+  gap: 16px;
+  align-items: start;
+  justify-content: space-between;
+  padding: 16px 0 18px;
+  border-top: 1px solid var(--line);
+}
+
+.place h3 {
+  font-size: 18px;
+}
+
+.place button {
+  flex: none;
+}
+
+.about {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* In the list, folded under each place. */
+.credits {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.credits summary {
+  width: fit-content;
+  padding-block: 12px;
+  cursor: pointer;
+}
+
+.sources {
+  margin-top: 12px;
+}
+
+.credits a,
+.sources a {
+  color: var(--note);
+}
+
+button.slowly {
+  margin-top: 16px;
+}
+
+/* The one strip along the edge of the window while the table is out of sight. */
+.away {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* The table's own are out of sight with it. */
+.notices {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.notices button {
+  pointer-events: auto;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 68px;
+  padding: 8px calc(32px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(32px + var(--safe-left));
+  background: var(--plaster);
+  pointer-events: auto;
+}
+
+.words {
+  display: grid;
+  flex: 1 1 200px;
+  min-width: 0;
+  margin-right: 8px;
+  line-height: 21px;
+}
+
+.maps {
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.words strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.words span {
+  color: var(--quiet);
+}
+
+@media (max-width: 959px), (max-height: 559px) {
+  .bar {
+    min-height: 64px;
+    padding-right: calc(16px + var(--safe-right));
+    padding-left: calc(16px + var(--safe-left));
+  }
+}
+
+/* Under the words and the button, and not between them, where it would push the button to a row of its own. */
+@media (max-width: 759px) {
+  .maps {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+/* What is offered stands over the board. In a game WorldPanels.tsx says where, clear of the table. */
+.offer,
+.notice {
+  position: fixed;
+  display: flex;
+}
+
+.offer {
+  right: calc(24px + var(--safe-right));
+  bottom: calc(24px + var(--safe-bottom));
+}
+
+.offer[style] {
+  right: auto;
+  bottom: auto;
+}
+
+.notice {
+  z-index: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  background: var(--ground);
+  font-weight: 500;
+  line-height: 20px;
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .notice {
+    padding-block: 4px;
+    font-size: 14px;
+    line-height: 17px;
+  }
+}
+
+.notice button {
+  flex: none;
+}
+
+/* In the lobby the bar of the close look lies along the bottom, and the panels fill the sides. */
+.notice[data-lobby],
+.notice:not([style]) {
+  z-index: 4;
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  width: max-content;
+  translate: -50% 0;
+}
+
+/* A postcard over the board, in the middle of what the table leaves clear of it. */
+.still {
+  position: fixed;
+  top: 120px;
+  left: 32px;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 8px 12px;
+  pointer-events: none;
+  animation: appear 0.6s;
+}
+
+.postcard {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: 100%;
+  padding: 10px;
+  background: #fff;
+  pointer-events: auto;
+}
+
+.still img,
+.opened img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.beside {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 10px;
+}
+
+.beside .words {
+  flex-basis: 260px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 19px;
+}
+
+.opened {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px 20px;
+  align-items: start;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}

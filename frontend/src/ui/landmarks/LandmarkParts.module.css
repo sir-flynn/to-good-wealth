@@ -1,0 +1,32 @@
+.parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.parts li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.parts i {
+  display: block;
+  height: 22px;
+}
+
+/* A piece may be as dark as the sheet, so each keeps an edge. */
+.parts li > i {
+  border: 1px solid var(--faint);
+}
+
+.parts .free > i {
+  border-style: dashed;
+}
+
+.free {
+  color: var(--quiet);
+}

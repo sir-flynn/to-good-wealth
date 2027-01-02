@@ -143,10 +143,10 @@ func TestCrazeContentIsComplete(t *testing.T) {
 				t.Errorf("%s: some answer is never right", turn.Title)
 			}
 		}
-		if s.Quiet.Silent.Detail != "Free. If you buy your dream, your reputation will start at 30 and not 40" || startReputation-silenceMark != 30 {
+		if s.Quiet.Silent.Detail != "Free. In The Good Life, your reputation will start at 30 and not 40" || startReputation-silenceMark != 30 {
 			t.Error("the button does not say what saying nothing costs")
 		}
-		if !strings.Contains(s.Whose.Give.Detail, "10 points") || legacyPoints != 10 {
+		if !strings.Contains(s.Whose.Give.Detail, "5 points") || legacyPoints != 5 {
 			t.Error("the button does not say what giving it away is worth")
 		}
 	}
@@ -241,7 +241,8 @@ func TestWhenFameMayCome(t *testing.T) {
 		{"the last round for it", crazeUntil, func(*Game) {}, "p0"},
 		{"too early", crazeFrom - 1, func(*Game) {}, ""},
 		{"too late", crazeUntil + 1, func(*Game) {}, ""},
-		{"somebody has their dream", crazeFrom, func(g *Game) { g.state.Closing = &Closing{} }, ""},
+		{"somebody has their dream", crazeFrom, func(g *Game) { g.dreamt = true }, ""},
+		{"the last lap has been called", crazeFrom, func(g *Game) { g.state.Closing = &Closing{} }, ""},
 		{"no money", crazeFrom, host(poor), "p1"},
 		{"no money, but a business", crazeFrom, host(func(p *Player) { poor(p); withBusiness(p) }), "p0"},
 		{"missing turns", crazeFrom, host(func(p *Player) { p.SkipTurns = 1 }), "p1"},
@@ -280,7 +281,7 @@ func TestTheFirstCardTakesThePlaceOfALanding(t *testing.T) {
 func TestFameLapsesOnceSomebodyHasTheirDream(t *testing.T) {
 	g := table(t, 2)
 	p := current(g)
-	g.craze.struck, g.state.Closing = p.ID, &Closing{Least: 8, Most: 14}
+	g.craze.struck, g.dreamt = p.ID, true
 	do(t, g, p, Action{Type: "roll", Dice: 1})
 	if p.Craze != nil || g.craze.struck != "" {
 		t.Fatal("famous after all")

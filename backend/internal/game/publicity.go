@@ -30,6 +30,7 @@ const (
 	needsPartner = "partner"
 	needsChild   = "child"
 	needsYoung   = "young"
+	needsSigned  = "signed"
 
 	maxAppearances = 6
 )
@@ -42,12 +43,14 @@ type manner struct {
 type answer struct {
 	Label string `json:"label"`
 	How   string `json:"how"`
+	Crime bool   `json:"crime"` // which only a provocateur among the bots would think of
 }
 
 // result is what an answer does in one version of a situation, for anybody. Later is what may come out afterwards.
 type result struct {
 	Points int    `json:"points"`
 	Text   string `json:"text"`
+	Unpaid bool   `json:"unpaid"` // of a problem: it leaves suppliers without their money
 	Later  *struct {
 		Percent int    `json:"percent"`
 		Points  int    `json:"points"`
@@ -89,6 +92,7 @@ type spotlight struct {
 	results []result
 	lesson  string
 	because string // of a problem: why it came
+	crime   int    // the answer that is one, counted from 1, or 0
 }
 
 type owed struct {
@@ -97,14 +101,27 @@ type owed struct {
 	text   string
 }
 
-// becomeKnown begins a player's public life, once they have their dream.
+// becomeKnown gives a player a reputation, as they arrive in The Good Life. On the day they get their dream it settles for good what kind
+// of public figure they are.
 func (g *Game) becomeKnown(p *Player) {
-	style, why := p.image()
-	about := content().publicity.Styles[style]
-	p.Fame = &Fame{Reputation: startReputation - p.markAgainst(), Style: style, Name: about.Name, About: about.About, Why: why, Since: g.state.TurnNo, Past: []Appearance{}}
+	if p.Fame == nil {
+		p.Fame = &Fame{Reputation: startReputation, Past: []Appearance{}}
+		g.adjust(p, g.alreadySaid(p)-p.markAgainst())
+		g.log(p.ID, fmt.Sprintf("People in The Good Life have heard of %s. Reputation starts at %d.", p.Name, p.Fame.Reputation))
+	}
+	p.Fame.Since = g.state.TurnNo
+	p.beSeen()
 }
 
-// fits tells whether something that needs a partner or children can happen to this player.
+// beSeen works out what kind of public figure a player looks like today, from how they have played.
+func (p *Player) beSeen() {
+	f := p.Fame
+	f.Style, f.Why = p.image()
+	about := content().publicity.Styles[f.Style]
+	f.Name, f.About = about.Name, about.About
+}
+
+// fits tells whether something that needs a partner, children or a contract abroad can happen to this player.
 func (p *Player) fits(needs string) bool {
 	switch needs {
 	case needsPartner:
@@ -113,12 +130,17 @@ func (p *Player) fits(needs string) bool {
 		return p.Children > 0
 	case needsYoung:
 		return p.Children > 1
+	case needsSigned:
+		return p.Contract != nil
 	}
 	return true
 }
 
-// named fills in the partner's name, where there is one to fill in.
+// named fills in the partner's name, where there is one to fill in, and what a contract abroad is for.
 func (p *Player) named(text string) string {
+	if c := p.Contract; c != nil {
+		text = strings.NewReplacer("{here}", c.here, "{things}", c.things).Replace(text)
+	}
 	if x := p.spouse(); x != nil {
 		return strings.ReplaceAll(text, "{partner}", x.Name)
 	}
@@ -132,26 +154,34 @@ func (g *Game) invite(p *Player, space *Space) {
 		s = g.decks.situations.draw()
 	}
 	p.Fame.met = append(p.Fame.met, s.ID)
-	v := pick(g, s.Versions)
+	g.question(p, s, pick(g, s.Versions), space)
+}
+
+// question puts one version of a situation to a player, with its answers in any order.
+func (g *Game) question(p *Player, s situation, v version, space *Space) {
 	order := g.rng.Perm(len(s.Answers))
 	card := Card{Kind: kindPublicity, Title: p.named(s.Title), Body: p.named(v.Body), Publicity: &Publicity{Answers: []string{}}}
 	g.spotlight = spotlight{lesson: s.Lesson}
-	for _, i := range order {
-		card.Publicity.Answers = append(card.Publicity.Answers, s.Answers[i].Label)
+	for at, i := range order {
+		if s.Answers[i].Crime {
+			g.spotlight.crime = at + 1
+		}
+		card.Publicity.Answers = append(card.Publicity.Answers, p.named(s.Answers[i].Label))
 		g.spotlight.hows = append(g.spotlight.hows, s.Answers[i].How)
 		g.spotlight.results = append(g.spotlight.results, v.Results[i])
 	}
-	if s.Venue && space.Place != nil {
+	if s.Venue && space != nil && space.Place != nil {
 		card.Place = space.Place
 	}
+	g.helpWith(p, &card)
 	g.show(p, card)
 }
 
 func (c *Card) unanswered() bool {
-	return c.Publicity != nil && c.Publicity.Outcome == nil || c.Craze != nil && c.Craze.Outcome == nil
+	return c.Publicity != nil && c.Publicity.Outcome == nil || c.Craze != nil && c.Craze.Outcome == nil || c.Repair != nil && c.Repair.Outcome == nil
 }
 
-// markAgainst is what people have not forgotten about somebody by the time they get their dream.
+// markAgainst is what people have not forgotten about somebody by the time they arrive in The Good Life.
 func (p *Player) markAgainst() int {
 	if p.Craze == nil {
 		return 0
@@ -168,8 +198,12 @@ func (g *Game) answer(p *Player, option int) error {
 		return refuse("they did not ask you")
 	case card.Craze != nil:
 		return g.answerCraze(p, option)
+	case card.Repair != nil:
+		return g.mend(p, option)
 	case option < 0 || option >= len(card.Publicity.Answers):
 		return refuse("choose one of the answers")
+	case card.Publicity.struck(option):
+		return refuse("that one has been crossed out for you")
 	case !card.Publicity.affordable(option, p.Cash):
 		return refuse("you do not have enough cash")
 	}
@@ -178,6 +212,8 @@ func (g *Game) answer(p *Player, option int) error {
 		g.reply(p, option)
 	case kindProblem:
 		g.solve(p, option)
+	case kindCaller:
+		g.answerCaller(p, option)
 	default:
 		g.respond(p, option, g.spotlight.hows[option], g.spotlight.results[option], g.spotlight.lesson)
 	}
@@ -189,15 +225,22 @@ func (a *Publicity) affordable(option, cash int) bool {
 	return a.Costs == nil || a.Costs[option] <= max(0, cash) // what is free stays free, whatever is owed
 }
 
+// struck reports whether an answer has been crossed out by somebody who knows better.
+func (a *Publicity) struck(option int) bool { return a.Struck != nil && *a.Struck == option }
+
 // leaveUnanswered is for somebody who ends the turn with a question still open. It never spends their money.
 func (g *Game) leaveUnanswered(p *Player) {
 	switch g.state.Card.Kind {
 	case kindCraze:
 		g.stopCraze(p)
+	case kindRepair:
+		g.neglect(p)
 	case kindLetter:
 		g.reply(p, answerLeave)
 	case kindProblem:
 		g.ignore(p)
+	case kindCaller:
+		g.answerCaller(p, -1)
 	default:
 		g.stayQuiet(p)
 	}
@@ -212,17 +255,26 @@ func (g *Game) stayQuiet(p *Player) {
 func (g *Game) respond(p *Player, option int, how string, r result, lesson string) {
 	card, f := g.state.Card, p.Fame
 	change, style, notes := p.weigh(how, r.Points)
-	if less, softened := p.remembered(change); softened {
+	if at := card.Publicity.Absent; at != nil && *at == option {
+		g.goneOut(p)
+	}
+	less, said := g.sheltered(p, change, false)
+	if said != "" {
+		change, notes = less, append(notes, said)
+	} else if less, softened := p.remembered(change); softened {
 		change = less
 		notes = append(notes, "You had given something away before anybody was watching. People remembered it, once, and it halved the damage.")
 	}
 	before := f.Reputation
-	f.adjust(change)
+	g.adjust(p, change)
 	if change <= bigMistake {
 		f.mistakes++
 	}
 	if how != conduct {
 		f.manners = append(f.manners, how)
+	}
+	if r.Later != nil {
+		p.quiet = append(p.quiet, card.Title)
 	}
 	if r.Later != nil && g.chance(r.Later.Percent) {
 		f.due = append(f.due, owed{r.Later.Points, card.Title, p.named(r.Later.Text)})
@@ -262,7 +314,7 @@ func (p *Player) weigh(how string, points int) (change int, style string, notes 
 	if change == 0 {
 		return change, style, notes
 	}
-	if f.mistakes > 0 {
+	if f.mistakes > 0 && !p.dreamHas(dreamForgets) {
 		change -= min(f.mistakes, mostGrudge)
 		notes = append(notes, "People remembered the last time, so it cost you more.")
 	}
@@ -286,10 +338,6 @@ func (g *Game) worthOf(p *Player, option int) int {
 	return change
 }
 
-func (f *Fame) adjust(change int) {
-	f.Reputation = min(topReputation, max(0, f.Reputation+change))
-}
-
 // overnight is what has reached the papers since a known player's last turn: something they hid, or something their family did.
 func (g *Game) overnight(p *Player) {
 	f := p.Fame
@@ -305,41 +353,49 @@ func (g *Game) overnight(p *Player) {
 		f.News.About = late.about
 		return
 	}
+	if !p.hasDream() {
+		return // the papers take no interest in a family until then
+	}
 	c, x := content().publicity.News, p.spouse()
 	switch {
 	case x != nil && g.chance(partnerNews):
 		if x.is[traitDiscretion] {
 			g.makeNews(p, 2, pick(g, c.PartnerSteady))
 		} else {
-			g.makeNews(p, -3, pick(g, c.PartnerLoose))
+			g.familyNews(p, -3, pick(g, c.PartnerLoose))
 		}
 	case p.Children > 0 && g.chance(childNews):
 		if g.chance(childDoesYouGood) {
 			g.makeNews(p, 2, pick(g, c.ChildGood))
 		} else {
-			g.makeNews(p, -3, pick(g, c.ChildBad))
+			g.familyNews(p, -3, pick(g, c.ChildBad))
 		}
 	}
 }
 
-// comeClean brings out whatever a known player has hidden for as long as the game lasted.
-func (g *Game) comeClean(p *Player) {
+// familyNews is what a family has done to a name, unless a dream keeps it out of the papers.
+func (g *Game) familyNews(p *Player, change int, text string) {
+	if change, _ = g.sheltered(p, change, true); change != 0 {
+		g.makeNews(p, change, text)
+	}
+}
+
+// comeClean brings out the first thing that a known player has hidden for as long as the game lasted.
+func (g *Game) comeClean(p *Player) bool {
 	if p.Fame == nil || len(p.Fame.due) == 0 {
-		return
+		return false
 	}
-	points, abouts, texts := 0, []string{}, []string{}
-	for _, late := range p.Fame.due {
-		points += late.points
-		abouts, texts = append(abouts, late.about), append(texts, late.text)
-	}
-	p.Fame.due = nil
-	g.makeNews(p, points, strings.Join(texts, " "))
-	p.Fame.News.About, p.Fame.News.Last = strings.Join(abouts, ", "), true
+	late := p.Fame.due[0]
+	p.Fame.due = p.Fame.due[1:]
+	g.makeNews(p, late.points, late.text)
+	p.Fame.News.About = late.about
+	return true
 }
 
 func (g *Game) makeNews(p *Player, change int, text string) {
 	before := p.Fame.Reputation
-	p.Fame.adjust(change)
+	g.adjust(p, change)
 	p.Fame.News = &FameNews{Text: p.named(text), Change: p.Fame.Reputation - before}
-	g.log(p.ID, fmt.Sprintf("%s is in the news. Reputation %+d, to %d.", p.Name, p.Fame.News.Change, p.Fame.Reputation))
+	// The words are written to the player they happened to, and the log is read by everybody.
+	g.log(p.ID, fmt.Sprintf("%s is in the news, and was told: “%s” Reputation %+d, to %d.", p.Name, p.Fame.News.Text, p.Fame.News.Change, p.Fame.Reputation))
 }

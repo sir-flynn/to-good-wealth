@@ -7,10 +7,10 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--plaster);
+  color: var(--words);
   cursor: pointer;
 }
 
 .button:hover {
-  background: var(--plum);
+  background: var(--press);
 }

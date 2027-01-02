@@ -90,7 +90,8 @@ func TestPricesAndLossesFollowTheSize(t *testing.T) {
 	}
 }
 
-func TestEverySecondLandingIsAProblem(t *testing.T) {
+// After the dream one landing in four is not like anybody else's: the press, and then a problem.
+func TestOneLandingInEightIsAProblem(t *testing.T) {
 	g := table(t, 2)
 	p := known(t, g, styleBuilder)
 	answerable(p)
@@ -98,12 +99,13 @@ func TestEverySecondLandingIsAProblem(t *testing.T) {
 	want := []string{groupFamily, groupTenants, groupStaff, groupSavers, groupMoney, groupGuests, groupTown, groupFamily, groupTenants, groupStaff}
 	equal(t, "the partner and the eldest", find(g.relying(p), groupFamily).Size, 3)
 	var got []string
-	for i := range 2 * len(want) {
+	for i := range problemEvery * len(want) {
 		coming := g.next(p, g.relying(p))
-		equal(t, "landings away", coming.In, 2-i%2)
+		equal(t, "landings away", coming.In, problemEvery-i%problemEvery)
 		g.landOuter(p, 0)
 		card := g.state.Card
-		equal(t, "a problem", card.Kind == kindProblem, i%2 == 1)
+		equal(t, "the press", card.Kind == kindPublicity, i%problemEvery == publicEvery-1)
+		equal(t, "a problem", card.Kind == kindProblem, i%problemEvery == problemEvery-1)
 		if card.Kind == kindProblem {
 			got = append(got, card.Publicity.Problem.Group)
 			equal(t, "as foretold", coming.Group, card.Publicity.Problem.Group)
@@ -113,7 +115,7 @@ func TestEverySecondLandingIsAProblem(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Fatalf("got %v\nwant %v", got, want)
 	}
-	for range 2 * len(content().problems.Problems) {
+	for range problemEvery * len(content().problems.Problems) {
 		g.landOuter(p, 0)
 	}
 	for _, id := range p.faced {
@@ -123,8 +125,9 @@ func TestEverySecondLandingIsAProblem(t *testing.T) {
 	if g.next(p, g.relying(p)) != nil {
 		t.Fatal("there are none left to come")
 	}
-	g.landOuter(p, 0)
-	g.landOuter(p, 0)
+	for range problemEvery {
+		g.landOuter(p, 0)
+	}
 	equal(t, "then only the press", g.state.Card.Kind, kindPublicity)
 }
 
@@ -137,7 +140,7 @@ func TestALetterLeftComesFirst(t *testing.T) {
 	n := g.next(p, g.relying(p))
 	equal(t, "first", n.Group, groupTenants)
 	equal(t, "one size bigger", n.Size, 2)
-	p.landings = 1
+	p.landings = problemEvery - 1
 	g.landOuter(p, 0)
 	from := g.state.Card.Publicity.Problem
 	equal(t, "it came", from.Group, groupTenants)
@@ -317,7 +320,7 @@ func TestPayingEverybodyPaysTheTable(t *testing.T) {
 	done := after(g, grind)
 	sendOut(out, 0)
 	sendOut(done, 0)
-	g.becomeKnown(done)
+	winDream(g, done)
 	grind.Cash = 0
 	at := troubleCalled(t, g, p, "forty-firms", 0, 1)
 	from := g.state.Card.Publicity.Problem
@@ -333,8 +336,8 @@ func TestPayingEverybodyPaysTheTable(t *testing.T) {
 	at = troubleCalled(t, g, p, "forty-firms", 0, 1)
 	do(t, g, p, Action{Type: "answer", Option: at[1]})
 	equal(t, "half measures pay nobody else", out.Cash, 25_000)
-	g.becomeKnown(out)
-	grind.Fame = out.Fame
+	winDream(g, out)
+	grind.DreamTurn, grind.Fame = out.DreamTurn, out.Fame
 	troubleCalled(t, g, p, "forty-firms", 0, 1)
 	if g.state.Card.Publicity.Problem.Helps != nil {
 		t.Fatal("nobody is left to be paid")
@@ -352,7 +355,7 @@ func names(players []*Player) []string {
 func TestALieInTheLastRoundIsNotFree(t *testing.T) {
 	g := table(t, 2)
 	p := known(t, g, styleBuilder)
-	g.state.Closing = &Closing{Least: 1, Most: 1}
+	g.state.Closing = &Closing{Left: 1}
 	for len(p.Fame.due) == 0 {
 		at := troubleCalled(t, g, p, "check-in", 0, 3)
 		do(t, g, p, Action{Type: "answer", Option: at[2]})
@@ -362,10 +365,15 @@ func TestALieInTheLastRoundIsNotFree(t *testing.T) {
 	g.finish()
 	equal(t, "it came out", p.Fame.Reputation, before-16)
 	equal(t, "in the news", p.Fame.News.Text, "Somebody has found the slide.")
+	if !slices.ContainsFunc(g.state.Log, func(e LogEntry) bool {
+		return strings.Contains(e.Text, p.Name+" is in the news, and was told: “Somebody has found the slide.” Reputation -16")
+	}) {
+		t.Error("the others were not told what the news was")
+	}
 	equal(t, "and where from", p.Fame.News.About, "Nobody can check in")
-	equal(t, "as the game ended", p.Fame.News.Last, true)
+	equal(t, "as the game ended", g.state.Result.Loose[0].About, p.Fame.News.About)
 	i := slices.IndexFunc(g.state.Scores, func(s Score) bool { return s.PlayerID == p.ID })
-	equal(t, "before the scores", g.state.Scores[i].Reputation, before-16)
+	equal(t, "before the scores", g.state.Scores[i].Reputation, pointsForName(before-16))
 }
 
 func TestBotsAnswerWhatTheyCanPayFor(t *testing.T) {

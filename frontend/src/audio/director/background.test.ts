@@ -9,6 +9,8 @@ const night: Sky = { phase: 'night', weather: 'storm', intensity: 1, wind: 1 }
 const rich = (cash: number, stamps: number) =>
   game({ players: [player('me'), player('bea', { ring: 'outer', cash, stamps: Array.from({ length: stamps }, (_, i) => ({ name: `${i}` })) })] })
 
+const shown = (watching: string[]) => ({ winnerIds: ['bea', 'me'], scores: [], decided: 'shared' as const, loose: [], epilogues: [], watching })
+
 describe('music', () => {
   it.each([
     ['title', null, day, 'title'],
@@ -18,6 +20,8 @@ describe('music', () => {
     ['the Good Life by day', game({ players: [player('me', { ring: 'outer' })] }), day, 'good-life-day'],
     ['the Good Life by evening', game({ players: [player('me', { ring: 'outer' })] }), night, 'good-life-evening'],
     ['winning', game({ phase: 'over', winnerId: 'me' }), day, 'victory'],
+    ['being shown how it ended', game({ phase: 'over', winnerId: 'me', result: shown(['me']) }), day, 'results'],
+    ['sharing a win', game({ phase: 'over', winnerId: 'bea', result: shown([]) }), day, 'victory'],
     ['losing', game({ phase: 'over', winnerId: 'bea' }), day, 'results'],
   ])('%s', (_name, state, sky, id) => expect(musicFor(state, 'me', sky, false).playlist).toBe(id))
 

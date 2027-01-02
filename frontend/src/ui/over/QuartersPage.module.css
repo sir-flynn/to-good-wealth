@@ -1,0 +1,120 @@
+.quarters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quarters li {
+  box-sizing: border-box;
+  min-height: 78px; /* with two lines under the name, so that nothing jumps when one is opened */
+  padding: 9px 12px 9px 16px;
+  background: var(--slip);
+  transition: background 600ms linear;
+}
+
+.quarters .shut {
+  background: transparent;
+  outline: 1.5px dashed var(--quiet);
+  outline-offset: -1.5px;
+}
+
+.quarters .newest {
+  box-shadow: inset 6px 0 0 var(--lamplight);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.runner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.figures {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.table {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.table li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.table .gained {
+  font-weight: 700;
+}
+
+@media (orientation: portrait) and (max-height: 740px) {
+  .quarters {
+    gap: 6px;
+  }
+
+  .quarters li {
+    min-height: 58px;
+    padding-block: 2px;
+  }
+
+  .figures {
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .top {
+    line-height: 22px;
+  }
+}
+
+/* On a phone held sideways, two and two, so that the totals stay in view. */
+:global([data-form='side']) .quarters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+:global([data-form='side']) .quarters li {
+  min-height: 62px;
+  padding: 3px 8px 3px 10px;
+}
+
+:global([data-form='side']) .top {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:global([data-form='side']) .runner > span:first-child {
+  height: 14px;
+}
+
+:global([data-form='side']) .figures {
+  font-size: 14px;
+  line-height: 16px;
+}
+
+:global([data-form='side']) .next { /* so that everybody's points stay in view, which matter more here */
+  display: none;
+}
+
+:global([data-form='side']) .table {
+  gap: 2px 14px;
+  font-size: 14px;
+}

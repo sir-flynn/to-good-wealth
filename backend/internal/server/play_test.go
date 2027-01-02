@@ -61,6 +61,13 @@ func TestCreateJoinStartAndPlay(t *testing.T) {
 	guest.next("state")
 
 	host.send(map[string]any{"type": "start"})
+	host.refused("not_allowed") // nobody starts without somebody who is still choosing
+	guest.send(map[string]any{"type": "setReady", "ready": true})
+	if guest.next("state"); !host.next("state").State.Players[1].Ready {
+		t.Fatal("the host was not told that the guest is ready")
+	}
+
+	host.send(map[string]any{"type": "start"})
 	state = host.next("state").State
 	guest.next("state")
 	if len(state.Dreams) != 6 {
@@ -71,6 +78,16 @@ func TestCreateJoinStartAndPlay(t *testing.T) {
 			t.Fatalf("%s is saving for %s, which is not in play", p.Name, p.DreamID)
 		}
 	}
+	guest.send(map[string]any{"type": "pause"})
+	guest.next("state")
+	host.next("state")
+	host.send(map[string]any{"type": "agreePause"})
+	if guest.next("state"); !host.next("state").State.Pause.On {
+		t.Fatal("both agreed, and there is no pause")
+	}
+	host.send(map[string]any{"type": "resume"})
+	guest.next("state")
+	host.next("state")
 	current, other := host, guest
 	if state.TurnID == second.PlayerID {
 		current, other = guest, host

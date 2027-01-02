@@ -6,7 +6,9 @@ export const LENS = `
   vec3 seen(vec2 at) {
     vec4 p = unprojection * vec4(vec3(at, texture2D(tDepth, at).x) * 2. - 1., 1.);
     return p.xyz / p.w;
-  }`
+  }
+  /** The same for how far in front of the lens alone, which is all that most taps ask for. */
+  float deep(vec2 at) { return -1. / ((texture2D(tDepth, at).x * 2. - 1.) * unprojection[2][3] + unprojection[3][3]); }`
 
 /** Sixteen taps over the hemisphere above each point; its normal comes from the nearer neighbour on each axis. */
 export const OCCLUSION = `${LENS}
@@ -27,7 +29,7 @@ export const OCCLUSION = `${LENS}
       vec3 d = (t * cos(a) + b * sin(a)) * sqrt(f) + n * sqrt(1. - f);
       vec3 s = p + n * .015 + d * radius * (.08 + .92 * fract(float(i) * .618 + hash(gl_FragCoord.yx)));
       vec4 c = projection * vec4(s, 1.);
-      float z = seen(c.xy / c.w * .5 + .5).z;
+      float z = deep(c.xy / c.w * .5 + .5);
       hidden += step(s.z + .012, z) * smoothstep(0., 1., radius / abs(p.z - z));
     }
     gl_FragColor = vec4(vec3(1. - hidden / 16.), 1.);
@@ -38,10 +40,10 @@ export const SMOOTH = `${LENS}
   uniform sampler2D source;
   uniform vec2 step;
   void main() {
-    float z = seen(vUv).z, sum = 0., weight = 0.;
+    float z = deep(vUv), sum = 0., weight = 0.;
     for (int i = -4; i <= 4; i++) {
       vec2 at = vUv + step * float(i);
-      float k = exp(-float(i * i) / 9.) * exp(-abs(seen(at).z - z) * 5.);
+      float k = exp(-float(i * i) / 9.) * exp(-abs(deep(at) - z) * 5.);
       sum += texture2D(source, at).x * k;
       weight += k;
     }
@@ -67,10 +69,10 @@ export const FINE_MIX = `${LENS}
   ${TINT}
   void main() {
     vec2 at = vUv / texel - .5, base = floor(at), f = at - base;
-    float z = seen(vUv).z, open = 0., total = 0.;
+    float z = deep(vUv), open = 0., total = 0.;
     for (int i = 0; i < 4; i++) {
       vec2 by = vec2(i & 1, i >> 1), q = (base + by + .5) * texel, near = mix(1. - f, f, by);
-      float k = (near.x * near.y + 1e-3) / (1e-3 + abs(seen(q).z - z) / -z);
+      float k = (near.x * near.y + 1e-3) / (1e-3 + abs(deep(q) - z) / -z);
       open += texture2D(shade, q).x * k;
       total += k;
     }

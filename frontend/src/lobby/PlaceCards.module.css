@@ -1,0 +1,108 @@
+/* As wide and as far apart as in the game: see ui/table/places.ts. */
+.cards {
+  --wide: min(154px, calc((100vw - 442px) / 6));
+
+  display: grid;
+  grid-template-columns: repeat(6, var(--wide));
+  gap: 6px;
+  height: 62px;
+}
+
+@media (max-width: 1279px) {
+  .cards {
+    --wide: calc((100vw - 280px) / 6);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 62px;
+  padding: 10px 6px 0 12px;
+  border: 0;
+  border-left: 8px solid;
+  background: var(--dusk);
+  color: var(--plaster);
+  text-align: left;
+  font: 500 14px/20px var(--albert);
+}
+
+button.card {
+  cursor: pointer;
+}
+
+button.card:hover {
+  background: var(--plum);
+}
+
+.name {
+  flex: none;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.long {
+  margin-top: -6px;
+  font-size: 14px;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.words {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  color: #cdb9d0;
+  white-space: nowrap;
+}
+
+.long + .words {
+  margin-top: 0;
+}
+
+/* An outline, until somebody sits there. */
+.free {
+  padding: 10px 6px 0 18px;
+  border: 2px dashed #cdb9d0;
+  border-top: 0;
+  color: #cdb9d0;
+}
+
+/* A button, and while nobody else is there the brightest thing along the top. */
+.add {
+  padding: 10px 6px 0 10px;
+  border: 2px solid var(--plaster);
+  border-top: 0;
+}
+
+.add .name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.add .words {
+  padding-left: 24px;
+}
+
+.add[data-next] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--dusk);
+}
+
+.add[data-next] .words {
+  color: var(--ink-quiet);
+}
+
+button.add[data-next]:hover {
+  border-color: var(--slip);
+  background: var(--slip);
+}
