@@ -42,7 +42,7 @@ npm run build      # into dist/, which the Go server serves when STATIC_DIR poin
 ## The house
 
 The house beside the board is in two parts. `src/models/house` makes the building with the board: outline, roofs, terrace, pool and planting. Everything in it and on its terraces is in
-`src/models/house/rooms`, which is made in the worker of the dreams and comes a moment later, in three makings: `plain` on Low, `soft` on Medium, `fine` above. `design/reports/house-design.md` says what each room is for.
+`src/models/house/rooms`, which is made in the worker of the dreams and comes a moment later, in three makings: `plain` on Low, `soft` on Medium, `fine` above.
 
 - Furniture is made in metres round its own feet (`pieces/`) with the tools of a `Setting`, and put down in a room by `ground.ts`, `upstairs.ts` and `outdoors.ts`. What goes into `close()` is fetched only when somebody comes close.
 - `bake.ts` works out the light at every point: what reaches it from the lamps of its room, from the fire and from the sky through the glass. Say where a lamp hangs with `lamp()`. Whatever is made with `box()` keeps light away; for anything else call `shade()`.

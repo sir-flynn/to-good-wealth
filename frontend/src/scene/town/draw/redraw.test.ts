@@ -78,7 +78,7 @@ it('joins what was welded apart into just what it would have been together', () 
   expect(join(bags.map((bag) => weld([bag])))).toEqual(weld(bags))
 })
 
-/** design/mock-up/towns.md, section 9. Thousands of triangles, and megabytes for six far off and one near. */
+/** Thousands of triangles, and megabytes for six far off and one near. */
 const MOST: Record<Level, { far: number; six: number; near: number; mb: number }> = {
   low: { far: 6, six: 36, near: 18, mb: 12 }, medium: { far: 11, six: 66, near: 35, mb: 22 }, high: { far: 16, six: 96, near: 60, mb: 40 }, ultra: { far: 20, six: 120, near: 85, mb: 55 },
 }

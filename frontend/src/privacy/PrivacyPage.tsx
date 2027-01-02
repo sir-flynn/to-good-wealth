@@ -103,7 +103,7 @@ export function PrivacyPage() {
       </p>
 
       <a className={`button button-primary ${styles.back}`} href={gameLink()}>Back to the game</a>
-      <p className={styles.updated}>Last changed on 31 December 2026.</p>
+      <p className={styles.updated}>Last changed on 2 January 2027.</p>
     </main>
   )
 }

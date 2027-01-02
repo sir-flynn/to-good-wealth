@@ -34,7 +34,7 @@ it('has the three walls of mirror in the desert draw into one picture, and lets 
   const shown = (await shownOf('invisible-house'))!
   const square = { x: 0, z: 0, span: 1 }
   const map = { look: new Texture(), lie: new Texture(), half: 1, steep: 1, about: { x: 0, z: 0, step: [1, 0, 0, 1] as [number, number, number, number] } }
-  // megabytes that are left for them beside all else that a place at each level has on the card: see section 5 of design/mock-up/journey.md
+  // megabytes that are left for them beside all else that a place at each level has on the card
   for (const [level, bytes, most] of [['Small', 1024 * 400 * (4 + 4) * 3, 10.4], ['Half', 1536 * 368 * (4 + 4) * 3, 14], ['Full', 2048 * 576 * (4 + 4) * 5, 52]] as const) {
     const finishes = createFinishes(new Texture(), [map, map, map], { near: new Texture(), far: new Texture(), nearSquare: square, farSquare: square, middle: [0, 0] }, { finishes: shown.finishes })
     expect(finishes.bytes).toBe(0)

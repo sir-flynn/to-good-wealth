@@ -56,6 +56,13 @@ func (o *outbox) take() (outgoing, bool) {
 	return message, true
 }
 
+// behind reports that whoever reads has let several messages wait.
+func (o *outbox) behind() bool {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return len(o.waiting) > 3
+}
+
 func (o *outbox) tell() {
 	select {
 	case o.ready <- struct{}{}:

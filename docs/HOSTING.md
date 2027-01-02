@@ -15,7 +15,7 @@ Run one small server in London, with CloudFront in front of it on the Free flat-
 | Domain, $16 a year | $1.33 | $1.33 |
 | **Total a month** | **about $13** | **about $13** |
 
-With 20% VAT that is about $15. "Modest" means 1,000 new visitors and 200 four-player games of 45 minutes: about 18 GB of the plan's 100 GB, at 15 MB a visitor (an estimate) plus a measured 4 MB per player-hour.
+With 20% VAT that is about $15. "Modest" means 1,000 new visitors and 200 four-player games of 45 minutes: about 18 GB of the plan's 100 GB, at 15 MB a visitor (an estimate) plus 4 MB per player-hour, as measured in December 2026. Both are higher since: the state of a game has grown, and each flight to a real place adds a few MB. Measure them again in the first weeks, and watch the traffic and processor alarms.
 
 Why this one:
 - **The bill is nearly fixed.** The Free plan [never charges for extra traffic](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html), and traffic from the server to CloudFront is free.
@@ -205,7 +205,7 @@ Every minute the server looks whether the retired release can close. It closes w
 The server rehearsal needs Docker and about 20 minutes. `rehearse.yml` runs it in GitHub when `infra/server/`, `infra/rehearsal/`, `game.yaml` or the front desk changes. No Dockerfile is needed for the game itself.
 
 ## 11. Build steps
-Steps 2 and 3 are done. Nothing from step 6 on has begun.
+The game has been live since December 2026, so these steps are kept as the record of how it was set up.
 
 | Step | How it is checked |
 | --- | --- |
@@ -244,7 +244,7 @@ Steps 2 and 3 are done. Nothing from step 6 on has begun.
 | Which email for the account, alerts and privacy page? | **Decided** for alerts: one on the game's own domain. It still works when the server is down, because Google handles the mail, but losing the domain or its DNS zone would silence it. The privacy page shows `hello@togoodwealth.com`, so that mailbox must exist before launch |
 | Who does the privacy page say runs the game? | **Decided:** Flynn Robinson, who makes things as FLYNNINC, which is not a registered business |
 | Fixed bill or fully private server? | **Decided:** fixed bill (design A), with the budget alert at $20 a month |
-| Who may release? | Only you, by button. On GitHub's free plan a private repository has no approval step or branch protection, so anyone with write access can release |
+| Who may release? | Only you, by button. Whoever has write access to the repository could press it, so nobody else has that |
 
 ## Other sources
 - CloudFront: [plan subscription](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-pricingplanmanager-subscription.html), [WebSockets](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.html), [edge function limits](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-function-restrictions-all.html), [address list](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html), [metrics](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/programming-cloudwatch-metrics.html), [pay-as-you-go prices](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/), [firewall prices](https://aws.amazon.com/waf/pricing/), [rate rules](https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html)

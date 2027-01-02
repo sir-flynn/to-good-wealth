@@ -9,7 +9,7 @@ export const GOALS = [
   { title: 'Buy your dream.', text: 'You buy it at its own space on the outer ring: land on it, or reach it with the money and the stamps. Land there too early, and a tenth of the price reserves it. It is worth 20 points, and there are more to be had. The first to reach the flag calls the last lap, and then the most points wins.' },
 ]
 
-export const REAL_PLACES = 'We name real places because we like them. They have no connection with the game, and every price and offer in it is made up.'
+export const REAL_PLACES = 'We name real places because we like them. They have no connection with the game, and every price and offer in it is made up. It is a game, not financial advice.'
 
 /** One subject each, folded until somebody wants it. */
 export const TOPICS = [

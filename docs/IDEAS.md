@@ -11,7 +11,7 @@ When one is taken up, move it to an issue or a branch and delete it from this pa
 
 **Why not now:** the game comes first. The game stores no personal details for good today, so accounts would need changes to the privacy page and to the security of the hosting.
 
-**A smaller first step:** keep past results in the player's own browser and show them on the welcome screen. It needs no account and nothing leaves the device.
+**What there is already:** past results are kept in the player's own browser, under "Games on this device".
 
 ## Sponsored places
 

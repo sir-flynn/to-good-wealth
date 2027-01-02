@@ -32,6 +32,24 @@ func TestAQueueSharesTheStateWithTheRestOfTheTable(t *testing.T) {
 	}
 }
 
+// A page that reads slowly would otherwise have a long row of answers wait, each with all of its letters.
+func TestNobodyWhoIsBehindIsSentMoreLetters(t *testing.T) {
+	o := newOutbox()
+	for range 4 {
+		if o.behind() {
+			t.Fatal("a few that wait are nothing to hold back for")
+		}
+		o.put(outgoing{}, 32)
+	}
+	if !o.behind() {
+		t.Error("four messages wait and more letters would be sent")
+	}
+	o.take()
+	if o.behind() {
+		t.Error("letters are still held back once the rest is read")
+	}
+}
+
 // Whoever stops reading would have the server keep state after state, of up to 82 KB each, though the last of them says it all.
 func TestOnlyTheNewestStateWaits(t *testing.T) {
 	limits := DefaultLimits()

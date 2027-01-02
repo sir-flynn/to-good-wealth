@@ -32,7 +32,7 @@ None of these organisations has approved or sponsors this game.
 
 The invented land, in `frontend/world/test/`, is ours. You may use it as freely as the [models](LICENSE-MODELS.md).
 
-A source is used only once it is on the list in `frontend/tools/world/sources.mjs`. Google's maps, in any form, are not used. Nor is Sentinel-2 cloudless of 2018 or later, nor the point clouds (LAS or LAZ) of the Scottish survey's second phase: neither may be used commercially. `frontend/tools/world/refused.mjs` turns both away for whatever asks it first, as everything that fetches for the world has to.
+A source is used only once it is on the list in `frontend/tools/world/sources.mjs`. Google's pictures and map data are not used for any land or building. (The list of places that the board can name began as the owner's own saved map there.) Nor is Sentinel-2 cloudless of 2018 or later, nor the point clouds (LAS or LAZ) of the Scottish survey's second phase: neither may be used commercially. `frontend/tools/world/refused.mjs` turns both away for whatever asks it first, as everything that fetches for the world has to.
 
 ## OpenStreetMap stays by itself
 

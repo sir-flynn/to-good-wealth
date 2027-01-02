@@ -26,8 +26,9 @@ programs=$!
 (
   cd frontend
   npm ci --ignore-scripts --no-audit --no-fund
-  # Only maps that have been published go into a release, never what happens to be in this checkout's own folder.
-  node tools/world/fetch.mjs --to "$world/maps"
+  # Only maps that have been published go into a release, never what happens to be in this checkout's own folder. Without --all a release
+  # goes out without the flights, and nothing else would say so.
+  node tools/world/fetch.mjs --all --to "$world/maps"
   WORLD_DIR="$world/maps" npm run build -- --outDir "$stage/page" --emptyOutDir
 )
 wait "$programs"

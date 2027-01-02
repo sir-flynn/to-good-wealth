@@ -24,6 +24,9 @@ func (c *conn) handle(data []byte) error {
 		if !c.letters.take(time.Now(), c.server.limits.LettersBurst, c.server.limits.LettersPerS) {
 			return errRateLimited
 		}
+		if c.outbox.behind() {
+			return nil // each answer may hold 40 letters, and the page asks again
+		}
 		return c.session.SendLetters()
 	case "leave":
 		err := c.session.Leave()
