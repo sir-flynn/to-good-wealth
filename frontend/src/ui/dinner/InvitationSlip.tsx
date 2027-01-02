@@ -3,7 +3,7 @@ import { Icon } from '../common/Icon'
 import { Answers } from '../table/Answers'
 import { Decision } from '../turn/Decision'
 import type { ActionSender } from '../turn/useAction'
-import { InvitationCard } from './later'
+import { InvitationCard } from './InvitationCard'
 import styles from './Slip.module.css'
 
 /** An invitation to a table in the sky, as a turn begins. Nobody else is told that it came. */

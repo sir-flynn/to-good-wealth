@@ -1,5 +1,4 @@
-import { type CSSProperties, type ReactNode, Suspense, useState } from 'react'
-import { PartBoundary } from '../../PartBoundary'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useGame } from '../../net/store'
 import { isAwayAtDinner, useEvening } from '../../scene/skyDinner/evening'
 import { useBoard } from '../../scene/store'
@@ -8,9 +7,9 @@ import { turnLeft } from '../../scene/world/when'
 import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { type Layout, useLayout } from '../useLayout'
-import { PictureOfDinner } from './later'
 import styles from './OnTheWay.module.css'
 import { stayHere, useOuting } from './outing'
+import { PictureOfDinner } from './PictureOfDinner'
 import { useDinner } from './useDinner'
 
 const GAP = 8
@@ -51,7 +50,7 @@ export function OnTheWay() {
       {stage === 'making' && <Line action={<Button onClick={stayHere}>Stay here</Button>}>Your car is on its way.</Line>}
       {!stage && waits && busy && <Line action={<Button onClick={stayHere}>Stay here</Button>}>Your car comes when your turn is over.</Line>}
       {!stage && missed && <Line action={<Button onClick={() => setRead(reply.id)}>Close</Button>}>{reply.text}</Line>}
-      {picture && <PartBoundary><Suspense><PictureOfDinner id={picture} /></Suspense></PartBoundary>}
+      {picture && <PictureOfDinner id={picture} />}
     </>
   )
 }

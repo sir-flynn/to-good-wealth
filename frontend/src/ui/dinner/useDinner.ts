@@ -7,7 +7,6 @@ import { goToDinner, isAwayAtDinner, leaveDinner, prepareDinner, useEvening, way
 import { isClose, useBoard } from '../../scene/store'
 import { useAway } from '../../scene/world/away'
 import { type Around, callHome, turnLeft } from '../../scene/world/when'
-import { fetchWords } from './later'
 import { acceptedIn, mayLeave, useOuting } from './outing'
 
 const LOOK_MS = 500
@@ -27,11 +26,7 @@ function around(): Around {
 /** Sends the car once they have accepted, and has them home as soon as the table needs them. The server is never told, and never waits. */
 export function useDinner() {
   const coming = useGame(({ mine }) => Boolean(mine?.dinner?.invitation || mine?.dinner?.table))
-  useEffect(() => {
-    if (!coming) return
-    prepareDinner()
-    void fetchWords()
-  }, [coming])
+  useEffect(() => { if (coming) prepareDinner() }, [coming])
 
   useEffect(() => {
     let left: number | null = null // the turn of their own that they set off on

@@ -8,7 +8,7 @@ import { lookBack, lookWide, view } from '../scene/store'
 import { SeenDreams } from './closing/SeenDreams'
 import { Announcer } from './common/Announcer'
 import { Notices } from './common/Notices'
-import { OnTheWay } from './dinner/OnTheWay'
+import { Dinner } from './dinner/Dinner'
 import { Guide } from './guide/Guide'
 import styles from './Hud.module.css'
 import { callFor } from './logic/call'
@@ -74,7 +74,7 @@ function Playing({ state, myId }: { state: GameState; myId: string }) {
           </Opening>
         </SeenDreams>
         {panel && <OpenedPanel name={panel} state={shown} me={me} onClose={close} />}
-        <OnTheWay />
+        <Dinner />
         <Announcer state={shown} myId={me.id} moving={moving} />
       </CallContext>
     </PanelContext>

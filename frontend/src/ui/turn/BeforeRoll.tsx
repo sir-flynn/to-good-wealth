@@ -3,8 +3,7 @@ import { partOf } from '../../part'
 import { PartBoundary } from '../../PartBoundary'
 import type { GameState, Mine, Player } from '../../net/protocol'
 import { useGame } from '../../net/store'
-import { InvitationSlip } from '../dinner/InvitationSlip'
-import { TableSlip } from '../dinner/TableSlip'
+import { DinnerSlips } from '../dinner/later'
 import { HonourLetter } from '../honours/HonourLetter'
 import { BuildLine } from '../landmarks/BuildLine'
 import { caseToAnswer, openDecisions } from '../logic/decisions'
@@ -74,8 +73,7 @@ export function BeforeRoll({ state, me, mine, pieces, act, busy }: Props) {
         {said.map((words) => <p key={words as string} className={styles.said}>{words}</p>)}
         <Decisions state={state} me={me} act={act} busy={busy} />
         {mine?.honours?.letter && <ul aria-label="A letter that only you can see"><HonourLetter letter={mine.honours.letter} act={act} busy={busy} /></ul>}
-        {mine?.dinner?.invitation && <ul aria-label="An invitation that only you can see"><InvitationSlip invitation={mine.dinner.invitation} act={act} busy={busy} /></ul>}
-        {mine?.dinner?.table && <ul aria-label="Your table in the sky"><TableSlip table={mine.dinner.table} me={me} act={act} busy={busy} /></ul>}
+        {(mine?.dinner?.invitation || mine?.dinner?.table) && <PartBoundary><Suspense><DinnerSlips dinner={mine.dinner} me={me} act={act} busy={busy} /></Suspense></PartBoundary>}
         <HiddenAsked act={act} busy={busy} />
         {sleeping && <div className={styles.note}><SleepingNews act={act} busy={busy} /></div>}
         {letters.length > 0 && <ul aria-label="From the Ministry">{letters.map((news) => <LetterSlip key={news.title} news={news} to={me.name} />)}</ul>}

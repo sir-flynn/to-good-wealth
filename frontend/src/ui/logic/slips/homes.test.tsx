@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { GameState, Mine, Player } from '../../../net/protocol'
 import { useGame } from '../../../net/store'
+import { fetchWords } from '../../dinner/later'
 import { TheMove } from '../../turn/testMove'
 import { ground, gift, heard, suit } from '../testLife'
 import { holding, player, race, stamps, state } from '../testState'
@@ -29,6 +30,8 @@ const ministry = (patch: object) => ({ untaxed: 1380, free: 1000, rate: 40, toCo
 const hidden = { things: ['A loft'], tax: 4000, interest: 200, penalty: 800, total: 5000, later: 9000, laterPoints: 4 }
 const jam = { id: 'JAM', name: 'Jam', about: '', price: 21, reports: [] }
 const happened = (kind: string, ref: string) => [{ seq: 4, kind, playerId: 'bea', otherId: 'me', ref, shot: 1 }] as unknown as GameState['happenings']
+
+beforeAll(async () => { await fetchWords() }) // which a game does as somebody is asked
 
 /** A turn on which each has something to say, and a few words of it. */
 const TURNS: Record<HomeName, [me: Player, said: RegExp, game?: Partial<GameState>, mine?: Partial<Mine>]> = {

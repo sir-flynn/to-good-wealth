@@ -15,9 +15,8 @@ import { Chairs } from './Chairs'
 import { useSeated } from './useSeated'
 import { saidOnTheWay, seatsOf, shortOf } from './words'
 
-export { Chairs } from './Chairs'
-export { InvitationCard } from './InvitationCard'
-export { PictureOfDinner } from './PictureOfDinner'
+export { DinnerSlips } from './DinnerSlips'
+export { OnTheWay } from './OnTheWay'
 
 /** A press so soon after the card came was meant for the picture, to be there at once. */
 const TOO_SOON_MS = 400

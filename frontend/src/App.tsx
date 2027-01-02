@@ -10,11 +10,10 @@ import { closeReel, connect, useReelOpen, watchAddress } from './reel/door'
 import { Opening } from './reel/Opening'
 import { Reel } from './reel/part'
 import type { Screen } from './scene/camera/insets'
-import { isAwayAtDinner, leaveDinner, useEvening } from './scene/skyDinner/evening'
+import { isAwayAtDinner, useEvening } from './scene/skyDinner/evening'
 import { useAway } from './scene/world/away'
 import { useWorldly } from './scene/world/useWay'
 import { spare } from './spare'
-import { AtDinner } from './ui/dinner/later'
 
 // Sound follows the pieces, so it brings three.js with it and must not hold up the first panel.
 const AudioDirector = spare('sound', () => import('./audio/AudioDirector'), 'AudioDirector')
@@ -73,7 +72,6 @@ function Table({ screen }: { screen: Screen }) {
         </PartBoundary>
       </div>
       {worldly && <div className={dining ? styles.table : undefined} data-away={dining || undefined} inert={dining}><PartBoundary><Suspense><WorldPanels playing={screen === 'game'} lobby={screen === 'lobby'} /></Suspense></PartBoundary></div>}
-      {dining && <PartBoundary problem="The words of the dinner did not load. The game goes on without them." onLeave={leaveDinner}><Suspense><AtDinner /></Suspense></PartBoundary>}
     </>
   )
 }
