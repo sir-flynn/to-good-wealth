@@ -33,8 +33,8 @@
     "textures": "node tools/textures/paint.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/albert-sans": "^5.3.1",
-    "@fontsource/krona-one": "^5.3.1",
+    "@fontsource-variable/albert-sans": "^6.0.0",
+    "@fontsource/krona-one": "^6.0.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
