@@ -32,6 +32,17 @@ describe('the order of command', () => {
     expect(director.visit).toBe(later)
   })
 
+  it('has a dinner in the sky away from the board too, so the table calls them back from it', async () => {
+    const dinner = director.ask({ kind: 'dinner' }, 'asked')
+    expect(director.free).toBe(false)
+    const journey = director.ask(place('gleneagles'), 'mine')
+    expect(director.visit).toBe(dinner)
+    director.setNeeded(true)
+    await expect(dinner.ended).resolves.toBe('overruled')
+    journey.end()
+    expect(director.visit).toBeNull()
+  })
+
   it('begins nothing under a hand on the picture, and interrupts nothing with it', () => {
     const away = director.ask(place('gleneagles'), 'asked')
     director.setHand(true)

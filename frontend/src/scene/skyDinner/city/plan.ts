@@ -119,7 +119,7 @@ function thinned(all: House[], most: number, random: Random): House[] {
   const grow = Math.min(1.5, Math.sqrt(all.length / most))
   const kept = by.slice(0, most)
   const edge = kept.at(-1)!.rank
-  for (const { house, rank } of kept) if (rank > edge - 0.55) {
+  for (const { house, rank } of kept) if (rank > edge - 0.55 && house.z < -1000) {
     house.wide *= grow
     house.deep *= grow
   }

@@ -1,6 +1,6 @@
 import type { DreamId } from '../../net/protocol'
 
-/** What there is to look at. A town and a place are away from the board; a dream and the house stand beside it, and a piece is on it. */
+/** What there is to look at. A town, a place and a dinner in the sky are away from the board; a dream and the house stand beside it, and a piece is on it. */
 export type Subject =
   | { kind: 'board'; view: 'near' | 'wide' }
   | { kind: 'piece' }
@@ -8,6 +8,7 @@ export type Subject =
   | { kind: 'dream'; dreamId: DreamId; plot: number }
   | { kind: 'town'; playerId: string; plot?: number }
   | { kind: 'place'; placeId: string }
+  | { kind: 'dinner' }
 
 /**
  * Why the camera should go there, in the order of command: the reel; a hand on the picture; a question the table waits on; what this
@@ -34,7 +35,7 @@ interface Booking extends Visit {
 }
 
 const rank = (why: Why) => ORDER.indexOf(why)
-const isAway = ({ kind }: Subject) => kind === 'town' || kind === 'place'
+const isAway = ({ kind }: Subject) => kind === 'town' || kind === 'place' || kind === 'dinner'
 
 /**
  * Decides who has the camera. A visit takes it from one that ranks no higher, and otherwise waits; only one can wait. The reel, a

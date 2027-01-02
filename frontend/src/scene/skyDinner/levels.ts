@@ -23,8 +23,8 @@ export interface DinnerLevel {
 }
 
 export const LEVELS: Record<Level, DinnerLevel> = {
-  low: { roofs: 900, detailed: 520, trees: 60, shadows: 0, cloth: 0.072, skin: 0.03, sides: 8, fine: false, glass: 0, life: 0 },
-  medium: { roofs: 2500, detailed: 760, trees: 140, shadows: 1024, cloth: 0.054, skin: 0.022, sides: 12, fine: false, glass: 1, life: 1 },
-  high: { roofs: 4500, detailed: 850, trees: 260, shadows: 2048, cloth: 0.045, skin: 0.018, sides: 18, fine: true, glass: 2, life: 2 },
-  ultra: { roofs: 6000, detailed: 1150, trees: 340, shadows: 4096, cloth: 0.035, skin: 0.0145, sides: 24, fine: true, glass: 3, life: 2 },
+  low: { roofs: 760, detailed: 0, trees: 40, shadows: 0, cloth: 0.088, skin: 0.041, sides: 8, fine: false, glass: 0, life: 0 },
+  medium: { roofs: 2500, detailed: 560, trees: 140, shadows: 1024, cloth: 0.064, skin: 0.028, sides: 12, fine: false, glass: 1, life: 1 },
+  high: { roofs: 4500, detailed: 620, trees: 260, shadows: 2048, cloth: 0.052, skin: 0.0203, sides: 18, fine: true, glass: 2, life: 2 },
+  ultra: { roofs: 6000, detailed: 900, trees: 340, shadows: 4096, cloth: 0.0445, skin: 0.0165, sides: 24, fine: true, glass: 3, life: 2 },
 }

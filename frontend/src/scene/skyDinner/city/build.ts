@@ -49,7 +49,7 @@ export function* buildCity({ roofs, detailed, trees: most }: DinnerLevel, uTime:
   yield
 
   const wood = trees(most)
-  const crowns = new InstancedMesh(new SphereGeometry(1, 7, 5), treeMaterial(), wood.length)
+  const crowns = new InstancedMesh(new SphereGeometry(1, 6, 4), treeMaterial(), wood.length)
   const [at, random] = [new Matrix4(), seeded(5)]
   wood.forEach(({ x, z, size }, i) => crowns.setMatrixAt(i, at.makeRotationY(random() * 6).scale({ x: size, y: size * 0.85, z: size } as never).setPosition(x, size * 0.8 + 1.5, z)))
   crowns.frustumCulled = false

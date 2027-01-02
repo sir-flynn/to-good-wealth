@@ -72,8 +72,8 @@ export function shotAt(seconds: number, tall = 0): Shot {
 
 /** How far the lens drifts at the table, as if somebody held it. `share` brings it to rest. */
 export function breathAt(seconds: number, share: number): [number, number, number] {
-  const reach = 0.22 * share
-  return [Math.sin(seconds * 0.23) * reach, Math.sin(seconds * 0.31 + 1) * reach * 0.4 - 0.084 * reach / 0.22, Math.sin(seconds * 0.17) * reach * 0.7]
+  const reach = 0.2 * share
+  return [Math.sin(seconds * 0.23) * reach, Math.sin(seconds * 0.31 + 1) * reach * 0.4 - Math.sin(1) * reach * 0.4, Math.sin(seconds * 0.17) * reach * 0.7]
 }
 
 /** How much of the picture the veil hides on a journey that nobody cuts short. */

@@ -77,7 +77,8 @@ export class DinnerScene {
 
   dispose() {
     this.scene.traverse((thing: Object3D) => {
-      const { geometry, material } = thing as Partial<Mesh<BufferGeometry, Material>>
+      const { geometry, material, customDepthMaterial } = thing as Partial<Mesh<BufferGeometry, Material>>
+      customDepthMaterial?.dispose()
       geometry?.dispose()
       material?.dispose()
       if ('isInstancedMesh' in thing || 'isLight' in thing) (thing as InstancedMesh | DirectionalLight).dispose()

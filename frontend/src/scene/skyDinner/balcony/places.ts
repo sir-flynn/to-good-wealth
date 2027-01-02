@@ -99,6 +99,7 @@ function lamp(s: Sculptor, sides: number) {
 /** What lies before each chair: plate, food, glasses, cutlery, napkin and lamp; and what they share. */
 export function* places(s: Sculptor, small: Sculptor, glass: Panes, { sides, fine }: DinnerLevel): Generator<void, void> {
   const random = seeded(4711)
+  const round = fine ? sides + 6 : sides + 2
   const knives = new Sculptor()
   cutlery(knives)
   const light = new Sculptor()
@@ -108,10 +109,10 @@ export function* places(s: Sculptor, small: Sculptor, glass: Panes, { sides, fin
     const [x, z] = before(seat, 0.25)
     const at = new Matrix4().makeRotationY(seat.turn).setPosition(x, top + 0.001, z)
     placed(small, at, (p) => {
-      turned(p, CHARGER, sides + 6, paleBrass)
+      turned(p, CHARGER, round, paleBrass)
       const plate = new Sculptor()
-      turned(plate, PLATE, sides + 6, china, { smooth: true })
-      turned(plate, [[0.1345, 0.0172], [0.1375, 0.0178]], sides + 6, paleBrass) // a fine gold line
+      turned(plate, PLATE, round, china, { smooth: true })
+      turned(plate, [[0.1345, 0.0172], [0.1375, 0.0178]], round, paleBrass) // a fine gold line
       if (i !== FREE) DISHES[(i * 3) % 4](plate, random)
       p.append(plate, new Matrix4().makeRotationY(random() * 6).setPosition(0, 0.006, 0))
       if (fine || i !== FREE) napkin(p, i === FREE)

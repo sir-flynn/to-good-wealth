@@ -38,7 +38,7 @@ const hairs = (hex: string) => finish(hex, 0.55, { pattern: WEAVE.silk })
 
 const [BLACK, NAVY, CHARCOAL, PLUM, SLATE] = ['#17131c', '#1a1f38', '#2b2730', '#2d1a30', '#3a3a48'].map(wool)
 const [FAIR, WARM, OLIVE, BROWN, DEEP, EBONY] = ['#e0ac92', '#cf946f', '#b9805a', '#8c5638', '#64392a', '#40251e'].map(skin)
-const [JET, UMBER, CHESTNUT, GREY, SAND, SILVER] = ['#15101a', '#2c1b18', '#57301f', '#6d6769', '#a07a4c', '#b9b2ae'].map(hairs)
+const [JET, UMBER, CHESTNUT, GREY, SAND, SILVER] = ['#15101a', '#2c1b18', '#57301f', '#6e625c', '#a07a4c', '#c2b4a6'].map(hairs)
 const ON_CLOTH = 0.8
 
 export const PEOPLE: readonly Guest[] = [

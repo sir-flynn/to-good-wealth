@@ -2,9 +2,11 @@ import { audio } from '..'
 import { getEnvironment } from '../../environment/useEnvironment'
 import { useGame } from '../../net/store'
 import { pieceInfo } from '../../pieces'
+import { useEvening } from '../../scene/skyDinner/evening'
 import { useSettings } from '../../settings/store'
 import { isFinalStretch, layersFor, musicFor } from './background'
 import { countdownCue, isHoldingUp, secondsLeft } from './countdown'
+import { dinnerCue, dinnerLayers } from './dinner'
 import { momentOf } from './events'
 import { Follower } from './follow'
 import { Schedule } from './schedule'
@@ -28,7 +30,7 @@ export function direct(): () => void {
     const music = musicFor(state, myId, sky, stretch)
     audio.setMusic(music.playlist, music.scene === scene)
     scene = music.scene
-    audio.setAmbience(layersFor(state, myId, sky))
+    audio.setAmbience(dinnerLayers(useEvening.getState().stage) ?? layersFor(state, myId, sky))
   }
 
   const announce = () => {
@@ -72,6 +74,12 @@ export function direct(): () => void {
       schedule.whenSettled(setBackground)
     }
   })
+  const stopDinner = useEvening.subscribe(({ stage }, { stage: before }) => {
+    if (stage === before) return
+    const cue = dinnerCue(before, stage)
+    if (cue) audio.play(cue.id, cue)
+    setBackground()
+  })
   document.addEventListener('visibilitychange', onVisibility)
   const timer = setInterval(countDown, TICK_MS)
   const sky = setInterval(() => schedule.whenSettled(setBackground), 1000)
@@ -79,6 +87,7 @@ export function direct(): () => void {
 
   return () => {
     stopGame()
+    stopDinner()
     document.removeEventListener('visibilitychange', onVisibility)
     clearInterval(timer)
     clearInterval(sky)

@@ -42,7 +42,7 @@ const pressed = (x: number, z: number) => SEATS.reduce((most, seat) => {
 
 /** One heavy cloth, from the flowers in the middle over the edge of the table and down to the floor, where it breaks a little. */
 export function cloth(fine: boolean): BufferGeometry {
-  const round = fine ? 380 : 200
+  const round = fine ? 320 : 180
   const flat = [0, 0.3, 0.6, 0.82, 0.94, 0.985]
   const falls = fine ? [0, 0.012, 0.04, 0.12, 0.25, 0.42, 0.6, 0.84, 0.93, 1, 1.03] : [0, 0.03, 0.12, 0.3, 0.5, 0.7, 0.9, 1, 1.03]
   const rows = flat.length + falls.length

@@ -27,6 +27,7 @@ import { Pace } from './pace/Pace'
 import { Pieces } from './pieces/Pieces'
 import { reportOnlyFailures } from './shaderReports'
 import { ShaderWarmth } from './ShaderWarmth'
+import { SkyDinner } from './skyDinner/SkyDinner'
 import { Painter } from './stage/Painter'
 import { useBoard } from './store'
 import { LifeInTowns } from './town/LifeInTowns'
@@ -99,6 +100,7 @@ export function GameCanvas({ screen }: { screen: Screen }) {
           {(playing || screen === 'lobby') && <TownsOnBoard playing={playing} />}
           {playing && <LifeInTowns />}
           {playing && <Honours />}
+          {playing && <SkyDinner />}
           <Celebrations screen={screen} />
           <ShaderWarmth onHold={hold} />
         </Suspense>
