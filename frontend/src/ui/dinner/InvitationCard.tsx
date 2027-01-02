@@ -9,7 +9,7 @@ export function InvitationCard({ invitation: { title, body } }: { invitation: Di
   useEffect(() => audio.play('honour-letter'), [])
   return (
     <>
-      <article className={styles.card} data-on="paper" aria-label={`Invitation: ${title}`}>
+      <article className={styles.card} data-wide="" data-on="paper" aria-label={`Invitation: ${title}`}>
         <div className={styles.face}>
           <h2 className={styles.title}>{title}</h2>
           <p>{body}</p>

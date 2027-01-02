@@ -5,6 +5,7 @@ import { useGame } from '../../net/store'
 import { BayLabels } from '../labels/BayLabels'
 import { Label } from '../labels/Label'
 import { tileOf } from '../layout'
+import { isAwayAtDinner, useEvening } from '../skyDinner/evening'
 import { tap, useBoard } from '../store'
 
 const TAP_MS = 5000
@@ -19,8 +20,8 @@ function detail(space: Space, state: GameState, myId: string | null): string | n
   return space.kind === 'venture' ? `Stake ${money(space.price)}` : `Visit ${money(space.price)}`
 }
 
-/** What is where: the name of the space under the pointer, or the last one tapped, and those of the bay while it is in view. */
-export const SpaceLabel = () => <><Pointed /><BayLabels /></>
+/** What is where: the name of the space under the pointer, or the last one tapped, and those of the bay while it is in view. None of it over a dinner. */
+export const SpaceLabel = () => (useEvening(isAwayAtDinner) ? null : <><Pointed /><BayLabels /></>)
 
 function Pointed() {
   const spot = useBoard(s => s.hovered ?? s.tapped)

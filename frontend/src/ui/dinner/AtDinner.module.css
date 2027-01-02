@@ -1,18 +1,17 @@
+/* It takes every press, or the board behind the picture would answer to them. */
 .away {
   position: fixed;
   inset: 0;
-  pointer-events: none;
 }
 
 /* The table's own are out of sight with it. */
 .notices {
   position: fixed;
   inset: 0;
+  pointer-events: none;
 }
 
-.notices button,
-.bar,
-.card {
+.notices button {
   pointer-events: auto;
 }
 
@@ -114,7 +113,13 @@
   }
 
   .bar {
+    gap: 6px 8px;
     padding-block: 6px;
+  }
+
+  .bar[data-up] button {
+    padding-inline: 4px;
+    font-size: 15px;
   }
 
   .said {
@@ -160,6 +165,14 @@
 
   .column {
     height: 100dvh;
+  }
+
+  .bar {
+    margin-top: auto;
+  }
+
+  .bar button {
+    flex: 1 1 auto;
   }
 
   .title {

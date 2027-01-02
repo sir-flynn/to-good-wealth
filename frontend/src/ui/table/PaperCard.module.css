@@ -181,6 +181,11 @@
   flex-grow: 0.8;
 }
 
+/* A card within the card needs the room more than two short answers do. */
+:global([data-form='side']) .told:has([data-wide]) {
+  flex-grow: 1.9;
+}
+
 /* Notes under it may leave little height. The emblem gives way before a word does. */
 :global([data-form='side']) .deal .emblem {
   flex: 0 1000 auto;
