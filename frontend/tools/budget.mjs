@@ -24,7 +24,7 @@ export const PARTS = [
   { name: 'The towns', from: ['src/scene/town/Towns.tsx', 'src/scene/town/TownLife.tsx'], most: 90 * KB },
   { name: 'The finish of Medium and above', from: ['src/scene/effects/composeFinish.ts', 'src/scene/effects/smoother.ts'], most: 52 * KB },
   { name: 'The table', from: 'src/ui/Hud.tsx', most: TABLE_WAS + 30 * KB },
-  { name: 'The cards', from: ['src/ui/table/stages/cards.tsx', 'src/ui/turn/Welcome.tsx'], most: 28.5 * KB }, // all that is dealt, with its pictures: by itself since 1 January 2027, fetched as soon as a game opens, and no more than a tenth over what it weighed
+  { name: 'The cards', from: ['src/ui/table/stages/cards.tsx', 'src/ui/turn/Welcome.tsx'], most: 28.6 * KB }, // all that is dealt, with its pictures: by itself since 1 January 2027, fetched as soon as a game opens, and no more than a tenth over what it weighed, and 0.1 for the door to a dinner in the sky
   { name: 'The sheets that are seldom opened', from: 'src/ui/table/sheets/rare.ts', most: 3.5 * KB },
   { name: 'The list of a last turn', from: 'src/ui/race/LastBuys.tsx', most: 2.5 * KB }, // on the last lap alone
   { name: 'What moves on the table', from: 'src/ui/table/moving/Movement.tsx', most: 4.6 * KB }, // 1 January 2027: everything is there without it, so it comes when it comes
