@@ -10,7 +10,7 @@ import { bedrock, pool } from './rock'
 import { Sheets } from './sheets'
 import { newRoof } from './timber'
 
-/** The church of Saint George at Lalibela, cut down into the rock, and the new roof over it. */
+/** Bet Giyorgis, the church at Lalibela, cut down into the rock, and the new roof over it. */
 export const made: Made = {
   turn: TURN,
   clears: [{ at: [0, 0], within: 92 }, { at: [0, 0], within: 300, of: ['houses'] }],
