@@ -11,6 +11,7 @@ Branch `life/sky-dinner`, part B of `design/sky-dinner.md`. The rules and the pa
 - **The download is 30.1 KB and not 26.** Its limit is now 31. The guests, the places and the flowers are what it is for, and only somebody who is invited fetches it. The words of the dinner are 6.4 KB and not 5, as the rule for when a board may be left comes with them. Their limit is 6.5.
 - **Low has 760 houses** in place of 900, to keep to its triangles.
 - The light in the air of Ultra is made for the board's own evening. Dinner has the light of High there, with more of everything.
+- **The guard of the maps** now has a second folder in which only pictures approved by their SHA-256 may be, `skyDinner/stills`, with a line more in its test. The approval alone was not enough for it.
 - `BOARD_WAS` did not have to move. The cards were 13 bytes over their limit with the slips for the dinner, so it is 28.6 KB and not 28.5.
 
 ## Figures

@@ -29,6 +29,8 @@ const UNPACKED = 'frontend/.world'
 /** Ground plans for the towns, drawn by us. tools/towns/make.test.mjs holds each to the sketch it is made from, so no other file is let by, not even in their folder. */
 const PLANS = new Set(['harbour', 'hill', 'canal', 'garden', 'fishing', 'market'].flatMap((kind) => [1, 2].map((n) => `frontend/src/scene/town/plans/${kind}-${n}.json`)))
 const STILLS = 'frontend/src/scene/world/stills/'
+/** The table in the sky, which is drawn by its own scene. It is held to the same: no picture in it but those approved. */
+const DINNER = 'frontend/src/scene/skyDinner/stills/'
 /**
  * Pictures of places that players see without any map. A real map would look no different to this guard, so each is let by for its SHA-256
  * alone, once somebody has seen it drawn from the invented land. An icon, a PDF, a film or a sound that the guard does not read is let by in the
@@ -36,6 +38,8 @@ const STILLS = 'frontend/src/scene/world/stills/'
  */
 export const APPROVED = new Map([
   [`${STILLS}the-gleneagles-hotel.webp`, 'e5b26a437daf2c678f92791002367fbb55ef46baf27a80ce06c4fbdcc3cb3aa6'],
+  [`${DINNER}city.webp`, '4a729e50aed0a65ea358f6e0459849fa5c76392f2fbac8bd96e186c6344dccf9'],
+  [`${DINNER}table.webp`, 'f56e7d3d6da8eb172975f6c8b971f9984b28b341c0083fbf6f5d040226329158'],
 ])
 /**
  * Earlier versions of two of our own tests, as git names their content. Their made-up samples of two or three points are written the way a map is, and
@@ -111,7 +115,7 @@ export const tracked = (root) => execFileSync('git', ['ls-files', '-z'], { cwd: 
 /** Why a file must not be in git, or null. `beginning` is its first bytes, and `all` gives every one: most files are told by less. */
 function whyNot(name, beginning, all, beside) {
   if (name.startsWith(INVENTED)) return isInvented(all()) ? null : 'not the invented land'
-  if (name.startsWith(STILLS)) return isApproved(name, all()) ? null : 'not one of the approved stills'
+  if (name.startsWith(STILLS) || name.startsWith(DINNER)) return isApproved(name, all()) ? null : 'not one of the approved stills'
   if (SURVEY.test(name)) return 'survey or map data'
   if (name.startsWith(UNPACKED)) return 'from the folder of unpacked maps'
   const start = beginning()

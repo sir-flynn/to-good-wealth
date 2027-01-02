@@ -593,9 +593,7 @@ it('lets by the twelve ground plans we drew for the towns, and nothing else in t
   expect(strays(root, others)).toHaveLength(others.length)
 })
 
-it('lets by the approved stills alone, and only as they were approved', () => {
-  const at = 'frontend/src/scene/world/stills/'
-  const real = 'the-gleneagles-hotel.webp'
+it.each([['frontend/src/scene/world/stills/', 'the-gleneagles-hotel.webp'], ['frontend/src/scene/skyDinner/stills/', 'city.webp']])('lets by the approved stills in %s alone, and only as they were approved', (at, real) => {
   const bytes = readFileSync(join(REPOSITORY, at, real))
   expect(strays(root, [put(at + real, bytes)])).toEqual([])
   const names = [put(`${at}another.webp`, bytes), put(`${at}more/${real}`, bytes)]
