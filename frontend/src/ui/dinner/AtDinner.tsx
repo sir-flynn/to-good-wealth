@@ -81,11 +81,11 @@ export function AtDinner() {
     <aside className={styles.away} aria-label="At dinner, away from the board">
       <div className={styles.notices}><Notices /></div>
       <div ref={ref} className={styles.column}>
-        <div className={styles.bar} data-on="paper">
+        <div className={styles.bar} data-on="paper" data-up={stage === 'up' || undefined}>
           <Button ref={back} onClick={leaveDinner}>Back to the board</Button>
           {stage === 'up' && <Button onClick={skipToTable}>Straight to the table</Button>}
           <p role="status" className={styles.said}>
-            <strong>{saidOnTheWay(stage)}{mine && '. It is your turn at the table.'}</strong>
+            <strong>{saidOnTheWay(stage)}{mine && '. It is your turn.'}</strong>
             {seated.table && stage !== 'home' && <span> You can still choose on your next turn.</span>}
           </p>
         </div>

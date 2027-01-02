@@ -1,5 +1,6 @@
 /* Card too thick to bend: cream, with light on the upper and left edge of its gold and shade on the others, and a foot that was torn by hand. */
 .card {
+  margin-block: 8px 6px;
   padding: 5px 5px 0;
   background: linear-gradient(135deg, #f6dfa6, #c79a4b 30%, #f3d898 52%, #96692c 78%, #d9b467);
   filter: drop-shadow(0 1px 0 #fff8e6) drop-shadow(0 3px 0 #d9c7a3) drop-shadow(0 7px 9px rgb(46 26 71 / 28%));

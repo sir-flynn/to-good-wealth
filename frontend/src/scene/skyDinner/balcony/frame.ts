@@ -60,6 +60,8 @@ export function frame(s: Sculptor, glass: Panes, sides: number) {
   for (const z of [-2.6, 2.6]) {
     for (const [x0, x1, h0, h1] of [[-half, 0, 0.07, 0.17], [0, half + 0.2, 0.17, 0.32]]) taper(s, [x0, x1], [h0, h1], z)
   }
+  // the one that is out past the corner is carried by a third, which comes out of the tower's other face
+  box(s, [half + 0.06, half + 0.32], [-0.5, -0.15], [-2.66, TOWER.z + 0.1], steel)
   steps(s, glass, sides)
 }
 

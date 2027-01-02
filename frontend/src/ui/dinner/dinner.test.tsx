@@ -127,7 +127,7 @@ it('has the way back first at every stage, and the chairs only at the table', ()
     return renderToStaticMarkup(<AtDinner />)
   }
   for (const stage of ['up', 'table', 'after', 'home'] as const) expect(at(stage)).toMatch(/^<aside[^>]*aria-label="At dinner, away from the board".*?<button[^>]*>Back to the board</)
-  expect(words(at('up'))).toMatch(/Straight to the table Going up\. It is your turn at the table\. You can still choose on your next turn\./)
+  expect(words(at('up'))).toMatch(/Straight to the table Going up\. It is your turn\. You can still choose on your next turn\./)
   expect(at('up')).not.toContain('By the waiter')
   expect(at('table')).toMatch(/<section[^>]*aria-labelledby/)
   expect(words(at('table'))).toMatch(/At the table.*Three chairs are free The soup is still hot\..*By the lady with the idea.*£9,000.*You are at a table for ten on a glass balcony/)

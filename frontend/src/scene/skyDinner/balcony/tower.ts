@@ -75,7 +75,7 @@ export const roomsMaterial = (uTime: Clock) => new ShaderMaterial({
       float round_ = atan(d.x, d.z);
       for (int i = 0; i < 2; i++) {
         float many = i == 0 ? 34. : 21., id = floor(round_ * many), top_ = (i == 0 ? .05 : -.1) - .26 * hash(vec2(id, float(i)));
-        if (d.y < top_) c = airAt(d) * (i == 0 ? .66 : .42) * (.9 + .2 * step(.4, fract((top_ - d.y) * 60.)));
+        if (d.y < top_) c = airAt(d) * mix(1., i == 0 ? .74 : .55, smoothstep(0., .012, top_ - d.y));
       }
       return c;
     }
@@ -95,10 +95,10 @@ export const roomsMaterial = (uTime: Clock) => new ShaderMaterial({
       float who = hash(id + (west ? 3. : 57.)), floor_ = hash(vec2(id.y, 9.));
       bool home = west && id.y == 0.;
       float on = home ? 1. : step(.42, who * .6 + floor_ * .5);
-      vec3 lamp = mix(vec3(1.25, .78, .42), vec3(.95, .86, .80), step(.55, floor_));
+      vec3 lamp = mix(vec3(1.25, .78, .42), vec3(.95, .86, .80), home ? 0. : step(.55, floor_)); // where the dinner comes from it is warm
       vec3 wall = mix(vec3(.42, .33, .36), vec3(.55, .47, .42), fract(who * 7.));
       vec3 c;
-      if (far == to.y) c = d.y > 0. ? vec3(.4) + lamp * 3. * step(abs(fract(h.x / 1.5) - .5), .1) * step(abs(h.z - 3.), 2.) : mix(vec3(.16, .11, .12), vec3(.24, .17, .15), step(.5, fract(h.x * .8)));
+      if (far == to.y) c = d.y > 0. ? vec3(.4) + lamp * 3. * step(abs(fract(h.x / 1.5) - .5), .1) * step(abs(h.z - 3.), 2.) : vec3(.23, .155, .135) * (.9 + .2 * noise(vec2(floor(h.x * 5.) * 7.3 + who * 40., h.z * .6)));
       else if (far == to.z) {
         c = wall;
         vec2 art = abs(h.xy - vec2(size.x * (.3 + .4 * fract(who * 31.)), 1.75)) - vec2(.55, .4);
@@ -111,15 +111,17 @@ export const roomsMaterial = (uTime: Clock) => new ShaderMaterial({
       if (mid < far) {
         float desk = step(abs(m.y - .74), .035) * step(abs(fract(m.x / 2.25) - .5), .36) + step(abs(m.y - .37), .37) * step(abs(abs(fract(m.x / 2.25) - .5) - .34), .012);
         float screen = step(abs(m.y - 1.02), .16) * step(abs(fract(m.x / 2.25) - .5), .11);
-        if (home) desk = screen = 0.;
+        float level_ = home ? 0. : smoothstep(-.07, .02, look.y); // from above one would see that they are flat
+        desk *= level_;
+        screen *= level_;
         c = mix(c, vec3(.13, .08, .09), clamp(desk, 0., 1.));
-        c = mix(c, vec3(.30, .42, .62) * 1.3, screen * step(.3, fract(who * 17.)));
+        c = mix(c, vec3(.30, .42, .62) * .7, screen * step(.3, fract(who * 17.)));
         float there = fract(who * 71.);
         if (there > .5 || home) c = mix(c, mix(vec3(.07, .05, .10), vec3(.28, .10, .15), step(.75, there)), person(m - vec2(size.x * (.25 + .5 * fract(who * 13.)), 0.), home ? .5 : there > .9 ? 1. : .6 * there));
       }
       c *= mix(vec3(.035, .032, .055), lamp * .34, on);
       vec3 off = reflect(look, face);
-      float skin = .24 + .76 * pow(1. - abs(dot(look, face)), 2.4);
+      float skin = .11 + .89 * pow(1. - abs(dot(look, face)), 3.2);
       c = mix(c, opposite(normalize(off + vec3(0., (noise(vAt.zy * .35 + vAt.x) - .5) * .03, 0.))), skin);
       float up = vAt.y - STREETS;
       if (up < 7.) c = mix(c, vec3(1.2, .72, .36) * (.5 + .5 * noise(p.xy * .8)), .6) * (.7 + .3 * step(.06, abs(fract(p.x / 3.) - .5)));

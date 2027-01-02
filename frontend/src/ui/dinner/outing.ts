@@ -19,7 +19,7 @@ export const useOuting = create<Outing>()(() => ({ waits: null, picture: null, b
 export const acceptedIn = (before: Mine | null, now: Mine | null): string | null =>
   before?.dinner?.invitation && before.dinner.invitation.id === now?.dinner?.table?.id ? now.dinner.table.id : null
 
-const isAlone = ({ players }: Pick<GameState, 'players'>, myId: string) => !players.some(({ id, bot, connected }) => id !== myId && !bot && connected)
+export const isAlone = ({ players }: Pick<GameState, 'players'>, myId: string) => !players.some(({ id, bot, connected }) => id !== myId && !bot && connected)
 
 /** Whether the car may come now: at once among bots, which do not mind waiting, and otherwise when nothing at the table is theirs to do. */
 export function mayLeave(state: GameState, myId: string, around: Around, now: number): boolean {

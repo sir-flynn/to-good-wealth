@@ -8,7 +8,7 @@ import { Button } from '../common/Button'
 import text from '../common/text.module.css'
 import { type Layout, useLayout } from '../useLayout'
 import styles from './OnTheWay.module.css'
-import { stayHere, useOuting } from './outing'
+import { isAlone, stayHere, useOuting } from './outing'
 import { PictureOfDinner } from './PictureOfDinner'
 import { useDinner } from './useDinner'
 
@@ -42,12 +42,12 @@ export function OnTheWay() {
   useFocusBack(away)
   const { waits, picture } = useOuting()
   const reply = useGame(({ mine }) => mine?.dinner?.reply)
-  const busy = useGame(({ state, myId }) => Boolean(state && myId && turnLeft(state, myId) !== null))
+  const busy = useGame(({ state, myId }) => Boolean(state && myId && turnLeft(state, myId) !== null && !isAlone(state, myId)))
   const [read, setRead] = useState('')
   const missed = reply && (reply.kind === 'lapsed' || reply.kind === 'missed') && read !== reply.id // it ran out as they rolled, and is gone before they roll again
   return (
     <>
-      {stage === 'making' && <Line action={<Button onClick={stayHere}>Stay here</Button>}>Your car is on its way.</Line>}
+      {(stage === 'making' || (!stage && waits && !busy)) && <Line action={<Button onClick={stayHere}>Stay here</Button>}>Your car is on its way.</Line>}
       {!stage && waits && busy && <Line action={<Button onClick={stayHere}>Stay here</Button>}>Your car comes when your turn is over.</Line>}
       {!stage && missed && <Line action={<Button onClick={() => setRead(reply.id)}>Close</Button>}>{reply.text}</Line>}
       {picture && <PictureOfDinner id={picture} />}

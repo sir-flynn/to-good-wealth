@@ -49,6 +49,16 @@
   line-height: 19px;
 }
 
+/* Two ways to go stand side by side under the words. */
+.bar[data-up] .said {
+  flex-basis: 100%;
+}
+
+.bar[data-up] button {
+  flex: 1 1 auto;
+  padding-inline: 10px;
+}
+
 .said strong {
   font-weight: 600;
 }
