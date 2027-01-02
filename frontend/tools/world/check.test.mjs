@@ -229,9 +229,9 @@ it('names the sources of published maps among the licences on the site, and says
   expect(mapNotices(lock).join()).toContain(APPROVED.invented.wording)
 })
 
-it('has a list in the repository that is in order, with nothing published yet', () => {
+it('has a list in the repository that is in order, and all of it published', () => {
   const lock = readLock()
-  expect(lock.archives.map(({ name }) => name)).toContain('world-scotland-2.tar')
-  // Publishing is the owner's to decide, once somebody qualified has read the credits. Change this with that.
-  expect(lock.archives.filter(({ address }) => address)).toEqual([])
+  expect(lock.archives.map(({ name }) => name)).toContain('world-scotland-3.tar')
+  // Publishing is the owner's to decide: a release goes out only with all of them.
+  expect(lock.archives.filter(({ address }) => !address)).toEqual([])
 })

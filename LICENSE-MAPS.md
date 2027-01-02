@@ -2,9 +2,9 @@
 
 The game can fly from its globe down to real places. The pictures, heights and outlines it uses for that were made by others. They are not in this repository, and neither the [code licence](LICENSE.md), the [licence for artwork](LICENSE-ASSETS.md) nor the [licence for models](LICENSE-MODELS.md) covers them. They travel in archives of their own, which [`frontend/world/world.lock.json`](frontend/world/world.lock.json) lists. For every file it names the sources it was made from, and for every source its licence, its address, the day it was read and the words it asks for.
 
-No archive has been published yet. This page has to be read by somebody qualified before one is.
+The archives are attached to the release [world-1](https://github.com/sir-flynn/to-good-wealth/releases/tag/world-1) of this repository. We have read each licence with care, and are not lawyers. If something here is not as you asked, write to hello@togoodwealth.com and we will put it right.
 
-Players find the words below under "Map credits" in the settings and on the first page, with a link to every source and its licence, and under "Credits" at each place in "Look round the world". They do not stand over the picture of a place. Whoever reads this page before an archive is published should say whether that is enough for every source, OpenStreetMap above all.
+Players see "Maps © OpenStreetMap, EOX and others" in the bar below the picture, all the way to a place and while they are there, and on the first page and in the settings. There it opens the words below, with a link to every source and its licence. The same are under "Credits" at each place in "Look round the world".
 
 ## What each source asks for
 
@@ -42,7 +42,7 @@ The database in each of these layers is offered under that licence. Material in 
 
 The nearest pictures, and the heights in the same files, contain information from OpenStreetMap, which is made available under the Open Database Licence. The whole extract it was drawn from is published with the archive, under the same licence.
 
-An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and an extract for every place that needs one, whose name ends in `-openstreetmap.json`. Where something lies near a private home, it is left out of the maps and of the extract alike, and `LICENCES.txt` says so. Whoever reads this page before an archive is published should say whether such an extract is still what the licence asks for. The list of archives says which maps and places each extract covers. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
+An archive therefore also holds `LICENCES.txt`, with every credit, licence and address, and an extract for every place that needs one, whose name ends in `-openstreetmap.json`. Where something lies near a private home, it is left out of the maps and of the extract alike, and `LICENCES.txt` says so. The list of archives says which maps and places each extract covers. Neither becomes part of the game's page. The file of a place names the licence and the layers it covers in its own description too.
 
 ## How to read the files
 

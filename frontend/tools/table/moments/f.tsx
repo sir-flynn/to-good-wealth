@@ -62,7 +62,7 @@ function arrive(patch: Partial<ReturnType<typeof useGame.getState>> = {}, search
   localStorage.setItem('tgw-name', 'Maximilian')
   localStorage.setItem('tgw-past-games', JSON.stringify(games))
   useGame.setState({ status: 'idle', state: null, error: null, bed: null, ...patch })
-  return <FirstPage corner={<Corner />} credits={<button type="button" className={small.link}>Map credits</button>} />
+  return <FirstPage corner={<Corner />} credits={<button type="button" className={small.link}>Maps © OpenStreetMap, EOX and others</button>} />
 }
 
 /** Presses its way to something that only a press opens. */

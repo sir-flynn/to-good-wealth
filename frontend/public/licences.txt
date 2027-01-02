@@ -5,6 +5,92 @@ the public domain.
 Gleneagles as the game draws it was measured from a public survey. Copyright Scottish Government and SEPA (2014).
 Licensed under the Open Government Licence v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 
+The maps of real places come from these.
+
+VIIRS Black Marble, 2016
+City lights: NASA Black Marble
+NASA, free to use with credit: https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance
+https://gibs.earthdata.nasa.gov
+
+Blue Marble: Next Generation, with shaded relief and sea depths
+Blue Marble: NASA Earth Observatory. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).
+NASA, free to use with credit: https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance
+https://gibs.earthdata.nasa.gov
+
+High Resolution Canopy Height Maps, 1 m
+Meta and World Resources Institute (WRI) - 2024. High Resolution Canopy Height Maps (CHM). Source imagery for CHM © 2016 Maxar. CC BY 4.0, changed
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+https://registry.opendata.aws/dataforgood-fb-forests/
+
+Terrain Tiles, from Natural Resources Canada
+Heights: Terrain Tiles by Mapzen, changed. Contains information licensed under the Open Government Licence - Canada
+Open Government Licence - Canada: https://open.canada.ca/en/open-government-licence-canada
+https://registry.opendata.aws/terrain-tiles/
+
+Terrain Tiles, from the Environment Agency
+Heights: Terrain Tiles by Mapzen, changed. © Environment Agency copyright and/or database right 2015. All rights reserved
+Open Government Licence 3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+https://registry.opendata.aws/terrain-tiles/
+
+Terrain Tiles, from ETOPO1
+Heights: Terrain Tiles by Mapzen, changed. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration
+US government work, no copyright in the United States: https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem:316
+https://registry.opendata.aws/terrain-tiles/
+
+Terrain Tiles, from EU-DEM
+Heights: Terrain Tiles by Mapzen, changed. Produced using Copernicus data and information funded by the European Union - EU-DEM layers
+Copernicus, free, full and open with credit: https://land.copernicus.eu/en/data-policy
+https://registry.opendata.aws/terrain-tiles/
+
+Terrain Tiles, from 3DEP, GMTED2010 and SRTM
+Heights: Terrain Tiles by Mapzen, changed. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey
+Public domain: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+https://registry.opendata.aws/terrain-tiles/
+
+Natural Earth coastlines, 1:10m
+Coasts: Made with Natural Earth
+Public domain: https://www.naturalearthdata.com/about/terms-of-use/
+https://www.naturalearthdata.com
+
+OpenStreetMap
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL)
+Open Database Licence 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+https://www.openstreetmap.org/copyright
+
+Scottish Public Sector LiDAR, phase 2, height grids (DSM and DTM)
+Copyright Scottish Government and SEPA (2014). Licensed under the Open Government Licence v3.0. Heights changed.
+Open Government Licence 3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+https://remotesensingdata.gov.scot
+
+Sentinel-2 cloudless 2016
+EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0, colours changed
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+https://cloudless.eox.at
+
+Sentinel-2 cloudless 2017
+EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017), CC BY 4.0, colours changed
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+https://cloudless.eox.at
+
+Terrain Tiles
+Heights: Terrain Tiles by Mapzen, changed for the game. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration. GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Produced using Copernicus data and information funded by the European Union - EU-DEM layers.
+Open, each source by its own terms: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+https://registry.opendata.aws/terrain-tiles/
+
+VIIRS true colour picture of 10 June 2023, for the clouds and the ice
+Clouds: NASA Worldview, VIIRS
+NASA, free to use with credit: https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance
+https://gibs.earthdata.nasa.gov
+
+ESA WorldCover 2021, 10 m
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0, changed
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+https://esa-worldcover.org
+
+The OpenStreetMap data behind them is in https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/world-scotland-3.tar and https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/world-dreams-33-5.tar
+
+None of these organisations has approved or sponsors this game.
+
 ================================================================================
 @babel/runtime (MIT)
 https://babel.dev/docs/en/next/babel-runtime

@@ -93,6 +93,14 @@ it('says what is happening on the way, and offers the way home until it has been
   expect(at('home')).not.toContain('Back to the board')
 })
 
+it('names whoever asks to be seen with their map, all the way and without a press', () => {
+  const drawn = (...wordings: string[]) => ({ ...hotel, credits: wordings.map((wording) => ({ wording })) as never })
+  const both = drawn('Map data © OpenStreetMap contributors', 'EOxCloudless by EOX IT Services GmbH')
+  for (const stage of ['turning', 'out', 'there', 'home'] as const) expect(render({ place: both, stage })).toContain('Maps © OpenStreetMap, EOX and others')
+  expect(render({ place: drawn('EOxCloudless by EOX IT Services GmbH'), stage: 'there' })).toContain('Maps © EOX and others')
+  expect(render({ place: hotel, stage: 'there' })).not.toContain('Maps ©')
+})
+
 it('speaks of the lobby to somebody who set off from there', () => {
   const lobby = { destinations: [GLENEAGLES], lobby: true, playing: false }
   expect(render({ ...lobby, getting: GLENEAGLES })).toContain('Go on choosing meanwhile')

@@ -50,7 +50,7 @@ export async function renew({ from, to, lockPath = LOCK }) {
   const old = readTar(tar)
   const files = await again(old, listed.files)
   sameMaps(old, files)
-  const entry = writeArchive({ name: basename(to), files, folder: dirname(to), instead: listed.name, lockPath })
+  const entry = writeArchive({ name: basename(to), files, folder: dirname(to), instead: listed.name, extracts: listed.extracts, lockPath })
   return { entry, same: sameMaps(old, readTar(readFileSync(to))) } // and once more, from the disk
 }
 

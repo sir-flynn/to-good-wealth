@@ -25,7 +25,7 @@ import { type Still, STILLS } from './stills'
 import { type Offer, show, useJourneys, useShortStay } from './useJourneys'
 import { useNeeded } from './useNeeded'
 import { useDoor, useWay } from './useWay'
-import { wordsAt } from './words'
+import { mapsBy, wordsAt } from './words'
 import styles from './WorldPanels.module.css'
 
 const HAND = 'Drag to look round, and scroll or pinch to come closer.'
@@ -210,9 +210,10 @@ function useKeyboardHere() {
   return button
 }
 
-/** All that stands over the picture. Whose maps are in it is said in the list of places and in the settings. */
+/** All that stands over the picture. Whose maps are in it is said in a few words here, and in full in the list of places and in the settings. */
 function AwayBar({ place, stage, lobby }: { place: Destination; stage: Stage | null; lobby?: boolean }) {
-  const { name, where } = place
+  const { name, where, credits } = place
+  const maps = mapsBy(credits)
   const mine = useMyMove()
   const itself = useAway(s => s.itself)
   const layout = useLayout()
@@ -229,6 +230,7 @@ function AwayBar({ place, stage, lobby }: { place: Destination; stage: Stage | n
           {there && <span>{where}. {layout === 'laptop' ? HAND : FINGERS}</span>}
           {stage === 'out' && <span>{itself ? 'Press the picture to go back to the board.' : 'Press the picture to be there at once.'}</span>}
         </p>
+        {maps && <p className={styles.maps}>{maps}</p>}
         <Button
           ref={button}
           primary={!leaving && !mine}

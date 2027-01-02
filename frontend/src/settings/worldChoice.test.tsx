@@ -16,7 +16,7 @@ it('has a switch for journeys that begin by themselves and one for every downloa
   expect(defaultChoices(false)).toMatchObject({ journeys: true, world: true })
   expect(show().match(/role="switch"/g)).toHaveLength(2)
   expect(show().match(/checked=""/g)).toHaveLength(2)
-  expect(show()).toContain('Map credits')
+  expect(show()).toContain('Maps © OpenStreetMap')
 })
 
 it('has no journeys to begin once nothing may be fetched', () => {

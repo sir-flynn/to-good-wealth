@@ -115,6 +115,12 @@ button.slowly {
   line-height: 21px;
 }
 
+.maps {
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 18px;
+}
+
 .words strong {
   font-weight: 600;
   overflow-wrap: anywhere;

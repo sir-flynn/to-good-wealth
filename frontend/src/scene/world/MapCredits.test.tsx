@@ -17,6 +17,6 @@ it('names every source in its own words, with ways to it and to its licence', ()
 })
 
 it('is offered in a build with maps, and only there', () => {
-  expect(renderToStaticMarkup(<MapCreditsButton there />)).toContain('Map credits')
+  expect(renderToStaticMarkup(<MapCreditsButton there />)).toContain('Maps © OpenStreetMap, EOX and others')
   expect(renderToStaticMarkup(<MapCreditsButton there={false} />)).toBe('')
 })

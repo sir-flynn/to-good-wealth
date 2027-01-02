@@ -121,11 +121,11 @@ what its shore is made of. `shore.test.ts` walks up the paving of every dream, a
 ## The world
 
 Maps of real places are other people's work, so they are not in git and nothing here depends on them: with none, the game is as it was. They
-come in archives listed in `world/world.lock.json`, each on terms of its own ([LICENSE-MAPS.md](../LICENSE-MAPS.md)). None has been published
-yet. Somebody who has the archives unpacks them once in each checkout, and then `npm run dev` and `npm run build` find them:
+come in archives listed in `world/world.lock.json`, each on terms of its own ([LICENSE-MAPS.md](../LICENSE-MAPS.md)). They are
+attached to the release `world-1`. Bring them once to each checkout, and then `npm run dev` and `npm run build` find them:
 
 ```sh
-npm run world -- --from <folder of archives>
+npm run world          # fetches them from the release; -- --from <folder of archives> takes them from your computer
 npm run world:trial    # unpacks the invented land in Chromium, from the real server; -- --maps .world for the real maps
 npm run world:guard    # fails if map or survey data has got into git, a picture that carries EXIF, XMP, text or anything else besides the picture, or a film, a PDF or the like; -- --since origin/main looks into every commit since then too, and at what commits and tags say and what is pushed is called; "git config core.hooksPath .githooks" has it run before every push, and "git config tgw.unsaid <file>" looks there for names of your own that are never said
 npm run world:folders  # reads the folders of the places built by hand before anything runs them; npm test begins with it

@@ -139,10 +139,10 @@
   },
   "archives": [
     {
-      "name": "world-scotland-2.tar",
-      "bytes": 9757184,
-      "sha256": "24ded5baa52cfad8aa40d7d1869e3817ebab84578bb27737b515be7d3c8d37ec",
-      "address": null,
+      "name": "world-scotland-3.tar",
+      "bytes": 9731072,
+      "sha256": "023b4084efb1059977a0dbd9bead8d11fba303475c88d4aaacfab4f60eb7e12f",
+      "address": "https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/world-scotland-3.tar",
       "files": [
         {
           "name": "world-fine-8744a2768686f222.bin",
@@ -327,8 +327,8 @@
             "gleneagles-6",
             "the-gleneagles-hotel"
           ],
-          "bytes": 1266524,
-          "sha256": "fa3d080b027f7aa2a5de7a86adad17d1ae091c0bcfc824ec5bf1a2e2168a4201",
+          "bytes": 1239655,
+          "sha256": "724548b0704c8e1ecf2cd6b9ef51e8a0fa5375be43a589f2eac6d57d52f64c7f",
           "sources": [
             "openstreetmap"
           ]
@@ -336,8 +336,8 @@
         {
           "name": "LICENCES.txt",
           "kind": "notice",
-          "bytes": 3111,
-          "sha256": "f069cd3f4ef768b312c57910fc4f6310b402002f7e27a7f46027d97a1e0ff42b",
+          "bytes": 3669,
+          "sha256": "37ef94ef39181e4e2be246742581faae9d92dfa8ecdcc134def4e55194755cf3",
           "sources": [
             "blue-marble",
             "black-marble",
@@ -352,10 +352,10 @@
       ]
     },
     {
-      "name": "world-dreams-33-4.tar",
-      "bytes": 436615680,
-      "sha256": "9715fa39e7a6a3ad57724663db5686fdecffedd2041544d3850ce6a5a4b74e88",
-      "address": null,
+      "name": "world-dreams-33-5.tar",
+      "bytes": 436616704,
+      "sha256": "8b89326c5aac3b61c1c48c369582a53b69b6e698b6e5cc7cd2fc4a0693db6900",
+      "address": "https://github.com/sir-flynn/to-good-wealth/releases/download/world-1/world-dreams-33-5.tar",
       "files": [
         {
           "name": "seven-wonders-1-fine-931cf62cad7946c1.bin",
@@ -4990,8 +4990,8 @@
         {
           "name": "LICENCES.txt",
           "kind": "notice",
-          "bytes": 11762,
-          "sha256": "fa6ef8420100fdf8177da4ed2bf99cd3e7a66069d42a48193ba915a7039ef26b",
+          "bytes": 12320,
+          "sha256": "5e4f8104437ac64019e9102686beb1ed6002555e5e562661ab5a912de2da2182",
           "sources": [
             "blue-marble",
             "black-marble",
